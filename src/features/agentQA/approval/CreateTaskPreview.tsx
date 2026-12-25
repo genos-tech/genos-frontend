@@ -44,18 +44,25 @@ export const CreateTaskPreview = ({ args }: ApprovalPreviewProps) => {
     const effort = asString(args.effort_level);
     const dueDate = asString(args.due_date);
     const status = asString(args.status);
+    // Whoever is assigned can open the task, also without being on the project (MIP-3818).
+    const assignee = asString(args.assignee_id);
+    const milestone = asString(args.milestone_id);
+    const tags = Array.isArray(args.tags) ? args.tags.map(String) : [];
     const reporter = asString(args.reporter_id);
     const template = asString(args.template);
     const links = linkEntries(args.links);
 
     const chips: string[] = [];
     if (projectLabel) chips.push(`${t.agentApproval.project}: ${projectLabel}`);
+    if (assignee) chips.push(`${t.agentApproval.fieldLabels.assignee_id}: ${assignee}`);
+    if (milestone) chips.push(`${t.agentApproval.fieldLabels.milestone_id}: ${milestone}`);
     if (parentLabel) chips.push(`${t.agentApproval.fieldLabels.parent_task_id}: ${parentLabel}`);
     if (status) chips.push(`${t.agentApproval.fieldLabels.status}: ${status}`);
     if (priority) chips.push(priority);
     if (effort) chips.push(effort);
     if (dueDate) chips.push(`${t.agentApproval.due} ${dueDate}`);
     if (startDate) chips.push(`${t.agentApproval.start} ${startDate}`);
+    if (tags.length) chips.push(`${t.agentApproval.fieldLabels.tags}: ${tags.join(", ")}`);
     if (reporter) chips.push(`${t.agentApproval.fieldLabels.reporter_id}: ${reporter}`);
     if (template) chips.push(`${t.agentApproval.fieldLabels.template}: ${template}`);
     if (collaborators.length)

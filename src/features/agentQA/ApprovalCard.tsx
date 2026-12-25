@@ -64,11 +64,13 @@ import {
 import { g } from "../../theme/tokens";
 import { BulkRowField, EditFieldList } from "./approval/ApprovalEditFields";
 import { controlSx } from "./approval/approvalEditFieldsHelpers";
-import { getApprovalRenderer } from "./approval/approvalRenderers";
+import { getApprovalRenderer, unsaidArgs } from "./approval/approvalRenderers";
 import { BulkUpdatePreview } from "./approval/BulkUpdatePreview";
 import { readChatCard } from "./approval/chatCardFacts";
 import { ChatWritePreview } from "./approval/ChatWritePreview";
 import { withoutEditable } from "./approval/editableFields";
+import { OtherFields } from "./approval/previewHelpers";
+import { hasHiddenCharacters } from "./approval/previewValues";
 import { UndoChip } from "./approval/UndoChip";
 import { useApprovalEdit } from "./approval/useApprovalEdit";
 
@@ -339,6 +341,20 @@ export const ApprovalCard = ({
             ) : null}
 
             {preview}
+            {!chat && PreviewRenderer ? (
+                <Box sx={{ mb: 0.75, "&:empty": { display: "none" } }}>
+                    <OtherFields fields={unsaidArgs(pending.tool_name, shownArgs)} />
+                </Box>
+            ) : null}
+            {hasHiddenCharacters(args) ? (
+                <Typography
+                    level="body-xs"
+                    role="note"
+                    sx={{ color: g.danger.text, fontWeight: 600, mb: 0.75 }}
+                >
+                    {t.agentApproval.hiddenCharacters}
+                </Typography>
+            ) : null}
 
             {editing && !isBulk ? (
                 <Box aria-label={t.agentApproval.edit.groupLabel} role="group">

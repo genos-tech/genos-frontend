@@ -515,6 +515,7 @@ export const ja: DeepPartial<FullMessages> = {
             loading: "リクエストを確認しています…",
             leaving: "{host} に戻ります…",
             leavingNoHost: "元のアプリに戻ります…",
+            backTo: "{host} に戻る",
             title: "{name} を Genos に接続",
             titleUnnamed: "アプリを Genos に接続",
             registeredNote: "このアプリはあなたとして Genos を使おうとしています。",
@@ -696,6 +697,9 @@ export const ja: DeepPartial<FullMessages> = {
         changesTitle: "タイトル",
         changesBody: "内容",
         changesFolder: "フォルダの移動",
+        textTakenOut: "取り除く文",
+        textPutIn: "入れる文",
+        hiddenCharacters: "見えない文字が含まれています。承認する前によく確認してください。",
         showDetails: "詳細を表示",
         hideDetails: "詳細を隠す",
         planFooter: "{tasks} タスク · {deps} 依存関係",
@@ -769,6 +773,8 @@ export const ja: DeepPartial<FullMessages> = {
             links: "リンク",
             template: "テンプレート",
             tags: "タグ",
+            assignee_id: "担当者",
+            reason: "理由",
             assignee_ids: "担当者",
             milestone_folder_id: "フォルダ",
             sprint_id: "スプリント",
@@ -877,6 +883,8 @@ export const ja: DeepPartial<FullMessages> = {
         projectPeopleAdded: "{count} 人を追加: {people}",
         projectCodeHint: "コードは、プロジェクトのタスク ID の接頭辞です。",
         addProjectMember: "{person} を {project} に追加",
+        removeProjectMember: "{person} を {project} から外す",
+        alsoUnassigns: "プロジェクト内の未完了タスクの担当からも外れます。",
         projectMemberGetsChat: "プロジェクトのチャットにも参加します。",
         makeProjectEditor: "{person} を {project} の編集者にする",
         makeProjectViewer: "{person} を {project} の閲覧者にする",
@@ -5090,7 +5098,7 @@ export const ja: DeepPartial<FullMessages> = {
                 expiresSoon: "あと{count}日で期限切れ",
                 neverExpires: "無期限 — 新しいキーへの切り替えをおすすめします",
                 allowDestructive:
-                    "取り消せない操作や、アクセス権を変更する操作（カレンダーの予定・マイルストーン・スプリント・ノート・ノートフォルダの削除、プロジェクトへのメンバー追加と参加リクエストの承認、ノートの共有）も許可する",
+                    "取り消せない操作や、アクセス権を変更する操作（カレンダーの予定・マイルストーン・スプリント・ノート・ノートフォルダの削除、プロジェクトへのメンバー追加と参加リクエストの承認、ノートの共有、チーム外のゲストを招く予定）も許可する",
                 destructiveChip: "削除可",
                 // A key Genos paused after unusual activity (MIP-2259).
                 paused: "一時停止中",
@@ -5218,6 +5226,7 @@ export const ja: DeepPartial<FullMessages> = {
                     "account.deleted": "アカウントの削除",
                     "webhook.created": "Webhook の作成",
                     "webhook.deleted": "Webhook の削除",
+                    "webhook.paused": "Webhook の一時停止",
                     "oauth.connected": "アカウントの連携",
                     "oauth.disconnected": "アカウントの連携解除",
                     "alert.export": "アラート: データのエクスポート",
@@ -5271,7 +5280,11 @@ export const ja: DeepPartial<FullMessages> = {
                     "チームのプランで使える Webhook は {limit} 件までで、現在 {used} 件あります。1 件削除するか、チームのプランをアップグレードしてください。既存の Webhook は引き続き配信されます。",
                 planLimitFree:
                     "チームのプランには Webhook が含まれていません。追加するにはチームのプランをアップグレードしてください。",
-                projectScopeAll: "プロジェクト: すべて (一部を選択してフィルターします)",
+                paused: "一時停止中",
+                pausedWhy:
+                    "追加した人がこのチームの管理者ではなくなりました。まだ必要な場合は、もう一度追加してください。",
+                projectScopeAll:
+                    "プロジェクト: 自分が参加しているすべて (一部を選んで絞り込めます)",
                 projectScopeSome: "プロジェクト: 選択したもののみ",
                 channelScopeRequired:
                     "サブスクライブするチャンネル — 必須。メッセージ テキストは URL に送信されるため、各チャネルを選択する必要があります。ダイレクトメッセージは決して対象外です。",
@@ -5296,6 +5309,8 @@ export const ja: DeepPartial<FullMessages> = {
             exportDescription:
                 "プロフィール、ノート、To-Do、タスク、メッセージ、コメントなど、あなたが作成したデータをJSONファイルでダウンロードします。他のメンバーが書いたチームのコンテンツは含まれません。",
             exportButton: "データをダウンロード",
+            exportConfirm:
+                "セキュリティのため、データをダウンロードする前にパスワードを入力してください。数分間は再度求められません。",
             activityHeading: "セキュリティ アクティビティ",
             activityDescription:
                 "最近のサインイン、サインアウト、データのエクスポート、連携したアカウント、API キーに加え、あなたのアカウントへのサインイン失敗の記録です。失敗した試行に表示されるアドレスは、試行元のものであり、あなたのものではありません。心当たりのない記録があれば、パスワードを変更してください。",
