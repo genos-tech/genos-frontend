@@ -50,7 +50,7 @@ const Entry = () => {
                 if (!target) throw new Error("Not a page for the app");
                 await signIn(target.team);
                 if (!isCurrent()) return;
-                enterWebPart(target.view);
+                enterWebPart(target.view, target.appBar);
                 openProjectFirst(target.address);
                 navigate(target.address, { replace: true });
             } catch (error) {

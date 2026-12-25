@@ -1666,7 +1666,7 @@ export const ja: DeepPartial<FullMessages> = {
             previewAudio: "オーディオ",
             previewFile: "ファイル",
             previewTable: "テーブル",
-            unreadCount: "{count, plural, one {未読メッセージ #件} other {未読メッセージ #件}}",
+            unreadCount: "{count, plural, one {未読チャット #件} other {未読チャット #件}}",
             allCaughtUp: "すべて確認済み",
             unreadFilter: "未読",
             externalBadge: "外部",

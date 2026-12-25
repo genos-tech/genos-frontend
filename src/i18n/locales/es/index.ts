@@ -3319,7 +3319,7 @@ export const es: DeepPartial<FullMessages> = {
             navActivity: "Actividad reciente (últimos 30 días)",
             navActivityShort: "Actividad",
             currentSectionFallback: "Mensajes",
-            unreadCount: "{count, plural, one {# mensaje sin leer} other {# mensajes sin leer}}",
+            unreadCount: "{count, plural, one {# chat sin leer} other {# chats sin leer}}",
             allCaughtUp: "Todo al día",
             newGroupMessageMenu: "Nuevo mensaje de grupo",
             newDmWithFriendsMenu: "Nuevo DM con amigos",
