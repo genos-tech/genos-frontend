@@ -4455,6 +4455,10 @@ export const ja: DeepPartial<FullMessages> = {
             outOfCredits: "AIクレジットを使い切ったため、現在Genosは回答できません。",
             outOfCreditsBuy: "クレジットを購入",
             outOfCreditsUpgrade: "プランをアップグレード",
+            costPaused:
+                "今月は、お使いのアカウントのAI機能を一時停止しています。さらに必要な場合は、サポートにお問い合わせください。",
+            temporarilyUnavailable:
+                "AI機能は一時的にご利用いただけません。しばらくしてからもう一度お試しください。",
             monthlyLimit:
                 "Genos AIは今月の利用上限に達したため、いまは実行できません。来月の初めに再開します。検索やその他の機能は引き続き使えます。",
             dailyAskLimit:

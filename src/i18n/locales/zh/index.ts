@@ -4271,6 +4271,8 @@ export const zh: DeepPartial<FullMessages> = {
             outOfCredits: "您的 AI 额度已用完，Genos 暂时无法回答。",
             outOfCreditsBuy: "购买额度",
             outOfCreditsUpgrade: "升级套餐",
+            costPaused: "本月你的账户已暂时停用 AI 功能。如需更多用量，请联系支持团队。",
+            temporarilyUnavailable: "AI 功能暂时不可用。请稍后再试。",
             monthlyLimit:
                 "Genos AI 已达到本月上限，目前无法执行此操作。下月初将恢复。搜索和其他功能仍可正常使用。",
             dailyAskLimit: "今天的 {limit} 次 AI 提问已全部用完。升级套餐即可继续使用。",
