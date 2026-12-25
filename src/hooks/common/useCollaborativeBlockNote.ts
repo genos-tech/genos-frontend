@@ -67,7 +67,7 @@ type UseCollaborativeBlockNoteOptions = {
      */
     commentSchema?: BlockNoteSchema<any, any, any>;
     dictionary: any;
-    uploadFile?: (file: File) => Promise<string>;
+    uploadFile?: (file: File) => Promise<string | Record<string, unknown>>;
     initialBody?: PartialBlock[] | any[];
     enableComments?: boolean;
     teamMemberProfiles?: Record<string, UserProps>;
