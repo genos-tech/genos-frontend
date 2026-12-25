@@ -19,6 +19,9 @@ import { INBOX_RESYNC_EVENT } from "../features/inbox/inboxResyncEvent";
 import { channelService } from "../services/channel/channelService";
 import { useChannelServiceBootstrap } from "../services/channel/useChannelServiceBootstrap";
 
+const resyncActivities = vi.hoisted(() => vi.fn(async (_token: string) => {}));
+vi.mock("../features/chat/services/resyncActivities", () => ({ resyncActivities }));
+
 // Mock the IDB shim so hydrate doesn't try to open IndexedDB.
 vi.mock("../db/config/schema", () => ({
     initDB: vi.fn().mockRejectedValue(new Error("IDB stubbed off in tests")),
@@ -284,6 +287,37 @@ describe("useChannelServiceBootstrap — active flags (MIP-1438)", () => {
         connect(2);
         expect(asked).toEqual(["reconnect"]);
         window.removeEventListener(INBOX_RESYNC_EVENT, listen);
+    });
+
+    it("reads the Activity feed again after a RECONNECT (MIP-3723)", () => {
+        stubReads();
+        resyncActivities.mockClear();
+        renderHook(() => useChannelServiceBootstrap("tok-1", "user-a", "team-a"));
+        const sock = ioFactory.mock.results[0].value as FakeSocket;
+        const connect = sock.listeners.get("connect")![0];
+        connect(); // the first connect: the boot load covers it
+        expect(resyncActivities).not.toHaveBeenCalled();
+        connect();
+        expect(resyncActivities).toHaveBeenCalledWith("tok-1");
+    });
+
+    it("catches up when a replaced socket connects (MIP-3723)", async () => {
+        const { flags } = stubReads();
+        const { rerender } = renderHook(
+            ({ tok }) => useChannelServiceBootstrap(tok, "user-a", "team-a"),
+            { initialProps: { tok: "tok-1" } }
+        );
+        await vi.waitFor(() => expect(flags).toHaveBeenCalledTimes(1));
+        const socket = (n: number) => ioFactory.mock.results[n].value as FakeSocket;
+        const connect = (n: number) => socket(n).listeners.get("connect")![0]();
+        connect(0);
+        socket(0).rebindOk = false;
+        act(() => {
+            rerender({ tok: "tok-2" });
+        });
+        connect(1);
+        await vi.waitFor(() => expect(channelService.refreshChannels).toHaveBeenCalled());
+        expect(channelService.triggerResync).toHaveBeenCalled();
     });
 
     it("a renewed token reads them no more (MIP-2780)", async () => {

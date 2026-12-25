@@ -26,6 +26,7 @@ import { useEffect, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 
 import { handleV3TodoChanged } from "../../features/chat/services/handleV3Todo";
+import { resyncActivities } from "../../features/chat/services/resyncActivities";
 import { refreshLiveHuddles } from "../../features/huddle/liveHuddles";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
 import { noteSocketToken, useSocketTokenRebind } from "../../hooks/common/useSocketTokenRebind";
@@ -174,12 +175,15 @@ export function useChannelServiceBootstrap(
             // The Inbox's change notice is not replayed either, so a connect that follows a gap
             // asks for the delta (MIP-3439). The first connect for a team is covered by its load.
             const session = `${userId}:${teamId}`;
-            if (connectedFor.current === session) void requestInboxResync("reconnect");
+            // True for a replaced socket too: it follows one that connected for this team.
+            const followsGap = connectedFor.current === session;
+            if (followsGap) void requestInboxResync("reconnect");
             connectedFor.current = session;
+            const firstOfSocket = !hasConnectedBefore;
+            hasConnectedBefore = true;
             // The chats' rooms are joined now; what a huddle did before that was not sent here.
             void refreshLiveHuddles();
-            if (!hasConnectedBefore) {
-                hasConnectedBefore = true;
+            if (firstOfSocket && !followsGap) {
                 // Even on first connect, flush any pending messages
                 // that were queued while the socket was constructed
                 // but before it finished handshaking. Typically a
@@ -216,6 +220,7 @@ export function useChannelServiceBootstrap(
             // server count win removes any transient over-count instead of
             // waiting for the next refresh to self-heal it.
             stopResyncRetry();
+            void resyncActivities(tokenRef.current ?? "");
             void channelService
                 .triggerResync()
                 .catch((error: unknown) => {
