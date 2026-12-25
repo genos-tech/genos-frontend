@@ -1272,6 +1272,8 @@ export const ar: DeepPartial<FullMessages> = {
             pausedInactive: "أُوقف لأن الحساب غير نشط.",
             newSchedule: "جدول زمني جديد",
             limitReached: "بلغت الحد الأقصى وهو {limit} جدولًا. احذف جدولًا لإضافة آخر.",
+            skillLimitReached:
+                "بلغت الحد الأقصى وهو {limit} من الجداول التي تشغّل مهارة. احذف جدولًا منها لإضافة آخر.",
             saveFailed: "تعذّر حفظ هذا التغيير. حاول مجددًا.",
             deleteFailed: "تعذّر حذف هذا الجدول الزمني. حاول مجددًا.",
             runFailed: "تعذّر تشغيل هذا الجدول الزمني. حاول مجددًا.",

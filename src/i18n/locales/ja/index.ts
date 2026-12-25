@@ -5749,6 +5749,8 @@ export const ja: DeepPartial<FullMessages> = {
             newSchedule: "新しいスケジュール",
             limitReached:
                 "スケジュールの上限 {limit} 件に達しました。追加するには、どれかを削除してください。",
+            skillLimitReached:
+                "スキルを実行するスケジュールの上限 {limit} 件に達しました。追加するには、どれかを削除してください。",
             saveFailed: "変更を保存できませんでした。もう一度お試しください。",
             deleteFailed: "スケジュールを削除できませんでした。もう一度お試しください。",
             runFailed: "スケジュールを実行できませんでした。もう一度お試しください。",

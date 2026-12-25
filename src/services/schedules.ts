@@ -188,8 +188,12 @@ export type ScheduleFailure = {
     error: string | null;
     planRequired: boolean;
     /** A 429 `plan_limit` (MIP-1960): the plan's count of schedules is reached. The page words
-     *  it from its own `limit`, in the member's language. */
+     *  it from the two fields below, in the member's language. */
     limitReached: boolean;
+    /** The count that was reached, as the refusal gives it. */
+    limit?: number;
+    /** Which count: `skill_schedules` is that of schedules that run a skill; `schedules` all. */
+    category?: string;
 };
 export type ScheduleResult<T> = ({ ok: true } & T) | ScheduleFailure;
 
@@ -215,7 +219,12 @@ const SILENT = { suppressErrorToast: true } as const;
 
 const failure = (error: unknown): ScheduleFailure => {
     const res = (
-        error as { response?: { status?: number; data?: { error?: unknown; code?: unknown } } }
+        error as {
+            response?: {
+                status?: number;
+                data?: { error?: unknown; code?: unknown; limit?: unknown; category?: unknown };
+            };
+        }
     )?.response;
     const sentence = res?.data?.error;
     return {
@@ -224,6 +233,8 @@ const failure = (error: unknown): ScheduleFailure => {
         error: typeof sentence === "string" && sentence.trim() !== "" ? sentence : null,
         planRequired: res?.status === 403 && res?.data?.code === "plan_required",
         limitReached: res?.status === 429 && res?.data?.code === "plan_limit",
+        ...(typeof res?.data?.limit === "number" ? { limit: res.data.limit } : {}),
+        ...(typeof res?.data?.category === "string" ? { category: res.data.category } : {}),
     };
 };
 

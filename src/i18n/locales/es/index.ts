@@ -1306,6 +1306,8 @@ export const es: DeepPartial<FullMessages> = {
             newSchedule: "Nueva programación",
             limitReached:
                 "Has alcanzado el límite de {limit} programaciones. Elimina una para añadir otra.",
+            skillLimitReached:
+                "Has alcanzado el límite de {limit} programaciones que ejecutan una habilidad. Elimina una para añadir otra.",
             saveFailed: "No se pudo guardar el cambio. Inténtalo de nuevo.",
             deleteFailed: "No se pudo eliminar la programación. Inténtalo de nuevo.",
             runFailed: "No se pudo ejecutar la programación. Inténtalo de nuevo.",
