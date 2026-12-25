@@ -18,6 +18,7 @@ import { useTranslation } from "../../../../i18n";
 import { UserProps } from "../../../../types/admin";
 import { taskNotePath } from "../../../../utils/note";
 import { siteUrl } from "../../../../utils/siteUrl";
+import { copyLink, hasAppBar } from "../../../webPart/appBar";
 import { NoteHeaderActions } from "../../common/components/NoteHeaderActions";
 import { NoteTabStrip } from "../../common/components/NoteTabStrip";
 import { useTaskPreview } from "../../common/hooks/useTaskPreview";
@@ -195,7 +196,7 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
             const note = useNM.currentTaskNote;
             const noteUrl = siteUrl(taskNotePath(note.projectId, note.taskId, note.noteId));
             try {
-                await navigator.clipboard.writeText(noteUrl);
+                await copyLink(noteUrl);
             } catch (err) {
                 console.error("Failed to copy link:", err);
             }
@@ -239,6 +240,8 @@ export const TaskNoteMain = (props: TaskNoteMainProps) => {
                     direction="row"
                     justifyContent="space-between"
                     sx={{
+                        // The phone app's own bar holds the title and the actions (MIP-3842).
+                        ...(hasAppBar() && { display: "none" }),
                         width: "100%",
                         minHeight: isMobile ? 48 : 30,
                         height: isMobile ? "auto" : "30px",

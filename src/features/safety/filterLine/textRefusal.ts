@@ -1,13 +1,14 @@
 /**
  * Why the server did not take a text or a file (MIP-3694): `422 {error, code, found}` from the
- * API, or `refusal: {code, error, found}` in the ack of the real-time server.
+ * API, or `refusal: {code, error, found}` in the ack of the real-time server. A cropped photo the
+ * server cannot process is refused the same way (MIP-3876).
  *
  * `found` is the word or link, for the writer alone: it is shown to them and goes nowhere else. So
  * a refusal is never a property of an error (errors are printed to the console); it is kept beside
  * the error, in a `WeakMap`.
  */
 
-export type RefusalKind = "link" | "file" | "word";
+export type RefusalKind = "link" | "file" | "word" | "cropped";
 
 export interface TextRefusal {
     kind: RefusalKind;
@@ -18,6 +19,7 @@ const KINDS: Record<string, RefusalKind> = {
     filter_link: "link",
     filter_file: "file",
     filter_word: "word",
+    picture_cropped: "cropped",
 };
 
 /** The refusal in an answer's body or an ack's `refusal`, or `null` for anything else. */

@@ -1077,6 +1077,12 @@ div[data-floating-ui-focusable] {
     max-height: 300px !important;
 }
 
+/* The comment card is such a wrapper too, and a thread needs more room. `--comment-card-room` is
+   what the window has on the side the card opens (commentCardPlacement.ts). */
+div[data-floating-ui-focusable]:has(> .bn-thread) {
+    max-height: min(480px, 70dvh, var(--comment-card-room, 480px)) !important;
+}
+
 /* ==========================================================================
    Preview Styles
    ========================================================================== */

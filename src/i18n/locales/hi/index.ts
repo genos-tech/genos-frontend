@@ -121,6 +121,7 @@ export const hi: DeepPartial<FullMessages> = {
             chatBannerBody:
                 "यह केवल-पढ़ने योग्य है: संग्रह हटाने तक नए संदेश नहीं भेजे जा सकते। कुछ भी हटाया नहीं गया है।",
             archiveProjectTitle: "यह प्रोजेक्ट संग्रहित करें?",
+            archiveGroupTitle: "यह समूह संग्रहित करें?",
             archiveAction: "संग्रहित करें",
             unarchiveAction: "संग्रह हटाएँ",
             showArchived: "संग्रहित दिखाएँ ({count})",
@@ -3293,7 +3294,7 @@ export const hi: DeepPartial<FullMessages> = {
             previewAudio: "ऑडियो",
             previewFile: "फ़ाइल",
             previewTable: "मेज़",
-            unreadCount: "{count, plural, one {# अनरीड मेसेज} other {# अनरीड मेसेज}}",
+            unreadCount: "{count, plural, one {# अनरीड चैट} other {# अनरीड चैट}}",
             allCaughtUp: "सब कुछ पूरा",
             unreadFilter: "अपठित",
             externalBadge: "बाहरी",
@@ -7698,6 +7699,16 @@ export const hi: DeepPartial<FullMessages> = {
             emptyResponse: "Genos का जवाब खाली आया। कृपया दोबारा पूछें।",
             stepLimit:
                 "Genos चरणों की सीमा के भीतर जवाब पूरा नहीं कर सका। सवाल का दायरा छोटा करके पूछें।",
+            badToolCall:
+                "दोबारा कोशिश करने पर भी Genos जवाब के लिए ज़रूरी एक कदम तैयार नहीं कर सका। सवाल को आसान या छोटा करके दोबारा पूछें।",
+            modelStopped:
+                "दोबारा कोशिश करने पर भी Genos बिना जवाब दिए रुक गया। कृपया थोड़ी देर में दोबारा पूछें।",
+            promptBlocked:
+                "सुरक्षा जाँच ने इस सवाल को रोक दिया। इसे दूसरे शब्दों में लिखें या कुछ अधिक सटीक पूछें।",
+            lengthLimit:
+                "जवाब लिखने से पहले ही Genos अपनी लंबाई की सीमा तक पहुँच गया। किसी छोटे हिस्से के बारे में पूछें।",
+            conversationTooLong:
+                "यह बातचीत इतनी लंबी हो गई है कि Genos इसमें जवाब नहीं दे सकता। नई बातचीत शुरू करें या किसी छोटे हिस्से के बारे में पूछें।",
         },
         dropped: {
             message:
@@ -10125,6 +10136,8 @@ export const hi: DeepPartial<FullMessages> = {
             link: "एक जाना-पहचाना धोखाधड़ी वाला लिंक",
             file: "एक खतरनाक फ़ाइल",
             word: "एक शब्द जिसकी अनुमति नहीं है",
+            cropped:
+                "क्रॉप की हुई फ़ोटो जिसे प्रोसेस नहीं किया जा सकता (पहले इसे JPEG में सेव करें)",
             quoted: "“{found}”",
         },
         fold: {

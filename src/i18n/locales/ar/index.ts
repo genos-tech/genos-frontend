@@ -411,6 +411,7 @@ export const ar: DeepPartial<FullMessages> = {
                 "هو للقراءة فقط: لا مهام جديدة ولا تعديلات ولا تعليقات حتى يُلغى أرشفته. لم يُحذف شيء.",
             chatBannerBody: "هي للقراءة فقط: لا رسائل جديدة حتى يُلغى أرشفتها. لم يُحذف شيء.",
             archiveProjectTitle: "هل تريد أرشفة هذا المشروع؟",
+            archiveGroupTitle: "هل تريد أرشفة هذه المجموعة؟",
             archiveAction: "أرشفة",
             unarchiveAction: "إلغاء الأرشفة",
             showArchived: "عرض المؤرشفة ({count})",
@@ -3244,7 +3245,8 @@ export const ar: DeepPartial<FullMessages> = {
             navActivity: "النشاط الأخير (آخر 30 يومًا)",
             navActivityShort: "النشاط",
             currentSectionFallback: "الرسائل",
-            unreadCount: "{count, plural, one {# رسالة غير مقروءة} other {# رسائل غير مقروءة}}",
+            unreadCount:
+                "{count, plural, one {# محادثة غير مقروءة} two {محادثتان غير مقروءتين} few {# محادثات غير مقروءة} many {# محادثة غير مقروءة} other {# محادثة غير مقروءة}}",
             allCaughtUp: "أنجزت كل شيء",
             newGroupMessageMenu: "رسالة مجموعة جديدة",
             newDmWithFriendsMenu: "رسالة مباشرة جديدة مع الأصدقاء",
@@ -7418,6 +7420,14 @@ export const ar: DeepPartial<FullMessages> = {
             emptyResponse: "أعاد Genos إجابة فارغة. يُرجى طرح السؤال مرة أخرى.",
             stepLimit:
                 "لم يتمكن Genos من إكمال الإجابة ضمن الحد الأقصى للخطوات. جرّب سؤالاً أضيق نطاقًا.",
+            badToolCall:
+                "لم يتمكن Genos من إعداد خطوة يحتاجها للإجابة، حتى بعد محاولة ثانية. أعد طرح السؤال بصيغة أبسط أو أضيق.",
+            modelStopped:
+                "توقف Genos دون إجابة، حتى بعد محاولة ثانية. يُرجى طرح السؤال مرة أخرى بعد قليل.",
+            promptBlocked: "حظر فحص الأمان هذا السؤال. غيّر صياغته أو اسأل عن شيء أكثر تحديدًا.",
+            lengthLimit: "بلغ Genos حد الطول قبل أن يتمكن من كتابة إجابة. اسأل عن جزء أصغر.",
+            conversationTooLong:
+                "أصبحت هذه المحادثة أطول من أن يجيب Genos فيها. ابدأ محادثة جديدة أو اسأل عن جزء أصغر.",
         },
         dropped: {
             message: "لم يتمكن Genos من استخدام الرسالة التي حددتها، فأجاب من دونها.",
@@ -10015,6 +10025,7 @@ export const ar: DeepPartial<FullMessages> = {
             link: "رابط احتيالي معروف",
             file: "ملف خطير",
             word: "كلمة غير مسموح بها",
+            cropped: "صورة مقصوصة تتعذّر معالجتها (احفظها أولًا بصيغة JPEG)",
             quoted: "«{found}»",
         },
         fold: {

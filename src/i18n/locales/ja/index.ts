@@ -1666,7 +1666,7 @@ export const ja: DeepPartial<FullMessages> = {
             previewAudio: "オーディオ",
             previewFile: "ファイル",
             previewTable: "テーブル",
-            unreadCount: "{count, plural, one {未読メッセージ #件} other {未読メッセージ #件}}",
+            unreadCount: "{count, plural, one {未読チャット #件} other {未読チャット #件}}",
             allCaughtUp: "すべて確認済み",
             unreadFilter: "未読",
             externalBadge: "外部",
@@ -2277,6 +2277,7 @@ export const ja: DeepPartial<FullMessages> = {
             chatBannerBody:
                 "読み取り専用です。アーカイブを解除するまで、新しいメッセージは送れません。何も削除されていません。",
             archiveProjectTitle: "アーカイブしますか？",
+            archiveGroupTitle: "このグループをアーカイブしますか？",
             archiveAction: "アーカイブ",
             unarchiveAction: "アーカイブを解除",
             showArchived: "アーカイブを表示 ({count})",
@@ -6989,6 +6990,16 @@ export const ja: DeepPartial<FullMessages> = {
             emptyResponse: "Genos の回答が空でした。もう一度質問してください。",
             stepLimit:
                 "Genos はステップ数の上限内に回答を終えられませんでした。内容を絞って質問してください。",
+            badToolCall:
+                "Genos は回答に必要な処理を、再試行しても組み立てられませんでした。内容をより簡単にするか、絞って質問してください。",
+            modelStopped:
+                "Genos は再試行しても回答を返さずに停止しました。少し時間をおいて、もう一度質問してください。",
+            promptBlocked:
+                "安全性チェックによりこの質問はブロックされました。言い方を変えるか、より具体的に質問してください。",
+            lengthLimit:
+                "Genos は回答を書く前に長さの上限に達しました。内容を絞って質問してください。",
+            conversationTooLong:
+                "この会話は長くなりすぎて、Genos は回答できません。新しい会話を始めるか、内容を絞って質問してください。",
         },
         dropped: {
             message:
@@ -10152,6 +10163,7 @@ export const ja: DeepPartial<FullMessages> = {
             link: "既知の詐欺リンク",
             file: "危険なファイル",
             word: "使用できない言葉",
+            cropped: "処理できないトリミングされた写真（先にJPEGで書き出してください）",
             quoted: "「{found}」",
         },
         fold: {

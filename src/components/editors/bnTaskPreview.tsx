@@ -31,6 +31,8 @@ import {
     type BlockHolder,
 } from "../../features/safety/filterLine/uploadRefusals";
 import { isThinTaskBody } from "../../features/tasks/utils/taskBodyWords";
+import { hasAppBar, useAppBar } from "../../features/webPart/appBar";
+import { webPartView } from "../../features/webPart/webPart";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../hooks/common/UrlLinkModalContext";
 import { useAnchorClickIntercept } from "../../hooks/common/useAnchorClickIntercept";
@@ -56,6 +58,7 @@ import { CommentsWithMentions, type CommentedDocument } from "./sub/CommentEdito
 import { CustomDragHandleMenu } from "./sub/CustomDragHandleMenu";
 import { isFromElsewhere, seedingEditors } from "./sub/remoteChange";
 import { useCommentMentionEmitter } from "./sub/useCommentMentionEmitter";
+import { wrapViews } from "./sub/useNoteViewInAppBar";
 import { WrapToggleButtons } from "./sub/WrapToggleButtons";
 
 const base_url = import.meta.env.VITE_API_BASE_URL;
@@ -153,6 +156,16 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
         .join(" ");
     const { accessToken } = useAuth();
     const { t } = useTranslation();
+    // The phone app's screen for a description alone: the two views are in its bar (MIP-3842).
+    const viewsInAppBar = hasAppBar() && webPartView() === "description";
+    useAppBar(
+        20,
+        viewsInAppBar
+            ? {
+                  menu: [wrapViews({ t, unwrapAll, setUnwrapAll, unwrapCode, setUnwrapCode })],
+              }
+            : null
+    );
     const urlLinkModal = useUrlLinkModal();
 
     const { mentionGroups } = useMentionGroupsContext();
@@ -376,14 +389,16 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
                 }}
             >
                 <FileUploadStatusBadge count={editorUploadCount} />
-                <Box sx={{ position: "absolute", top: 8, right: 8, zIndex: 10 }}>
-                    <WrapToggleButtons
-                        setUnwrapAll={setUnwrapAll}
-                        setUnwrapCode={setUnwrapCode}
-                        unwrapAll={unwrapAll}
-                        unwrapCode={unwrapCode}
-                    />
-                </Box>
+                {!viewsInAppBar && (
+                    <Box sx={{ position: "absolute", top: 8, right: 8, zIndex: 10 }}>
+                        <WrapToggleButtons
+                            setUnwrapAll={setUnwrapAll}
+                            setUnwrapCode={setUnwrapCode}
+                            unwrapAll={unwrapAll}
+                            unwrapCode={unwrapCode}
+                        />
+                    </Box>
+                )}
                 <GifPicker
                     pickerLeftPosition="calc(50vw - 170px)"
                     pickerTopPosition="15vh"
