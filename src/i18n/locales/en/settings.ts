@@ -433,7 +433,7 @@ export const settings = {
             // note), and an instruction hidden in a task or a web page can ask
             // for any of it.
             allowDestructive:
-                "Also allow actions that can't be undone or that change who has access (deleting calendar events, milestones, sprints, notes and note folders; adding people to projects or approving their requests to join; sharing notes)",
+                "Also allow actions that can't be undone or that change who has access (deleting calendar events, milestones, sprints, notes and note folders; adding people to projects or approving their requests to join; sharing notes; calendar events with guests from outside the team)",
             destructiveChip: "Can delete",
             // A key Genos paused after unusual activity (MIP-2259).
             paused: "Paused",
@@ -569,6 +569,7 @@ export const settings = {
                 "account.deleted": "Account deleted",
                 "webhook.created": "Webhook created",
                 "webhook.deleted": "Webhook deleted",
+                "webhook.paused": "Webhook paused",
                 "oauth.connected": "Account connected",
                 "oauth.disconnected": "Account disconnected",
                 "alert.export": "Alert: data exported",
@@ -630,7 +631,10 @@ export const settings = {
             // selected means NO chat (an allow-list left empty). Copy
             // that treated them alike would mislead in one direction or
             // the other.
-            projectScopeAll: "Projects: all (select some to narrow)",
+            paused: "Paused",
+            pausedWhy:
+                "The person who added it no longer manages this team. Add it again if you still need it.",
+            projectScopeAll: "Projects: all you are in (select some to narrow)",
             projectScopeSome: "Projects: only the selected",
             channelScopeRequired:
                 "Channels to watch — required. Message text is sent to your URL, so each channel has to be chosen. Direct messages are never eligible.",
@@ -659,6 +663,8 @@ export const settings = {
         exportDescription:
             "Download everything you've created here — your profile, notes, todos, tasks, messages and comments — as a JSON file. Team content written by other people isn't included.",
         exportButton: "Download my data",
+        exportConfirm:
+            "For your security, enter your password before downloading your data. You won't be asked again for a few minutes.",
         // The person's own security log (MIP-745). The rows reuse the team
         // log's action and source labels (`developer.securityLog`).
         activityHeading: "Your security activity",

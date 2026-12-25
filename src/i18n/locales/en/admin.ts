@@ -512,6 +512,7 @@ export const admin = {
         loading: "Checking the request…",
         leaving: "Sending you back to {host}…",
         leavingNoHost: "Sending you back…",
+        backTo: "Go back to {host}",
         title: "Connect {name} to Genos",
         titleUnnamed: "Connect an app to Genos",
         registeredNote: "This app wants to use Genos as you.",

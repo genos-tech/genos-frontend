@@ -5,10 +5,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
     deleteAccount,
+    downloadAccountExport,
     getAccountDeletionStatus,
 } from "../features/admin/services/accountLifecycle";
 
-const api = { get: vi.fn(), delete: vi.fn() };
+const api = { get: vi.fn(), delete: vi.fn(), post: vi.fn() };
 vi.mock("../services/api", () => ({ authApi: () => api }));
 
 const refusal = (status: number, data: unknown) => ({ response: { status, data } });
@@ -30,5 +31,47 @@ describe("account deletion service", () => {
         expect((await getAccountDeletionStatus("t"))?.endsPaidPlan).toBe(true);
         api.get.mockResolvedValueOnce({ data: wire });
         expect((await getAccountDeletionStatus("t"))?.endsPaidPlan).toBe(false);
+    });
+});
+
+describe("account download service", () => {
+    const refusedFile = (status: number, body: string) => refusal(status, new Blob([body]));
+
+    it("sends the proof of a password and saves the file", async () => {
+        const save = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+        URL.createObjectURL = vi.fn(() => "blob:made-up");
+        URL.revokeObjectURL = vi.fn();
+        api.post.mockResolvedValueOnce({ data: "{}" });
+        expect(await downloadAccountExport("t", "proof")).toEqual({ status: "ok" });
+        expect(api.post).toHaveBeenCalledWith(
+            "/user/account/export/",
+            { recent_auth_token: "proof" },
+            { responseType: "blob", suppressErrorToast: true }
+        );
+        expect(save).toHaveBeenCalledTimes(1);
+        save.mockRestore();
+    });
+
+    it.each([
+        ["recent_auth_required", true],
+        ["recent_passkey_required", "passkey"],
+        ["recent_signin_required", "signin"],
+    ])("reads %s out of the refused file", async (code, ask) => {
+        api.post.mockRejectedValueOnce(refusedFile(403, JSON.stringify({ code })));
+        expect(await downloadAccountExport("t", undefined)).toEqual({
+            status: "recent_auth",
+            ask,
+        });
+    });
+
+    it("leaves any other failure generic", async () => {
+        for (const error of [
+            refusedFile(403, "<html>"),
+            refusedFile(429, "{}"),
+            new Error("offline"),
+        ]) {
+            api.post.mockRejectedValueOnce(error);
+            expect(await downloadAccountExport("t", undefined)).toEqual({ status: "error" });
+        }
     });
 });

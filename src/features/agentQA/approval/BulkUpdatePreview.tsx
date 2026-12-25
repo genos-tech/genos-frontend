@@ -13,9 +13,11 @@ import { Box, Typography } from "@mui/joy";
 import { fmt, useTranslation } from "../../../i18n";
 import { g } from "../../../theme/tokens";
 import type { ApprovalPreviewProps } from "./approvalRenderers";
-import { placeValue } from "./previewValues";
+import { OtherFields } from "./previewHelpers";
+import { placeValue, without } from "./previewValues";
 
 const DIFF_FIELDS = [
+    "assignee_id",
     "priority",
     "effort_level",
     "status",
@@ -25,6 +27,7 @@ const DIFF_FIELDS = [
     "tags",
 ] as const;
 type DiffField = (typeof DIFF_FIELDS)[number];
+const ROW_FIELDS = [...DIFF_FIELDS, "task_id", "display_id", "title", "rationale", "current"];
 
 interface BulkUpdateRow {
     task_id?: number | string;
@@ -32,6 +35,8 @@ interface BulkUpdateRow {
     title?: string;
     rationale?: string;
     current?: Partial<Record<DiffField, string | string[] | null>>;
+    // A username, or the raw id; '' takes the assignee off.
+    assignee_id?: string;
     priority?: string;
     effort_level?: string;
     status?: string;
@@ -70,6 +75,7 @@ export const BulkUpdatePreview = ({ args, editor }: BulkUpdatePreviewProps) => {
             </Typography>
             {updates.map((row, i) => {
                 const changes = DIFF_FIELDS.filter((f) => row[f] !== undefined && row[f] !== null);
+                const others = without(row, ROW_FIELDS);
                 return (
                     <Box
                         // Rows are identified by their target task.
@@ -138,11 +144,12 @@ export const BulkUpdatePreview = ({ args, editor }: BulkUpdatePreviewProps) => {
                                     )
                                 )}
                             </Box>
-                        ) : (
+                        ) : Object.keys(others).length === 0 ? (
                             <Typography level="body-xs" sx={{ color: g.text.secondary }}>
                                 {t.agentApproval.noChanges}
                             </Typography>
-                        )}
+                        ) : null}
+                        <OtherFields fields={others} />
                         {row.rationale ? (
                             <Typography
                                 level="body-xs"

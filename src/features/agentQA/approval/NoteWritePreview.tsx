@@ -18,6 +18,7 @@ import { ExternalLink } from "../agentMarkdown";
 import { agentMarkdownComponents } from "../agentMarkdownComponents";
 import type { ApprovalPreviewProps } from "./approvalRenderers";
 import { MetaChip } from "./previewHelpers";
+import { placeValue } from "./previewValues";
 
 const asString = (v: unknown): string | undefined =>
     typeof v === "string" || typeof v === "number" ? String(v) : undefined;
@@ -55,7 +56,11 @@ export const NoteWritePreview = ({ args }: ApprovalPreviewProps) => {
         if (args.content_text !== undefined && args.content_text !== null) {
             chips.push(t.agentApproval.changesBody);
         }
-        if ("folder_id" in args) chips.push(t.agentApproval.changesFolder);
+        // A team folder can be read by the team, so the card says which one.
+        if ("folder_id" in args)
+            chips.push(
+                `${t.agentApproval.changesFolder}: ${placeValue(args.folder_id, t.agentApproval.cleared)}`
+            );
     } else {
         if (projectLabel) chips.push(`${t.agentApproval.project}: ${projectLabel}`);
         if (taskLabel) chips.push(`${t.agentApproval.task}: ${taskLabel}`);
