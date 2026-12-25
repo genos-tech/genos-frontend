@@ -149,6 +149,27 @@ export const earlierTaskBodySave = (taskId: number): Promise<void> | undefined =
     });
 };
 
+const queued = new Map<number, Promise<void>>();
+/** The last save of this task that is waiting its turn: a save made after it waits for it. */
+export const queuedTaskBodySaveOf = (taskId: number): Promise<void> | undefined =>
+    queued.get(taskId);
+
+/** A save of this task is about to wait. Call the result when its request is over. */
+export const queueTaskBodySave = (taskId: number): (() => void) => {
+    let over = () => {};
+    const turn = new Promise<void>((resolve) => {
+        // Its own wait and a request that never answers, at the longest.
+        const timer = setTimeout(() => over(), 2 * EARLIER_SAVE_WAIT_MS);
+        over = () => {
+            clearTimeout(timer);
+            if (queued.get(taskId) === turn) queued.delete(taskId);
+            resolve();
+        };
+    });
+    queued.set(taskId, turn);
+    return () => over();
+};
+
 const repairing = new Map<number, Promise<unknown>>();
 /** A repair of this task on its way: a save made now must follow it, or the older text could
  *  land last. */
@@ -158,6 +179,7 @@ export const unsavedBodyRepairOf = (taskId: number): Promise<unknown> | undefine
 /** What a page reload loses: which saves and repairs are on their way. For tests. */
 export const forgetTaskBodySaves = () => {
     saves.clear();
+    queued.clear();
     repairing.clear();
 };
 

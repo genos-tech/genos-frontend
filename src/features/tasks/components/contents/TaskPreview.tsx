@@ -835,7 +835,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
             if (taskId != null && isTaskBodySaveInFlight(taskId) && keepIfUnsaved()) {
                 // Sent when the save on its way is over: the pane does not wait for both.
                 queuedOnCloseRef.current = JSON.stringify(currentBodyRef.current);
-                void sendUpdatedTask(true);
+                void sendUpdatedTask(false, false, true);
                 useTM.setIsTaskPreviewVisible?.(false);
             } else if (hasUnsavedBody()) {
                 // `taskBodyEdited` alone stays set after typing that was undone, and a save of an
