@@ -195,6 +195,7 @@ export const useHistoryTracker = ({ useCM, useTM, useSM, useNM, usePM }: Props) 
             label,
             messageId,
             messageText,
+            messageUuid: targetMsg?.messageIdWithChatId,
             openedAt: Date.now(),
         });
         // Async fallback: `currentMainChat.messages` is just the slice
@@ -227,6 +228,7 @@ export const useHistoryTracker = ({ useCM, useTM, useSM, useNM, usePM }: Props) 
                     label,
                     messageId: seq,
                     messageText: text,
+                    messageUuid: found.messageIdWithChatId,
                     openedAt: Date.now(),
                 });
             });
@@ -305,6 +307,7 @@ export const useHistoryTracker = ({ useCM, useTM, useSM, useNM, usePM }: Props) 
             label: parentName,
             messageId,
             messageText,
+            messageUuid: targetMsg?.messageIdWithChatIdAndThreadId,
             openedAt: Date.now(),
             parentMessageText,
             threadId: threadIdKey,
@@ -336,6 +339,7 @@ export const useHistoryTracker = ({ useCM, useTM, useSM, useNM, usePM }: Props) 
                     label: parentName,
                     messageId: seq,
                     messageText: text,
+                    messageUuid: found.messageIdWithChatIdAndThreadId,
                     openedAt: Date.now(),
                     parentMessageText,
                     threadId: threadIdKey,

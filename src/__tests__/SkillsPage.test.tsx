@@ -20,7 +20,8 @@ import type { SkillRow } from "../features/genos/skills/skillsApi";
 import { SkillsEntryCard } from "../features/genos/skills/SkillsEntryCard";
 import type { SkillsHost } from "../features/genos/skills/skillsHost";
 import { SkillsPage } from "../features/genos/skills/SkillsPage";
-import { I18nProvider } from "../i18n";
+import { I18nProvider, loadLocale } from "../i18n";
+import { ja } from "../i18n/locales/ja";
 
 vi.mock("../context/authState", () => ({
     useAuth: () => ({ accessToken: "tok" }),
@@ -130,6 +131,7 @@ const renderPage = () =>
 
 beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.removeItem("genos-locale");
     callOrder.length = 0;
     vi.mocked(api.fetchSkills).mockResolvedValue(list([skill()]));
     vi.mocked(api.fetchSkill).mockResolvedValue({
@@ -658,6 +660,27 @@ describe("a team skill", () => {
         expect(
             (screen.getByRole("button", { name: "Publish changes" }) as HTMLButtonElement).disabled
         ).toBe(true);
+    });
+
+    it("shows the publish limit in the reader's language", async () => {
+        localStorage.setItem("genos-locale", "ja");
+        await loadLocale("ja");
+        serve(withUnpublished());
+        vi.mocked(api.publishSkill).mockResolvedValue({
+            ok: false,
+            reason: "bad_input",
+            code: "publish_limit",
+            message: "You can publish 5 times a day. Try again tomorrow.",
+        });
+        const user = userEvent.setup();
+        renderPage();
+        await user.click(await screen.findByRole("button", { name: "Weekly update" }));
+        const words = ja.settings!.genosSkills!;
+        await user.click(
+            await screen.findByRole("button", { name: words.editor!.publishChanges! })
+        );
+        const shown = words.hub!.publish!.server!.dayLimit!.replace("{count}", "5");
+        expect(await screen.findByText(shown)).toBeTruthy();
     });
 
     it("flushes the editor before the details are saved", async () => {
