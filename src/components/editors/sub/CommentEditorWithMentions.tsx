@@ -28,6 +28,7 @@ import { filterAndRankSuggestionItems } from "../../../utils/suggestionRanking";
 import { HashSuggestionMenuController } from "../HashMention";
 import { MentionMenuItems, MentionSuggestionMenu } from "../Mention";
 import { opensOutsideAWord } from "../opensOutsideAWord";
+import { COMMENT_CARD_UI_OPTIONS } from "./commentCardPlacement";
 import { ThreadsSidebarErrorBoundary } from "./ThreadsSidebarErrorBoundary";
 import { useCommentAuthor } from "./useCommentAuthor";
 
@@ -282,9 +283,9 @@ export const CommentsWithMentions = (props: CommentsWithMentionsProps) => {
         <CommentMentionDataContext.Provider value={mentionData}>
             <ComponentsContext.Provider value={COMMENTS_COMPONENTS_WITH_MENTIONS}>
                 <CommentsUserPreloader />
-                <FloatingComposerController />
+                <FloatingComposerController floatingUIOptions={COMMENT_CARD_UI_OPTIONS} />
                 <ThreadsSidebarErrorBoundary>
-                    <FloatingThreadController />
+                    <FloatingThreadController floatingUIOptions={COMMENT_CARD_UI_OPTIONS} />
                 </ThreadsSidebarErrorBoundary>
             </ComponentsContext.Provider>
         </CommentMentionDataContext.Provider>
