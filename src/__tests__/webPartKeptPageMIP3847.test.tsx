@@ -126,8 +126,8 @@ const open = (address: string) =>
         <MemoryRouter initialEntries={[address]}>
             <KeptPage />
             <Routes>
-                <Route path="/app/*" element={<WebPartEntry />} />
-                <Route path="/workspace/*" element={<Workspace />} />
+                <Route element={<WebPartEntry />} path="/app/*" />
+                <Route element={<Workspace />} path="/workspace/*" />
             </Routes>
             <Where />
         </MemoryRouter>
