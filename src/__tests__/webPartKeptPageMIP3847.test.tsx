@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { KeptPage } from "../features/webPart/KeptPage";
 import {
     FROM_APP_EVENT,
+    inWebPart,
     keptVisit,
     startVisit,
     tellApp,
@@ -178,6 +179,9 @@ describe("sent from page to page", () => {
         sessionStorage.setItem("something", "of the page");
         localStorage.setItem("customStatus", "set on this page");
         localStorage.setItem("genos-locale", "ja");
+        // Typed, and its save failed.
+        localStorage.setItem("genos.unsavedNoteBody.v1.u1.1-7", "words");
+        localStorage.setItem("genos.unsavedTaskBody.v1.u1.7", "more words");
 
         act(() => void say({ type: "open", path: "/app/workspace/notes/my/2?team=t1&kept=2" }));
         await waitFor(() =>
@@ -186,7 +190,10 @@ describe("sent from page to page", () => {
         expect(localStorage.getItem("noteTabs:t1")).toBeNull();
         expect(localStorage.getItem("lastOpenTaskNoteId")).toBeNull();
         expect(sessionStorage.getItem("something")).toBeNull();
+        expect(inWebPart()).toBe(true);
         expect(localStorage.getItem("genos-locale")).toBe("ja");
+        expect(localStorage.getItem("genos.unsavedNoteBody.v1.u1.1-7")).toBe("words");
+        expect(localStorage.getItem("genos.unsavedTaskBody.v1.u1.7")).toBe("more words");
         expect(localStorage.getItem("customStatus")).toBe("set on this page");
         expect(localStorage.getItem("teamId")).toBe("t1");
         expect(keptVisit()).toBe(2);
