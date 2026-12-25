@@ -116,10 +116,10 @@ export const screenWhenLoaded = <P extends object>(
     load: () => Promise<ComponentType<P>>,
     Failed: ComponentType<P>,
     pending: ReactNode = null
-): ComponentType<P> => {
+): ComponentType<P> & { preload: () => Promise<void> } => {
     let loaded: ComponentType<P> | undefined;
 
-    return (props: P) => {
+    const Screen = (props: P) => {
         const [screen, setScreen] = useState<{ Impl?: ComponentType<P>; failed?: boolean }>(
             () => ({
                 Impl: loaded,
@@ -144,6 +144,17 @@ export const screenWhenLoaded = <P extends object>(
         if (screen.failed) return createElement(Failed, props);
         return screen.Impl ? createElement(screen.Impl, props) : pending;
     };
+
+    // Once this has resolved, the first draw is the screen itself. Never rejects: a failure is
+    // met again at the draw.
+    const preload = () =>
+        load().then(
+            (component) => {
+                loaded = component;
+            },
+            () => {}
+        );
+    return Object.assign(Screen, { preload });
 };
 
 /** Fetches code a person is likely to ask for, once the first screen is over. */
