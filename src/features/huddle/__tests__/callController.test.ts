@@ -6,7 +6,9 @@ import { callState, resetCallState } from "../callStore";
 import { fetchLiveHuddles, HuddleRefused, requestJoin, requestStay } from "../huddleApi";
 import { createHuddleRoom, DeviceFailed, type RoomEvents, type RoomPerson } from "../huddleRoom";
 import { noteHuddle, noteHuddleEnded, resetLiveHuddles, setHuddleSession } from "../liveHuddles";
-import type { JoinAnswer } from "../types";
+import type { JoinAnswer, LiveHuddle } from "../types";
+
+const listed = (huddles: LiveHuddle[]) => ({ huddles, missed: [], dismissed: [] });
 
 vi.mock("../huddleRoom", () => ({
     createHuddleRoom: vi.fn(),
@@ -79,7 +81,7 @@ beforeEach(() => {
     resetLiveHuddles();
     setHuddleSession({ accessToken: "t", userId: "me" });
     ask.mockReset().mockImplementation(async (_token, channelId) => answer(channelId));
-    list.mockReset().mockResolvedValue([answer().huddle]);
+    list.mockReset().mockResolvedValue(listed([answer().huddle]));
     stay.mockReset().mockResolvedValue(undefined);
     vi.mocked(createHuddleRoom).mockImplementation((events) => {
         const fake: FakeRoom & { people: () => RoomPerson[]; startSound: () => Promise<void> } = {
@@ -203,7 +205,7 @@ describe("when the connection closes", () => {
         expect(call()?.phase).toBe("connected");
 
         room().events.onClosed("moved");
-        list.mockResolvedValue([]);
+        list.mockResolvedValue(listed([]));
         rejoin();
         await settle();
         expect(call()).toBeNull();
@@ -240,7 +242,7 @@ describe("when the connection closes", () => {
         await vi.advanceTimersByTimeAsync(20_000);
         expect(call()?.phase).toBe("lost");
         expect(list.mock.calls.length).toBeGreaterThan(2);
-        list.mockResolvedValue([answer().huddle]);
+        list.mockResolvedValue(listed([answer().huddle]));
         await vi.advanceTimersByTimeAsync(15_000);
         expect(call()?.phase).toBe("connected");
     });
@@ -254,7 +256,7 @@ describe("when the connection closes", () => {
     });
 
     it("everybody was cut at once: comes back though the list is empty, but only at first", async () => {
-        list.mockResolvedValue([]);
+        list.mockResolvedValue(listed([]));
         room().events.onClosed("lost");
         await settle();
         expect(call()?.phase).toBe("connected");
@@ -262,7 +264,7 @@ describe("when the connection closes", () => {
         list.mockRejectedValue(new Error("Network Error"));
         room().events.onClosed("lost");
         await vi.advanceTimersByTimeAsync(70_000);
-        list.mockResolvedValue([]);
+        list.mockResolvedValue(listed([]));
         await vi.advanceTimersByTimeAsync(15_000);
         expect(call()).toBeNull();
         expect(ask).toHaveBeenCalledTimes(2);
@@ -462,7 +464,7 @@ describe("two chats at once", () => {
         await settle();
         ask.mockRejectedValueOnce(new HuddleRefused("unreachable"));
         await join("c2", "design");
-        list.mockResolvedValue([answer().huddle]);
+        list.mockResolvedValue(listed([answer().huddle]));
         await vi.advanceTimersByTimeAsync(15_000);
         expect(call()).toMatchObject({ channelId: "c1", phase: "connected" });
     });
@@ -482,9 +484,9 @@ describe("two chats at once", () => {
 describe("trying again", () => {
     it("the media server cannot be reached: tries slowly, and stops after five minutes", async () => {
         connects = () => Promise.reject(new Error("could not connect"));
-        list.mockResolvedValue([
-            { ...answer().huddle, participants: [{ id: "p-ann", userId: "ann" }] },
-        ]);
+        list.mockResolvedValue(
+            listed([{ ...answer().huddle, participants: [{ id: "p-ann", userId: "ann" }] }])
+        );
         const joining = join("c1", "general");
         await vi.advanceTimersByTimeAsync(60_000);
         await joining;
@@ -503,7 +505,7 @@ describe("trying again", () => {
         await vi.advanceTimersByTimeAsync(6 * 60_000);
         rejoin();
         await settle();
-        list.mockResolvedValue([answer().huddle]);
+        list.mockResolvedValue(listed([answer().huddle]));
         await vi.advanceTimersByTimeAsync(15_000);
         expect(call()?.phase).toBe("connected");
     });
@@ -522,7 +524,7 @@ describe("trying again", () => {
         list.mockRejectedValue(new Error("Network Error"));
         room().events.onClosed("lost");
         await vi.advanceTimersByTimeAsync(90_000);
-        list.mockResolvedValue([answer().huddle]);
+        list.mockResolvedValue(listed([answer().huddle]));
         await vi.advanceTimersByTimeAsync(15_000);
         expect(call()?.phase).toBe("moved");
         expect(ask).toHaveBeenCalledTimes(1);
@@ -574,7 +576,7 @@ describe("trying again", () => {
         await join("c2", "design");
         refuse(new DeviceFailed("blocked"));
         await settle();
-        list.mockResolvedValue([answer("c2").huddle]);
+        list.mockResolvedValue(listed([answer("c2").huddle]));
         room().events.onClosed("lost");
         await settle();
         expect(call()).toMatchObject({ channelId: "c2", phase: "connected", problem: null });
@@ -599,7 +601,7 @@ describe("what it says when the huddle is over", () => {
 
     it("never got connected: the call could not connect", async () => {
         cannotConnect();
-        list.mockResolvedValue([]);
+        list.mockResolvedValue(listed([]));
         const joining = join("c1", "general");
         await vi.advanceTimersByTimeAsync(2 * 60_000);
         await joining;
@@ -620,7 +622,7 @@ describe("what it says when the huddle is over", () => {
         list.mockRejectedValue(new Error("Network Error"));
         room().events.onClosed("lost");
         await vi.advanceTimersByTimeAsync(70_000);
-        list.mockResolvedValue([]);
+        list.mockResolvedValue(listed([]));
         await vi.advanceTimersByTimeAsync(15_000);
         expect(said()).toEqual(["The huddle ended."]);
     });
@@ -667,7 +669,7 @@ describe("a computer that slept", () => {
 
     it("starts no new huddle in the place of the one it slept through", async () => {
         sleep(8 * HOUR);
-        list.mockResolvedValue([]);
+        list.mockResolvedValue(listed([]));
         room().events.onReconnecting();
         room().events.onClosed("lost");
         await vi.advanceTimersByTimeAsync(20_000);
@@ -691,9 +693,9 @@ describe("a computer that slept", () => {
     });
 
     it("after two minutes it joins the same huddle again by itself", async () => {
-        list.mockResolvedValue([
-            { ...answer().huddle, participants: [{ id: "p-ann", userId: "ann" }] },
-        ]);
+        list.mockResolvedValue(
+            listed([{ ...answer().huddle, participants: [{ id: "p-ann", userId: "ann" }] }])
+        );
         sleep(2 * 60_000);
         await vi.advanceTimersByTimeAsync(2_000);
         expect(call()?.phase).toBe("connected");

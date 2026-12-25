@@ -59,6 +59,24 @@ export const NOTIFICATION_CATEGORIES = [
         defaultEnabled: true,
         hideSubToggle: true,
     },
+    // Huddles (MIP-3895). Both are about a chat, so the Chats switch turns them off too. Their own
+    // switches are in the Huddles section of Settings.
+    {
+        key: "huddle_ring",
+        group: "chats",
+        labelKey: "huddleRing",
+        descriptionKey: "huddleRing",
+        defaultEnabled: true,
+        hideSubToggle: true,
+    },
+    {
+        key: "huddle_start",
+        group: "chats",
+        labelKey: "huddleStart",
+        descriptionKey: "huddleStart",
+        defaultEnabled: true,
+        hideSubToggle: true,
+    },
     {
         key: "thread_replies",
         group: "thread_replies",

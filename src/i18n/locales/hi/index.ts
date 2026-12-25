@@ -7169,7 +7169,20 @@ export const hi: DeepPartial<FullMessages> = {
             youShare: "आप अपनी स्क्रीन शेयर कर रहे हैं",
             inHuddle: "इस हडल में {count, plural, one {# व्यक्ति} other {# लोग}}",
         },
+        ring: {
+            region: "हडल कॉल",
+            isCalling: "आपको कॉल कर रहे हैं",
+            calling: "{name} आपको कॉल कर रहे हैं",
+            missed: "छूटा हुआ हडल",
+            join: "शामिल हों",
+            notNow: "अभी नहीं",
+            callBack: "वापस कॉल करें",
+            close: "बंद करें",
+            started: "{name} ने हडल शुरू किया",
+        },
         messages: {
+            ringing: "{name} को घंटी जा रही है…",
+            noAnswer: "{name} ने अभी जवाब नहीं दिया",
             connecting: "कनेक्ट हो रहा है…",
             alone: "यहाँ सिर्फ़ आप हैं। {minutes} मिनट में खत्म होगा",
             stay: "बने रहें",
@@ -8148,6 +8161,8 @@ export const hi: DeepPartial<FullMessages> = {
                 until: "{time} तक",
             },
             categories: {
+                huddleRing: "हडल कॉल",
+                huddleStart: "ग्रुप और चैनल के हडल",
                 chats: "चैट",
                 threadReplies: "थ्रेड के जवाब",
                 mentions: "मेंशन",
@@ -8268,6 +8283,8 @@ export const hi: DeepPartial<FullMessages> = {
                     note: "टिप्पणी",
                 },
                 categoryDescriptions: {
+                    huddleRing: "जब कोई आपके साथ डायरेक्ट मैसेज में हडल शुरू करे तो घंटी बजे।",
+                    huddleStart: "ग्रुप या चैनल में हडल शुरू होने पर एक शांत सूचना।",
                     chats: "डायरेक्ट मेसेज, ग्रुप चैट और प्रोजेक्ट चैट मेसेज।",
                     threadReplies:
                         "किसी भी मेसेज के नीचे पोस्ट किए गए जवाब जिन्हें आप देख सकते हैं।",

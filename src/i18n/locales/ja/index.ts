@@ -3227,7 +3227,20 @@ export const ja: DeepPartial<FullMessages> = {
             youShare: "画面を共有しています",
             inHuddle: "{count, plural, other {#人}}がこのハドルに参加中",
         },
+        ring: {
+            region: "ハドルの着信",
+            isCalling: "ハドルの着信中",
+            calling: "{name}さんから着信中",
+            missed: "ハドルに出られませんでした",
+            join: "参加",
+            notNow: "あとで",
+            callBack: "かけ直す",
+            close: "閉じる",
+            started: "{name}さんがハドルを開始しました",
+        },
         messages: {
+            ringing: "{name}さんを呼び出し中…",
+            noAnswer: "{name}さんはまだ応答していません",
             connecting: "接続中…",
             alone: "参加者はあなただけです。あと{minutes}分で終了します",
             stay: "続ける",
@@ -4468,6 +4481,8 @@ export const ja: DeepPartial<FullMessages> = {
                 until: "{time} まで",
             },
             categories: {
+                huddleRing: "ハドルの着信",
+                huddleStart: "グループとチャンネルのハドル",
                 chats: "チャット",
                 threadReplies: "スレッド返信",
                 mentions: "メンション",
@@ -4588,6 +4603,8 @@ export const ja: DeepPartial<FullMessages> = {
                     note: "ノート",
                 },
                 categoryDescriptions: {
+                    huddleRing: "ダイレクトメッセージでハドルが始まったら着信します。",
+                    huddleStart: "グループやチャンネルでハドルが始まったら、控えめに通知します。",
                     chats: "ダイレクトメッセージ、グループチャット、プロジェクトチャットのメッセージ。",
                     threadReplies: "閲覧可能なメッセージへの返信。",
                     mentions: "どの場所でも、@ メンションされたとき。",

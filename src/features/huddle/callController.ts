@@ -18,6 +18,7 @@ import {
     refreshLiveHuddles,
     subscribeLiveHuddles,
 } from "./liveHuddles";
+import { RING_MS } from "./ringing";
 import type { CallPerson, DeviceName, DeviceProblem, HuddlePerson, JoinAnswer } from "./types";
 
 /** Alone this long: the call ends by itself. */
@@ -94,6 +95,8 @@ const watchAlone = (isAlone: boolean) => {
     if (!call || call.phase !== "connected") return;
     if (!isAlone) {
         clearTimeout(alone);
+        // Somebody came: the ringing is over, also when they leave again.
+        if (call.ringingUntil) patchCall({ ringingUntil: null });
         if (call.aloneSince !== null) patchCall({ aloneSince: null });
     } else if (call.aloneSince === null) countAlone();
 };
@@ -250,7 +253,7 @@ const whereIsIt = async (): Promise<"here" | "over" | "elsewhere"> => {
     const list = await fetchLiveHuddles(huddleSession()?.accessToken ?? null);
     if (list === "off") return "over";
     const isShort = Date.now() < trustUntil;
-    const huddle = list.find(({ huddleId }) => huddleId === call.huddleId);
+    const huddle = list.huddles.find(({ huddleId }) => huddleId === call.huddleId);
     if (!huddle) return isShort ? "here" : "over";
     // Early on, the place the server still shows as mine is the one that just broke.
     const me = huddleSession()?.userId;
@@ -348,6 +351,8 @@ export const join = async (channelId: string, chatName: string): Promise<void> =
         if (call && call.channelId !== channelId) finish();
         tries = 0;
         clickOnly = false;
+        // Nobody was in it yet, so my join starts it: in a direct message the other one rings.
+        const rings = answer.huddle.channelKind === 1 && !answer.huddle.startedAt;
         setCallState({
             joining: null,
             call: {
@@ -363,6 +368,7 @@ export const join = async (channelId: string, chatName: string): Promise<void> =
                 problem: null,
                 soundBlocked: false,
                 fullView: false,
+                ringingUntil: rings ? Date.now() + RING_MS : null,
             },
         });
         await open(answer, { microphone: true, camera: false });

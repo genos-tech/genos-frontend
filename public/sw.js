@@ -39,6 +39,9 @@
 const CACHE_VERSION = "v1";
 const SHELL_CACHE = `genos-shell-${CACHE_VERSION}`;
 const ASSET_CACHE = `genos-assets-${CACHE_VERSION}`;
+// A tap on "Join" that has to open the app (`noticeTaps.ts` reads it).
+const HUDDLE_JOIN_CACHE = "huddle-join";
+const HUDDLE_JOIN_KEY = "/__huddle-join";
 
 // Every SPA route is rewritten to index.html by the static server, so one
 // cache entry serves as the fallback for all of them.
@@ -68,7 +71,7 @@ self.addEventListener("activate", (event) => {
             // CACHE_VERSION is the kill switch for a bad cached shell:
             // sw.js is served with `Cache-Control: no-cache`, so browsers
             // revalidate it on navigation and a fix propagates promptly.
-            const keep = [SHELL_CACHE, ASSET_CACHE];
+            const keep = [SHELL_CACHE, ASSET_CACHE, HUDDLE_JOIN_CACHE];
             const names = await caches.keys();
             await Promise.all(
                 names.map((name) => (keep.includes(name) ? undefined : caches.delete(name)))
@@ -381,7 +384,7 @@ self.addEventListener("push", (event) => {
         requireInteraction: data.requireInteraction === true,
         // Suppress the OS sound/vibration when the server asks (per-category).
         silent: data.silent === true,
-        data: { url: data.url || "/" },
+        data: { url: data.url || "/", huddle: data.huddle },
     };
     event.waitUntil(deliverPush(data, title, options));
 });
@@ -434,6 +437,41 @@ self.addEventListener("pushsubscriptionchange", (event) => {
     );
 });
 
+// A tap on a huddle's notification (MIP-3895): "Join", "Not now", or the card itself. The open app
+// acts on it without loading again, which would cut a running call. `noticeTaps.ts` is the other end.
+const onHuddleTap = async (action, huddle, url) => {
+    const message = {
+        type: "huddle-notice",
+        action: action || "open",
+        huddleId: huddle.huddleId,
+        channelId: huddle.channelId,
+        url,
+    };
+    const allClients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const apps = allClients.filter((client) => client.url.startsWith(self.location.origin));
+    if (action === "dismiss") {
+        // Nothing comes to the front. With no window open, the card is only closed.
+        if (apps[0]) apps[0].postMessage(message);
+        return;
+    }
+    if (apps[0]) {
+        await apps[0].focus();
+        apps[0].postMessage(message);
+        return;
+    }
+    // Left for the page this opens: it can read it, and no link can write it.
+    if (action === "join") {
+        const cache = await caches.open(HUDDLE_JOIN_CACHE);
+        const kept = JSON.stringify({ channelId: huddle.channelId, at: Date.now() });
+        await cache.put(HUDDLE_JOIN_KEY, new Response(kept));
+    }
+    if (self.clients.openWindow) {
+        const opened = new URL(url);
+        if (!opened.hash) opened.hash = "from-notification";
+        await self.clients.openWindow(opened.href);
+    }
+};
+
 self.addEventListener("notificationclick", (event) => {
     event.notification.close();
     // The badge is deliberately left alone. Opening ONE notification does
@@ -444,6 +482,11 @@ self.addEventListener("notificationclick", (event) => {
     // returns (`useAppBadge`).
     const rawUrl = (event.notification.data && event.notification.data.url) || "/";
     const targetUrl = new URL(rawUrl, self.location.origin).href;
+    const huddle = event.notification.data && event.notification.data.huddle;
+    if (huddle) {
+        event.waitUntil(onHuddleTap(event.action, huddle, targetUrl));
+        return;
+    }
 
     event.waitUntil(
         (async () => {

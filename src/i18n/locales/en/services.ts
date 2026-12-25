@@ -106,6 +106,8 @@ export const services = {
             until: "until {time}",
         },
         categories: {
+            huddleRing: "Huddle calls",
+            huddleStart: "Group and channel huddles",
             chats: "Chats",
             threadReplies: "Thread replies",
             mentions: "Mentions",
@@ -243,6 +245,8 @@ export const services = {
                 note: "Note",
             },
             categoryDescriptions: {
+                huddleRing: "Ring when somebody starts a huddle in a direct message with you.",
+                huddleStart: "A quiet notice when a huddle starts in a group or channel.",
                 chats: "Direct messages, group chats, and project chat messages.",
                 threadReplies: "Replies posted under any message you can see.",
                 mentions: "When someone @-mentions you anywhere.",

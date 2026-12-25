@@ -3090,7 +3090,20 @@ export const zh: DeepPartial<FullMessages> = {
             youShare: "你正在共享屏幕",
             inHuddle: "{count, plural, other {# 人}}在此语音会话中",
         },
+        ring: {
+            region: "抱团通话来电",
+            isCalling: "正在呼叫你",
+            calling: "{name} 正在呼叫你",
+            missed: "未接的抱团通话",
+            join: "加入",
+            notNow: "暂不",
+            callBack: "回拨",
+            close: "关闭",
+            started: "{name} 发起了抱团通话",
+        },
         messages: {
+            ringing: "正在呼叫 {name}…",
+            noAnswer: "{name} 尚未接听",
             connecting: "正在连接…",
             alone: "只有你一人。{minutes} 分钟后结束",
             stay: "继续",
@@ -4283,6 +4296,8 @@ export const zh: DeepPartial<FullMessages> = {
                 until: "至 {time}",
             },
             categories: {
+                huddleRing: "抱团通话来电",
+                huddleStart: "群聊和频道的抱团通话",
                 chats: "聊天",
                 threadReplies: "话题回复",
                 mentions: "提及",
@@ -4401,6 +4416,8 @@ export const zh: DeepPartial<FullMessages> = {
                     note: "笔记",
                 },
                 categoryDescriptions: {
+                    huddleRing: "有人在与你的私信中发起抱团通话时响铃。",
+                    huddleStart: "群聊或频道中发起抱团通话时，静默通知。",
                     chats: "私信、群聊与项目聊天的消息。",
                     threadReplies: "你能看到的任意消息下的回复。",
                     mentions: "有人在任何地方 @ 提到你。",

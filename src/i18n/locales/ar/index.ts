@@ -7089,7 +7089,20 @@ export const ar: DeepPartial<FullMessages> = {
             inHuddle:
                 "{count, plural, one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}} في هذه المكالمة",
         },
+        ring: {
+            region: "مكالمات هدل",
+            isCalling: "يتصل بك",
+            calling: "{name} يتصل بك",
+            missed: "مكالمة هدل فائتة",
+            join: "انضمام",
+            notNow: "ليس الآن",
+            callBack: "معاودة الاتصال",
+            close: "إغلاق",
+            started: "بدأ {name} مكالمة هدل",
+        },
         messages: {
+            ringing: "جارٍ الاتصال بـ {name}…",
+            noAnswer: "لم يرد {name} بعد",
             connecting: "جارٍ الاتصال…",
             alone: "لا أحد هنا سواك. تنتهي خلال {minutes} د",
             stay: "البقاء",
@@ -7658,6 +7671,8 @@ export const ar: DeepPartial<FullMessages> = {
                 until: "حتى {time}",
             },
             categories: {
+                huddleRing: "مكالمات هدل",
+                huddleStart: "مكالمات هدل في المجموعات والقنوات",
                 chats: "المحادثات",
                 threadReplies: "ردود المواضيع",
                 mentions: "الإشارات",
@@ -7763,6 +7778,8 @@ export const ar: DeepPartial<FullMessages> = {
                 fallbackTaskName: "مهمة رقم {id}",
                 fallbackNoteName: "ملاحظة رقم {id}",
                 categoryDescriptions: {
+                    huddleRing: "يرن عندما يبدأ شخص مكالمة هدل في رسالة مباشرة معك.",
+                    huddleStart: "إشعار صامت عند بدء مكالمة هدل في مجموعة أو قناة.",
                     chats: "الرسائل المباشرة والمحادثات الجماعية ورسائل محادثة المشاريع.",
                     threadReplies: "الردود المنشورة تحت أي رسالة يمكنك رؤيتها.",
                     mentions: "عند الإشارة إليك بـ @ في أي مكان.",

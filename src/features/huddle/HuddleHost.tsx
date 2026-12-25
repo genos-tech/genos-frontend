@@ -1,11 +1,33 @@
-import { useEffect } from "react";
+import { ComponentType, useEffect, useState } from "react";
 
 import { rememberPeople } from "../../components/ui/avatars/userDirectory";
 import type { UserProps } from "../../types/admin";
 import { useCallState } from "./callStore";
 import { callScreens } from "./huddle";
+import { huddleSession } from "./liveHuddles";
+import { useRings } from "./ringing";
 
-/** Draws the call that runs, over every page and across teams (MIP-3532). Nothing without one. */
+type Rings = ComponentType<{ accessToken: string | null }>;
+
+/** The ringing cards and their sound, fetched the first time there is one to show. */
+const useRingCards = (): Rings | null => {
+    const { rings, join } = useRings();
+    const wanted = rings.length > 0 || join !== null;
+    const [cards, setCards] = useState<Rings | null>(null);
+    useEffect(() => {
+        if (!wanted || cards) return;
+        // Not fetched (the app was updated under this tab): the chat still shows "Join".
+        void import("./HuddleRings")
+            .then((loaded) => setCards(() => loaded.HuddleRings))
+            .catch(() => {});
+    }, [wanted, cards]);
+    return wanted ? cards : null;
+};
+
+/**
+ * Draws the call that runs, and the huddles that ring, over every page and across teams (MIP-3532,
+ * MIP-3895). Nothing without one of them.
+ */
 export const HuddleHost = ({ members }: { members: Record<string, UserProps> }) => {
     const channelId = useCallState((s) => s.call?.channelId);
     // The next team's list does not have these people; their names must stay in the call.
@@ -13,5 +35,11 @@ export const HuddleHost = ({ members }: { members: Record<string, UserProps> }) 
         if (channelId) rememberPeople(Object.values(members));
     }, [channelId, members]);
     const Screens = channelId ? callScreens() : null;
-    return Screens ? <Screens /> : null;
+    const Cards = useRingCards();
+    return (
+        <>
+            {Screens && <Screens />}
+            {Cards && <Cards accessToken={huddleSession()?.accessToken ?? null} />}
+        </>
+    );
 };

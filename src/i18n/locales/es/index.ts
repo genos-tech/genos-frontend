@@ -7252,7 +7252,20 @@ export const es: DeepPartial<FullMessages> = {
             youShare: "Estás compartiendo tu pantalla",
             inHuddle: "{count, plural, one {# persona} other {# personas}} en esta llamada",
         },
+        ring: {
+            region: "Llamadas de huddle",
+            isCalling: "te está llamando",
+            calling: "{name} te está llamando",
+            missed: "Huddle perdido",
+            join: "Unirse",
+            notNow: "Ahora no",
+            callBack: "Devolver llamada",
+            close: "Cerrar",
+            started: "{name} inició un huddle",
+        },
         messages: {
+            ringing: "Llamando a {name}…",
+            noAnswer: "{name} aún no contesta",
             connecting: "Conectando…",
             alone: "Solo estás tú. Termina en {minutes} min",
             stay: "Seguir",
@@ -7833,6 +7846,8 @@ export const es: DeepPartial<FullMessages> = {
                 until: "hasta {time}",
             },
             categories: {
+                huddleRing: "Llamadas de huddle",
+                huddleStart: "Huddles de grupos y canales",
                 chats: "Chats",
                 threadReplies: "Respuestas en hilos",
                 mentions: "Menciones",
@@ -7939,6 +7954,10 @@ export const es: DeepPartial<FullMessages> = {
                 fallbackTaskName: "Tarea n.º {id}",
                 fallbackNoteName: "Nota n.º {id}",
                 categoryDescriptions: {
+                    huddleRing:
+                        "Suena cuando alguien inicia un huddle en un mensaje directo contigo.",
+                    huddleStart:
+                        "Un aviso silencioso cuando empieza un huddle en un grupo o canal.",
                     chats: "Mensajes directos, chats de grupo y mensajes de chat de proyecto.",
                     threadReplies: "Respuestas publicadas bajo cualquier mensaje que puedas ver.",
                     mentions: "Cuando alguien te menciona con @ en cualquier lugar.",

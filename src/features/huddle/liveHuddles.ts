@@ -8,6 +8,7 @@ import { useSyncExternalStore } from "react";
 
 import { getMyProfile } from "../admin/services/getMyProfile";
 import { fetchLiveHuddles } from "./huddleApi";
+import { followHuddles, noteDismissed, noteMissed, offerHuddle, resetRings } from "./ringing";
 import type { LiveHuddle } from "./types";
 
 type Snapshot = {
@@ -38,6 +39,8 @@ const listeners = new Set<() => void>();
 const publish = (next: Snapshot) => {
     snapshot = next;
     for (const listener of listeners) listener();
+    if (next.on && session) followHuddles(next.byChannel, session.userId);
+    else resetRings();
 };
 
 export const subscribeLiveHuddles = (listener: () => void): (() => void) => {
@@ -57,6 +60,7 @@ export const setHuddleSession = (next: HuddleSession | null): void => {
     offUntil = 0;
     visitor = null;
     over.clear();
+    resetRings();
     if (snapshot !== EMPTY) publish(EMPTY);
 };
 
@@ -82,7 +86,7 @@ const read = async (): Promise<void> => {
             if (snapshot !== EMPTY) publish(EMPTY);
             return;
         }
-        const next = new Map(list.map((huddle) => [huddle.channelId, huddle]));
+        const next = new Map(list.huddles.map((huddle) => [huddle.channelId, huddle]));
         for (const channelId of events) {
             const newer = snapshot.byChannel.get(channelId);
             // An event does not say how many fit; the list does.
@@ -90,7 +94,13 @@ const read = async (): Promise<void> => {
             if (newer) next.set(channelId, { ...newer, maxParticipants });
             else next.delete(channelId);
         }
+        noteDismissed(list.dismissed);
         publish({ on: true, byChannel: next });
+        for (const huddle of next.values()) {
+            if (huddle.ageSeconds === undefined) continue;
+            offerHuddle(huddle, asked.userId, huddle.ageSeconds * 1000, false);
+        }
+        noteMissed(list.missed);
     } catch {
         // The markers stay as they were; the next reconnect or team switch reads again.
     } finally {
@@ -139,6 +149,14 @@ export const noteHuddle = (huddle: LiveHuddle): void => {
     });
 };
 
+/** `huddle.started`: news, so it rings. */
+export const noteHuddleStarted = (huddle: LiveHuddle): void => {
+    noteHuddle(huddle);
+    if (snapshot.on && session && !over.has(huddle?.huddleId)) {
+        offerHuddle(huddle, session.userId, 0, true);
+    }
+};
+
 /** `huddle.ended`. */
 export const noteHuddleEnded = ({
     huddleId,
@@ -180,5 +198,6 @@ export const resetLiveHuddles = (): void => {
     askAgain = false;
     named = null;
     over.clear();
+    resetRings();
     publish(EMPTY);
 };

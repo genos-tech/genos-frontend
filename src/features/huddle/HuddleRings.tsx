@@ -1,0 +1,261 @@
+/**
+ * The cards of the huddles that ring or were missed (MIP-3895), over every page, with their sound
+ * and the computer's notification. Fetched when there is something to say (`HuddleHost`).
+ */
+import { useEffect, useRef } from "react";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import HeadsetMicRoundedIcon from "@mui/icons-material/HeadsetMicRounded";
+import { Box, Button, IconButton, Sheet } from "@mui/joy";
+import { createPortal } from "react-dom";
+
+import { useResolvedUserName } from "../../components/ui/avatars/AvatarContext";
+import { fmt, useTranslation } from "../../i18n";
+import { withHuddle } from "../../i18n/sections/huddle";
+import { channelService } from "../../services/channel/channelService";
+import { useNotificationsContext } from "../../services/notifications/notificationsContextState";
+import { isWindowInUse } from "../../services/notifications/windowInUse";
+import { focusRing, g, type } from "../../theme/tokens";
+import { useCallState } from "./callStore";
+import { joinHuddle } from "./huddle";
+import { HuddleFace } from "./HuddleFace";
+import { useLineHost } from "./lineBesideDialogs";
+import { liveHuddleIn, useHuddlesOn } from "./liveHuddles";
+import { closeRing, dismissRing, joinAsked, Ring, useRings } from "./ringing";
+import { startRinging } from "./ringSound";
+
+/** Over the call line (13400), under toasts (13500). */
+export const HUDDLE_RINGS_Z_INDEX = 13450;
+const MAX_CARDS = 3;
+const DIRECT = 1;
+
+const chatTitle = (channelId: string) =>
+    channelService.getSnapshot().channels.get(channelId)?.title ?? "";
+
+/** The ringing push card asks to stay; once the ringing is over it goes. The "missed" card that
+ *  may already have taken its place does not ask to stay, and is left. */
+const closeRingingNotice = (huddleId: string) => {
+    void navigator.serviceWorker
+        ?.getRegistration()
+        .then((registration) => registration?.getNotifications({ tag: `huddle:${huddleId}` }))
+        .then((cards) => {
+            for (const card of cards ?? []) if (card.requireInteraction) card.close();
+        })
+        .catch(() => {});
+};
+
+/** A huddle that started outside a direct message: told once, quietly. */
+const Started = ({ ring }: { ring: Ring }) => {
+    const words = useTranslation(withHuddle).t.huddle;
+    const manager = useNotificationsContext()?.manager;
+    const name = useResolvedUserName(ring.callerId, words.people.someone);
+    useEffect(() => {
+        manager?.notify({
+            id: `huddle:${ring.huddleId}`,
+            category: "huddle_start",
+            title: fmt(words.ring.started, { name }),
+            body: chatTitle(ring.channelId),
+            source: { chatType: ring.channelKind, chatId: ring.channelId },
+            senderId: ring.callerId,
+        });
+        closeRing(ring.huddleId);
+    }, [manager, name, ring, words]);
+    return null;
+};
+
+const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null }) => {
+    const words = useTranslation(withHuddle).t.huddle;
+    const manager = useNotificationsContext()?.manager;
+    const name = useResolvedUserName(ring.callerId, words.people.someone);
+    const isRinging = ring.state === "ringing";
+
+    // The computer's own notification, when Genos is not what the person looks at. The manager
+    // holds back a muted chat, paused notifications and a switched-off category, and leaves the
+    // card to the push where one comes.
+    const told = useRef(false);
+    useEffect(() => {
+        if (!isRinging || told.current || !manager || isWindowInUse()) return;
+        told.current = true;
+        manager.notify({
+            id: `huddle:${ring.huddleId}`,
+            category: "huddle_ring",
+            title: fmt(words.ring.calling, { name }),
+            body: "",
+            source: { chatType: DIRECT, chatId: ring.channelId },
+            senderId: ring.callerId,
+            url: `/workspace/chat/dm/${ring.channelId}`,
+        });
+    }, [isRinging, manager, name, ring.callerId, ring.channelId, ring.huddleId, words]);
+
+    useEffect(() => {
+        if (!isRinging) return undefined;
+        return () => closeRingingNotice(ring.huddleId);
+    }, [isRinging, ring.huddleId]);
+
+    const join = () => {
+        // A missed notice is done for good; a ringing one ends by my being in the call.
+        if (ring.state === "missed" && !ring.live) dismissRing(ring.huddleId, accessToken);
+        else closeRing(ring.huddleId);
+        void joinHuddle(ring.channelId, name);
+    };
+
+    return (
+        <Sheet
+            data-testid={`huddle-ring-${ring.state}`}
+            sx={{
+                pointerEvents: "auto",
+                boxSizing: "border-box",
+                width: "100%",
+                p: 1.5,
+                borderRadius: g.radius.lg,
+                border: `1px solid ${isRinging ? g.accent.solid : g.border.default}`,
+                background: g.surface.raised,
+                boxShadow: g.shadow.lg,
+            }}
+        >
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                <Box sx={{ p: "5px", display: "flex" }}>
+                    <HuddleFace size="lg" speaking={isRinging} userId={ring.callerId} />
+                </Box>
+                <Box role={isRinging ? "alert" : "status"} sx={{ flex: 1, minWidth: 0 }}>
+                    <Box
+                        sx={{
+                            ...type("body-md"),
+                            fontWeight: 600,
+                            color: g.text.primary,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                        }}
+                    >
+                        <bdi>{name}</bdi>
+                    </Box>
+                    <Box sx={{ ...type("body-sm"), color: g.text.secondary }}>
+                        {isRinging ? words.ring.isCalling : words.ring.missed}
+                    </Box>
+                </Box>
+                {!isRinging && (
+                    <IconButton
+                        aria-label={words.ring.close}
+                        size="sm"
+                        variant="plain"
+                        sx={{
+                            alignSelf: "flex-start",
+                            "@media (pointer: coarse)": { minWidth: 44, minHeight: 44 },
+                        }}
+                        onClick={() => dismissRing(ring.huddleId, accessToken)}
+                    >
+                        <CloseRoundedIcon sx={{ fontSize: 18 }} />
+                    </IconButton>
+                )}
+            </Box>
+            <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, mt: 1 }}>
+                {isRinging && (
+                    <Button
+                        color="neutral"
+                        size="sm"
+                        variant="outlined"
+                        sx={{ "@media (pointer: coarse)": { minHeight: 44, flex: 1 } }}
+                        onClick={() => dismissRing(ring.huddleId, accessToken)}
+                    >
+                        {words.ring.notNow}
+                    </Button>
+                )}
+                <Button
+                    size="sm"
+                    startDecorator={<HeadsetMicRoundedIcon sx={{ fontSize: 18 }} />}
+                    sx={{
+                        background: g.success.solid,
+                        color: g.success.solidFg,
+                        "&:hover, &:active": {
+                            background: g.success.solid,
+                            filter: "brightness(0.94)",
+                        },
+                        "&:focus-visible": focusRing,
+                        "@media (pointer: coarse)": { minHeight: 44, flex: 1 },
+                    }}
+                    onClick={join}
+                >
+                    {ring.live ? words.ring.join : words.ring.callBack}
+                </Button>
+            </Box>
+        </Sheet>
+    );
+};
+
+/** One ring at a time, for the newest one; none for who asked not to be disturbed. */
+const useRingSound = (ringing: Ring | undefined) => {
+    const manager = useNotificationsContext()?.manager;
+    const inCall = useCallState((s) => s.call !== null || s.joining !== null);
+    const huddleId = ringing?.huddleId;
+    const channelId = ringing?.channelId;
+    const until = ringing?.until ?? 0;
+    useEffect(() => {
+        if (!huddleId || !channelId || !manager || inCall) return undefined;
+        const isQuiet =
+            manager.isMuted(DIRECT, channelId) ||
+            manager.getIsSnoozedNow() ||
+            !manager.isCategoryEnabled("huddle_ring");
+        return isQuiet ? undefined : startRinging(until - Date.now());
+    }, [huddleId, channelId, until, manager, inCall]);
+};
+
+/** "Join" was tapped in a notification. Only a huddle that still runs: never a new one. */
+const JoinFromNotice = ({ channelId }: { channelId: string }) => {
+    const words = useTranslation(withHuddle).t.huddle;
+    const huddle = liveHuddleIn(channelId);
+    const name = useResolvedUserName(huddle?.participants[0]?.userId, words.people.someone);
+    useEffect(() => {
+        joinAsked();
+        if (!huddle) return;
+        closeRing(huddle.huddleId);
+        const isDirect = huddle.channelKind === DIRECT;
+        void joinHuddle(channelId, isDirect ? name : chatTitle(channelId) || name);
+    }, [channelId, huddle, name]);
+    return null;
+};
+
+export const HuddleRings = ({ accessToken }: { accessToken: string | null }) => {
+    const words = useTranslation(withHuddle).t.huddle;
+    const { rings, join } = useRings();
+    const on = useHuddlesOn();
+    const host = useLineHost();
+    const cards = rings.filter((ring) => ring.state !== "started");
+    useRingSound(cards.find((ring) => ring.state === "ringing"));
+
+    return (
+        <>
+            {on && join && <JoinFromNotice channelId={join.channelId} />}
+            {rings
+                .filter((ring) => ring.state === "started")
+                .map((ring) => (
+                    <Started key={ring.huddleId} ring={ring} />
+                ))}
+            {cards.length > 0 &&
+                createPortal(
+                    <Box
+                        aria-label={words.ring.region}
+                        component="section"
+                        sx={{
+                            position: "fixed",
+                            // Below the call line and the Mac app's window strip.
+                            top: "calc(var(--app-top-inset, 0px) + 8px)",
+                            insetInlineEnd: { xs: 8, sm: 16 },
+                            insetInlineStart: { xs: 8, sm: "auto" },
+                            width: { sm: 340 },
+                            zIndex: HUDDLE_RINGS_Z_INDEX,
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 1,
+                            // A dialog shuts off clicks on the body; the cards take their own.
+                            pointerEvents: "none",
+                        }}
+                    >
+                        {cards.slice(0, MAX_CARDS).map((ring) => (
+                            <Card key={ring.huddleId} accessToken={accessToken} ring={ring} />
+                        ))}
+                    </Box>,
+                    host
+                )}
+        </>
+    );
+};
