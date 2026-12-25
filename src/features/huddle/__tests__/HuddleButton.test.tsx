@@ -14,6 +14,8 @@ import { HuddleListMarker } from "../HuddleListMarker";
 import { refreshLiveHuddles, resetLiveHuddles, setHuddleSession } from "../liveHuddles";
 import type { Call, LiveHuddle } from "../types";
 
+const listed = (huddles: LiveHuddle[]) => ({ huddles, missed: [], dismissed: [] });
+
 vi.mock("../huddleApi", () => ({ fetchLiveHuddles: vi.fn() }));
 vi.mock("../huddle", () => ({ joinHuddle: vi.fn() }));
 vi.mock("../../admin/services/getMyProfile", () => ({ getMyProfile: vi.fn() }));
@@ -26,7 +28,7 @@ const live = (count: number, maxParticipants = 25): LiveHuddle => ({
 });
 
 const server = async (huddles: LiveHuddle[] | "off", isDemo = false) => {
-    vi.mocked(fetchLiveHuddles).mockResolvedValue(huddles);
+    vi.mocked(fetchLiveHuddles).mockResolvedValue(huddles === "off" ? "off" : listed(huddles));
     vi.mocked(getMyProfile).mockResolvedValue({ isDemo } as never);
     setHuddleSession({ accessToken: "t", userId: "me" });
     await refreshLiveHuddles();

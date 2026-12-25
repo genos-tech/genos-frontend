@@ -1,0 +1,218 @@
+/** MIP-3896: what this computer keeps about huddles, the Settings section and the check before
+ *  joining. */
+import { CssVarsProvider } from "@mui/joy/styles";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { toast } from "../../../components/ui/feedback/toastStore";
+import { NotificationsContext } from "../../../services/notifications/notificationsContextState";
+import { enter } from "../callController";
+import { callState, resetCallState, setCallState } from "../callStore";
+import { HuddlePreview } from "../HuddlePreview";
+import { HuddleSettingsSection } from "../HuddleSettingsSection";
+import { liveHuddleIn } from "../liveHuddles";
+import { DEFAULT_PREFS, huddlePrefs, saveHuddlePrefs } from "../prefs";
+import { playRing } from "../ringSound";
+
+vi.mock("../callController", () => ({ enter: vi.fn() }));
+vi.mock("../ringSound", () => ({ playRing: vi.fn().mockResolvedValue(undefined) }));
+vi.mock("../liveHuddles", () => ({ liveHuddleIn: vi.fn() }));
+
+const setSubCategoryEnabled = vi.fn();
+const notifications = (patch: object = {}) =>
+    ({
+        preferences: {
+            masterEnabled: true,
+            enableChats: true,
+            categorySettings: {},
+            ...patch,
+        },
+        setSubCategoryEnabled,
+    }) as never;
+
+const stop = vi.fn();
+const getUserMedia = vi.fn(async (_wanted: unknown) => ({ getTracks: () => [{ stop }] }));
+const device = (kind: string, deviceId: string, label: string) => ({ kind, deviceId, label });
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    resetCallState();
+    Object.defineProperty(navigator, "mediaDevices", {
+        configurable: true,
+        value: {
+            getUserMedia,
+            enumerateDevices: vi.fn(async () => [
+                device("audioinput", "default", "Default"),
+                device("audioinput", "desk", "Desk microphone"),
+                device("videoinput", "cam", "Webcam"),
+            ]),
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
+        },
+    });
+});
+afterEach(cleanup);
+
+const section = (context = notifications()) =>
+    render(
+        <CssVarsProvider>
+            <NotificationsContext.Provider value={context}>
+                <HuddleSettingsSection />
+            </NotificationsContext.Provider>
+        </CssVarsProvider>
+    );
+const toggle = (name: string) => screen.getByRole("switch", { name });
+const settle = () => act(async () => undefined);
+
+describe("what this computer keeps", () => {
+    it("starts with the microphone on, the camera off and no check", () => {
+        expect(huddlePrefs()).toEqual(DEFAULT_PREFS);
+        expect(huddlePrefs()).toMatchObject({
+            joinMicrophone: true,
+            joinCamera: false,
+            preview: false,
+            noiseRemoval: true,
+        });
+    });
+
+    it("takes what is stored, and only what it understands", () => {
+        localStorage.setItem(
+            "genos-huddle-settings",
+            JSON.stringify({ joinCamera: true, preview: "yes", ringSound: "horn", other: 1 })
+        );
+        expect(huddlePrefs()).toEqual({ ...DEFAULT_PREFS, joinCamera: true });
+        localStorage.setItem("genos-huddle-settings", "{not json");
+        expect(huddlePrefs()).toEqual(DEFAULT_PREFS);
+    });
+});
+
+describe("Settings → Huddles", () => {
+    it("every switch is kept, and shows it", async () => {
+        section();
+        await settle();
+        for (const [name, key] of [
+            ["Join with your microphone on", "joinMicrophone"],
+            ["Join with your camera on", "joinCamera"],
+            ["Check before you join", "preview"],
+            ["Remove background noise", "noiseRemoval"],
+        ] as const) {
+            const before = huddlePrefs()[key];
+            fireEvent.click(toggle(name));
+            expect(huddlePrefs()[key]).toBe(!before);
+            expect((toggle(name) as HTMLInputElement).checked).toBe(!before);
+        }
+    });
+
+    it("the ring and the group notice are the account's notification settings", async () => {
+        section();
+        await settle();
+        fireEvent.click(toggle("Ring when someone calls you in a direct message"));
+        expect(setSubCategoryEnabled).toHaveBeenCalledWith("huddle_ring", false);
+        fireEvent.click(toggle("Tell you when a huddle starts in a group or channel"));
+        expect(setSubCategoryEnabled).toHaveBeenCalledWith("huddle_start", false);
+    });
+
+    it.each([{ masterEnabled: false }, { enableChats: false }])(
+        "says why they are off with %o",
+        async (patch) => {
+            section(notifications(patch));
+            await settle();
+            const ring = toggle("Ring when someone calls you in a direct message");
+            expect((ring as HTMLInputElement).disabled).toBe(true);
+            expect((ring as HTMLInputElement).checked).toBe(false);
+            expect(screen.getByText("Your notification settings turn these off.")).toBeTruthy();
+        }
+    );
+
+    it("the microphone is opened only for a test, and let go when the page is left", async () => {
+        saveHuddlePrefs({ microphone: "desk", noiseRemoval: false });
+        const view = section();
+        await settle();
+        expect(getUserMedia).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole("button", { name: "Test microphone" }));
+        await settle();
+        expect(getUserMedia).toHaveBeenCalledWith({
+            audio: { deviceId: "desk", noiseSuppression: false, echoCancellation: true },
+        });
+        expect(screen.getByRole("img", { name: "Microphone level" })).toBeTruthy();
+        view.unmount();
+        expect(stop).toHaveBeenCalled();
+    });
+
+    it("a refused camera says so", async () => {
+        getUserMedia.mockRejectedValueOnce({ name: "NotAllowedError" });
+        section();
+        await settle();
+        fireEvent.click(screen.getByRole("button", { name: "Test camera" }));
+        await settle();
+        expect(screen.getByRole("alert").textContent).toBe("Genos can't use your camera");
+    });
+
+    it("says it where the browser cannot choose a speaker", async () => {
+        section();
+        await settle();
+        expect(screen.getByText("This browser picks the speaker itself.")).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "Play test sound" }));
+        expect(playRing).toHaveBeenCalledWith("chime", "");
+    });
+
+    it("plays the ring sound", async () => {
+        saveHuddlePrefs({ ringSound: "bell" });
+        section();
+        await settle();
+        fireEvent.click(screen.getByRole("button", { name: "Listen" }));
+        expect(playRing).toHaveBeenCalledWith("bell", "");
+        await settle();
+    });
+
+    it("live captions are only announced: nothing to switch or press", async () => {
+        section();
+        await settle();
+        const card = screen.getByText("Live captions").closest(".MuiSheet-root") as HTMLElement;
+        expect(card.textContent).toContain("Coming");
+        expect(card.querySelector("input, button, a")).toBeNull();
+    });
+});
+
+describe("the check before joining", () => {
+    const preview = () => {
+        setCallState({ preview: { channelId: "c1", chatName: "Design" } });
+        return render(
+            <CssVarsProvider>
+                <HuddlePreview channelId="c1" chatName="Design" />
+            </CssVarsProvider>
+        );
+    };
+    const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+
+    it("goes in with what was chosen here", async () => {
+        preview();
+        await settle();
+        click("Turn camera on");
+        click("Mute");
+        click("Join");
+        expect(enter).toHaveBeenCalledWith("c1", "Design", { microphone: false, camera: true });
+    });
+
+    it("cancel goes nowhere, and lets the microphone go", async () => {
+        const view = preview();
+        await settle();
+        click("Cancel");
+        expect(callState().preview).toBeNull();
+        expect(enter).not.toHaveBeenCalled();
+        view.unmount();
+        expect(stop).toHaveBeenCalled();
+    });
+
+    it("never starts a new call in place of one that ended meanwhile", async () => {
+        vi.mocked(liveHuddleIn).mockReturnValueOnce({} as never);
+        const said = vi.spyOn(toast, "neutral").mockReturnValue("");
+        preview();
+        await settle();
+        click("Join");
+        expect(enter).not.toHaveBeenCalled();
+        expect(said).toHaveBeenCalledWith("The huddle ended.", { id: "huddle" });
+        expect(callState().preview).toBeNull();
+    });
+});

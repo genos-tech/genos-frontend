@@ -18,6 +18,8 @@ import {
     refreshLiveHuddles,
     subscribeLiveHuddles,
 } from "./liveHuddles";
+import { huddlePrefs } from "./prefs";
+import { RING_MS } from "./ringing";
 import type { CallPerson, DeviceName, DeviceProblem, HuddlePerson, JoinAnswer } from "./types";
 
 /** Alone this long: the call ends by itself. */
@@ -94,6 +96,8 @@ const watchAlone = (isAlone: boolean) => {
     if (!call || call.phase !== "connected") return;
     if (!isAlone) {
         clearTimeout(alone);
+        // Somebody came: the ringing is over, also when they leave again.
+        if (call.ringingUntil) patchCall({ ringingUntil: null });
         if (call.aloneSince !== null) patchCall({ aloneSince: null });
     } else if (call.aloneSince === null) countAlone();
 };
@@ -250,7 +254,7 @@ const whereIsIt = async (): Promise<"here" | "over" | "elsewhere"> => {
     const list = await fetchLiveHuddles(huddleSession()?.accessToken ?? null);
     if (list === "off") return "over";
     const isShort = Date.now() < trustUntil;
-    const huddle = list.find(({ huddleId }) => huddleId === call.huddleId);
+    const huddle = list.huddles.find(({ huddleId }) => huddleId === call.huddleId);
     if (!huddle) return isShort ? "here" : "over";
     // Early on, the place the server still shows as mine is the one that just broke.
     const me = huddleSession()?.userId;
@@ -332,10 +336,25 @@ const open = async (answer: JoinAnswer, wants: Wants) => {
     if (wanted.camera && mine === turn) await setDevice("camera", true);
 };
 
-/** One click: in, microphone on, camera off. A call in another chat ends when this one starts. */
+/**
+ * One click: in, with the microphone and camera as this computer's settings say (MIP-3896). With
+ * "check before joining" on, the check comes first, and `enter` follows from it.
+ */
 export const join = async (channelId: string, chatName: string): Promise<void> => {
+    const { preview, joinMicrophone, joinCamera } = huddlePrefs();
+    if (preview) {
+        // A join still on its way gives way to this one, as it does without the check.
+        clicks += 1;
+        setCallState({ joining: null, full: null, preview: { channelId, chatName } });
+        return;
+    }
+    await enter(channelId, chatName, { microphone: joinMicrophone, camera: joinCamera });
+};
+
+/** Into the chat's huddle. A call in another chat ends when this one starts. */
+export const enter = async (channelId: string, chatName: string, wants: Wants): Promise<void> => {
     const mine = ++clicks;
-    setCallState({ joining: channelId, full: null });
+    setCallState({ joining: channelId, full: null, preview: null });
     const { accessToken } = huddleSession() ?? { accessToken: null };
     try {
         const answer = await requestJoin(accessToken, channelId).catch((error: HuddleRefused) => {
@@ -348,6 +367,8 @@ export const join = async (channelId: string, chatName: string): Promise<void> =
         if (call && call.channelId !== channelId) finish();
         tries = 0;
         clickOnly = false;
+        // Nobody is in it, so I am calling: in a direct message the other one rings.
+        const rings = answer.huddle.channelKind === 1 && answer.huddle.participants.length === 0;
         setCallState({
             joining: null,
             call: {
@@ -363,9 +384,10 @@ export const join = async (channelId: string, chatName: string): Promise<void> =
                 problem: null,
                 soundBlocked: false,
                 fullView: false,
+                ringingUntil: rings ? Date.now() + RING_MS : null,
             },
         });
-        await open(answer, { microphone: true, camera: false });
+        await open(answer, wants);
     } catch (error) {
         if (mine !== clicks) return;
         setCallState({ joining: null });

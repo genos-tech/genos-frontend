@@ -1037,3 +1037,142 @@ describe("sw.js — pushsubscriptionchange", () => {
         });
     });
 });
+
+/** MIP-3895: a huddle's notification joins, declines or opens, and never loads the app again. */
+describe("sw.js — a huddle's notification", () => {
+    const HUDDLE = { huddleId: "h1", channelId: "c1" };
+    const tap = async (listeners: Map<string, Handler>, action: string) => {
+        let waited: Promise<unknown> = Promise.resolve();
+        listeners.get("notificationclick")!({
+            action,
+            notification: {
+                close: vi.fn(),
+                data: { url: "/workspace/chat/dm/c1", huddle: HUDDLE },
+            },
+            waitUntil: (p: Promise<unknown>) => {
+                waited = p;
+            },
+        });
+        await waited;
+    };
+    const message = (action: string) => ({
+        type: "huddle-notice",
+        action,
+        ...HUDDLE,
+        url: `${ORIGIN}/workspace/chat/dm/c1`,
+    });
+
+    it.each([
+        ["join", "join"],
+        ["", "open"],
+    ])("%j brings the open app to the front and tells it", async (action, said) => {
+        const { listeners, self } = loadWorker(vi.fn());
+        const tab = makeClient();
+        self.clients.matchAll.mockResolvedValue([tab]);
+
+        await tap(listeners, action);
+
+        expect(tab.focus).toHaveBeenCalled();
+        expect(tab.postMessage).toHaveBeenCalledWith(message(said));
+        expect(self.clients.openWindow).not.toHaveBeenCalled();
+    });
+
+    it("Not now tells the app and brings nothing to the front", async () => {
+        const { listeners, self } = loadWorker(vi.fn());
+        const tab = makeClient();
+        self.clients.matchAll.mockResolvedValue([tab]);
+
+        await tap(listeners, "dismiss");
+
+        expect(tab.focus).not.toHaveBeenCalled();
+        expect(tab.postMessage).toHaveBeenCalledWith(message("dismiss"));
+    });
+
+    it("Not now with no window open opens none", async () => {
+        const { listeners, self } = loadWorker(vi.fn());
+        await tap(listeners, "dismiss");
+        expect(self.clients.openWindow).not.toHaveBeenCalled();
+    });
+
+    it("Join with no window open leaves it for the page it opens", async () => {
+        const { listeners, self } = loadWorker(vi.fn());
+        await tap(listeners, "join");
+
+        expect(self.clients.openWindow).toHaveBeenCalledWith(
+            `${ORIGIN}/workspace/chat/dm/c1#from-notification`
+        );
+        const kept = harness.stores.get("huddle-join")?.get("/__huddle-join") as Response;
+        expect(await kept.json()).toEqual({ channelId: "c1", at: expect.any(Number) });
+    });
+
+    it("a public page is not the app: Join opens a window", async () => {
+        const { listeners, self } = loadWorker(vi.fn());
+        const page = makeClient(`${ORIGIN}/manual/huddles`);
+        self.clients.matchAll.mockResolvedValue([page]);
+
+        await tap(listeners, "join");
+
+        expect(page.postMessage).not.toHaveBeenCalled();
+        expect(self.clients.openWindow).toHaveBeenCalled();
+    });
+
+    it("Join goes to the tab that is in a call", async () => {
+        const { listeners, self } = loadWorker(vi.fn());
+        const idle = { ...makeClient(), id: "idle" };
+        const busy = { ...makeClient(), id: "busy" };
+        self.clients.matchAll.mockResolvedValue([idle, busy]);
+        const held = [{ name: "genos-huddle-in-call", clientId: "busy" }];
+        Object.assign(self.navigator, { locks: { query: async () => ({ held }) } });
+
+        await tap(listeners, "join");
+
+        expect(busy.postMessage).toHaveBeenCalledWith(message("join"));
+        expect(idle.postMessage).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ["with the app open", [makeClient()], ["join", "dismiss"]],
+        ["with no app open", [], ["join"]],
+    ])("offers Not now only where it can be passed on: %s", async (_, open, offered) => {
+        const { listeners, self } = loadWorker(vi.fn());
+        self.clients.matchAll.mockResolvedValue(open);
+        let waited: Promise<unknown> = Promise.resolve();
+        const data = {
+            title: "Sam is calling you",
+            huddle: HUDDLE,
+            actions: [
+                { action: "join", title: "Join" },
+                { action: "dismiss", title: "Not now" },
+            ],
+        };
+
+        listeners.get("push")!({
+            data: { json: () => data },
+            waitUntil: (p: Promise<unknown>) => {
+                waited = p;
+            },
+        });
+        await waited;
+
+        const [, options] = self.registration.showNotification.mock.calls[0] as unknown as [
+            string,
+            { actions: { action: string }[] },
+        ];
+        expect(options.actions.map((a) => a.action)).toEqual(offered);
+    });
+
+    it("an update of the worker keeps that note", async () => {
+        const { listeners } = loadWorker(vi.fn());
+        await harness.api.open("huddle-join");
+        await harness.api.open("genos-shell-v0");
+        let waited: Promise<unknown> = Promise.resolve();
+        listeners.get("activate")!({
+            waitUntil: (p: Promise<unknown>) => {
+                waited = p;
+            },
+        });
+        await waited;
+
+        expect([...harness.stores.keys()]).toEqual(["huddle-join"]);
+    });
+});

@@ -45,6 +45,12 @@ vi.mock("../components/layout/DeveloperSettingsSection", () => ({
     DeveloperSettingsSection: () => null,
 }));
 vi.mock("../components/layout/TeamEmojiPanel", () => ({ TeamEmojiPanel: () => <div /> }));
+// The Huddles tab is there only where huddles are switched on.
+const huddles = vi.hoisted(() => ({ on: true }));
+vi.mock("../features/huddle/liveHuddles", async (original) => ({
+    ...(await original<object>()),
+    useHuddlesOn: () => huddles.on,
+}));
 
 const KEYS = Object.keys(SETTINGS_MAP) as SettingsTabKey[];
 const labelOf = (key: SettingsTabKey) => SETTINGS_TABS.find((d) => d.key === key)!.label(en);
@@ -111,6 +117,14 @@ describe("?settings=<tab> opens the modal on that tab (MIP-2323)", () => {
         renderAt("/workspace/genos?settings=nonsense");
         expect(selectedTab()).toContain(labelOf("general"));
         expect(screen.getByTestId("where").textContent).toBe("/workspace/genos");
+    });
+
+    it("shows General for the Huddles tab where huddles are off", () => {
+        huddles.on = false;
+        renderAt("/workspace/genos?settings=huddles");
+        expect(selectedTab()).toContain(labelOf("general"));
+        expect(screen.queryByRole("tab", { name: labelOf("huddles") })).toBeNull();
+        huddles.on = true;
     });
 
     it("keeps other query parameters", () => {

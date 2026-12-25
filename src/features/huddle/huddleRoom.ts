@@ -13,6 +13,7 @@ import {
     type Participant,
 } from "livekit-client";
 
+import { huddlePrefs } from "./prefs";
 import type { CallPerson, DeviceTrouble } from "./types";
 
 setLogLevel("warn");
@@ -95,7 +96,22 @@ const picture = (participant: Participant, source: Track.Source) => {
 
 export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
     // adaptiveStream: a picture nobody looks at is not sent. dynacast: nor made.
-    const room = new Room({ adaptiveStream: true, dynacast: true });
+    // The devices and the noise removal are this computer's choices (MIP-3896). A device that is
+    // gone gives way to the default: a plain device id is a wish, not a demand.
+    const { microphone, camera, speaker, noiseRemoval } = huddlePrefs();
+    const room = new Room({
+        adaptiveStream: true,
+        dynacast: true,
+        audioCaptureDefaults: {
+            deviceId: microphone || undefined,
+            echoCancellation: true,
+            autoGainControl: true,
+            noiseSuppression: noiseRemoval,
+            voiceIsolation: noiseRemoval,
+        },
+        videoCaptureDefaults: { deviceId: camera || undefined },
+        ...(speaker && { audioOutput: { deviceId: speaker } }),
+    });
     const speakers = document.createElement("div");
     speakers.hidden = true;
     document.body.append(speakers);

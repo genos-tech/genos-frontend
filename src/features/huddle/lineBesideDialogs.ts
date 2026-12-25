@@ -132,14 +132,25 @@ const keepBesideDialogs = (host: HTMLElement): (() => void) => {
     };
 };
 
-/** The box on `<body>` the call line is drawn in. */
+let shared: HTMLElement | null = null;
+let users = 0;
+let stopKeeping = () => {};
+
+/** The box on `<body>` the call line and the ringing cards are drawn in: one for all of them. */
 export const useLineHost = (): HTMLElement => {
-    const [host] = useState(() => Object.assign(document.createElement("div"), { id: HOST_ID }));
+    const [host] = useState(
+        () => (shared ??= Object.assign(document.createElement("div"), { id: HOST_ID }))
+    );
     useLayoutEffect(() => {
-        document.body.appendChild(host);
-        const stop = keepBesideDialogs(host);
+        if (users === 0) {
+            document.body.appendChild(host);
+            stopKeeping = keepBesideDialogs(host);
+        }
+        users += 1;
         return () => {
-            stop();
+            users -= 1;
+            if (users > 0) return;
+            stopKeeping();
             host.remove();
         };
     }, [host]);

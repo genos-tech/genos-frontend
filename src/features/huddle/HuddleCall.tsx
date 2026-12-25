@@ -5,10 +5,23 @@ import { callState, patchCall, useCallState } from "./callStore";
 import { HuddleAllowDialog } from "./HuddleAllowDialog";
 import { HuddleBar } from "./HuddleBar";
 import { HuddleFullView } from "./HuddleFullView";
+import { HuddlePreview } from "./HuddlePreview";
 import type { DeviceName } from "./types";
 
-/** The call that runs: the line at the top, the full view, and the steps to allow a microphone. */
+/** The check before joining, and the call that runs: the line at the top, the full view, and the
+ *  steps to allow a microphone. */
 export const HuddleCall = () => {
+    const preview = useCallState((s) => s.preview);
+    return (
+        <>
+            {/* One per chat: what was chosen for one is not carried to the next. */}
+            {preview && <HuddlePreview key={preview.channelId} {...preview} />}
+            <RunningCall />
+        </>
+    );
+};
+
+const RunningCall = () => {
     const call = useCallState((s) => s.call);
     // The device the steps are about; null while they are closed.
     const [allow, setAllow] = useState<DeviceName | null>(null);

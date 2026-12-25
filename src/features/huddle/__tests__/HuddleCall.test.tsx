@@ -233,3 +233,19 @@ describe("the full view", () => {
         expect(screenTrack.attach).toHaveBeenCalledTimes(1);
     });
 });
+
+describe("the line while a direct message rings (MIP-3895)", () => {
+    const alone = { chatName: "Ann", people: [person("me")] };
+
+    it("says it is ringing, then that nobody answered", () => {
+        show({ ...alone, aloneSince: NOW, ringingUntil: NOW + 30_000 });
+        expect(said()).toBe("Ringing Ann…");
+        act(() => vi.advanceTimersByTime(31_000));
+        expect(said()).toBe("Ann didn't answer yet");
+    });
+
+    it("says nothing of it once somebody is there", () => {
+        show({ aloneSince: null, ringingUntil: NOW + 30_000 });
+        expect(said()).toBe("");
+    });
+});

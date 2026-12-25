@@ -12,6 +12,7 @@ import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import EmojiEmotionsRoundedIcon from "@mui/icons-material/EmojiEmotionsRounded";
 import FlagRoundedIcon from "@mui/icons-material/FlagRounded";
 import GroupRoundedIcon from "@mui/icons-material/GroupRounded";
+import HeadsetMicRoundedIcon from "@mui/icons-material/HeadsetMicRounded";
 import HubRoundedIcon from "@mui/icons-material/HubRounded";
 import KeyboardRoundedIcon from "@mui/icons-material/KeyboardRounded";
 import LanguageRoundedIcon from "@mui/icons-material/LanguageRounded";
@@ -54,6 +55,8 @@ import { useColorScheme, useTheme } from "@mui/joy/styles";
 import { useAuth } from "../../context/authState";
 import { ContentLengthSection } from "../../features/genos/ContentLengthSection";
 import { GenosSettingsPanel } from "../../features/genos/memory/GenosSettingsPanel";
+import { HuddleSettingsSection } from "../../features/huddle/HuddleSettingsSection";
+import { useHuddlesOn } from "../../features/huddle/liveHuddles";
 import { ConnectionsSection } from "../../features/integrations/components/ConnectionsSection";
 import { GithubRepoAccessSection } from "../../features/integrations/components/GithubRepoAccessSection";
 import { ReconnectGoogleCalendarButton } from "../../features/integrations/components/ReconnectGoogleCalendarButton";
@@ -1747,10 +1750,16 @@ const NOT_IN_THE_APP: ReadonlySet<SettingsTabKey> = new Set([
     "chat",
     "shortcuts",
     "integrations",
+    // The phone app has no calls.
+    "huddles",
 ]);
 
 const isThere = ({ enabled, key }: { enabled: boolean; key: SettingsTabKey }): boolean =>
     enabled && !(inWebPart() && NOT_IN_THE_APP.has(key));
+
+/** Not a tab to offer: huddles are a server switch, which the list of live huddles tells. */
+const isOffered = (def: { enabled: boolean; key: SettingsTabKey }, huddlesOn: boolean): boolean =>
+    isThere(def) && (def.key !== "huddles" || huddlesOn);
 
 /** The tab that is open at first, and in place of one that is not there. */
 const firstTab = (): SettingsTabKey => (inWebPart() ? "spotlight" : "general");
@@ -1802,6 +1811,13 @@ export const SETTINGS_TABS: readonly SettingsTabDef[] = [
         key: "notifications",
         Icon: NotificationsRoundedIcon,
         label: (t) => t.settings.tabs.notifications,
+        enabled: true,
+    },
+    // Only where huddles are switched on: see `tabsFor`.
+    {
+        key: "huddles",
+        Icon: HeadsetMicRoundedIcon,
+        label: (t) => t.settings.tabs.huddles,
         enabled: true,
     },
     {
@@ -1926,6 +1942,9 @@ export const SettingsModal = ({
     // sessions. Default to "general" because it holds the broadest
     // app-wide preferences (appearance, language, privacy).
     const [tab, setTab] = useState<SettingsTabKey>(firstTab);
+    const huddlesOn = useHuddlesOn();
+    // Huddles can be switched off while its tab is chosen: then the first tab shows, not nothing.
+    const shownTab = tab === "huddles" && !huddlesOn ? firstTab() : tab;
     // A requested tab (`initialTab`) is applied each time the modal opens.
     useEffect(() => {
         if (!open || !initialTab) return;
@@ -2064,7 +2083,7 @@ export const SettingsModal = ({
             >
                 <Tabs
                     orientation={isMobile ? "horizontal" : "vertical"}
-                    value={tab}
+                    value={shownTab}
                     sx={{
                         // Sidebar tab list on the left, panel on the
                         // right. The Tabs component flexes children
@@ -2110,16 +2129,18 @@ export const SettingsModal = ({
                         }}
                         onScroll={(e) => updateStripFade(e.currentTarget)}
                     >
-                        {SETTINGS_TABS.filter(isThere).map(({ key, Icon, label }) => (
-                            <Tab
-                                key={key}
-                                sx={isMobile ? [SIDEBAR_TAB_SX, PHONE_TAB_SX] : SIDEBAR_TAB_SX}
-                                value={key}
-                            >
-                                <Icon sx={SIDEBAR_TAB_ICON_SX} />
-                                {label(t)}
-                            </Tab>
-                        ))}
+                        {SETTINGS_TABS.filter((def) => isOffered(def, huddlesOn)).map(
+                            ({ key, Icon, label }) => (
+                                <Tab
+                                    key={key}
+                                    sx={isMobile ? [SIDEBAR_TAB_SX, PHONE_TAB_SX] : SIDEBAR_TAB_SX}
+                                    value={key}
+                                >
+                                    <Icon sx={SIDEBAR_TAB_ICON_SX} />
+                                    {label(t)}
+                                </Tab>
+                            )
+                        )}
                     </TabList>
 
                     <TabPanel data-guide-id="general" sx={PANEL_SX} value="general">
@@ -2246,6 +2267,13 @@ export const SettingsModal = ({
                             )}
                         </Stack>
                     </TabPanel>
+                    {huddlesOn && (
+                        <TabPanel data-guide-id="huddles" sx={PANEL_SX} value="huddles">
+                            <Stack spacing={2}>
+                                <HuddleSettingsSection />
+                            </Stack>
+                        </TabPanel>
+                    )}
                     <TabPanel data-guide-id="shortcuts" sx={PANEL_SX} value="shortcuts">
                         <Stack spacing={2}>
                             <KeyboardShortcutsSection />

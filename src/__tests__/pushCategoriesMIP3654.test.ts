@@ -30,6 +30,8 @@ const PUSHED = [
     "ai_app_todo_deleted",
     "chats",
     "comments",
+    "huddle_ring",
+    "huddle_start",
     "inbox",
     "mention_chat",
     "mention_note",

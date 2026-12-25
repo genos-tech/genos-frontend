@@ -9,6 +9,21 @@ export type LiveHuddle = {
     channelId: string;
     participants: readonly HuddlePerson[];
     maxParticipants?: number;
+    /** 1 is a direct message. */
+    channelKind?: number;
+    /** In the list only: since it started, by the server's clock. */
+    ageSeconds?: number;
+};
+
+/** A direct-message huddle that ended without me. */
+export type MissedHuddle = { huddleId: string; channelId: string; callerId: string };
+
+/** What `GET huddles/live/` answers. */
+export type LiveList = {
+    huddles: LiveHuddle[];
+    missed: MissedHuddle[];
+    /** Of `huddles`: the ones I declined. */
+    dismissed: string[];
 };
 
 export type JoinAnswer = {
@@ -85,4 +100,6 @@ export type Call = {
     /** The browser wants a click before it plays sound. */
     soundBlocked: boolean;
     fullView: boolean;
+    /** I started a direct-message huddle: the other person's device rings until this time. */
+    ringingUntil?: number | null;
 };

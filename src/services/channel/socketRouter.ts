@@ -25,7 +25,8 @@ import {
     installTaskCardSignals,
     noteCardMessageUpdated,
 } from "../../features/chat/taskCards/installTaskCardSignals";
-import { noteHuddle, noteHuddleEnded } from "../../features/huddle/liveHuddles";
+import { noteHuddle, noteHuddleEnded, noteHuddleStarted } from "../../features/huddle/liveHuddles";
+import { noteDismissed } from "../../features/huddle/ringing";
 import type { LiveHuddle } from "../../features/huddle/types";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
 import { noteBlocksChanged } from "../../features/safety/blockStore";
@@ -168,9 +169,10 @@ export function registerSocketRouter(socket: Socket): () => void {
     // Removed from a team / project / chat by its owner or an editor (MIP-1371): the server
     // has already taken this socket out of those rooms; this updates the app's own state.
     // Huddles (MIP-3532): each event names everybody who is in it now.
-    on<LiveHuddle>("huddle.started", noteHuddle);
+    on<LiveHuddle>("huddle.started", noteHuddleStarted);
     on<LiveHuddle>("huddle.updated", noteHuddle);
     on<LiveHuddle>("huddle.ended", noteHuddleEnded);
+    on<{ huddleId: string }>("huddle.dismissed", ({ huddleId }) => noteDismissed([huddleId]));
     on<MembershipRemovedNotice>("membership.removed", (n) => handleMembershipRemoved(n));
     // The mirror of the removal above (MIP-1719): a chat became visible to this person with no
     // `channel.created` (a restored group, a group made over REST). The notice names no chat

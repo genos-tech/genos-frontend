@@ -128,7 +128,7 @@ describe("registerSocketRouter", () => {
         expect(V3_NAMESPACE).toBe("/v3");
     });
 
-    it("registers exactly one handler per server event (32 events)", () => {
+    it("registers exactly one handler per server event (33 events)", () => {
         const expected = [
             "message.created",
             "message.updated",
@@ -162,10 +162,11 @@ describe("registerSocketRouter", () => {
             "huddle.started",
             "huddle.updated",
             "huddle.ended",
+            "huddle.dismissed",
         ];
         expect([...env.handlers.keys()].sort()).toEqual([...expected].sort());
         expect(env.socket.on).toHaveBeenCalledTimes(expected.length);
-        expect(expected).toHaveLength(32);
+        expect(expected).toHaveLength(33);
     });
 
     // ---- huddle.* (MIP-3532) ----------------------------------------------
@@ -590,13 +591,13 @@ describe("registerSocketRouter", () => {
         }
     });
 
-    it("a second registerSocketRouter call is independent: its teardown removes only its own 32 handlers", () => {
+    it("a second registerSocketRouter call is independent: its teardown removes only its own 33 handlers", () => {
         // Sanity: registering twice produces independent handler sets; the
         // second registration's teardown only removes its own handlers.
         const env2 = makeFakeSocket();
         const teardown2 = registerSocketRouter(env2.socket);
-        expect(env2.socket.on).toHaveBeenCalledTimes(32);
+        expect(env2.socket.on).toHaveBeenCalledTimes(33);
         teardown2();
-        expect(env2.socket.off).toHaveBeenCalledTimes(32);
+        expect(env2.socket.off).toHaveBeenCalledTimes(33);
     });
 });
