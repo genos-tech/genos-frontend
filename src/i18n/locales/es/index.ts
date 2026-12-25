@@ -1844,6 +1844,44 @@ export const es: DeepPartial<FullMessages> = {
                     unpublishConfirm: "Hacer privada",
                 },
                 publish: {
+                    server: {
+                        planOk: "Plan Core o superior",
+                        planNeeded: "Para publicar necesitas el plan Core",
+                        emailOk: "Correo verificado",
+                        emailNeeded: "Verifica tu correo",
+                        ageOk: "La cuenta tiene al menos {days} días",
+                        ageNeeded: "Tu cuenta debe tener {days} días",
+                        handleOk: "Identificador público elegido",
+                        handleNeeded: "Elige un identificador público",
+                        detailsOk:
+                            "Título, descripción, una etiqueta y sin menciones, imágenes ni enlaces al espacio de trabajo",
+                        privateOk: "Sin secretos, correos, teléfonos ni nombres de compañeros",
+                        scanOk: "La comprobación de seguridad automática no encontró nada que revisar",
+                        scanHeld:
+                            "La comprobación de seguridad automática marcó el texto: un operador de Genos lo revisará antes de que aparezca en la lista",
+                        planProblem: "Para publicar necesitas el plan Core o superior.",
+                        emailProblem: "Verifica tu correo antes de publicar.",
+                        ageProblem: "Tu cuenta debe tener al menos {days} días para publicar.",
+                        termsProblem:
+                            "Confirma las condiciones de contenido y la licencia antes de publicar.",
+                        handleProblem: "Elige un identificador público.",
+                        addTitle: "Añade un título.",
+                        addDescription: "Añade una descripción.",
+                        addTag: "Añade al menos una etiqueta.",
+                        emptyText: "El texto de la habilidad está vacío.",
+                        noChips:
+                            "Una habilidad pública no puede contener menciones con @ ni #. Quítalas.",
+                        noMedia:
+                            "Una habilidad pública no puede contener imágenes ni archivos adjuntos. Quítalos.",
+                        noLinks:
+                            "Una habilidad pública no puede contener enlaces a tu espacio de trabajo. Quítalos.",
+                        secret: "Parece que el texto contiene un secreto (una clave, un token o una contraseña).",
+                        emailAddress:
+                            "El texto contiene una dirección de correo. Quítala antes de hacerlo público.",
+                        phoneNumber:
+                            "El texto contiene un número de teléfono. Quítalo antes de hacerlo público.",
+                        teammate: "El texto nombra a una persona de tu equipo. Quita el nombre.",
+                    },
                     title: "Publicar en el Genos Hub",
                     body: "Todos los que tienen sesión en Genos podrán leer, ejecutar y copiar esta habilidad. Revisa la lista y confirma.",
                     confirm: "Publicar",
