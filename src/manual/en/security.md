@@ -10,6 +10,7 @@ Open the person's profile, then … beside **Send DM** > **Block…**. If you do
 
 - You get no direct messages, calls, mentions or notifications from them.
 - What they say in a shared chat, or in a comment, is folded into one line. Choose **Show** to read it, **Hide** to fold it again. Their reactions don't show.
+- In your direct chat with them, the text box gives way to **You blocked …** and an **Unblock** button, so nothing is sent by mistake. The messages already there stay.
 - They aren't told, and you still share projects and group chats.
 - To take it back, choose **Unblock** in the same menu, or in Settings > **Security** > **Blocked people**, which lists everyone you blocked.
 
