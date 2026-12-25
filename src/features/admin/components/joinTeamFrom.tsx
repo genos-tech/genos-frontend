@@ -72,6 +72,9 @@ const base_url = import.meta.env.VITE_API_BASE_URL;
 /** The longest the team picker stays hidden behind "Joining team…". */
 const INVITE_WAIT_MAX_MS = 15_000;
 
+/** "Back" points the way the page is read from: the other way in a right-to-left language. */
+const backArrowSx = { '[dir="rtl"] &': { transform: "scaleX(-1)" } };
+
 type PendingAction = { kind: "team"; teamId: string } | { kind: "create" } | { kind: "signout" };
 
 export const JoinTeam = () => {
@@ -745,7 +748,7 @@ export const JoinTeam = () => {
 
                     <Stack direction="row" gap={2} justifyContent="center">
                         <Button
-                            startDecorator={<ArrowBackRoundedIcon />}
+                            startDecorator={<ArrowBackRoundedIcon sx={backArrowSx} />}
                             variant="outlined"
                             sx={{
                                 borderRadius: "10px",
@@ -1042,7 +1045,7 @@ export const JoinTeam = () => {
                     {pending?.kind === "signout" ? (
                         <Spinner size="xs" />
                     ) : (
-                        <ArrowBackRoundedIcon sx={{ fontSize: 16 }} />
+                        <ArrowBackRoundedIcon sx={{ fontSize: 16, ...backArrowSx }} />
                     )}
                     {t.admin.joinTeam.signOut}
                 </Link>
