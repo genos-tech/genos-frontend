@@ -93,6 +93,11 @@ export const PROCESSORS: Processor[] = [
         en: "Delivery of push notifications by the browser vendor's push service (Apple, Google, Mozilla). The notification content, which includes the sender's name and a message excerpt, is sent encrypted.",
     },
     {
+        name: "Apple（iPhone アプリの通知）",
+        ja: "Genos の iPhone アプリへの通知の配信（Apple Push Notification service）。Apple には、端末の通知用トークン、アプリのアイコンに表示する件数、通知をまとめるための識別子、固定の文（「新しい通知があります」）が送られます。送信者名、場所、メッセージの冒頭、タップで開く画面の情報は、お使いの iPhone で作成した鍵（その iPhone と当サービスのサーバーだけが持ちます）で暗号化して送るため、Apple は読めません。トークンと鍵は、サインアウトするかサインインの有効期限が切れるまで、当サービスのサーバーに保存します。",
+        en: "Delivery of notifications to the Genos iPhone app, through Apple Push Notification service. Apple receives your device's notification token, the number shown on the app icon, identifiers that group notifications, and a fixed sentence (\"You have a new notification\"). The sender's name, the place, the start of the message and what a tap opens are encrypted with a key made on your iPhone and held only by that iPhone and our server, so Apple cannot read them. We keep the token and the key on our server until you sign out or the sign-in expires.",
+    },
+    {
         name: "Cloudflare",
         ja: "新規登録・サインイン・パスワード再設定のフォームを自動化された不正利用から守るため、Cloudflare Turnstile を利用しています。これらのフォームを使用すると、人による操作かどうかを判定するために、IP アドレス、ブラウザの情報、ページの使われ方などの技術的な情報が、お使いのブラウザから Cloudflare に送られます。また、本サービスのウェブアプリおよび API の配信と保護にも Cloudflare を利用しています。本サービスのウェブサイトおよび API への通信（お使いのブラウザ、連携したアプリケーションおよび外部サービスからのもの）は Cloudflare のネットワークを経由するため、IP アドレスやブラウザの情報などの技術的な情報と、これらの通信で送受信される内容（メッセージ、タスク、ノート、ファイルなど）を Cloudflare が取り扱います。",
         en: "To keep automated abuse off our sign-up, sign-in and password-reset forms, we use Cloudflare Turnstile. When you use one of these forms, Cloudflare receives technical information from your browser, such as your IP address, browser details and how the page is used, to judge whether you are a person. We also use Cloudflare to deliver and protect the Genos web app and API. Requests to the Genos website and API, from your browser, connected apps and integrations, pass through Cloudflare's network, so Cloudflare processes technical information, such as your IP address and browser details, and the content sent and received in those requests (messages, tasks, notes, files and similar).",
