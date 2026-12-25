@@ -6,7 +6,7 @@
  * The real composers on the fake editor of `helpers_composerHarness`.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useLayoutEffect } from "react";
+import { cloneElement, useLayoutEffect } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -423,5 +423,88 @@ describe("task comment box", () => {
         expect(boxText()).toEqual([]);
         expect(textsOf(readStoredDraft("task-comment:1"))).toEqual(["for task one"]);
         expect(readStoredDraft("task-comment:2")).toBeNull();
+    });
+});
+
+describe.each([
+    {
+        name: "chat box",
+        box: chatEditor,
+        a: chatA,
+        b: chatB,
+        keyA: "chat:1:chat-a",
+        keyB: "chat:1:chat-b",
+    },
+    {
+        name: "thread box",
+        box: threadEditor,
+        a: threadA,
+        b: threadB,
+        keyA: "thread:1:chat-a:t-1",
+        keyB: "thread:1:chat-b:t-2",
+    },
+])("$name: a dropped file still uploading (MIP-3773)", ({ box, a, b, keyA, keyB }) => {
+    let uploaded: (url: string) => void;
+    beforeEach(() => {
+        vi.spyOn(channelService, "uploadInlineFile").mockImplementation(
+            () => new Promise<string>((resolve) => (uploaded = resolve))
+        );
+    });
+    const files = [new File(["x"], "a.txt", { type: "text/plain" })];
+    const drop = async (view: ReturnType<typeof render>, chat: any) => {
+        await act(async () => view.rerender(cloneElement(box(chat), { pendingFiles: files })));
+        await flush();
+    };
+    const arrive = async () => {
+        await act(async () => uploaded("https://media/a.txt"));
+        await flush();
+    };
+    const filesOf = (blocks: any[] | null) =>
+        (blocks ?? []).filter((x) => x.type === "file").map((x) => x.props.name);
+
+    it("goes to the draft it was dropped on, not the box opened meanwhile", async () => {
+        const view = render(box(a));
+        await drop(view, a);
+        view.rerender(box(b));
+        typeInto("for B");
+        await arrive();
+
+        expect(filesOf(lastEditor().document)).toEqual([]);
+        expect(filesOf(readStoredDraft(keyB))).toEqual([]);
+        expect(filesOf(readStoredDraft(keyA))).toEqual(["a.txt"]);
+        view.rerender(box(a));
+        expect(filesOf(lastEditor().document)).toEqual(["a.txt"]);
+    });
+
+    it("lands in the box when its chat is on screen again, after what was written", async () => {
+        const view = render(box(a));
+        await drop(view, a);
+        view.unmount();
+        render(box(a));
+        typeInto("see this");
+        await arrive();
+
+        expect(boxText()[0]).toBe("see this");
+        expect(filesOf(lastEditor().document)).toEqual(["a.txt"]);
+        expect(filesOf(readStoredDraft(keyA))).toEqual(["a.txt"]);
+    });
+
+    it("is kept in the draft when no box is open", async () => {
+        const view = render(box(a));
+        await drop(view, a);
+        view.unmount();
+        await arrive();
+
+        expect(filesOf(readStoredDraft(keyA))).toEqual(["a.txt"]);
+    });
+
+    it("is not written back after the drafts are cleared (sign-out)", async () => {
+        const view = render(box(a));
+        await drop(view, a);
+        view.unmount();
+        clearAllEditorDrafts();
+        await arrive();
+
+        expect(readStoredDraft(keyA)).toBeNull();
     });
 });
