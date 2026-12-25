@@ -39,6 +39,16 @@ export const spotlight = {
         emptyResponse: "Genos returned an empty answer. Please ask again.",
         stepLimit:
             "Genos could not finish within its step limit. Try asking about a smaller part.",
+        badToolCall:
+            "Genos could not put together a step it needed, even after a second try. Ask again in a simpler or narrower way.",
+        modelStopped:
+            "Genos stopped without an answer, even after a second try. Please ask again in a moment.",
+        promptBlocked:
+            "A safety check blocked this question. Word it differently or ask about something more specific.",
+        lengthLimit:
+            "Genos reached its length limit before it could write an answer. Ask about a smaller part.",
+        conversationTooLong:
+            "This conversation is too long for Genos to answer in. Start a new conversation or ask about a smaller part.",
     },
     // What the server could not use of what an ask pointed at (the `dropped_references` of the
     // `done` event, and of the approval card's event on a run that pauses, MIP-1058, MIP-1585).

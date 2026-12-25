@@ -135,6 +135,11 @@ describe("where each host's labels come from", () => {
             agentCrashed: sp.states.agentCrashed,
             emptyResponse: sp.states.emptyResponse,
             stepLimit: sp.states.stepLimit,
+            badToolCall: sp.states.badToolCall,
+            modelStopped: sp.states.modelStopped,
+            promptBlocked: sp.states.promptBlocked,
+            lengthLimit: sp.states.lengthLimit,
+            conversationTooLong: sp.states.conversationTooLong,
         });
         expect(l.actions).toEqual({
             approve: sp.actions.approve,

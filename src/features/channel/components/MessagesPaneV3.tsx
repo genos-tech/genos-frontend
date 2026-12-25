@@ -361,6 +361,8 @@ function MessageRow({
         const me = localStorage.getItem("userId");
         return me && message.sender?.userId === me;
     })();
+    // A task comment's chat copy is edited and deleted on its task (MIP-3875).
+    const isTaskComment = message.metadata?.taskCommentId !== undefined;
 
     return (
         <>
@@ -494,7 +496,7 @@ function MessageRow({
                             // if hover has moved away — otherwise the user
                             // can't see what they're clicking on.
                             isFlagged={isFlagged}
-                            isMine={!!isMine}
+                            isMine={!!isMine && !isTaskComment}
                             messageId={message.id}
                             replyCount={message.replyCount}
                             visible={hovered || showEmoji || touchOpen}

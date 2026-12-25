@@ -90,7 +90,7 @@ Genos also emails the address you signed up with whenever an API key, a webhook 
 
 ## See what happened
 
-- **New sign-in email:** when somebody signs in to your account from a browser Genos has not seen for it before, you get an email with the browser and the time. If it wasn't you, reset your password.
+- **New sign-in email:** when somebody signs in to your account from a browser Genos has not seen for it before, you get an email with the browser and the time. A new sign-in to the Genos app on a phone sends one too: it says that it was the app on a phone, and when. Your account's very first sign-in sends none. If it wasn't you, reset your password.
 - **Your security activity** (Settings > **Account**): your recent sign-ins, sign-outs, data exports, connected accounts and API keys, plus failed attempts to sign in to your account. If something there wasn't you, reset your password.
 - **Security log** (Settings > **Developer**, team owner only): sensitive changes to the team, newest first: members joining and leaving, role and ownership changes, invites, API keys, webhooks and alerts. Entries are kept for 365 days.
 

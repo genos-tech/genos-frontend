@@ -18,6 +18,7 @@ import type { NoteTab } from "../../../../hooks/notes/useNoteTabs";
 import { useTranslation } from "../../../../i18n";
 import { UserProps } from "../../../../types/admin";
 import { siteUrl } from "../../../../utils/siteUrl";
+import { copyLink, hasAppBar } from "../../../webPart/appBar";
 import { NoteHeaderActions } from "../../common/components/NoteHeaderActions";
 import { NoteTabStrip } from "../../common/components/NoteTabStrip";
 import {
@@ -165,7 +166,7 @@ export const MyNoteMain = (props: MyNoteMainProps) => {
                 activeBucket === "shared" ? "shared" : activeBucket === "team" ? "team" : "my";
             const noteUrl = siteUrl(`/workspace/notes/${segment}/${useNM.currentMyNote.noteId}`);
             try {
-                await navigator.clipboard.writeText(noteUrl);
+                await copyLink(noteUrl);
             } catch (err) {
                 console.error("Failed to copy link:", err);
             }
@@ -207,6 +208,8 @@ export const MyNoteMain = (props: MyNoteMainProps) => {
                     direction="row"
                     justifyContent="space-between"
                     sx={{
+                        // The phone app's own bar holds the title and the actions (MIP-3842).
+                        ...(hasAppBar() && { display: "none" }),
                         width: "100%",
                         // Fixed 30px height forced the title + actions
                         // onto two rows on mobile once the back button
