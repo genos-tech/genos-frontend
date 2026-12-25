@@ -30,7 +30,7 @@ A passkey lets you sign in with Face ID, Touch ID, a fingerprint or your device 
 
 ## Signed-in phones
 
-Settings > **Security** > **Signed-in phones** lists the phones where you are signed in to the Genos app, with when each one signed in and when it was last used. The app is not available to download yet.
+Settings > **Security** > **Signed-in phones** lists the phones where you are signed in to the Genos app, with when each one signed in and when it was last used.
 
 - **Sign out one phone:** choose **Sign out** on its row.
 - **Sign out all of them:** choose **Sign out all phones** (shown when there is more than one). The browser you are using stays signed in.
