@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 import genosMark from "../../assets/genos-logo.png";
 import { useTranslation } from "../../i18n";
-import { appShape, keepTime, LOADING_SHAPES } from "./appWaiting";
+import { appShape, keepTime, LOADING_SHAPES, waitStarted } from "./appWaiting";
 
 import "../../theme/appWaiting.css";
 
@@ -15,7 +15,10 @@ export const AppWaiting = ({ label }: { label?: string }) => {
     const { t } = useTranslation();
     const [shape] = useState(appShape);
     const root = useRef<HTMLDivElement>(null);
-    useLayoutEffect(() => keepTime(root.current), []);
+    useLayoutEffect(() => {
+        keepTime(root.current);
+        return waitStarted();
+    }, []);
     return (
         <div
             aria-busy="true"

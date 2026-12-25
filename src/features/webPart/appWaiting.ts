@@ -102,15 +102,31 @@ export const appShape = (): LoadingShape => {
     return pathname.includes("/workspace/settings") ? "settings" : "note";
 };
 
-let contentShown = false;
+/** No wait for this long: the screen's first load is over, with something to show or not. */
+export const SETTLED_MS = 1_000;
 
-/** Said by `tellWhenDrawn`: from then on the page waits for things in its own way. */
-export const setContentShown = (shown: boolean): void => {
-    contentShown = shown;
+let waits = 0;
+let settled = false;
+let settling: number | undefined;
+
+/** Said by each `AppWaiting` as it comes. Returns how it says that it has gone. */
+export const waitStarted = (): (() => void) => {
+    waits += 1;
+    window.clearTimeout(settling);
+    return () => {
+        waits -= 1;
+        if (waits === 0) settling = window.setTimeout(() => (settled = true), SETTLED_MS);
+    };
+};
+
+/** The screen was left: the next one waits as the app does. */
+export const startOver = (): void => {
+    window.clearTimeout(settling);
+    settled = false;
 };
 
 /**
- * Whether a wait should look like the app's own: inside the phone app, and only until the first
- * content of the screen is there. A later wait, for a part of a screen in use, stays as in a browser.
+ * Whether a wait should look like the app's own: inside the phone app, and only during the first
+ * load of the screen. A later wait, for a part of a screen in use, stays as in a browser.
  */
-export const waitsLikeApp = (): boolean => !contentShown && inAppWebMode();
+export const waitsLikeApp = (): boolean => !settled && inAppWebMode();

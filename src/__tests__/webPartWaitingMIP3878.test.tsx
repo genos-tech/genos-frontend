@@ -11,7 +11,8 @@ import {
     appShape,
     keepTime,
     LOADING_SHAPES,
-    setContentShown,
+    SETTLED_MS,
+    startOver,
     waitsLikeApp,
 } from "../features/webPart/appWaiting";
 import { tellWhenDrawn } from "../features/webPart/tellWhenDrawn";
@@ -30,7 +31,8 @@ const shown = (node: React.ReactNode) => render(<I18nProvider>{node}</I18nProvid
 
 afterEach(() => {
     cleanup();
-    setContentShown(false);
+    vi.useRealTimers();
+    startOver();
     delete window.ReactNativeWebView;
     delete document.documentElement.dataset.webPart;
     sessionStorage.clear();
@@ -111,12 +113,35 @@ describe("when it is used", () => {
         expect(screen.getByRole("status")).toHaveAttribute("data-app-waiting", "board");
     });
 
-    it("is over once the content is there, until the screen is left", () => {
+    it("is over once the first load has settled, even with nothing to show", () => {
+        vi.useFakeTimers();
         inApp("board", "/workspace/tasks/project/1");
-        document.body.innerHTML = '<div data-testid="task-card"></div>';
         const leave = tellWhenDrawn();
+        shown(<RouteLoadingFallback />).unmount();
+        vi.advanceTimersByTime(SETTLED_MS);
         expect(waitsLikeApp()).toBe(false);
         leave();
         expect(waitsLikeApp()).toBe(true);
+    });
+
+    it("goes on when one wait follows another", () => {
+        vi.useFakeTimers();
+        inApp("dashboard");
+        shown(<RouteLoadingFallback />).unmount();
+        vi.advanceTimersByTime(SETTLED_MS / 2);
+        shown(<TodaySkeleton label="Loading today" />);
+        vi.advanceTimersByTime(SETTLED_MS);
+        expect(waitsLikeApp()).toBe(true);
+    });
+
+    it("goes on while the frame of an HTML note is still covered", () => {
+        vi.useFakeTimers();
+        inApp("screen", "/workspace/notes/my/1");
+        shown(<RouteLoadingFallback />);
+        document.body.insertAdjacentHTML("beforeend", '<iframe referrerpolicy="no-referrer">');
+        const leave = tellWhenDrawn();
+        vi.advanceTimersByTime(SETTLED_MS);
+        expect(waitsLikeApp()).toBe(true);
+        leave();
     });
 });

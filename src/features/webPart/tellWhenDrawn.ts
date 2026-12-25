@@ -1,4 +1,4 @@
-import { setContentShown } from "./appWaiting";
+import { startOver } from "./appWaiting";
 import { tellApp } from "./webPart";
 
 /**
@@ -67,17 +67,11 @@ export const whenDrawn = (
 /** An empty screen never shows any: stop looking. */
 const GIVE_UP_MS = 60_000;
 
-/**
- * Tells the app once, when the content is first there; a wait after that no longer looks like the
- * app's (`waitsLikeApp`). Returns how to stop looking, when the screen is left.
- */
+/** Tells the app once, when the content is first there. Returns how to stop, on leaving. */
 export const tellWhenDrawn = (): (() => void) => {
-    const stop = whenDrawn(() => {
-        setContentShown(true);
-        tellApp({ type: "drawn" });
-    }, GIVE_UP_MS);
+    const stop = whenDrawn(() => tellApp({ type: "drawn" }), GIVE_UP_MS);
     return () => {
         stop();
-        setContentShown(false);
+        startOver();
     };
 };
