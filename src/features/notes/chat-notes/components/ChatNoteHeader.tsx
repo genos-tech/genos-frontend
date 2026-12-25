@@ -45,6 +45,7 @@ import { siteUrl } from "../../../../utils/siteUrl";
 import { NoteAskModal, useNoteAsk } from "../../../noteAsk";
 import { useNoteReportItems } from "../../../safety/useNoteReportItems";
 import { SpotlightResult } from "../../../spotlight/types";
+import { barSections, copyLink, useAppBar, type BarIcon } from "../../../webPart/appBar";
 import { inWebPart } from "../../../webPart/webPart";
 import { ModalDeleteChatNote } from "../../chat-notes/modals/ModalDeleteChatNote";
 import { LazyModalImportMarkdown } from "../../common/components/LazyModalImportMarkdown";
@@ -101,6 +102,20 @@ interface ChatNoteHeaderProps {
      *  desktop / chat-page / task-page embeds. */
     onMobileBack?: () => void;
 }
+
+/** The phone app's symbol for each item of the "…" menu. Reporting and blocking share one. */
+const BAR_ICONS: Record<string, BarIcon> = {
+    openRelatedChat: "open",
+    versionHistory: "history",
+    copyNoteLink: "link",
+    childNote: "child",
+    importMarkdown: "import",
+    exportMarkdown: "export",
+    openInNotes: "open",
+    muteNote: "mute",
+    deleteNote: "delete",
+    forceDeleteNote: "delete",
+};
 
 export const ChatNoteHeader = ({
     chat,
@@ -284,6 +299,203 @@ export const ChatNoteHeader = ({
         },
     };
 
+    const openRelatedChat = () => {
+        if (!chat) return;
+        // Seed the chat-panel note state with the note
+        // the user is already viewing BEFORE navigating.
+        // moveToSpecificChat only flips the visibility
+        // flag (setIsChatNoteVisibleInChat); it never
+        // populates chatPanelApi.note, so without this
+        // the chat-page ChatNoteMain reads a null
+        // chatPanelApi.note and renders an empty pane.
+        // setNote (not openOrCreate) carries the exact
+        // child note + its body with no refetch.
+        if (useNM.currentChatNote) {
+            useNM.chatPanelApi.setNote(useNM.currentChatNote);
+        }
+        useCM.moveToSpecificChat(
+            chat.chatType,
+            chat.chatId,
+            useNM.currentChatNote?.threadId || 0,
+            true,
+            false,
+            useTM.setCurrentPreviewTaskId,
+            usePM.setCurrentProject
+        );
+    };
+
+    const items: MoreMenuItem[] = [
+        {
+            // Version history — hidden until the note has a
+            // saved version (matches the old chip's guard).
+            id: "versionHistory",
+            kind: "versionHistory",
+            label: t.notes.history.viewVersions,
+            icon: <HistoryRoundedIcon sx={{ fontSize: 18 }} />,
+            visible: activeChatNoteId != null && useNM.currentNoteVersions.length > 0,
+            onClick: () => setHistoryOpen(true),
+        },
+        {
+            id: "copyNoteLink",
+            kind: "copyLink",
+            label: t.notes.header.copyNoteLink,
+            icon: <ContentCopyRoundedIcon sx={{ fontSize: 18 }} />,
+            visible: !!useNM.currentChatNote,
+            onClick: async () => {
+                const note = useNM.currentChatNote;
+                if (note) {
+                    const CHAT_TYPE_MAP: Record<number, string> = {
+                        1: "dm",
+                        2: "gm",
+                        3: "pm",
+                    };
+                    const chatTypePath = CHAT_TYPE_MAP[note.chatType];
+                    if (chatTypePath) {
+                        const noteUrl = siteUrl(
+                            `/workspace/notes/chat/${chatTypePath}/${note.chatId}/thread/${note.threadId}/note/${note.noteId}`
+                        );
+                        try {
+                            await copyLink(noteUrl);
+                        } catch (err) {
+                            console.error("Failed to copy link:", err);
+                        }
+                    }
+                }
+            },
+        },
+        {
+            id: "childNote",
+            kind: "newChildNote",
+            label: t.notes.header.childNote,
+            icon: <AddIcon sx={{ fontSize: 18 }} />,
+            onClick: onCreateChildNote,
+        },
+        {
+            id: "importMarkdown",
+            kind: "import",
+            label: t.notes.header.importMarkdown,
+            icon: <FileUploadRoundedIcon sx={{ fontSize: 18 }} />,
+            visible: importContext != null,
+            onClick: () => setImportMdOpen(true),
+        },
+        {
+            id: "exportMarkdown",
+            kind: "export",
+            label: t.notes.header.exportMarkdown,
+            icon: <FileDownloadRoundedIcon sx={{ fontSize: 18 }} />,
+            // The phone app has no place to put the file (MIP-3500).
+            visible: activeChatNoteId != null && !inWebPart(),
+            onClick: () => {
+                void handleExportMarkdown();
+            },
+        },
+        {
+            id: "openInNotes",
+            kind: "openInNotes",
+            label: t.notes.header.openInNotes,
+            icon: <LaunchRoundedIcon sx={{ fontSize: 18 }} />,
+            visible: isInChatPage,
+            onClick: () => {
+                const note = useNM.currentChatNote;
+                if (note) {
+                    const chatTypePath = CHAT_TYPE_PATH_MAP[note.chatType];
+                    if (chatTypePath) {
+                        navigate(
+                            `/workspace/notes/chat/${chatTypePath}/${note.chatId}/thread/${note.threadId}/note/${note.noteId}`
+                        );
+                    }
+                }
+            },
+        },
+        {
+            id: "muteNote",
+            kind: "mute",
+            label:
+                notifCtx &&
+                activeChatNoteId != null &&
+                notifCtx.isTargetMutedByKey("note", activeChatNoteId, CHAT_NOTE_TYPE)
+                    ? t.services.notifications.muteButton.unmute
+                    : t.services.notifications.muteButton.mute,
+            icon:
+                notifCtx &&
+                activeChatNoteId != null &&
+                notifCtx.isTargetMutedByKey("note", activeChatNoteId, CHAT_NOTE_TYPE) ? (
+                    <NotificationsOffRoundedIcon sx={{ fontSize: 18 }} />
+                ) : (
+                    <NotificationsActiveRoundedIcon sx={{ fontSize: 18 }} />
+                ),
+            visible: !!notifCtx && activeChatNoteId != null,
+            onClick: () => {
+                if (!notifCtx || activeChatNoteId == null) return;
+                const id = String(activeChatNoteId);
+                if (notifCtx.isTargetMutedByKey("note", id, CHAT_NOTE_TYPE)) {
+                    notifCtx.unmuteTarget("note", id, CHAT_NOTE_TYPE);
+                } else {
+                    notifCtx.muteTarget({
+                        targetType: "note",
+                        targetId: id,
+                        noteType: CHAT_NOTE_TYPE,
+                        label: useNM.currentChatNote?.title,
+                    });
+                }
+            },
+        },
+        {
+            id: "deleteNote",
+            kind: "delete",
+            label: t.notes.header.deleteNote,
+            icon: <DeleteOutlineRoundedIcon sx={{ fontSize: 18 }} />,
+            danger: true,
+            onClick: onDeleteNote,
+        },
+        {
+            id: "forceDeleteNote",
+            kind: "delete",
+            label: t.common.forceDelete.menu,
+            icon: <DeleteForeverRoundedIcon sx={{ fontSize: 18 }} />,
+            danger: true,
+            visible: isNoteOwner && activeChatNoteId != null,
+            onClick: () => setForceDeleteOpen(true),
+        },
+        ...reportItems,
+    ];
+
+    // The phone app has one bar of its own (MIP-3842): these actions are in it, and the header
+    // that holds this component is not drawn there.
+    const muted =
+        !!notifCtx &&
+        activeChatNoteId != null &&
+        notifCtx.isTargetMutedByKey("note", activeChatNoteId, CHAT_NOTE_TYPE);
+    const barItems: MoreMenuItem[] = [
+        {
+            id: "openRelatedChat",
+            kind: "openThread",
+            label: t.notes.header.openRelatedChat,
+            icon: null,
+            visible: isInChatPage === false && !!chat,
+            onClick: openRelatedChat,
+        },
+        ...items,
+    ];
+    useAppBar(
+        10,
+        isInTaskPage || isInChatPage || hostZIndex != null || activeChatNoteId == null
+            ? null
+            : {
+                  buttons: [
+                      {
+                          id: "ask",
+                          label: t.noteAsk.headerButton.tooltip,
+                          icon: "ai",
+                          onPress: openNoteAsk,
+                      },
+                  ],
+                  menu: barSections(barItems, (item) =>
+                      item.id === "muteNote" && muted ? "unmute" : (BAR_ICONS[item.id] ?? "report")
+                  ),
+              }
+    );
+
     return (
         <Stack
             alignItems="center"
@@ -434,33 +646,7 @@ export const ChatNoteHeader = ({
                     verified chatType/chatId so the lookup can't miss. */}
                 {isInChatPage === false && chat && (
                     <AppTooltip size="sm" title={t.notes.header.openRelatedChat}>
-                        <IconButton
-                            size="sm"
-                            variant="plain"
-                            onClick={() => {
-                                // Seed the chat-panel note state with the note
-                                // the user is already viewing BEFORE navigating.
-                                // moveToSpecificChat only flips the visibility
-                                // flag (setIsChatNoteVisibleInChat); it never
-                                // populates chatPanelApi.note, so without this
-                                // the chat-page ChatNoteMain reads a null
-                                // chatPanelApi.note and renders an empty pane.
-                                // setNote (not openOrCreate) carries the exact
-                                // child note + its body with no refetch.
-                                if (useNM.currentChatNote) {
-                                    useNM.chatPanelApi.setNote(useNM.currentChatNote);
-                                }
-                                useCM.moveToSpecificChat(
-                                    chat.chatType,
-                                    chat.chatId,
-                                    useNM.currentChatNote?.threadId || 0,
-                                    true,
-                                    false,
-                                    useTM.setCurrentPreviewTaskId,
-                                    usePM.setCurrentProject
-                                );
-                            }}
-                        >
+                        <IconButton size="sm" variant="plain" onClick={openRelatedChat}>
                             <QuestionAnswerIcon sx={{ fontSize: 18, color: styles.accentColor }} />
                         </IconButton>
                     </AppTooltip>
@@ -485,163 +671,15 @@ export const ChatNoteHeader = ({
                 )}
 
                 {/* More Options Dropdown */}
-                {(() => {
-                    const items: MoreMenuItem[] = [
-                        {
-                            // Version history — hidden until the note has a
-                            // saved version (matches the old chip's guard).
-                            id: "versionHistory",
-                            kind: "versionHistory",
-                            label: t.notes.history.viewVersions,
-                            icon: <HistoryRoundedIcon sx={{ fontSize: 18 }} />,
-                            visible:
-                                activeChatNoteId != null && useNM.currentNoteVersions.length > 0,
-                            onClick: () => setHistoryOpen(true),
-                        },
-                        {
-                            id: "copyNoteLink",
-                            kind: "copyLink",
-                            label: t.notes.header.copyNoteLink,
-                            icon: <ContentCopyRoundedIcon sx={{ fontSize: 18 }} />,
-                            visible: !!useNM.currentChatNote,
-                            onClick: async () => {
-                                const note = useNM.currentChatNote;
-                                if (note) {
-                                    const CHAT_TYPE_MAP: Record<number, string> = {
-                                        1: "dm",
-                                        2: "gm",
-                                        3: "pm",
-                                    };
-                                    const chatTypePath = CHAT_TYPE_MAP[note.chatType];
-                                    if (chatTypePath) {
-                                        const noteUrl = siteUrl(
-                                            `/workspace/notes/chat/${chatTypePath}/${note.chatId}/thread/${note.threadId}/note/${note.noteId}`
-                                        );
-                                        try {
-                                            await navigator.clipboard.writeText(noteUrl);
-                                        } catch (err) {
-                                            console.error("Failed to copy link:", err);
-                                        }
-                                    }
-                                }
-                            },
-                        },
-                        {
-                            id: "childNote",
-                            kind: "newChildNote",
-                            label: t.notes.header.childNote,
-                            icon: <AddIcon sx={{ fontSize: 18 }} />,
-                            onClick: onCreateChildNote,
-                        },
-                        {
-                            id: "importMarkdown",
-                            kind: "import",
-                            label: t.notes.header.importMarkdown,
-                            icon: <FileUploadRoundedIcon sx={{ fontSize: 18 }} />,
-                            visible: importContext != null,
-                            onClick: () => setImportMdOpen(true),
-                        },
-                        {
-                            id: "exportMarkdown",
-                            kind: "export",
-                            label: t.notes.header.exportMarkdown,
-                            icon: <FileDownloadRoundedIcon sx={{ fontSize: 18 }} />,
-                            // The phone app has no place to put the file (MIP-3500).
-                            visible: activeChatNoteId != null && !inWebPart(),
-                            onClick: () => {
-                                void handleExportMarkdown();
-                            },
-                        },
-                        {
-                            id: "openInNotes",
-                            kind: "openInNotes",
-                            label: t.notes.header.openInNotes,
-                            icon: <LaunchRoundedIcon sx={{ fontSize: 18 }} />,
-                            visible: isInChatPage,
-                            onClick: () => {
-                                const note = useNM.currentChatNote;
-                                if (note) {
-                                    const chatTypePath = CHAT_TYPE_PATH_MAP[note.chatType];
-                                    if (chatTypePath) {
-                                        navigate(
-                                            `/workspace/notes/chat/${chatTypePath}/${note.chatId}/thread/${note.threadId}/note/${note.noteId}`
-                                        );
-                                    }
-                                }
-                            },
-                        },
-                        {
-                            id: "muteNote",
-                            kind: "mute",
-                            label:
-                                notifCtx &&
-                                activeChatNoteId != null &&
-                                notifCtx.isTargetMutedByKey(
-                                    "note",
-                                    activeChatNoteId,
-                                    CHAT_NOTE_TYPE
-                                )
-                                    ? t.services.notifications.muteButton.unmute
-                                    : t.services.notifications.muteButton.mute,
-                            icon:
-                                notifCtx &&
-                                activeChatNoteId != null &&
-                                notifCtx.isTargetMutedByKey(
-                                    "note",
-                                    activeChatNoteId,
-                                    CHAT_NOTE_TYPE
-                                ) ? (
-                                    <NotificationsOffRoundedIcon sx={{ fontSize: 18 }} />
-                                ) : (
-                                    <NotificationsActiveRoundedIcon sx={{ fontSize: 18 }} />
-                                ),
-                            visible: !!notifCtx && activeChatNoteId != null,
-                            onClick: () => {
-                                if (!notifCtx || activeChatNoteId == null) return;
-                                const id = String(activeChatNoteId);
-                                if (notifCtx.isTargetMutedByKey("note", id, CHAT_NOTE_TYPE)) {
-                                    notifCtx.unmuteTarget("note", id, CHAT_NOTE_TYPE);
-                                } else {
-                                    notifCtx.muteTarget({
-                                        targetType: "note",
-                                        targetId: id,
-                                        noteType: CHAT_NOTE_TYPE,
-                                        label: useNM.currentChatNote?.title,
-                                    });
-                                }
-                            },
-                        },
-                        {
-                            id: "deleteNote",
-                            kind: "delete",
-                            label: t.notes.header.deleteNote,
-                            icon: <DeleteOutlineRoundedIcon sx={{ fontSize: 18 }} />,
-                            danger: true,
-                            onClick: onDeleteNote,
-                        },
-                        {
-                            id: "forceDeleteNote",
-                            kind: "delete",
-                            label: t.common.forceDelete.menu,
-                            icon: <DeleteForeverRoundedIcon sx={{ fontSize: 18 }} />,
-                            danger: true,
-                            visible: isNoteOwner && activeChatNoteId != null,
-                            onClick: () => setForceDeleteOpen(true),
-                        },
-                        ...reportItems,
-                    ];
-                    return (
-                        <MoreMenu
-                            iconFontSize={20}
-                            items={items}
-                            placement="bottom-end"
-                            triggerSize={32}
-                            // Modal-hosted note preview: lift the dropdown
-                            // above the UrlLinkModal (default 9999 is behind).
-                            zIndex={hostZIndex != null ? hostZIndex + 1 : undefined}
-                        />
-                    );
-                })()}
+                <MoreMenu
+                    iconFontSize={20}
+                    items={items}
+                    placement="bottom-end"
+                    triggerSize={32}
+                    // Modal-hosted note preview: lift the dropdown
+                    // above the UrlLinkModal (default 9999 is behind).
+                    zIndex={hostZIndex != null ? hostZIndex + 1 : undefined}
+                />
 
                 {/* Focus: the note takes the whole page; the same button gives it back.
                     Chat page hides the chat / thread / preview; task page

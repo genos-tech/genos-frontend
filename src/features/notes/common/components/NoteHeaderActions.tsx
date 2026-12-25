@@ -46,6 +46,7 @@ import { NoteAskModal, useNoteAsk } from "../../../noteAsk";
 import { useNoteReportItems } from "../../../safety/useNoteReportItems";
 import { SpotlightResult } from "../../../spotlight/types";
 import { TaskInfoPill } from "../../../tasks/components/TaskInfoPill";
+import { barSections, useAppBar, type BarIcon } from "../../../webPart/appBar";
 import { inWebPart } from "../../../webPart/webPart";
 import { ModalMoveToFolder } from "../../my-notes/modals/ModalMoveToFolder";
 import { ModalNoteTags } from "../../tags/ModalNoteTags";
@@ -64,6 +65,27 @@ import { ModalNoteHistory } from "./ModalNoteHistory";
 import { ModalNoteSharing } from "./ModalNoteSharing";
 import { NoteEditedTime } from "./NoteEditedTime";
 import { NoteFocusButton } from "./NoteFocusButton";
+
+/** The phone app's symbol for each item of the "…" menu. Reporting and blocking share one. */
+const BAR_ICONS: Record<string, BarIcon> = {
+    shareNote: "share",
+    copyNoteLink: "link",
+    openTask: "task",
+    openInNotes: "open",
+    versionHistory: "history",
+    newNote: "compose",
+    moveToFolder: "folder",
+    tags: "tag",
+    childNote: "child",
+    importMarkdown: "import",
+    reloadHtmlPage: "reload",
+    saveAsTemplate: "template",
+    exportMarkdown: "export",
+    muteNote: "mute",
+    deleteNote: "delete",
+    forceDeleteNote: "delete",
+    members: "members",
+};
 
 interface NoteHeaderActionsProps {
     noteType: number;
@@ -295,6 +317,250 @@ export const NoteHeaderActions = ({
             navigate("/workspace/notes");
         }
     };
+
+    const items: MoreMenuItem[] = [
+        {
+            id: "shareNote",
+            kind: "share",
+            label: t.notes.header.shareEllipsis,
+            icon: <PersonAddRoundedIcon sx={{ fontSize: 18 }} />,
+            visible: isOwner && activeNoteId != null,
+            onClick: openShareModal,
+        },
+        {
+            id: "copyNoteLink",
+            kind: "copyLink",
+            label: t.notes.header.copyNoteLink,
+            icon: <ContentCopyRoundedIcon sx={{ fontSize: 18 }} />,
+            visible: !!onCopyNoteLink,
+            onClick: () => {
+                if (onCopyNoteLink) onCopyNoteLink();
+            },
+        },
+        {
+            id: "openTask",
+            kind: "openTask",
+            label: t.notes.header.openTask,
+            icon: <AssignmentRoundedIcon sx={{ fontSize: 18 }} />,
+            visible: noteType === 2 && !!currentTask && !!currentTask.id,
+            onClick: onOpenTask,
+        },
+        {
+            id: "openInNotes",
+            kind: "openInNotes",
+            label: t.notes.header.openInNotes,
+            icon: <OpenInNewRoundedIcon sx={{ fontSize: 18 }} />,
+            visible:
+                noteType === 2 &&
+                isInTaskPage &&
+                !!currentTask &&
+                !!currentTask.id &&
+                !!currentTask.project &&
+                !!currentTask.project?.projectId,
+            onClick: () => {
+                const note = useNM.currentTaskNote;
+                navigate(
+                    `/workspace/notes/task/project/${currentTask?.project?.projectId}/task/${currentTask?.id}/note/${note?.noteId}`
+                );
+            },
+        },
+        {
+            // Version history — replaces the header chip that
+            // used to sit in each note header (my / task).
+            // Hidden until the note has at least one saved
+            // version (matches the chip's own guard).
+            id: "versionHistory",
+            kind: "versionHistory",
+            label: t.notes.history.viewVersions,
+            icon: <HistoryRoundedIcon sx={{ fontSize: 18 }} />,
+            // An HTML page's versions are the pages themselves, which this dialog
+            // would show as the placeholder text (a later phase gives them a view).
+            visible: activeNoteId != null && !isHtml && useNM.currentNoteVersions.length > 0,
+            onClick: () => setHistoryOpen(true),
+        },
+        {
+            id: "newNote",
+            kind: "newNote",
+            label: t.notes.header.newNote,
+            icon: <NoteAddRoundedIcon sx={{ fontSize: 18 }} />,
+            visible: noteType === 1,
+            onClick: onCreateNewNote,
+        },
+        {
+            id: "moveToFolder",
+            kind: "move",
+            label: t.notes.folders.moveToFolder,
+            icon: <DriveFileMoveRoundedIcon sx={{ fontSize: 18 }} />,
+            // Owner-only: the backend rejects folder moves
+            // by share-recipient editors, so don't offer it.
+            visible: noteType === 1 && isOwner && activeNoteId != null,
+            onClick: () => setMoveToFolderOpen(true),
+        },
+        {
+            id: "tags",
+            kind: "tags",
+            label: t.notes.tags.add,
+            icon: <SellOutlinedIcon sx={{ fontSize: 18 }} />,
+            visible: canTag,
+            onClick: () => setTagsOpen(true),
+        },
+        {
+            id: "childNote",
+            kind: "newChildNote",
+            label: t.notes.header.childNote,
+            icon: <AddIcon sx={{ fontSize: 18 }} />,
+            // Adding under a Team Notes note takes Editor on the folder (MIP-2881).
+            visible: !isTeamViewer,
+            onClick: onCreateChildNote,
+        },
+        {
+            id: "importMarkdown",
+            kind: "import",
+            label: t.notes.header.importMarkdown,
+            icon: <FileUploadRoundedIcon sx={{ fontSize: 18 }} />,
+            // Hidden on an HTML page (MIP-2215): the page is read-only and nothing may write its body.
+            visible: importContext != null && !isHtml,
+            onClick: () => setImportMdOpen(true),
+        },
+        {
+            // An HTML note (MIP-2215): fetch the page again. The frame is the only
+            // view, and a page that was replaced elsewhere is not pushed to it.
+            id: "reloadHtmlPage",
+            kind: "reload",
+            label: t.notes.header.reloadPage,
+            icon: <ReplayRoundedIcon sx={{ fontSize: 18 }} />,
+            visible: isHtml && activeNoteId != null && normalizedNoteType !== null,
+            onClick: () => {
+                if (activeNoteId != null && normalizedNoteType !== null) {
+                    requestHtmlNoteReload(normalizedNoteType, activeNoteId);
+                }
+            },
+        },
+        {
+            // MIP-2337: keep this note's body as a template (mine, or the team's).
+            id: "saveAsTemplate",
+            kind: "saveAsTemplate",
+            label: t.notes.noteTemplates.team.saveAsTemplate,
+            icon: <LibraryAddOutlinedIcon sx={{ fontSize: 18 }} />,
+            // An HTML note has no blocks to keep.
+            visible: activeNoteId != null && normalizedNoteType !== null && !isHtml,
+            onClick: () => setSaveTemplateOpen(true),
+        },
+        {
+            id: "exportMarkdown",
+            kind: "export",
+            label: t.notes.header.exportMarkdown,
+            icon: <FileDownloadRoundedIcon sx={{ fontSize: 18 }} />,
+            // Exporting an HTML note would write its placeholder text.
+            // The phone app has no place to put the file (MIP-3500).
+            visible: activeNoteId != null && !isHtml && !inWebPart(),
+            onClick: () => {
+                void handleExportMarkdown();
+            },
+        },
+        {
+            id: "muteNote",
+            kind: "mute",
+            label:
+                notifCtx &&
+                activeNoteId != null &&
+                notifCtx.isTargetMutedByKey("note", activeNoteId, mutedNoteType)
+                    ? t.services.notifications.muteButton.unmute
+                    : t.services.notifications.muteButton.mute,
+            icon:
+                notifCtx &&
+                activeNoteId != null &&
+                notifCtx.isTargetMutedByKey("note", activeNoteId, mutedNoteType) ? (
+                    <NotificationsOffRoundedIcon sx={{ fontSize: 18 }} />
+                ) : (
+                    <NotificationsActiveRoundedIcon sx={{ fontSize: 18 }} />
+                ),
+            visible: !!notifCtx && activeNoteId != null,
+            onClick: () => {
+                if (!notifCtx || activeNoteId == null) return;
+                const id = String(activeNoteId);
+                if (notifCtx.isTargetMutedByKey("note", id, mutedNoteType)) {
+                    notifCtx.unmuteTarget("note", id, mutedNoteType);
+                } else {
+                    notifCtx.muteTarget({
+                        targetType: "note",
+                        targetId: id,
+                        noteType: mutedNoteType,
+                        label: activeNoteTitle,
+                    });
+                }
+            },
+        },
+        {
+            id: "deleteNote",
+            kind: "delete",
+            label: t.notes.header.deleteNote,
+            icon: <DeleteOutlineRoundedIcon sx={{ fontSize: 18 }} />,
+            danger: true,
+            // Deleting takes Editor on the folder: the server answers a viewer 403 (MIP-2916).
+            visible: !isTeamViewer,
+            onClick: onDeleteNote,
+        },
+        {
+            // Owner only; the server decides again (403) and refuses a note with
+            // sub-pages (409), which the dialog says (MIP-1937).
+            id: "forceDeleteNote",
+            kind: "delete",
+            label: t.common.forceDelete.menu,
+            icon: <DeleteForeverRoundedIcon sx={{ fontSize: 18 }} />,
+            danger: true,
+            visible: isOwner && activeNoteId != null,
+            onClick: () => setForceDeleteOpen(true),
+        },
+        ...reportItems,
+    ];
+
+    // The phone app has one bar of its own (MIP-3842): these actions are in it, and the header
+    // that holds this component is not drawn there.
+    const muted =
+        !!notifCtx &&
+        activeNoteId != null &&
+        notifCtx.isTargetMutedByKey("note", activeNoteId, mutedNoteType);
+    // Someone who does not own a shared note is told whose it is; the owner sees it in "Share…".
+    const barItems: MoreMenuItem[] = [
+        ...items,
+        {
+            id: "members",
+            kind: "members",
+            label:
+                ownerMember && otherMembers.length > 0
+                    ? fmt(t.notes.header.ownerLabelWithMore, {
+                          name: ownerMember.userName,
+                          count: otherMembers.length,
+                      })
+                    : "",
+            icon: null,
+            disabled: true,
+            visible: !isOwner && !!ownerMember && otherMembers.length > 0,
+            onClick: () => {},
+        },
+    ];
+    useAppBar(
+        10,
+        isInTaskPage || hostZIndex != null || activeNoteId == null
+            ? null
+            : {
+                  buttons:
+                      normalizedNoteType === null
+                          ? []
+                          : [
+                                {
+                                    id: "ask",
+                                    label: t.noteAsk.headerButton.tooltip,
+                                    icon: "ai",
+                                    onPress: openNoteAsk,
+                                },
+                            ],
+                  menu: barSections(barItems, (item) =>
+                      item.id === "muteNote" && muted ? "unmute" : (BAR_ICONS[item.id] ?? "report")
+                  ),
+              }
+    );
 
     return (
         <Stack
@@ -566,218 +832,15 @@ export const NoteHeaderActions = ({
             )}
 
             {/* More Actions Dropdown */}
-            {(() => {
-                const items: MoreMenuItem[] = [
-                    {
-                        id: "shareNote",
-                        kind: "share",
-                        label: t.notes.header.shareEllipsis,
-                        icon: <PersonAddRoundedIcon sx={{ fontSize: 18 }} />,
-                        visible: isOwner && activeNoteId != null,
-                        onClick: openShareModal,
-                    },
-                    {
-                        id: "copyNoteLink",
-                        kind: "copyLink",
-                        label: t.notes.header.copyNoteLink,
-                        icon: <ContentCopyRoundedIcon sx={{ fontSize: 18 }} />,
-                        visible: !!onCopyNoteLink,
-                        onClick: () => {
-                            if (onCopyNoteLink) onCopyNoteLink();
-                        },
-                    },
-                    {
-                        id: "openTask",
-                        kind: "openTask",
-                        label: t.notes.header.openTask,
-                        icon: <AssignmentRoundedIcon sx={{ fontSize: 18 }} />,
-                        visible: noteType === 2 && !!currentTask && !!currentTask.id,
-                        onClick: onOpenTask,
-                    },
-                    {
-                        id: "openInNotes",
-                        kind: "openInNotes",
-                        label: t.notes.header.openInNotes,
-                        icon: <OpenInNewRoundedIcon sx={{ fontSize: 18 }} />,
-                        visible:
-                            noteType === 2 &&
-                            isInTaskPage &&
-                            !!currentTask &&
-                            !!currentTask.id &&
-                            !!currentTask.project &&
-                            !!currentTask.project?.projectId,
-                        onClick: () => {
-                            const note = useNM.currentTaskNote;
-                            navigate(
-                                `/workspace/notes/task/project/${currentTask?.project?.projectId}/task/${currentTask?.id}/note/${note?.noteId}`
-                            );
-                        },
-                    },
-                    {
-                        // Version history — replaces the header chip that
-                        // used to sit in each note header (my / task).
-                        // Hidden until the note has at least one saved
-                        // version (matches the chip's own guard).
-                        id: "versionHistory",
-                        kind: "versionHistory",
-                        label: t.notes.history.viewVersions,
-                        icon: <HistoryRoundedIcon sx={{ fontSize: 18 }} />,
-                        // An HTML page's versions are the pages themselves, which this dialog
-                        // would show as the placeholder text (a later phase gives them a view).
-                        visible:
-                            activeNoteId != null &&
-                            !isHtml &&
-                            useNM.currentNoteVersions.length > 0,
-                        onClick: () => setHistoryOpen(true),
-                    },
-                    {
-                        id: "newNote",
-                        kind: "newNote",
-                        label: t.notes.header.newNote,
-                        icon: <NoteAddRoundedIcon sx={{ fontSize: 18 }} />,
-                        visible: noteType === 1,
-                        onClick: onCreateNewNote,
-                    },
-                    {
-                        id: "moveToFolder",
-                        kind: "move",
-                        label: t.notes.folders.moveToFolder,
-                        icon: <DriveFileMoveRoundedIcon sx={{ fontSize: 18 }} />,
-                        // Owner-only: the backend rejects folder moves
-                        // by share-recipient editors, so don't offer it.
-                        visible: noteType === 1 && isOwner && activeNoteId != null,
-                        onClick: () => setMoveToFolderOpen(true),
-                    },
-                    {
-                        id: "tags",
-                        kind: "tags",
-                        label: t.notes.tags.add,
-                        icon: <SellOutlinedIcon sx={{ fontSize: 18 }} />,
-                        visible: canTag,
-                        onClick: () => setTagsOpen(true),
-                    },
-                    {
-                        id: "childNote",
-                        kind: "newChildNote",
-                        label: t.notes.header.childNote,
-                        icon: <AddIcon sx={{ fontSize: 18 }} />,
-                        // Adding under a Team Notes note takes Editor on the folder (MIP-2881).
-                        visible: !isTeamViewer,
-                        onClick: onCreateChildNote,
-                    },
-                    {
-                        id: "importMarkdown",
-                        kind: "import",
-                        label: t.notes.header.importMarkdown,
-                        icon: <FileUploadRoundedIcon sx={{ fontSize: 18 }} />,
-                        // Hidden on an HTML page (MIP-2215): the page is read-only and nothing may write its body.
-                        visible: importContext != null && !isHtml,
-                        onClick: () => setImportMdOpen(true),
-                    },
-                    {
-                        // An HTML note (MIP-2215): fetch the page again. The frame is the only
-                        // view, and a page that was replaced elsewhere is not pushed to it.
-                        id: "reloadHtmlPage",
-                        kind: "reload",
-                        label: t.notes.header.reloadPage,
-                        icon: <ReplayRoundedIcon sx={{ fontSize: 18 }} />,
-                        visible: isHtml && activeNoteId != null && normalizedNoteType !== null,
-                        onClick: () => {
-                            if (activeNoteId != null && normalizedNoteType !== null) {
-                                requestHtmlNoteReload(normalizedNoteType, activeNoteId);
-                            }
-                        },
-                    },
-                    {
-                        // MIP-2337: keep this note's body as a template (mine, or the team's).
-                        id: "saveAsTemplate",
-                        kind: "saveAsTemplate",
-                        label: t.notes.noteTemplates.team.saveAsTemplate,
-                        icon: <LibraryAddOutlinedIcon sx={{ fontSize: 18 }} />,
-                        // An HTML note has no blocks to keep.
-                        visible: activeNoteId != null && normalizedNoteType !== null && !isHtml,
-                        onClick: () => setSaveTemplateOpen(true),
-                    },
-                    {
-                        id: "exportMarkdown",
-                        kind: "export",
-                        label: t.notes.header.exportMarkdown,
-                        icon: <FileDownloadRoundedIcon sx={{ fontSize: 18 }} />,
-                        // Exporting an HTML note would write its placeholder text.
-                        // The phone app has no place to put the file (MIP-3500).
-                        visible: activeNoteId != null && !isHtml && !inWebPart(),
-                        onClick: () => {
-                            void handleExportMarkdown();
-                        },
-                    },
-                    {
-                        id: "muteNote",
-                        kind: "mute",
-                        label:
-                            notifCtx &&
-                            activeNoteId != null &&
-                            notifCtx.isTargetMutedByKey("note", activeNoteId, mutedNoteType)
-                                ? t.services.notifications.muteButton.unmute
-                                : t.services.notifications.muteButton.mute,
-                        icon:
-                            notifCtx &&
-                            activeNoteId != null &&
-                            notifCtx.isTargetMutedByKey("note", activeNoteId, mutedNoteType) ? (
-                                <NotificationsOffRoundedIcon sx={{ fontSize: 18 }} />
-                            ) : (
-                                <NotificationsActiveRoundedIcon sx={{ fontSize: 18 }} />
-                            ),
-                        visible: !!notifCtx && activeNoteId != null,
-                        onClick: () => {
-                            if (!notifCtx || activeNoteId == null) return;
-                            const id = String(activeNoteId);
-                            if (notifCtx.isTargetMutedByKey("note", id, mutedNoteType)) {
-                                notifCtx.unmuteTarget("note", id, mutedNoteType);
-                            } else {
-                                notifCtx.muteTarget({
-                                    targetType: "note",
-                                    targetId: id,
-                                    noteType: mutedNoteType,
-                                    label: activeNoteTitle,
-                                });
-                            }
-                        },
-                    },
-                    {
-                        id: "deleteNote",
-                        kind: "delete",
-                        label: t.notes.header.deleteNote,
-                        icon: <DeleteOutlineRoundedIcon sx={{ fontSize: 18 }} />,
-                        danger: true,
-                        // Deleting takes Editor on the folder: the server answers a viewer 403 (MIP-2916).
-                        visible: !isTeamViewer,
-                        onClick: onDeleteNote,
-                    },
-                    {
-                        // Owner only; the server decides again (403) and refuses a note with
-                        // sub-pages (409), which the dialog says (MIP-1937).
-                        id: "forceDeleteNote",
-                        kind: "delete",
-                        label: t.common.forceDelete.menu,
-                        icon: <DeleteForeverRoundedIcon sx={{ fontSize: 18 }} />,
-                        danger: true,
-                        visible: isOwner && activeNoteId != null,
-                        onClick: () => setForceDeleteOpen(true),
-                    },
-                    ...reportItems,
-                ];
-                return (
-                    <MoreMenu
-                        iconFontSize={20}
-                        items={items}
-                        placement="bottom-end"
-                        triggerSize={32}
-                        // Modal-hosted note preview: lift the dropdown above
-                        // the UrlLinkModal (default 9999 renders behind it).
-                        zIndex={hostZIndex != null ? hostZIndex + 1 : undefined}
-                    />
-                );
-            })()}
+            <MoreMenu
+                iconFontSize={20}
+                items={items}
+                placement="bottom-end"
+                triggerSize={32}
+                // Modal-hosted note preview: lift the dropdown above
+                // the UrlLinkModal (default 9999 renders behind it).
+                zIndex={hostZIndex != null ? hostZIndex + 1 : undefined}
+            />
 
             {activeNoteId != null && (
                 <ForceDeleteDialog

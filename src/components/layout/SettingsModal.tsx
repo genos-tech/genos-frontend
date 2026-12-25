@@ -71,6 +71,7 @@ import { BlockedPeopleSection } from "../../features/safety/BlockedPeopleSection
 import { PasskeySection } from "../../features/security/PasskeySection";
 import { SignedInPhonesSection } from "../../features/security/SignedInPhonesSection";
 import { TwoFactorSection } from "../../features/security/TwoFactorSection";
+import { hasAppBar, useAppBar } from "../../features/webPart/appBar";
 import { canBuyHere, inWebPart } from "../../features/webPart/webPart";
 import { useAnalyticsPreferences } from "../../hooks/common/analyticsPreferenceState";
 import {
@@ -1899,6 +1900,9 @@ export const SettingsModal = ({
 }: Props) => {
     const theme = useTheme();
     const { t } = useTranslation(withSettings);
+    // In the phone app the title is in the app's bar, beside its own ✕ (MIP-3842).
+    const titleInAppBar = hasAppBar();
+    useAppBar(10, open && titleInAppBar ? { title: t.settings.title } : null);
     // The tab rail is a LEFT SIDEBAR on desktop and a scrollable TOP
     // STRIP on mobile. Not a styling preference: `orientation` is what
     // makes Joy's `Tabs` a row vs a column, and the vertical rail's
@@ -2020,6 +2024,7 @@ export const SettingsModal = ({
         <ModalFrame
             // In the phone app, the app's own bar leads back (MIP-3500).
             closable={!inWebPart()}
+            headerInAppBar={titleInAppBar}
             // One height for every tab (MIP-2414): the card must not resize on a switch.
             height={SETTINGS_HEIGHT}
             icon={<SettingsRoundedIcon />}

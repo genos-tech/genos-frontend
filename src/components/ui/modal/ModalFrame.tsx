@@ -179,6 +179,9 @@ export type ModalFrameProps = {
     role?: "dialog" | "alertdialog";
     /** Show the X in the header. */
     closable?: boolean;
+    /** The title is already in the phone app's bar above the page (MIP-3842): the header is not
+     *  drawn, and still names the dialog. */
+    headerInAppBar?: boolean;
     /**
      * This dialog owns Select / Autocomplete popups that portal to `<body>` as siblings of
      * its root, and it is raised above Joy's modal layer: write the picker layer for them
@@ -218,6 +221,7 @@ export const ModalFrame = ({
     hostZIndex,
     role = "dialog",
     closable = true,
+    headerInAppBar = false,
     ownsListboxPopups = false,
     closeLabel,
     dismissible = true,
@@ -376,6 +380,7 @@ export const ModalFrame = ({
                         pb: headerDivider ? 1.5 : 1,
                         flexShrink: 0,
                         ...(headerDivider && { borderBottom: `1px solid ${g.border.subtle}` }),
+                        ...(headerInAppBar && { display: "none" }),
                     }}
                 >
                     {icon && (
