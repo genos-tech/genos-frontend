@@ -15,9 +15,11 @@ export type CallState = {
     readonly joining: string | null;
     /** The chat whose huddle was full when I clicked, and how many fit. */
     readonly full: { channelId: string; maxParticipants: number } | null;
+    /** The chat whose huddle I check my camera and microphone for, before I go in. */
+    readonly preview: { channelId: string; chatName: string } | null;
 };
 
-const IDLE: CallState = { call: null, joining: null, full: null };
+const IDLE: CallState = { call: null, joining: null, full: null, preview: null };
 
 let state: CallState = IDLE;
 const listeners = new Set<() => void>();

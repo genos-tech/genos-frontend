@@ -54,7 +54,9 @@ export const HuddleHost = ({ members }: { members: Record<string, UserProps> }) 
         if (channelId) rememberPeople(Object.values(members));
     }, [channelId, members]);
     useInCallLock(!!channelId);
-    const Screens = channelId ? callScreens() : null;
+    // The check before joining is one of the call's screens, and comes before there is a call.
+    const previews = useCallState((s) => s.preview !== null);
+    const Screens = channelId || previews ? callScreens() : null;
     const Cards = useRingCards();
     return (
         <>

@@ -1,11 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { toast } from "../../../components/ui/feedback/toastStore";
-import { ALONE_ENDS_MS, join, leave, rejoin, stayAlone, toggleDevice } from "../callController";
+import {
+    ALONE_ENDS_MS,
+    enter,
+    join,
+    leave,
+    rejoin,
+    stayAlone,
+    toggleDevice,
+} from "../callController";
 import { callState, resetCallState } from "../callStore";
 import { fetchLiveHuddles, HuddleRefused, requestJoin, requestStay } from "../huddleApi";
 import { createHuddleRoom, DeviceFailed, type RoomEvents, type RoomPerson } from "../huddleRoom";
 import { noteHuddle, noteHuddleEnded, resetLiveHuddles, setHuddleSession } from "../liveHuddles";
+import { saveHuddlePrefs } from "../prefs";
 import type { JoinAnswer, LiveHuddle } from "../types";
 
 const listed = (huddles: LiveHuddle[]) => ({ huddles, missed: [], dismissed: [] });
@@ -74,6 +83,7 @@ const others = (...ids: string[]) => {
 };
 
 beforeEach(() => {
+    localStorage.clear();
     vi.useFakeTimers();
     rooms = [];
     connects = async () => undefined;
@@ -120,6 +130,23 @@ describe("joining", () => {
         expect(room().setCamera).not.toHaveBeenCalled();
         expect(call()).toMatchObject({ phase: "connected", chatName: "general", fullView: false });
         expect(call()?.people.map((p) => p.userId)).toEqual(["ann", "me"]);
+    });
+
+    it("joins as this computer's settings say (MIP-3896)", async () => {
+        saveHuddlePrefs({ joinMicrophone: false, joinCamera: true });
+        await join("c1", "general");
+        expect(room().setMicrophone).not.toHaveBeenCalledWith(true);
+        expect(room().setCamera).toHaveBeenCalledWith(true);
+    });
+
+    it("with a check first, nothing is asked of the server until I say so", async () => {
+        saveHuddlePrefs({ preview: true });
+        await join("c1", "general");
+        expect(ask).not.toHaveBeenCalled();
+        expect(callState().preview).toEqual({ channelId: "c1", chatName: "general" });
+        await enter("c1", "general", { microphone: true, camera: false });
+        expect(callState().preview).toBeNull();
+        expect(call()?.phase).toBe("connected");
     });
 
     it("a full huddle is said in the chat, not in a toast", async () => {

@@ -1,12 +1,12 @@
 ---
 id: settings
 title: 設定: すべてのオプションと、その場所
-settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, mentionGroups, mentionGroups.membersPolicy, customEmoji, shortcuts, security, account, integrations, developer]
+settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, huddles, huddles.joinMicrophone, huddles.joinCamera, huddles.preview, huddles.noiseRemoval, huddles.microphone, huddles.camera, huddles.speaker, huddles.ring, huddles.ringSound, huddles.groupNotice, mentionGroups, mentionGroups.membersPolicy, customEmoji, shortcuts, security, account, integrations, developer]
 ---
 
 ## 設定を開く
 
-左のサイドバーの設定をクリックします。スマートフォンでは、その他をタップしてから設定をタップします。設定は今の画面の上に重ねて開くので、作業の流れを失いません。タブは 14 個あり、順に、一般、プランと使用状況、AIクレジット利用、Genos、チャット、タスク、通知、メンショングループ、カスタム絵文字、ショートカット、セキュリティ、アカウント、連携、Developer です。このマニュアルの「設定 A-Z」のページには、すべての設定が、誰が変更できるか、必要なプラン、初期値とともに一覧になっています。
+左のサイドバーの設定をクリックします。スマートフォンでは、その他をタップしてから設定をタップします。設定は今の画面の上に重ねて開くので、作業の流れを失いません。タブは 15 個あり、順に、一般、プランと使用状況、AIクレジット利用、Genos、チャット、タスク、通知、ハドル(お使いの Genos でハドルが有効な場合のみ)、メンショングループ、カスタム絵文字、ショートカット、セキュリティ、アカウント、連携、Developer です。このマニュアルの「設定 A-Z」のページには、すべての設定が、誰が変更できるか、必要なプラン、初期値とともに一覧になっています。
 
 ## 一般
 
@@ -52,6 +52,15 @@ AI の設定です(このタブは以前、スポットライトという名前�
 ## 通知
 
 メインのスイッチ、通知を一時停止、ブラウザーの許可、通知のグループ、メール通知、そしてミュートしたチャットと項目です。このマニュアルの通知のページを参照してください。
+
+## ハドル
+
+お使いの Genos でハドルが有効な場合のみです。スマートフォンのアプリにはありません。
+
+- **参加:** マイクをオンにして参加(初期値はオン)、カメラをオンにして参加(初期値はオフ)。**参加する前に確認**(初期値はオフ)は、参加する前に自分の映像、声の大きさ、使う機器を表示します。**周囲の雑音を除去**(初期値はオン)。
+- **マイク・カメラ・スピーカー:** 機器を選んで試せます。マイクは音量のバー、カメラは自分の映像、スピーカーはテスト音です。選んだ内容はこのパソコンに保存されます。Safari では、ページからスピーカーを選べません。
+- **着信と通知:** ダイレクトメッセージで呼ばれたときの着信、着信音(チャイム、ベル、パルス)、グループやチャンネルでハドルが始まったときの通知を設定します。着信をオフにしても、通話は Genos 内に表示されます(音と通知はありません)。通知、またはチャットの通知をオフにすると、これらもオフになります。
+- **ライブ字幕**は、有料プランの機能として今後提供します。まだオンにはできません。
 
 ## メンショングループとカスタム絵文字
 

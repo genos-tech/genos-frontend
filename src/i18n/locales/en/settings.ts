@@ -11,6 +11,7 @@ export const settings = {
         tasks: "Tasks",
         spotlight: "Genos",
         notifications: "Notifications",
+        huddles: "Huddles",
         mentionGroups: "Mention groups",
         customEmoji: "Custom emoji",
         shortcuts: "Shortcuts",

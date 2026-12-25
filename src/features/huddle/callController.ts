@@ -18,6 +18,7 @@ import {
     refreshLiveHuddles,
     subscribeLiveHuddles,
 } from "./liveHuddles";
+import { huddlePrefs } from "./prefs";
 import { RING_MS } from "./ringing";
 import type { CallPerson, DeviceName, DeviceProblem, HuddlePerson, JoinAnswer } from "./types";
 
@@ -335,10 +336,23 @@ const open = async (answer: JoinAnswer, wants: Wants) => {
     if (wanted.camera && mine === turn) await setDevice("camera", true);
 };
 
-/** One click: in, microphone on, camera off. A call in another chat ends when this one starts. */
+/**
+ * One click: in, with the microphone and camera as this computer's settings say (MIP-3896). With
+ * "check before joining" on, the check comes first, and `enter` follows from it.
+ */
 export const join = async (channelId: string, chatName: string): Promise<void> => {
+    const { preview, joinMicrophone, joinCamera } = huddlePrefs();
+    if (preview) {
+        setCallState({ joining: null, full: null, preview: { channelId, chatName } });
+        return;
+    }
+    await enter(channelId, chatName, { microphone: joinMicrophone, camera: joinCamera });
+};
+
+/** Into the chat's huddle. A call in another chat ends when this one starts. */
+export const enter = async (channelId: string, chatName: string, wants: Wants): Promise<void> => {
     const mine = ++clicks;
-    setCallState({ joining: channelId, full: null });
+    setCallState({ joining: channelId, full: null, preview: null });
     const { accessToken } = huddleSession() ?? { accessToken: null };
     try {
         const answer = await requestJoin(accessToken, channelId).catch((error: HuddleRefused) => {
@@ -371,7 +385,7 @@ export const join = async (channelId: string, chatName: string): Promise<void> =
                 ringingUntil: rings ? Date.now() + RING_MS : null,
             },
         });
-        await open(answer, { microphone: true, camera: false });
+        await open(answer, wants);
     } catch (error) {
         if (mine !== clicks) return;
         setCallState({ joining: null });
