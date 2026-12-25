@@ -6,6 +6,7 @@ import {
 } from "../../features/inbox/hooks/useOpenAgentQuestions";
 import { popInboxItems } from "../../features/inbox/services/popInboxItems";
 import { isActivityItemType, isUnreadItem } from "../../features/inbox/utils/inboxItemTypes";
+import { inWebPart } from "../../features/webPart/webPart";
 import { InboxItemProps } from "../../types/common";
 
 export interface InboxManagementState {
@@ -41,6 +42,8 @@ export const useInboxManagement = (teamId: string = ""): InboxManagementState =>
         inboxItems.filter(isUnreadItem).length;
 
     const funcSetInboxItems = async () => {
+        // No screen of the phone app shows them, and reading them starts a worker (MIP-3743).
+        if (inWebPart()) return;
         const inboxItems: InboxItemProps[] = await popInboxItems();
         if (inboxItems) {
             setInboxItems(inboxItems);

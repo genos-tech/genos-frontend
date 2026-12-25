@@ -60,7 +60,8 @@ describe("the refresh at the start", () => {
         expect(inboxChannel.request).not.toHaveBeenCalled();
         expect(activityChannel.request).not.toHaveBeenCalled();
         expect(requestTeamRoster).toHaveBeenCalledTimes(1);
-        expect(channelService.refreshChannels).toHaveBeenCalledTimes(1);
+        // The chats are listed once the screen is drawn, not as part of its start.
+        expect(channelService.refreshChannels).not.toHaveBeenCalled();
     });
 });
 
