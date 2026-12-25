@@ -1188,6 +1188,13 @@ export const fr: DeepPartial<FullMessages> = {
             list_note_access: "Vérification de qui peut ouvrir une note",
             fetch_note_history: "Lecture de l'historique d'une note",
             restore_note_version: "Restauration d'une version antérieure d'une note",
+            comment_on_note: "Commentaire sur une note",
+            edit_note_block: "Modification d'une partie d'une note",
+            get_genos_help: "Consultation du manuel de Genos",
+            get_timeline: "Lecture d'une chronologie",
+            list_my_waiting_comments: "Vérification des commentaires qui vous attendent",
+            list_project_tags: "Consultation des balises et champs du projet",
+            remove_task_delivery: "Retrait du lien entre une pull request et une tâche",
         },
     },
     app: {

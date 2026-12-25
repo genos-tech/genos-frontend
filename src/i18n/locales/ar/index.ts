@@ -9132,6 +9132,13 @@ export const ar: DeepPartial<FullMessages> = {
             list_note_access: "فحص من يمكنه فتح ملاحظة",
             fetch_note_history: "قراءة سجل ملاحظة",
             restore_note_version: "استعادة إصدار سابق من ملاحظة",
+            comment_on_note: "التعليق على ملاحظة",
+            edit_note_block: "تعديل جزء من ملاحظة",
+            get_genos_help: "الاطلاع على دليل Genos",
+            get_timeline: "قراءة الخط الزمني",
+            list_my_waiting_comments: "فحص التعليقات التي تنتظر ردك",
+            list_project_tags: "الاطلاع على علامات المشروع وحقوله",
+            remove_task_delivery: "إزالة ربط طلب دمج (PR) بمهمة",
         },
     },
     calendar: {

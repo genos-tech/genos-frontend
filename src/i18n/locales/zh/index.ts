@@ -1097,6 +1097,13 @@ export const zh: DeepPartial<FullMessages> = {
             list_note_access: "正在查看谁能打开笔记",
             fetch_note_history: "正在阅读笔记历史",
             restore_note_version: "正在恢复笔记的较早版本",
+            comment_on_note: "正在评论笔记",
+            edit_note_block: "正在编辑笔记的一部分",
+            get_genos_help: "正在查阅 Genos 使用手册",
+            get_timeline: "正在读取时间线",
+            list_my_waiting_comments: "正在查看等你回复的评论",
+            list_project_tags: "正在查看项目标签和字段",
+            remove_task_delivery: "正在取消任务与 PR 的关联",
         },
     },
     app: {
