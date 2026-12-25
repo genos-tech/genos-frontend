@@ -25,3 +25,24 @@ export const sendAsPageGoes = (
         // The record of the words is still there.
     });
 };
+
+/** The people and groups a document mentions. */
+const mentionedIn = (node: unknown, into = new Set<string>()): Set<string> => {
+    if (Array.isArray(node)) node.forEach((child) => mentionedIn(child, into));
+    else if (node && typeof node === "object") {
+        const { type, props } = node as { type?: unknown; props?: Record<string, unknown> };
+        if (type === "mention" && props?.userId) into.add(`user:${String(props.userId)}`);
+        if (type === "mentionGroup" && props?.groupId) into.add(`group:${String(props.groupId)}`);
+        Object.values(node).forEach((child) => mentionedIn(child, into));
+    }
+    return into;
+};
+
+/** True when `body` does not mention the same people as the stored copy (its `bodyFingerprint`).
+ *  Telling them is up to whoever reads the save's answer, and nobody reads this one: such a body
+ *  is left to the kept copy, whose save on the next open does tell them. */
+export const mentionsChanged = (body: unknown, storedFingerprint: string): boolean => {
+    const now = mentionedIn(body);
+    const before = mentionedIn(storedFingerprint ? JSON.parse(storedFingerprint) : []);
+    return now.size !== before.size || [...now].some((who) => !before.has(who));
+};

@@ -301,21 +301,28 @@ const listRow = (milestoneId: number, tsUpdatedAt?: string): Row => {
     return tsUpdatedAt ? { ...row, tsUpdatedAt } : row;
 };
 
-const patches: { milestoneId: number; text: string; ok: () => void; fail: () => void }[] = [];
+const patches: {
+    milestoneId: number;
+    text: string;
+    meta: unknown;
+    ok: () => void;
+    fail: (retry?: boolean) => void;
+}[] = [];
 const updateExistingMilestone = (
     input: MilestoneInput,
     _p: number,
     _s: unknown,
-    _m: unknown,
+    meta: unknown,
     opts?: MilestoneOpts
 ) =>
     new Promise((resolve) => {
         patches.push({
             milestoneId: input.milestoneId,
             text: input.description[0].text,
+            meta,
             ok: () => resolve(makeMilestone(input.milestoneId)),
-            fail: () => {
-                opts?.refusal?.onNotSaved?.(true);
+            fail: (retry = true) => {
+                opts?.refusal?.onNotSaved?.(retry);
                 resolve(null);
             },
         });
@@ -548,14 +555,14 @@ describe("milestone description autosave", () => {
 
     it("sends a failed save again without another keystroke", async () => {
         await firstPatchInFlight();
-        await answer(patches[0].fail);
+        await answer(() => patches[0].fail());
         await pass(3000);
         expect(patched()[1]).toEqual([1, "but it must "]);
     });
 
     it("retries with the save function of now, not the one the timer started with", async () => {
         await firstPatchInFlight();
-        await answer(patches[0].fail);
+        await answer(() => patches[0].fail());
         // The token was renewed: the app hands the preview a new save function.
         await act(async () => host.renew());
         await pass(3000);
@@ -1030,5 +1037,73 @@ describe("words typed just before the page goes (MIP-3840)", () => {
         await pass(6000);
         expect(patches).toHaveLength(0);
         expect(localStorage.getItem(key)).toBeNull();
+    });
+
+    const keptKeys = () => Object.keys(localStorage).filter((k) => /unsaved\w+Body/.test(k));
+    const mention = { type: "mention", props: { userId: "u2", userName: "Alice" } };
+
+    it("keeps the words first when the page is hidden with a save still on its way", async () => {
+        await mount();
+        await type("first");
+        await pause();
+        await pass(3000);
+        await type("first and second");
+        await hide();
+        expect(sent()).toEqual([[1, "first"]]);
+        expect(localStorage.getItem(keptKeys()[0])).toContain("first and second");
+    });
+
+    it("keeps a milestone's words first when the page is hidden", async () => {
+        await mount({ milestone: true });
+        await type("milestone words, app switched");
+        await hide();
+        expect(localStorage.getItem(keptKeys()[0])).toContain("milestone words");
+    });
+
+    it("leaves a new mention to the kept copy, whose save tells the person", async () => {
+        await mount();
+        await act(async () => {
+            (editor.props as BodyProps).setTaskBodyEdited(true);
+            (editor.props as BodyProps).setBody([{ type: "paragraph", content: [mention] }]);
+        });
+        await pageHide();
+        expect(leavingFetch).not.toHaveBeenCalled();
+        expect(keptKeys()).toHaveLength(1);
+    });
+
+    it("says nothing twice: a closing page turns hidden after pagehide", async () => {
+        await mount();
+        await type("closing");
+        await pageHide();
+        await hide();
+        expect(leavingFetch).toHaveBeenCalledTimes(1);
+        expect(net.puts).toHaveLength(0);
+    });
+
+    it("tells who was mentioned when it sends a milestone's kept words", async () => {
+        await closedWithMilestoneWords();
+        await mount({ milestone: true });
+        await answer(() => server.reads[0].ok());
+        expect(patches[0].meta).toMatchObject({ taskId: 100, projectId: 7 });
+    });
+
+    it("stops sending kept milestone words the server refuses for good", async () => {
+        const key = await closedWithMilestoneWords();
+        await mount({ milestone: true });
+        await answer(() => server.reads[0].ok());
+        await answer(() => patches[0].fail(false));
+        expect(localStorage.getItem(key)).toBeNull();
+    });
+
+    it("saves a milestone's last words after the save on its way, never over it", async () => {
+        const view = await mount({ milestone: true });
+        await type("first");
+        await pause();
+        await pass(3000);
+        await type("first and second");
+        view.unmount();
+        expect(patched()).toEqual([[1, "first"]]);
+        await answer(patches[0].ok);
+        expect(patched()[1]).toEqual([1, "first and second"]);
     });
 });

@@ -13,7 +13,7 @@ import { Socket } from "socket.io-client";
 
 import { useLeavingPage } from "../../../../hooks/common/useLeavingPage";
 import { getCachedNote, noteCacheKind } from "../../../../hooks/notes/useNoteData";
-import { sendAsPageGoes } from "../../../../services/sendAsPageGoes";
+import { mentionsChanged, sendAsPageGoes } from "../../../../services/sendAsPageGoes";
 import { UserProps } from "../../../../types/admin";
 import { isRetryableSaveError } from "../../../tasks/services/isRetryableSaveError";
 import {
@@ -383,8 +383,9 @@ export function useNoteEditorCore<T extends EditableNote>({
                 forgetUnsavedNoteBody(senderRef.current.myself.userId, session.noteKey);
                 return;
             }
-            if (!session.edited) return;
-            keepIfUnsaved(session);
+            // A title still being typed goes too: leaving does not always blur its input.
+            if (!session.edited && !session.pendingTitle) return;
+            if (session.edited) keepIfUnsaved(session);
             void save(session);
         },
         [session, save, keepIfUnsaved]
@@ -395,21 +396,25 @@ export function useNoteEditorCore<T extends EditableNote>({
     // with a request that outlives the page.
     useLeavingPage(
         () => {
-            if (sessionRef.current.edited) void save(sessionRef.current);
+            const { edited, pendingTitle } = sessionRef.current;
+            if (edited) keepIfUnsaved(sessionRef.current);
+            if (edited || pendingTitle) void save(sessionRef.current);
         },
         () => {
             const target = sessionRef.current;
-            if (!target.edited) return;
-            keepIfUnsaved(target);
-            const { note, body, dropped } = target;
-            if (dropped || !note || !body || bodyFingerprint(body) === target.serverBody) return;
+            if (target.edited) keepIfUnsaved(target);
+            const { note, body, dropped, pendingTitle } = target;
+            // The body goes only when the person changed it here (as in `save`, MIP-2819).
+            const words = target.edited && !!body && bodyFingerprint(body) !== target.serverBody;
+            if (dropped || !note || (!words && !pendingTitle)) return;
+            if (words && mentionsChanged(body, target.serverBody ?? "")) return;
             const { myself, accessToken } = senderRef.current;
             const persisted = getCachedNote(noteCacheKind(note.noteType), note.noteId);
             sendAsPageGoes(accessToken, "PUT", NOTE_SAVE_PATHS[note.noteType], {
                 user_id: myself.userId,
                 note_id: note.noteId,
-                title: target.pendingTitle || persisted?.title || note.title,
-                body,
+                title: pendingTitle || persisted?.title || note.title,
+                ...(words && { body }),
             });
         }
     );

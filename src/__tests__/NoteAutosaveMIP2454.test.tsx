@@ -669,3 +669,36 @@ describe("words typed just before the page goes (MIP-3840)", () => {
         expect(texts()).toEqual(["typed in the app", "typed in the app, and more"]);
     });
 });
+
+describe("a title still being typed when the page goes (MIP-3840)", () => {
+    const leavingFetch = vi.fn((_url: string, _init: RequestInit) =>
+        Promise.resolve(new Response())
+    );
+    beforeEach(() => {
+        leavingFetch.mockClear();
+        vi.stubGlobal("fetch", leavingFetch);
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("is saved when the note is closed without leaving the field", async () => {
+        const ed = mount(note(1));
+        act(() => ed.result.current.handleTitleChange("Renamed"));
+        ed.unmount();
+        await wait(0);
+
+        expect(net.puts).toHaveLength(1);
+        expect(net.puts[0]).toMatchObject({ title: "Renamed", hasBody: false });
+    });
+
+    it("is sent without the body when the tab closes", async () => {
+        const ed = mount(note(1));
+        act(() => ed.result.current.handleTitleChange("Renamed"));
+        await act(async () => void window.dispatchEvent(new Event("pagehide")));
+
+        expect(JSON.parse(String(leavingFetch.mock.calls[0][1].body))).toEqual({
+            user_id: "me",
+            note_id: 1,
+            title: "Renamed",
+        });
+    });
+});
