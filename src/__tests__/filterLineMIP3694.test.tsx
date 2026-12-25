@@ -448,6 +448,30 @@ describe("a refused file", () => {
     });
 });
 
+describe("a cropped photo that cannot be processed", () => {
+    it("is refused like a file the filter did not take", async () => {
+        vi.spyOn(globalThis, "fetch").mockResolvedValueOnce({
+            ok: false,
+            status: 422,
+            json: async () => ({ code: "picture_cropped", error: "…" }),
+        } as any);
+        const photo = new File(["x"], "IMG_1.heic");
+
+        const done = await uploadTaskAttachments(
+            42,
+            [{ attachment_id: -1, file: photo }] as any,
+            "tok"
+        );
+
+        expect(done).toEqual([]);
+        expect(wasRefusedFile(photo)).toBe(true);
+        expect(emitRequestError).toHaveBeenCalledWith(
+            "serverMessage",
+            "Not added: a cropped photo that can't be processed (save it as a JPEG first) “IMG_1.heic”"
+        );
+    });
+});
+
 describe("comments in a note", () => {
     const body = [para("a badword here", "c-1")];
     const makeStore = () => {

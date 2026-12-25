@@ -99,6 +99,7 @@ export const safety = {
         link: "a known scam link",
         file: "a dangerous file",
         word: "a word that isn't allowed",
+        cropped: "a cropped photo that can't be processed (save it as a JPEG first)",
         quoted: "“{found}”",
     },
     fold: {
