@@ -236,6 +236,11 @@ export const SETTINGS_MAP = {
             master: { name: "Web notifications (master switch)", ...SELF, default: "On" },
             quietHours: { name: "Pause and quiet hours", ...SELF, default: "Not paused" },
             linkedApp: { name: "Genos app on this computer", ...SELF, default: "Not linked" },
+            openLinksInApp: {
+                name: "Open Genos links in the app",
+                ...SELF,
+                default: "On once the browser is linked",
+            },
             group: { name: "Notification groups", ...SELF, default: "On" },
             category: { name: "Notification categories", ...SELF, default: "On" },
             email: {

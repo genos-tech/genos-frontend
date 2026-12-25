@@ -4586,6 +4586,12 @@ export const ja: DeepPartial<FullMessages> = {
                 idle: "アプリが起動していないため、このブラウザが通知を表示します。",
                 retry: "うまくいきませんでした。もう一度お試しください。",
                 undo: "元に戻す",
+                openLinks: "Genos のリンクをアプリで開く",
+                openLinksHelp: "アプリの起動中、ほかのプログラムでクリックしたリンクが対象です。",
+                asked: "Genos アプリで開くよう依頼しました",
+                openHere: "ここで開く",
+                openInApp: "アプリで開く",
+                notRunning: "Genos アプリが起動していません",
                 titleInApp: "このコンピューターのブラウザ",
                 onInApp: "このアプリの起動中は通知を出しません。",
                 linked: {
