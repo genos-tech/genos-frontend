@@ -7,6 +7,8 @@
  *
  * In a browser there is no app to talk to, so `inWebPart()` is false and nothing else runs.
  */
+import type { BarMessage } from "./appBar";
+
 interface AppBridge {
     postMessage: (message: string) => void;
 }
@@ -29,13 +31,19 @@ export type ToApp =
     /** Done here: the app goes back. */
     | { type: "close" }
     /** The person left a team or deleted the account: the app asks the server what that means. */
-    | { type: "account-changed" };
+    | { type: "account-changed" }
+    /** What the app's top bar holds for this page (`appBar.ts`). */
+    | BarMessage
+    /** A Genos address for the phone's clipboard. */
+    | { type: "copy-link"; url: string };
 
 /** The event on `window` that brings the app's answers. */
 export const FROM_APP_EVENT = "genos-native";
 export const WEB_PART_PREFIX = "/app";
 /** Kept for the life of the web view, so a page that starts again still knows where it is. */
 export const WEB_PART_MARK = "genos-web-part";
+/** Kept beside it when the app's own bar holds the page's title and actions. */
+export const WEB_PART_BAR_MARK = "genos-web-part-bar";
 const ANSWER_TIMEOUT_MS = 20_000;
 
 const bridge = (): AppBridge | null => {
@@ -75,8 +83,10 @@ export const showAsWebPart = (view: WebPartView): void => {
     document.documentElement.dataset.webPart = view;
 };
 
-export const enterWebPart = (view: WebPartView): void => {
+export const enterWebPart = (view: WebPartView, appBar = false): void => {
     sessionStorage.setItem(WEB_PART_MARK, view);
+    if (appBar) sessionStorage.setItem(WEB_PART_BAR_MARK, "1");
+    else sessionStorage.removeItem(WEB_PART_BAR_MARK);
     showAsWebPart(view);
 };
 
