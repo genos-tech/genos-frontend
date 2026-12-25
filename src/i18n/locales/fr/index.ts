@@ -2317,6 +2317,7 @@ export const fr: DeepPartial<FullMessages> = {
             chatBannerBody:
                 "Lecture seule : aucun nouveau message tant qu'il n'est pas désarchivé. Rien n'a été supprimé.",
             archiveProjectTitle: "Archiver ce projet ?",
+            archiveGroupTitle: "Archiver ce groupe ?",
             archiveAction: "Archiver",
             unarchiveAction: "Désarchiver",
             showArchived: "Afficher les archivés ({count})",

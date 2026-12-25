@@ -72,6 +72,7 @@ import {
 import { canManageMembers, MemberRole, resolveMyRole } from "../../../../utils/memberRoles";
 import { withoutDeletedUsers } from "../../../../utils/teamRoster";
 import { ArchivedBanner } from "../../../archive/ArchivedBanner";
+import { ArchiveGroupDialog } from "../../../archive/ArchiveGroupDialog";
 import { useIsChatArchived } from "../../../archive/archiveState";
 import { setGMMemberRole } from "../../services/setGMMemberRole";
 import { resolveLegacyChatId } from "../../utils/channelIdResolvers";
@@ -168,6 +169,7 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
     // Archive state (MIP-1693): the owner archives or restores the group; others see the notice only.
     const gmArchived = useIsChatArchived(gmChat);
     const archiveAction = useBusyAction();
+    const [openArchiveConfirm, setOpenArchiveConfirm] = useState(false);
     const canShowLeave = !!gmProfile && !isGMOwner;
     // The owner cannot leave, so deleting is how an owner retires a group (MIP-1705). The server
     // refuses anyone else; the button is only offered to the owner.
@@ -1331,9 +1333,11 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
                                                         <ArchiveOutlinedIcon fontSize="small" />
                                                     )
                                                 }
-                                                onClick={() =>
-                                                    void archiveAction.run(handleArchiveGM)
-                                                }
+                                                onClick={() => {
+                                                    if (gmArchived)
+                                                        void archiveAction.run(handleArchiveGM);
+                                                    else setOpenArchiveConfirm(true);
+                                                }}
                                             >
                                                 {gmArchived
                                                     ? t.common.archive.unarchiveMenuChat
@@ -1408,6 +1412,17 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
                 </Stack>
             </ModalFrame>
             {removal.dialog}
+            {openArchiveConfirm && (
+                <ArchiveGroupDialog
+                    groupName={liveChat.chatName ?? gmChat.chatName ?? ""}
+                    zIndex={PROFILE_MODAL_Z_INDEX + 1}
+                    onClose={() => setOpenArchiveConfirm(false)}
+                    onConfirm={() => {
+                        setOpenArchiveConfirm(false);
+                        void archiveAction.run(handleArchiveGM);
+                    }}
+                />
+            )}
             <ModalLeaveConfirm
                 description={t.common.leaveConfirm.gmDescription}
                 entityName={gmChat.chatName}
