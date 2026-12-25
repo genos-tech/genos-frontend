@@ -1,5 +1,6 @@
 /**
- * Where a text that was not sent goes back to (MIP-3694, MIP-3755).
+ * Where a text that was not sent goes back to (MIP-3694, MIP-3755), and where a dropped file goes
+ * once uploaded (MIP-3773).
  *
  * A message box is reused from one chat, thread or task to the next, and can be closed and opened
  * again, while a send is still in flight. So the answer does not go to "the box that sent it" but
@@ -8,7 +9,8 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the editor's raw block array, as everywhere */
 
-type Box = (unsent: any[]) => void;
+/** `atEnd`: not a text coming back but a file arriving, which goes after what is there. */
+type Box = (blocks: any[], atEnd?: boolean) => void;
 
 /** Usually one box per draft; more when two show the same chat, and the newest answers. */
 const openBoxes = new Map<string, Set<Box>>();

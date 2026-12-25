@@ -278,22 +278,46 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
         name: string;
     } | null>(null);
 
+    /** A file block after what this box holds. */
+    const appendHere = (block: any, key: string | null) => {
+        editor.insertBlocks([block], editor.document[editor.document.length - 1], "after");
+        // Stored at once: the writer may move on inside the draft's wait.
+        if (key) writeDraft(key, editor.document);
+    };
+    const appendHereRef = useRef(appendHere);
+    appendHereRef.current = appendHere;
+
+    /** An uploaded file goes to the chat, thread or task it was added in, whatever this box
+     *  shows by then: to the box of that draft, or into the stored draft (MIP-3773). */
+    const putFile = (block: any, key: string | null) => {
+        if (!key) {
+            if (mountedRef.current && !draftKeyRef.current) appendHere(block, null);
+            return;
+        }
+        const box = boxShowing(key);
+        if (box) box([block], true);
+        else {
+            const since = readDraft(key);
+            writeDraft(key, Array.isArray(since) ? [...since, block] : [block]);
+        }
+    };
+
     // Upload files in series and insert each as an image/file block at the end of the doc.
     const insertFiles = async (files: File[], upload: (file: File) => Promise<string>) => {
+        const addedIn = draftKeyRef.current;
+        const addedAt = placeRef.current;
+        const clearings = draftClearings();
         try {
             for (let i = 0; i < files.length; i += 1) {
                 const file = files[i];
                 setPendingUpload({ index: i + 1, total: files.length, name: file.name });
                 try {
                     const url = await upload(file);
-                    editor.insertBlocks(
-                        [fileBlock(file, url) as any],
-                        editor.document[editor.document.length - 1],
-                        "after"
-                    );
+                    // Signed out meanwhile: the drafts were cleared, and this must not add one.
+                    if (draftClearings() === clearings) putFile(fileBlock(file, url), addedIn);
                 } catch (err) {
                     console.error("Failed to insert file:", err);
-                    showRefusedFile(err, file, placeRef.current);
+                    showRefusedFile(err, file, addedAt);
                 }
             }
         } finally {
@@ -389,7 +413,10 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
     // After `useEditorDraft`'s load, so the box is only known by a draft it already shows.
     useEffect(() => {
         if (!draftKey) return;
-        return openBox(draftKey, (unsent) => takeBackRef.current(unsent, draftKey));
+        return openBox(draftKey, (blocks, atEnd) => {
+            if (atEnd) appendHereRef.current(blocks[0], draftKey);
+            else takeBackRef.current(blocks, draftKey);
+        });
     }, [draftKey]);
 
     /** A new text the server did not take goes back to the box of its own draft, or into the
