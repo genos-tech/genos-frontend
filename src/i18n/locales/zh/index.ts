@@ -2177,6 +2177,7 @@ export const zh: DeepPartial<FullMessages> = {
                 "为只读状态：取消归档前无法新建任务、编辑或评论。没有任何内容被删除。",
             chatBannerBody: "为只读状态：取消归档前无法发送新消息。没有任何内容被删除。",
             archiveProjectTitle: "要归档此项目吗？",
+            archiveGroupTitle: "要归档此群组吗？",
             archiveAction: "归档",
             unarchiveAction: "取消归档",
             showArchived: "显示已归档 ({count})",
