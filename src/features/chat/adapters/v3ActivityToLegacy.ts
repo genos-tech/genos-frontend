@@ -14,6 +14,7 @@
  * sidebar tolerates empty strings.
  */
 
+import { rememberPeople } from "../../../components/ui/avatars/userDirectory";
 import { channelService } from "../../../services/channel/channelService";
 import type { UserProps } from "../../../types/admin";
 import type { ActivityMessageProps } from "../../../types/chat";
@@ -210,6 +211,8 @@ export function v3ActivityToLegacy(a: V3ActivityWire, myself: UserProps): Activi
         // projectId + taskId (its chatId slot mirrors the legacy
         // project-id packing).
         const chatId = a.surfaceType === 5 ? (projectId ?? 0) : noteId;
+        // The closed-task row shows the closer, who may not be on this team's roster.
+        if (meta.taskClosed && a.actor) rememberPeople([a.actor]);
         return {
             activityId: a.id,
             activityType: a.activityType,

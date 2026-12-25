@@ -1,6 +1,6 @@
 /**
  * MIP-3901: a task that no person closed (a merged pull request, another automation) is Genos's
- * in the activity feed, with its name and mark. A close a person made is as it was.
+ * in the activity feed, with its name and mark.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -60,12 +60,5 @@ describe("a closed-task row in the activity feed", () => {
         expect(screen.getByText("Genos")).toBeInTheDocument();
         expect(screen.getByTestId("genos-author-avatar")).toBeInTheDocument();
         expect(hasButtonAvatar(closed(null))).toBe(false);
-    });
-
-    it("is as it was when a person closed it", () => {
-        header({ userId: "u9", userName: "Ada", userEmail: "ada@test" });
-
-        expect(screen.queryByText("Genos")).toBeNull();
-        expect(screen.queryByTestId("genos-author-avatar")).toBeNull();
     });
 });

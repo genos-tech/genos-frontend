@@ -427,9 +427,7 @@ export const buildActivityIntent = (
     if (!category) return null;
 
     const routerMessages = getMessages().services.notifications.router;
-    // `senderName` isn't declared on `ActivityMessageProps` today but
-    // the wire payload carries it for the display path. Narrow cast.
-    const senderName = (activity as { senderName?: string }).senderName || routerMessages.someone;
+    const senderName = activity.senderName || routerMessages.someone;
     // A row with a task link is about the task for someone who has no project chat to name
     // (MIP-3596): the toast names the task by its display id.
     const subjectLabel = activity.taskUrl
@@ -558,7 +556,7 @@ export const buildMissedReplyIntent = (
     if (!activity.senderId || activity.senderId === myself.userId) return null;
 
     const routerMessages = getMessages().services.notifications.router;
-    const senderName = (activity as { senderName?: string }).senderName || routerMessages.someone;
+    const senderName = activity.senderName || routerMessages.someone;
     return {
         body: truncate(activity.firstLineContent || ""),
         category: "thread_replies",

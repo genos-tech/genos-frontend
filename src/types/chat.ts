@@ -195,6 +195,8 @@ export type ActivityMessageProps = {
     // and not a mention: the feed chip reads "Closed", and the notification router words it
     // "{who} closed a task", under the same `comments` category as the other task notices.
     isTaskClosed?: boolean;
+    // Who did it, as named when the row was made; the live profile wins where there is one.
+    senderName?: string;
     // Parent-chat routing for CHAT-NOTE mentions (surface 8). The note's
     // own id rides in `chatId` for surface activities, so the chat the
     // note belongs to is carried separately here so a clicked chat-note
