@@ -79,7 +79,10 @@ describe("a pasted HEIC", () => {
 
         await waitFor(() =>
             expect(
-                editor.document.map((b: any) => [b.type, b.props.url, b.props.name])
+                editor.document.map((b) => {
+                    const props = b.props as { url?: string; name?: string };
+                    return [b.type, props.url, props.name];
+                })
             ).toContainEqual(["image", JPEG, "IMG_1.jpg"])
         );
         editor.unmount();
