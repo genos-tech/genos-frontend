@@ -10,11 +10,25 @@ import { ColorThemeProvider } from "../../theme/ColorThemeProvider";
 import type { Team } from "../../types/admin";
 import { loadMyTeams, membershipTeams } from "../admin/services/loadMyTeams";
 import { rememberMyself, type MeResponse } from "../admin/services/rememberMyself";
-import { enterWebPart, tellApp, tokenFromApp } from "./webPart";
+import { preloadWebPartScreens } from "./preloadScreen";
+import { enterWebPart, keptVisit, tellApp, tokenFromApp, WEB_PART_IDLE } from "./webPart";
 import { readWebPartAddress } from "./webPartAddress";
+
+/** Who the view that the app keeps has signed in as (MIP-3847). */
+let signedIn: { wanted: string | null; teamId: string; teamName: string } | null = null;
+
+const rememberTeam = ({ teamId, teamName }: { teamId: string; teamName: string }) => {
+    localStorage.setItem("teamId", teamId);
+    localStorage.setItem("teamName", teamName);
+};
 
 /** Signs the page in as the person of the app. Throws when it cannot now. */
 const signIn = async (wantedTeam: string | null): Promise<void> => {
+    // A kept view asks once: the app builds a new one for another person, team or language.
+    if (keptVisit() !== null && signedIn && signedIn.wanted === wantedTeam) {
+        rememberTeam(signedIn);
+        return;
+    }
     const token = await tokenFromApp();
     const api = token ? authApi(token) : null;
     if (!api) throw new Error("The app has no access token now");
@@ -26,8 +40,8 @@ const signIn = async (wantedTeam: string | null): Promise<void> => {
     const team = !wantedTeam || wanted?.isGuest ? own[0] : wanted;
     if (!team) throw new Error("Not a member of the team");
     rememberMyself(me);
-    localStorage.setItem("teamId", team.teamId);
-    localStorage.setItem("teamName", team.teamName);
+    rememberTeam(team);
+    signedIn = { wanted: wantedTeam, teamId: team.teamId, teamName: team.teamName };
 };
 
 /** The workspace starts on the last project opened: here that is the one in the address. */
@@ -47,6 +61,12 @@ const Entry = () => {
             setFailed(false);
             const target = readWebPartAddress(pathname, search, hash);
             try {
+                // A kept view with no screen: ready for the next one, and showing nothing.
+                if (pathname === WEB_PART_IDLE) {
+                    await signIn(new URLSearchParams(search).get("team"));
+                    preloadWebPartScreens();
+                    return;
+                }
                 if (!target) throw new Error("Not a page for the app");
                 await signIn(target.team);
                 if (!isCurrent()) return;

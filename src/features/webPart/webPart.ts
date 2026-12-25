@@ -19,8 +19,11 @@ declare global {
 }
 
 export type ToApp =
-    /** The page shows what it was opened for. */
-    | { type: "ready" }
+    /**
+     * The page shows what it was opened for. With `listening` the page can be sent on to another
+     * address (`KeptPage`), with `failed` its code did not arrive: the app builds its view anew.
+     */
+    | { type: "ready"; listening?: true; failed?: true }
     | { type: "need-token" }
     /** What the screen was opened for is on it. */
     | { type: "drawn" }
@@ -34,6 +37,8 @@ export type ToApp =
 /** The event on `window` that brings the app's answers. */
 export const FROM_APP_EVENT = "genos-native";
 export const WEB_PART_PREFIX = "/app";
+/** Where a view that the app keeps waits between screens: nothing of anybody is shown there. */
+export const WEB_PART_IDLE = `${WEB_PART_PREFIX}/idle`;
 /** Kept for the life of the web view, so a page that starts again still knows where it is. */
 export const WEB_PART_MARK = "genos-web-part";
 const ANSWER_TIMEOUT_MS = 20_000;
@@ -88,7 +93,37 @@ export const webPartView = (): WebPartView => {
 /** The phone app sells nothing: no price, plan or credit button is drawn inside it. */
 export const canBuyHere = (): boolean => !inWebPart();
 
-export const tellApp = (message: ToApp): void => bridge()?.postMessage(JSON.stringify(message));
+/**
+ * The app may keep one web view and send it from page to page (MIP-3847). It numbers each page it
+ * asks for, and every message says which one it is from, so that a late word of the page before is
+ * not taken for the new one. No number: the page has a view of its own.
+ */
+const VISIT_MARK = "genos-web-part-visit";
+
+export const keptVisit = (): number | null => {
+    try {
+        const mark = sessionStorage.getItem(VISIT_MARK);
+        return mark === null ? null : Number(mark);
+    } catch {
+        return null;
+    }
+};
+
+export const startVisit = (visit: number): void =>
+    sessionStorage.setItem(VISIT_MARK, String(visit));
+
+export const tellApp = (message: ToApp): void => {
+    const visit = keptVisit();
+    const post = () =>
+        bridge()?.postMessage(
+            JSON.stringify(visit === null ? message : { ...message, visit: visit })
+        );
+    // The app takes its cover off a kept view at this word, so the page has to be painted first:
+    // until then the view still shows the page before. Two frames: one to paint, one to be sure.
+    if (visit !== null && message.type === "ready" && !message.listening) {
+        requestAnimationFrame(() => requestAnimationFrame(post));
+    } else post();
+};
 
 /** Where a file came from that the page shows from its own memory. */
 const sources = new Map<string, string>();
