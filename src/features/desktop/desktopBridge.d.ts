@@ -16,6 +16,11 @@ declare global {
             ): Promise<"opened" | "unavailable" | "failed">;
             /** The number on the app's Dock icon. */
             setUnread?(count: number): void;
+            /**
+             * Says how to open a path of the workspace (a link from another program) without
+             * loading the app again. The handler answers false when the app should load it.
+             */
+            onOpen?(handler: (path: string) => boolean): () => void;
             /** Brings the app's window forward. */
             showWindow?(): void;
             /**

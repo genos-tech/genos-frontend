@@ -4670,6 +4670,13 @@ export const fr: DeepPartial<FullMessages> = {
                 idle: "L’application n’est pas ouverte : ce navigateur affiche vos notifications.",
                 retry: "Cela n’a pas fonctionné. Réessayez.",
                 undo: "Annuler",
+                openLinks: "Ouvrir les liens Genos dans l’application",
+                openLinksHelp:
+                    "Les liens cliqués dans d’autres programmes, tant que l’application est ouverte.",
+                asked: "Ouverture demandée à l’application Genos",
+                openHere: "Ouvrir ici",
+                openInApp: "Ouvrir dans l’application",
+                notRunning: "L’application Genos n’est pas ouverte",
                 titleInApp: "Votre navigateur sur cet ordinateur",
                 onInApp: "Il reste silencieux tant que cette application est ouverte.",
                 linked: {
@@ -6426,6 +6433,9 @@ export const fr: DeepPartial<FullMessages> = {
                         phoneNumber:
                             "Le texte contient un numéro de téléphone. Retirez-le avant de le rendre public.",
                         teammate: "Le texte nomme une personne de votre équipe. Retirez le nom.",
+                        dayLimit: "Vous pouvez publier {count} fois par jour. Réessayez demain.",
+                        publicLimit:
+                            "Vous pouvez avoir {count} compétences publiques. Rendez-en d’abord une privée.",
                     },
                     title: "Publier dans le Genos Hub",
                     body: "Toute personne connectée à Genos pourra lire, exécuter et copier cette compétence. Vérifiez la liste, puis confirmez.",

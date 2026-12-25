@@ -4586,6 +4586,12 @@ export const ja: DeepPartial<FullMessages> = {
                 idle: "アプリが起動していないため、このブラウザが通知を表示します。",
                 retry: "うまくいきませんでした。もう一度お試しください。",
                 undo: "元に戻す",
+                openLinks: "Genos のリンクをアプリで開く",
+                openLinksHelp: "アプリの起動中、ほかのプログラムでクリックしたリンクが対象です。",
+                asked: "Genos アプリで開くよう依頼しました",
+                openHere: "ここで開く",
+                openInApp: "アプリで開く",
+                notRunning: "Genos アプリが起動していません",
                 titleInApp: "このコンピューターのブラウザ",
                 onInApp: "このアプリの起動中は通知を出しません。",
                 linked: {
@@ -6298,6 +6304,10 @@ export const ja: DeepPartial<FullMessages> = {
                             "本文に電話番号が含まれています。公開する前に削除してください。",
                         teammate:
                             "本文にチームメンバーの名前が含まれています。名前を削除してください。",
+                        dayLimit:
+                            "公開できるのは 1 日 {count} 回までです。明日もう一度お試しください。",
+                        publicLimit:
+                            "公開スキルは {count} 件までです。先にどれかを非公開にしてください。",
                     },
                     title: "Genos Hub に公開",
                     body: "Genos にサインインしている全員がこのスキルを読み、実行し、コピーできるようになります。チェックリストを確認してから確定してください。",
