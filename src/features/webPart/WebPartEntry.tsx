@@ -30,6 +30,12 @@ const signIn = async (wantedTeam: string | null): Promise<void> => {
     localStorage.setItem("teamName", team.teamName);
 };
 
+/** The workspace starts on the last project opened: here that is the one in the address. */
+const openProjectFirst = (address: string) => {
+    const projectId = /^\/workspace\/tasks\/project\/([1-9]\d*)/.exec(address)?.[1];
+    if (projectId) localStorage.setItem("lastProjectId", projectId);
+};
+
 const Entry = () => {
     const { t } = useTranslation();
     const { pathname, search, hash } = useLocation();
@@ -45,6 +51,7 @@ const Entry = () => {
                 await signIn(target.team);
                 if (!isCurrent()) return;
                 enterWebPart(target.view);
+                openProjectFirst(target.address);
                 navigate(target.address, { replace: true });
             } catch (error) {
                 console.error("[webPart] could not open:", error);

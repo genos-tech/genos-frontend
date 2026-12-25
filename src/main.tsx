@@ -23,6 +23,7 @@ import { SignUpForm } from "./features/admin/components/SignUpForm";
 import { VerifyEmailHandler } from "./features/admin/components/VerifyEmailHandler";
 import { RootGate } from "./features/admin/RootGate";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
+import { preloadWebPartScreen } from "./features/webPart/preloadScreen";
 import { hasApp, WEB_PART_PREFIX } from "./features/webPart/webPart";
 import { installBootstrapAdapter } from "./services/bootstrap/bootstrapAdapter";
 import { registerServiceWorkerOnBoot } from "./services/notifications/pushSubscription";
@@ -108,6 +109,8 @@ startAnalyticsOutsideMarketing(window.location.pathname);
 // and on iOS, no worker means the page can't become a push-capable
 // installed PWA at all.
 registerServiceWorkerOnBoot();
+
+if (hasApp()) preloadWebPartScreen(window.location.pathname);
 
 // Dev-only: log main-thread tasks >50ms to the console. The observer is
 // stripped from production builds by Vite's dead-code elimination on

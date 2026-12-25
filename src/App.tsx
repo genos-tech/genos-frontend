@@ -1481,7 +1481,8 @@ const AppBody = () => {
     // idle, so the first visit to a section doesn't pay the chunk download.
     // React.lazy dedupes, so this only pre-warms.
     useEffect(() => {
-        if (useUISM.isLoading) return;
+        // A screen of the phone app shows one section and is gone with it (MIP-3743).
+        if (useUISM.isLoading || inWebPart()) return;
         // Not on Save-Data or a 3g-or-slower connection: five sections share a 1.4 MB editor bundle the
         // person may never need (MIP-2721). A section loads on its first click as it always could.
         if (!shouldPrewarm(currentConnection())) return;
