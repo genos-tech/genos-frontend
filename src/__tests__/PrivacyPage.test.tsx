@@ -31,6 +31,7 @@ const EXPECTED_PROCESSORS = [
     "Google（サインイン・カレンダー）",
     "GitHub",
     "ブラウザ提供元のプッシュ通知サービス（Apple・Google・Mozilla）",
+    "Apple（iPhone アプリの通知）",
     "Cloudflare",
 ];
 
