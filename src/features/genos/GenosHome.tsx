@@ -43,6 +43,7 @@ import type { UseSpotlightReturn } from "../spotlight/useSpotlight";
 import { GenosSessionSidebar } from "./GenosSessionSidebar";
 import type { SkillsHost } from "./skills/skillsHost";
 import { useGenosSessions } from "./useGenosSessions";
+import { useSessionLink } from "./useSessionLink";
 
 interface GenosHomeProps {
     // The App-root Spotlight hook return — one instance, two viewports
@@ -131,6 +132,21 @@ export const GenosHome = ({
         },
         [spotlight]
     );
+
+    // A conversation that could not be opened is said in the sidebar, so that is open too then.
+    const [linkFollowed, setLinkFollowed] = useState(false);
+    const openLinked = useCallback(
+        (sessionId: string) => {
+            setLinkFollowed(true);
+            handleSelectSession(sessionId);
+        },
+        [handleSelectSession]
+    );
+    useSessionLink(Boolean(accessToken && teamId), openLinked);
+    const linkFailed = linkFollowed && Boolean(spotlight.resumeError);
+    useEffect(() => {
+        if (linkFailed) setMobileSidebarOpen(true);
+    }, [linkFailed]);
 
     // "Your AI app hasn't recorded anything in N days" (MIP-2022): one quiet line, never for the
     // demo account and only before a conversation starts.
