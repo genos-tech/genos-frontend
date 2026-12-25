@@ -583,7 +583,7 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
             <ModalFrame
                 open={openModalGMProfile}
                 size="profile"
-                title={`Group Message Profile - ${liveChat.chatName}`}
+                title={fmt(t.chat.modals.gmProfile.title, { name: liveChat.chatName })}
                 zIndex={PROFILE_MODAL_Z_INDEX}
                 headerAccessory={
                     gmProfile?.isExternal === true && (

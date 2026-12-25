@@ -1950,6 +1950,7 @@ export const zh: DeepPartial<FullMessages> = {
                 addMembers: "添加成员",
             },
             gmProfile: {
+                title: "群消息资料 - {name}",
                 editProfileImageTooltip: "编辑头像",
                 searchMembersPlaceholder: "搜索成员…",
                 yes: "是",

@@ -26,6 +26,8 @@ import { cssOf } from "./utils/cssOf";
 
 import { PROFILE_MODAL_Z_INDEX } from "../components/ui/styles/commonStyle";
 import { ModalGMProfile } from "../features/chat/components/modals/ModalGMProfile";
+import { getMessages, loadLocale, type Messages } from "../i18n";
+import { I18nContext } from "../i18n/i18nContext";
 import type { UserProps } from "../types/admin";
 import type { AllChatProps } from "../types/chat";
 
@@ -101,24 +103,34 @@ vi.mock("../features/chat/utils/channelIdResolvers", () => ({
 const myself = { userId: "u-me", teamId: "t-1", teamName: "Team" } as UserProps;
 const gmChat = { chatId: CHANNEL_ID, chatType: 2, chatName: "Launch crew" } as AllChatProps;
 
-const renderModal = () =>
-    render(
+const renderModal = (messages?: Messages) => {
+    const modal = (
+        <ModalGMProfile
+            gmChat={gmChat}
+            myself={myself}
+            openModalGMProfile={true}
+            setAvatarUserId={vi.fn()}
+            setMyself={vi.fn()}
+            setOpenModalGMProfile={vi.fn()}
+            setOpenUserProfile={vi.fn()}
+            socket={null}
+            useCM={{ allChats: [], funcSetAllChats: vi.fn(), setAllChats: vi.fn() } as never}
+            useTEM={{ teamMemberProfiles: {} } as never}
+            useUISM={{} as never}
+        />
+    );
+    return render(
         <CssVarsProvider>
-            <ModalGMProfile
-                gmChat={gmChat}
-                myself={myself}
-                openModalGMProfile={true}
-                setAvatarUserId={vi.fn()}
-                setMyself={vi.fn()}
-                setOpenModalGMProfile={vi.fn()}
-                setOpenUserProfile={vi.fn()}
-                socket={null}
-                useCM={{ allChats: [], funcSetAllChats: vi.fn(), setAllChats: vi.fn() } as never}
-                useTEM={{ teamMemberProfiles: {} } as never}
-                useUISM={{} as never}
-            />
+            {messages ? (
+                <I18nContext.Provider value={{ t: messages, locale: "ja", setLocale: vi.fn() }}>
+                    {modal}
+                </I18nContext.Provider>
+            ) : (
+                modal
+            )}
         </CssVarsProvider>
     );
+};
 
 /**
  * The emitted class rule that hides `el` or any ancestor, at any
@@ -188,6 +200,14 @@ describe("the group profile modal frame (MIP-1126 batch 1)", () => {
         // Children raised from it (add members, user profile) derive from this.
         expect(getComputedStyle(screen.getByRole("presentation")).zIndex).toBe(
             String(PROFILE_MODAL_Z_INDEX)
+        );
+    });
+
+    it("is titled in the app's language (MIP-3885)", async () => {
+        await loadLocale("ja");
+        renderModal(getMessages("ja"));
+        expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
+            "グループメッセージのプロフィール - Launch crew"
         );
     });
 
