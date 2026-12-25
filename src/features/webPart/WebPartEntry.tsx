@@ -6,6 +6,7 @@ import { ErrorState } from "../../components/ui/feedback/ErrorState";
 import { DEVICE_PREFERENCE_LOCAL_STORAGE_KEYS } from "../../context/authState";
 import { I18nProvider, useTranslation } from "../../i18n";
 import { authApi } from "../../services/api";
+import { handOverToken } from "../../services/refreshSession";
 import { ColorThemeProvider } from "../../theme/ColorThemeProvider";
 import type { Team } from "../../types/admin";
 import { loadMyTeams, membershipTeams } from "../admin/services/loadMyTeams";
@@ -13,6 +14,7 @@ import { rememberMyself, type MeResponse } from "../admin/services/rememberMysel
 import { UNSAVED_NOTE_BODY_PREFIX } from "../notes/common/services/unsavedNoteBody";
 import { UNSAVED_TASK_BODY_PREFIX } from "../tasks/services/unsavedTaskBody";
 import { AppWaiting } from "./AppWaiting";
+import { askContentFirst, askProjectRowsFirst } from "./askContentFirst";
 import { preloadWebPartScreens } from "./preloadScreen";
 import {
     enterWebPart,
@@ -23,7 +25,7 @@ import {
     WEB_PART_IDLE,
     WEB_PART_MARK,
 } from "./webPart";
-import { readWebPartAddress } from "./webPartAddress";
+import { readWebPartAddress, type WebPartAddress } from "./webPartAddress";
 
 /** Who the view that the app keeps has signed in as (MIP-3847). */
 let signedIn: { wanted: string | null; teamId: string; teamName: string } | null = null;
@@ -77,7 +79,7 @@ const freshStorage = (): void => {
 };
 
 /** Signs the page in as the person of the app. Throws when it cannot now. */
-const signIn = async (wantedTeam: string | null): Promise<void> => {
+const signIn = async (wantedTeam: string | null, target?: WebPartAddress): Promise<void> => {
     // A kept view asks once: the app builds a new one for another person, team or language.
     if (keptVisit() !== null && signedIn && signedIn.wanted === wantedTeam) {
         rememberTeam(signedIn);
@@ -85,7 +87,10 @@ const signIn = async (wantedTeam: string | null): Promise<void> => {
     }
     const token = await tokenFromApp();
     const api = token ? authApi(token) : null;
-    if (!api) throw new Error("The app has no access token now");
+    if (!token || !api) throw new Error("The app has no access token now");
+    // The workspace starts with the same token, and what the screen draws is asked for now.
+    handOverToken(token);
+    if (target && wantedTeam) askContentFirst(target, wantedTeam, token);
     const me = (await api.get<MeResponse>("/user/me/")).data;
     const all = ((await loadMyTeams(token, me.id)) ?? []) as Team[];
     const own = membershipTeams(all);
@@ -96,6 +101,7 @@ const signIn = async (wantedTeam: string | null): Promise<void> => {
     rememberMyself(me);
     rememberTeam(team);
     signedIn = { wanted: wantedTeam, teamId: team.teamId, teamName: team.teamName };
+    if (target) askProjectRowsFirst(target, team.teamId, me.id, token);
 };
 
 /** The workspace starts on the last project opened: here that is the one in the address. */
@@ -124,7 +130,7 @@ const Entry = () => {
                     return;
                 }
                 if (!target) throw new Error("Not a page for the app");
-                await signIn(target.team);
+                await signIn(target.team, target);
                 if (!isCurrent()) return;
                 enterWebPart(target.view, target.appBar);
                 openProjectFirst(target.address);
