@@ -75,6 +75,7 @@ import { useIsV3ChatEnabled } from "./features/channel/chatRolloutFlags";
 import { AddToTodoHost } from "./features/chat/components/todo/AddToTodoHost";
 import { DesktopBrowserNotifyHint } from "./features/desktop/DesktopBrowserNotifyHint";
 import { DesktopCaptureBridge } from "./features/desktop/DesktopCaptureBridge";
+import { useDesktopOpenLinks } from "./features/desktop/useDesktopOpenLinks";
 import { SkillRunCardHost } from "./features/genos/skills/SkillRunCardHost";
 import { isInHuddle } from "./features/huddle/callStore";
 import { HuddleHost } from "./features/huddle/HuddleHost";
@@ -93,8 +94,9 @@ import { useStartTaskFromShortcut } from "./features/tasks/hooks/useStartTaskFro
 import { loadProjectTasks } from "./features/tasks/services/loadProjectTasks";
 import { loadTeamProjects } from "./features/tasks/services/loadTeamProjects";
 import { projectAvatarSrcMap } from "./features/tasks/utils/projectAvatar";
+import { sayReady } from "./features/webPart/firstShow";
 import { SettingsScreen } from "./features/webPart/SettingsScreen";
-import { inWebPart, tellApp } from "./features/webPart/webPart";
+import { inWebPart, webPartView } from "./features/webPart/webPart";
 import { SyncedPreferencesBridge } from "./hooks/common/SyncedPreferencesBridge";
 import { UiLanguageBridge } from "./hooks/common/UiLanguageBridge";
 import { UrlLinkModalProvider } from "./hooks/common/UrlLinkModalContext";
@@ -151,6 +153,7 @@ import { isTeamHydrated, markTeamHydrated } from "./services/hydrationState";
 import { intentDestination } from "./services/notifications/intentDestination";
 import { NotificationsProvider } from "./services/notifications/NotificationsContext";
 import { NotificationToastHost } from "./services/notifications/NotificationToastHost";
+import { OpenedInAppNotice } from "./services/notifications/OpenedInAppNotice";
 import { NotificationIntent } from "./services/notifications/types";
 import { startPerfRecorder, type PerfRecorder } from "./services/perf/startPerfRecorder";
 import { currentConnection, shouldPrewarm } from "./services/prewarmHomes";
@@ -1000,12 +1003,14 @@ const AppBody = () => {
     // A toast raised outside React ("Report ready" after Run now) opens the
     // Inbox through this, so it works after the dialog that started it is gone.
     useAppNavigateRequests(navigate);
+    // In the Mac app: a link from another program opens here without a new load (MIP-3779).
+    useDesktopOpenLinks(navigate, Boolean(accessToken && myself.teamId && myself.userId));
     // `?settings=<tab>` opens Settings on that tab (MIP-2323).
     useSettingsDeepLink();
     // A screen of the phone app (MIP-3500): the app has its own bars, notices and calls.
     const webPart = inWebPart();
     useEffect(() => {
-        if (webPart && !useUISM.isLoading) tellApp({ type: "ready" });
+        if (webPart && !useUISM.isLoading) return sayReady(webPartView());
     }, [webPart, useUISM.isLoading]);
 
     // Global Cmd-K / Ctrl-K Spotlight overlay. The hook owns open/close
@@ -1481,7 +1486,8 @@ const AppBody = () => {
     // idle, so the first visit to a section doesn't pay the chunk download.
     // React.lazy dedupes, so this only pre-warms.
     useEffect(() => {
-        if (useUISM.isLoading) return;
+        // A screen of the phone app shows one section and is gone with it (MIP-3743).
+        if (useUISM.isLoading || inWebPart()) return;
         // Not on Save-Data or a 3g-or-slower connection: five sections share a 1.4 MB editor bundle the
         // person may never need (MIP-2721). A section loads on its first click as it always could.
         if (!shouldPrewarm(currentConnection())) return;
@@ -1609,6 +1615,11 @@ const AppBody = () => {
                                                                     useNotif.subscribeToasts
                                                                 }
                                                                 onOpenIntent={openIntent}
+                                                            />
+                                                        )}
+                                                        {!webPart && (
+                                                            <OpenedInAppNotice
+                                                                accessToken={accessToken}
                                                             />
                                                         )}
                                                         {!webPart && (

@@ -1597,14 +1597,8 @@ body
     --BottomTabBar-height: env(safe-area-inset-bottom, 0px);
 }
 
-:root[data-web-part="description"]
-    :is(
-        .mobile-overlay-bar,
-        :has(+ [data-preview-part="header"]),
-        [data-preview-part="header"],
-        [data-preview-part="tabs"],
-        [data-preview-part="main"] > :not([data-preview-part="description"])
-    ) {
+/* The header, the tabs and the rest of the task are not built at all (`descriptionOnly`). */
+:root[data-web-part="description"] .mobile-overlay-bar {
     display: none;
 }
 

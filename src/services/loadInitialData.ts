@@ -5,6 +5,8 @@ import { channelToLegacyChat, pmChannelProject } from "../features/chat/adapters
 import { readV3CachedMessages } from "../features/chat/services/loadV3SpecificMessages";
 import { defaultChat } from "../features/chat/utils/defaults";
 import { taskTypes } from "../features/tasks/types/TaskTableTypes";
+import { shownAtOnce } from "../features/webPart/firstShow";
+import { inWebPart, webPartView } from "../features/webPart/webPart";
 import { useLatestRef } from "../hooks/common/useLatestRef";
 import { UserProps } from "../types/admin";
 import { ChatProps } from "../types/chat";
@@ -266,12 +268,17 @@ export const loadInitialData = (
             isProjectTasksLoaded;
         if (!cacheReady) return;
         const warm = isTeamHydrated(myself.teamId);
-        if (warm || firstRefreshDone) {
+        // A screen of the phone app is always "cold" (it keeps nothing). A note, settings or a
+        // description needs none of the refresh to be drawn, so it is shown at once (MIP-3743).
+        // A board, project or dashboard still waits: drawn early, they show a project picker or
+        // an empty list first.
+        const atOnce = inWebPart() && shownAtOnce(webPartView());
+        if (warm || firstRefreshDone || atOnce) {
             setIsLoading(false);
             // A cold boot whose first refresh FAILED fetched nothing: marking the
             // team hydrated would make the next boot "warm" (an instant, empty
             // shell) instead of waiting for a refresh that can work (MIP-1298).
-            if (!warm && !syncStatus.bootFailed()) {
+            if (!warm && firstRefreshDone && !syncStatus.bootFailed()) {
                 markTeamHydrated(myself.teamId);
             }
         }

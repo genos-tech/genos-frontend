@@ -105,6 +105,10 @@ export const JA_SETTINGS_TEXT: Record<SettingGuideId, JaSettingText> = {
         name: "このコンピューターの Genos アプリ",
         default: "リンクなし",
     },
+    "notifications.openLinksInApp": {
+        name: "Genos のリンクをアプリで開く",
+        default: "オン(ブラウザをリンクした場合)",
+    },
     "notifications.group": { name: "通知のグループ", default: "オン" },
     "notifications.category": { name: "通知のカテゴリー", default: "オン" },
     "notifications.email": { name: "メール通知", default: "オン" },

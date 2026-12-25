@@ -1,8 +1,9 @@
 // Structured previews for the two note-folder writes:
 //
 //   manage_note_folder  one tool, an `action`: create a folder (its name, the
-//                       space it goes in and the folder it sits inside) or
-//                       rename one. It cannot move or delete a folder.
+//                       space it goes in and the folder it sits inside),
+//                       rename one, or move one into another folder or to
+//                       the top. It cannot delete a folder.
 //   favorite_note       star or unstar a note, or a note folder, in the
 //                       person's own sidebar. Nothing else changes.
 //
@@ -14,6 +15,7 @@
 // The event carries no snapshot of anything else.
 
 import CreateNewFolderRoundedIcon from "@mui/icons-material/CreateNewFolderRounded";
+import DriveFileMoveRoundedIcon from "@mui/icons-material/DriveFileMoveRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import StarOutlineRoundedIcon from "@mui/icons-material/StarOutlineRounded";
 import StarRoundedIcon from "@mui/icons-material/StarRounded";
@@ -32,10 +34,32 @@ const isUnstar = (v: unknown): boolean =>
 
 export const ManageNoteFolderPreview = ({ args }: ApprovalPreviewProps) => {
     const { t } = useTranslation();
-    const isRename = asString(args.action) === "rename";
+    const action = asString(args.action);
     const name = asString(args.name) ?? "";
 
-    if (isRename) {
+    if (action === "move") {
+        // The server moves `folder_id` and ignores a name, so the card shows none. A subfolder
+        // without a visibility of its own takes that of the folder it lands in.
+        const folder = asString(args.folder_id) || t.agentApproval.thisFolder;
+        const destination = asString(args.parent_folder_id);
+        return (
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, mb: 0.75 }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, flexWrap: "wrap" }}>
+                    <DriveFileMoveRoundedIcon sx={{ fontSize: 16, color: g.warning.text }} />
+                    <Typography level="body-sm" sx={{ fontWeight: 600, color: g.text.primary }}>
+                        {destination
+                            ? fmt(t.agentApproval.moveNoteFolder, { folder, destination })
+                            : fmt(t.agentApproval.moveNoteFolderTop, { folder })}
+                    </Typography>
+                </Box>
+                <Typography level="body-xs" sx={{ color: g.text.secondary }}>
+                    {t.agentApproval.moveNoteFolderAccess}
+                </Typography>
+            </Box>
+        );
+    }
+
+    if (action === "rename") {
         return (
             <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, mb: 0.75 }}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, flexWrap: "wrap" }}>
