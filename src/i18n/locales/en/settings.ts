@@ -1623,6 +1623,8 @@ export const settings = {
                     phoneNumber:
                         "The text contains a phone number. Remove it before it is public.",
                     teammate: "The text names a person from your team. Remove the name.",
+                    dayLimit: "You can publish {count} times a day. Try again tomorrow.",
+                    publicLimit: "You can have {count} public skills. Make one private first.",
                 },
                 title: "Publish to the Genos Hub",
                 body: "Everyone signed in to Genos will be able to read, run and copy this skill. Check the list, then confirm.",
