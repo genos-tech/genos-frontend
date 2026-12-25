@@ -98,11 +98,9 @@ export const teams: SegmentConfig = {
             "タスク、ノート、Todo、Googleカレンダーの予定の承認付き作成・更新（Core以上）",
             "UI言語に合わせたAI回答",
             "スキル：よく使う指示を保存して、スケジュールで実行する（Core以上）",
-        ],
-        coming: [
-            "AIへの質問にPDFや画像を直接添付する",
             "チャットの返信下書き（送信するのはあなた）",
         ],
+        coming: ["AIへの質問にPDFや画像を直接添付する"],
         audience: {
             title: "毎週同じ確認と転記を繰り返している、小さな業務チームへ。",
             items: [
@@ -131,7 +129,7 @@ export const teams: SegmentConfig = {
                 },
                 {
                     q: "Slackや他のチャットへ返信できますか？",
-                    a: "GenosはSlackと接続していません。Genos AIはGenosのチャットで投稿・返信・リアクションをしません（承認すればタスクにコメントでき、そのコメントはタスクのスレッドにも表示されます）。",
+                    a: "GenosはSlackと接続していません。Coreプラン以上では、Genos AIがGenosのチャットにメッセージや返信を送るのは、あなたが承認したときだけです。リアクションはしません。承認すればタスクにコメントもでき、そのコメントはタスクのスレッドにも表示されます。",
                 },
                 {
                     q: "日本語で使えますか？",
@@ -239,11 +237,9 @@ export const teams: SegmentConfig = {
             "Create or update tasks, notes, to-dos, and Google Calendar events through approval (Core and up)",
             "Receive AI answers in the active interface language",
             "Skills: save an instruction and run it on a schedule (Core and up)",
-        ],
-        coming: [
-            "Attach a PDF or image directly to an AI question",
             "Reply drafts in chat (you press send)",
         ],
+        coming: ["Attach a PDF or image directly to an AI question"],
         audience: {
             title: "For small teams that repeat the same follow-up and copy work every week.",
             items: [
@@ -272,7 +268,7 @@ export const teams: SegmentConfig = {
                 },
                 {
                     q: "Can Genos reply in Slack or another chat tool?",
-                    a: "Genos does not connect to Slack. Genos AI cannot post, reply or react in Genos chat; with your approval it can comment on a task.",
+                    a: "Genos does not connect to Slack. On Core and up, Genos AI sends a message or a reply in Genos chat only when you approve it, and it does not add reactions. With your approval it can also comment on a task.",
                 },
                 {
                     q: "Can the team use Genos in Japanese?",
