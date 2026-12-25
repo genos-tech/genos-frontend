@@ -518,7 +518,9 @@ export const ScheduleFormPanel = ({
                                             </Select>
                                             <FormHelperText sx={{ color: g.text.secondary }}>
                                                 {creditsOut
-                                                    ? s.scheduleModeOutOfCredits
+                                                    ? canBuyHere()
+                                                        ? s.scheduleModeOutOfCredits
+                                                        : t.app.snackbar.limitReachedInApp
                                                     : on
                                                       ? s[modeAiHintKey(job.job)]
                                                       : s.scheduleModePlainHint}

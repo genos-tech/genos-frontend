@@ -12,6 +12,7 @@
 import DownloadIcon from "@mui/icons-material/Download";
 import { IconButton } from "@mui/joy";
 
+import { inWebPart } from "../../features/webPart/webPart";
 import { useProtectedMediaSrc } from "../../hooks/common/useProtectedMediaSrc";
 import { useTranslation } from "../../i18n";
 import { focusRing, g } from "../../theme/tokens";
@@ -66,7 +67,8 @@ export const ImageZoomModal = ({
             title={t.common.editor.imagePreviewTitle}
             zIndex={zIndex}
             headerAccessory={
-                src ? (
+                // A download of its own saves a file that is only here: the phone app cannot (MIP-3500).
+                src && !(onDownload && inWebPart()) ? (
                     <AppTooltip placement="bottom" size="sm" title={t.common.editor.download}>
                         <IconButton
                             aria-label={t.common.editor.download}

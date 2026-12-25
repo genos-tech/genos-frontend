@@ -47,6 +47,7 @@ import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import type { RecentAuthAsk } from "../../services/recentAuth";
 import { g } from "../../theme/tokens";
+import { inWebPart } from "../webPart/webPart";
 import { formatPasskeyWhen } from "./passkeyWhen";
 
 const LABEL_MAX_LENGTH = 64;
@@ -436,7 +437,8 @@ export const PasskeySection = () => {
                             {error}
                         </Alert>
                     )}
-                    {supported ? (
+                    {/* The phone app cannot make one; it can still take one away (MIP-3500). */}
+                    {inWebPart() ? null : supported ? (
                         <Button
                             ref={addRef}
                             loading={adding}

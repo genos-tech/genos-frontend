@@ -1,11 +1,12 @@
 import { CssVarsProvider } from "@mui/joy/styles";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { cssOf } from "./utils/cssOf";
 
 import { SettingsModal } from "../components/layout/SettingsModal";
+import { enterWebPart } from "../features/webPart/webPart";
 
 let isMobileViewport = false;
 vi.mock("../hooks/common/useIsMobile", () => ({
@@ -194,5 +195,43 @@ describe("SettingsModal scrolling (MIP-3120)", () => {
         expect(cssOf(body)).toContain("overflow: hidden");
         expect(cssOf(body)).not.toContain("overflow-y: auto");
         expect(cssOf(screen.getByRole("tablist"))).not.toMatch(/overflow-y: auto/);
+    });
+});
+
+describe("Settings as a screen of the phone app (MIP-3500)", () => {
+    const tabs = () => screen.getAllByRole("tab").map((tab) => tab.textContent);
+    afterEach(() => {
+        sessionStorage.clear();
+        delete window.ReactNativeWebView;
+        delete document.documentElement.dataset.webPart;
+    });
+
+    it("has no plans, and nothing that the phone or the app decides", () => {
+        window.ReactNativeWebView = { postMessage: vi.fn() };
+        enterWebPart("screen");
+        renderModal();
+        expect(tabs()).toEqual([
+            "AI credit usage",
+            "Genos",
+            "Tasks",
+            "Notifications",
+            "Mention groups",
+            "Custom emoji",
+            "Security",
+            "Account",
+            "Developer",
+        ]);
+        expect(screen.getByRole("tab", { name: "Genos" })).toHaveAttribute(
+            "aria-selected",
+            "true"
+        );
+        expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    });
+
+    it("keeps every tab and its close button in a browser", () => {
+        renderModal();
+        expect(tabs()).toEqual(expect.arrayContaining(["General", "Chat"]));
+        expect(tabs().length).toBeGreaterThan(10);
+        expect(screen.getByRole("button", { name: "Close" })).toBeVisible();
     });
 });

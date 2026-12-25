@@ -1,9 +1,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { requestOpenSettings, useOpenSettingsRequest } from "../components/layout/settingsEvents";
+import { useOpenTasksInApp } from "../features/webPart/useOpenTasksInApp";
 import {
     cameFrom,
     canBuyHere,
@@ -12,10 +14,13 @@ import {
     inWebPart,
     openInApp,
     tokenFromApp,
+    webPartView,
+    type WebPartView,
 } from "../features/webPart/webPart";
 import { readWebPartAddress } from "../features/webPart/webPartAddress";
 import WebPartEntry from "../features/webPart/WebPartEntry";
 import WebPartGuard from "../features/webPart/WebPartGuard";
+import { passkeysSupported } from "../services/passkeyCeremony";
 import { refreshSession } from "../services/refreshSession";
 import { downloadFile } from "../utils/downloadUtils";
 
@@ -151,6 +156,132 @@ const Here = () => {
     return <p data-testid="here">{pathname}</p>;
 };
 
+describe("the pages about many tasks", () => {
+    const view = (address: string) => {
+        const { pathname, search } = new URL(address, "https://genosai.dev");
+        return readWebPartAddress(pathname, search, "");
+    };
+
+    it.each([
+        [
+            "/app/workspace/tasks/project/1?view=board&team=t",
+            "board",
+            "/workspace/tasks/project/1",
+        ],
+        ["/app/workspace/tasks/project/1?team=t", "project", "/workspace/tasks/project/1"],
+        ["/app/workspace/tasks?view=today&team=t", "dashboard", "/workspace/tasks?view=today"],
+        ["/app/workspace/tasks/project/1/task/2", "screen", "/workspace/tasks/project/1/task/2"],
+        ["/app/workspace/settings?lang=ja", "screen", "/workspace/settings"],
+    ])("%s", (address, wanted, page) => {
+        expect(view(address)).toMatchObject({ view: wanted, address: page });
+        enterWebPart(view(address)!.view);
+        expect(webPartView()).toBe(wanted);
+    });
+
+    const tapped = (over: object) => ({
+        allTasks: [
+            { id: "25", projectId: 2 },
+            { id: "39", projectId: 7, isMilestone: true, milestoneId: 8 },
+        ],
+        currentPreviewKind: "task",
+        currentPreviewMilestoneId: -1,
+        currentPreviewTaskId: 25,
+        isTaskPreviewVisible: true,
+        setCurrentPreviewTaskId: vi.fn(),
+        setIsTaskPreviewVisible: vi.fn(),
+        ...over,
+    });
+    type Preview = Parameters<typeof useOpenTasksInApp>[0];
+    type Milestones = Parameters<typeof useOpenTasksInApp>[1];
+    const start = (first: object, active = true, milestones: object = {}) => {
+        startApp("silent");
+        const hook = renderHook(
+            ({ now }) =>
+                useOpenTasksInApp(now as unknown as Preview, milestones as Milestones, active),
+            { initialProps: { now: tapped(first) } }
+        );
+        const links = () =>
+            said
+                .filter((one) => one.type === "open-link")
+                .map((one) => new URL(one.url!).pathname);
+        return { ...hook, links };
+    };
+
+    it("hand a tapped task to the app, once, and close it here", () => {
+        vi.useFakeTimers();
+        const { rerender, links } = start({});
+        expect(links()).toEqual(["/workspace/tasks/project/2/task/25"]);
+        const closed = tapped({ currentPreviewTaskId: -1, isTaskPreviewVisible: false });
+        // Its address opens it again by itself.
+        rerender({ now: closed });
+        rerender({ now: tapped({}) });
+        expect(links()).toHaveLength(1);
+        // The person taps it again later.
+        rerender({ now: closed });
+        vi.advanceTimersByTime(3_000);
+        rerender({ now: tapped({}) });
+        expect(links()).toHaveLength(2);
+    });
+
+    it("a milestone is handed over as the task that stands for it", () => {
+        const { links } = start({
+            currentPreviewKind: "milestone",
+            currentPreviewMilestoneId: 8,
+            currentPreviewTaskId: -1,
+        });
+        expect(links()).toEqual(["/workspace/tasks/project/7/task/39"]);
+    });
+
+    it("a milestone whose task is in no list is known by its project's milestones", () => {
+        const { links } = start(
+            {
+                allTasks: [],
+                currentPreviewKind: "milestone",
+                currentPreviewMilestoneId: 8,
+                currentPreviewTaskId: -1,
+            },
+            true,
+            { 7: [{ milestoneId: 8, projectId: 7, taskId: 40 }] }
+        );
+        expect(links()).toEqual(["/workspace/tasks/project/7/task/40"]);
+    });
+
+    it("a milestone that no list names does not open by itself much later", () => {
+        vi.useFakeTimers();
+        const unknown = tapped({
+            allTasks: [],
+            currentPreviewKind: "milestone",
+            currentPreviewMilestoneId: 8,
+            currentPreviewTaskId: -1,
+        });
+        const { rerender, links } = start({});
+        rerender({ now: unknown });
+        vi.advanceTimersByTime(1_000);
+        expect(unknown.setIsTaskPreviewVisible).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(2_500);
+        expect(unknown.setIsTaskPreviewVisible).toHaveBeenCalledWith(false);
+        expect(links()).toHaveLength(1);
+    });
+
+    it("closes what opened without a task, but only once it is sure there is none", () => {
+        vi.useFakeTimers();
+        const none = tapped({ currentPreviewTaskId: -1 });
+        const { rerender, links } = start({ currentPreviewTaskId: -1 });
+        rerender({ now: none });
+        vi.advanceTimersByTime(100);
+        rerender({ now: tapped({}) });
+        expect(links()).toHaveLength(1);
+        rerender({ now: none });
+        expect(none.setIsTaskPreviewVisible).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(600);
+        expect(none.setIsTaskPreviewVisible).toHaveBeenCalledWith(false);
+    });
+
+    it("in a browser a task opens as before", () => {
+        expect(start({}, false).links()).toEqual([]);
+    });
+});
+
 describe("the entry", () => {
     const open = (path: string) =>
         render(
@@ -213,11 +344,11 @@ describe("the guard", () => {
         go = useNavigate();
         return null;
     };
-    const mount = () => {
+    const mount = (first = "/workspace/notes/my/1", view: WebPartView = "screen") => {
         startApp("silent");
-        enterWebPart("screen");
+        enterWebPart(view);
         return render(
-            <MemoryRouter initialEntries={["/workspace/notes/my/1"]}>
+            <MemoryRouter initialEntries={[first]}>
                 <WebPartGuard />
                 <Mover />
                 <Here />
@@ -251,6 +382,22 @@ describe("the guard", () => {
         expect(said).toEqual([{ type: "close" }]);
     });
 
+    it("closes a project that is gone in place of showing another one", () => {
+        mount("/workspace/tasks/project/9", "board");
+        act(() => go("/workspace/tasks/project/7"));
+        expect(said).toEqual([{ type: "close" }]);
+    });
+
+    it("lets a person go to another project, and an address be put right", () => {
+        const { unmount } = mount("/workspace/tasks/project/9", "project");
+        fireEvent.pointerDown(document.body);
+        act(() => go("/workspace/tasks/project/7/task/1"));
+        unmount();
+        mount("/workspace/tasks/project/0/task/5", "description");
+        act(() => go("/workspace/tasks/project/9/task/5"));
+        expect(said).toEqual([]);
+    });
+
     it("opens no window itself, and gives `window.open` back", () => {
         const original = window.open;
         const { unmount } = mount();
@@ -275,6 +422,54 @@ describe("the guard", () => {
         expect(() => openInApp("http://")).not.toThrow();
         expect(said).toEqual([]);
     });
+});
+
+describe("the settings from another page", () => {
+    const listen = () => {
+        const heard = vi.fn();
+        const hook = renderHook(() => useOpenSettingsRequest(heard));
+        return { heard, ...hook };
+    };
+    afterEach(() => window.history.replaceState(null, "", "/"));
+
+    it("open in the app's own screen, on the tab that was asked for", () => {
+        startApp("silent");
+        enterWebPart("dashboard");
+        window.history.replaceState(null, "", "/workspace/tasks");
+        const { heard, unmount } = listen();
+        requestOpenSettings("developer");
+        expect(new URL(said[0].url!).pathname).toBe("/workspace/settings");
+        expect(new URL(said[0].url!).search).toBe("?tab=developer");
+        expect(heard).not.toHaveBeenCalled();
+        unmount();
+    });
+
+    it("change the tab when they are what the screen shows", () => {
+        startApp("silent");
+        enterWebPart("screen");
+        window.history.replaceState(null, "", "/workspace/settings");
+        const { heard, unmount } = listen();
+        requestOpenSettings("spotlight");
+        expect(heard).toHaveBeenCalledWith("spotlight");
+        expect(said).toEqual([]);
+        unmount();
+    });
+
+    it("open here in a browser", () => {
+        const { heard, unmount } = listen();
+        requestOpenSettings("developer");
+        expect(heard).toHaveBeenCalledWith("developer");
+        unmount();
+    });
+});
+
+it("asks for no passkey in the app, where the system refuses it", () => {
+    vi.stubGlobal("PublicKeyCredential", function PublicKeyCredential() {});
+    expect(passkeysSupported()).toBe(true);
+    startApp("silent");
+    enterWebPart("screen");
+    expect(passkeysSupported()).toBe(false);
+    vi.unstubAllGlobals();
 });
 
 describe("no way to buy in the app", () => {
@@ -311,5 +506,51 @@ describe("no way to buy in the app", () => {
             })
             .map((path) => path.slice(root.length + 1));
         expect(missing).toEqual([]);
+    });
+
+    it("every file that says to buy something asks `canBuyHere`, too", () => {
+        const root = join(__dirname, "..");
+        const words =
+            /\b(upgrad\w*|buy|purchase|see plans|compare plans|plan & usage|core (plan )?(or|and) (above|up)|core plan)\b/i;
+        const english = join(root, "i18n/locales/en");
+        const keys = new Set(
+            readdirSync(english).flatMap((file) =>
+                [
+                    ...readFileSync(join(english, file), "utf8").matchAll(
+                        /(\w+):\s*"((?:[^"\\]|\\.)*)"/g
+                    ),
+                ]
+                    .filter(([, , text]) => words.test(text))
+                    .map(([, key]) => key)
+            )
+        );
+        expect(keys.size).toBeGreaterThan(20);
+        // Names that also stand for other texts, and what the phone app never shows.
+        for (const shared of [
+            "body",
+            "description",
+            "heading",
+            "limitReached",
+            "plan",
+            "planBody",
+        ])
+            keys.delete(shared);
+        const used = new RegExp(`\\.(${[...keys].join("|")})\\b`);
+        const missing = sources(root)
+            .map((path) => path.slice(root.length + 1).replace(/\\/g, "/"))
+            .filter((name) => !SELLERS.some((one) => name.startsWith(one)))
+            .filter((name) => !name.startsWith("i18n/") && !name.startsWith("manual/"))
+            .filter((name) => {
+                const code = readFileSync(join(root, name), "utf8");
+                return used.test(code) && !code.includes("canBuyHere()");
+            });
+        expect(missing).toEqual([
+            // Says what came of a payment; App.tsx leaves it out of the phone app.
+            "components/layout/BillingReturnSnackbar.tsx",
+            // The labels of two buttons that AgentTurn shows only where one can buy.
+            "features/agentQA/agentTurnLabels.ts",
+            // Folders are imported from the web app's sidebar, which the phone app never shows.
+            "features/notes/common/services/runFolderImport.ts",
+        ]);
     });
 });
