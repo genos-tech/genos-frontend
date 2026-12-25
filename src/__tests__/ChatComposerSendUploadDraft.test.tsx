@@ -451,6 +451,20 @@ describe.each([
         });
 
         describe("files dropped on the pane (pendingFiles)", () => {
+            it("inserts a HEIC photo that was stored as a JPEG as a picture with that name", async () => {
+                const url = "https://media/a.jpg";
+                uploadInline.mockResolvedValue(url);
+                const view = mount();
+                const photo = new File(["x"], "IMG_1.HEIC");
+                await act(async () => remount(view, { pendingFiles: [photo] }));
+                await flush();
+
+                expect(lastEditor().document[lastEditor().document.length - 1]).toMatchObject({
+                    type: "image",
+                    props: { url, name: "IMG_1.jpg" },
+                });
+            });
+
             it("uploads in series, inserts an image or file block each, shows progress, then clears the queue", async () => {
                 const first = deferred<string>();
                 const second = deferred<string>();

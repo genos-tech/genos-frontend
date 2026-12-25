@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Box, CssBaseline, GlobalStyles, Typography } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { Outlet } from "react-router-dom";
@@ -6,6 +7,7 @@ import { TopProgressBar } from "../../../components/ui/feedback/TopProgressBar";
 import { SignInFormStyles } from "../../../components/ui/styles/commonStyle";
 import { fmt, I18nProvider, useTranslation } from "../../../i18n";
 import { ColorThemeProvider } from "../../../theme/ColorThemeProvider";
+import { JoinTeam } from "../authScreens";
 import { AdminHeader } from "./Header";
 
 // Shared chrome for every admin-auth route (sign in, sign up, reset
@@ -22,6 +24,8 @@ const AuthShellInner = () => {
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const styles = isDark ? SignInFormStyles.dark : SignInFormStyles.light;
+    // Where signing in or up can lead next: have it here before it is asked for (MIP-3909).
+    useEffect(() => void JoinTeam.preload(), []);
 
     return (
         <Box
