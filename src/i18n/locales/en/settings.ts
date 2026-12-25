@@ -433,7 +433,7 @@ export const settings = {
             // note), and an instruction hidden in a task or a web page can ask
             // for any of it.
             allowDestructive:
-                "Also allow actions that can't be undone or that change who has access (deleting calendar events, milestones, sprints, notes and note folders; adding people to projects or approving their requests to join; sharing notes)",
+                "Also allow actions that can't be undone or that change who has access (deleting calendar events, milestones, sprints, notes and note folders; adding people to projects or approving their requests to join; sharing notes; calendar events with guests from outside the team)",
             destructiveChip: "Can delete",
             // A key Genos paused after unusual activity (MIP-2259).
             paused: "Paused",

@@ -22,7 +22,7 @@ A key connects an AI agent that cannot sign in. It gives all Genos tools, the 3 
 2. Type what the key is for, for example "CI bot".
 3. Choose Read or Read & write.
 4. Choose when it expires ("Expires after": 30, 90, 180 or 365 days). The default is 90 days, and no key lasts longer than a year. After that, you make a new key.
-5. For a Read & write key only, you can tick "Also allow actions that can't be undone or that change who has access". This covers deleting calendar events, milestones, sprints, notes and note folders, adding people to projects or approving their requests to join, and sharing notes. It is off by default. Leave it off unless the key really needs it.
+5. For a Read & write key only, you can tick "Also allow actions that can't be undone or that change who has access". This covers deleting calendar events, milestones, sprints, notes and note folders, adding people to projects or approving their requests to join, sharing notes, and calendar events with guests from outside the team. It is off by default. Leave it off unless the key really needs it.
 6. Press "Create key". Genos asks for your password again ("Confirm it's you") and does not ask again for 10 minutes. Accounts that sign in only with Google or GitHub have no password and are not asked.
 
 - The key is shown once ("Copy your API key now"). Copy it straight into wherever it will live. You cannot read it again later. If you lose it, revoke it and make another.

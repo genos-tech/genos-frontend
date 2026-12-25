@@ -5090,7 +5090,7 @@ export const ja: DeepPartial<FullMessages> = {
                 expiresSoon: "あと{count}日で期限切れ",
                 neverExpires: "無期限 — 新しいキーへの切り替えをおすすめします",
                 allowDestructive:
-                    "取り消せない操作や、アクセス権を変更する操作（カレンダーの予定・マイルストーン・スプリント・ノート・ノートフォルダの削除、プロジェクトへのメンバー追加と参加リクエストの承認、ノートの共有）も許可する",
+                    "取り消せない操作や、アクセス権を変更する操作（カレンダーの予定・マイルストーン・スプリント・ノート・ノートフォルダの削除、プロジェクトへのメンバー追加と参加リクエストの承認、ノートの共有、チーム外のゲストを招く予定）も許可する",
                 destructiveChip: "削除可",
                 // A key Genos paused after unusual activity (MIP-2259).
                 paused: "一時停止中",

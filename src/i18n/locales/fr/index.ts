@@ -5189,7 +5189,7 @@ export const fr: DeepPartial<FullMessages> = {
                 expiresSoon: "Expire dans {count, plural, one {# jour} other {# jours}}",
                 neverExpires: "N'expire jamais — remplacez-la par une nouvelle clé",
                 allowDestructive:
-                    "Autoriser aussi les actions irréversibles ou qui modifient les accès (supprimer des événements d'agenda, des jalons, des sprints, des notes et des dossiers de notes ; ajouter des personnes à des projets ou approuver leurs demandes d'adhésion ; partager des notes)",
+                    "Autoriser aussi les actions irréversibles ou qui modifient les accès (supprimer des événements d'agenda, des jalons, des sprints, des notes et des dossiers de notes ; ajouter des personnes à des projets ou approuver leurs demandes d'adhésion ; partager des notes ; événements d'agenda avec des invités extérieurs à l'équipe)",
                 destructiveChip: "Peut supprimer",
                 // A key Genos paused after unusual activity (MIP-2259).
                 paused: "En pause",

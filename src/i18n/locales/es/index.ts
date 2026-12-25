@@ -2670,7 +2670,7 @@ export const es: DeepPartial<FullMessages> = {
                 expiresSoon: "Caduca en {count, plural, one {# día} other {# días}}",
                 neverExpires: "No caduca nunca: sustitúyela por una clave nueva",
                 allowDestructive:
-                    "Permitir también acciones que no se pueden deshacer o que cambian quién tiene acceso (eliminar eventos de calendario, hitos, sprints, notas y carpetas de notas; añadir personas a proyectos o aprobar sus solicitudes de unión; compartir notas)",
+                    "Permitir también acciones que no se pueden deshacer o que cambian quién tiene acceso (eliminar eventos de calendario, hitos, sprints, notas y carpetas de notas; añadir personas a proyectos o aprobar sus solicitudes de unión; compartir notas; eventos de calendario con invitados de fuera del equipo)",
                 destructiveChip: "Puede eliminar",
                 // A key Genos paused after unusual activity (MIP-2259).
                 paused: "En pausa",
