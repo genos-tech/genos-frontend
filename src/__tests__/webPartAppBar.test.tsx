@@ -15,7 +15,7 @@ import {
     type BarMessage,
     type BarPart,
 } from "../features/webPart/appBar";
-import { enterWebPart, FROM_APP_EVENT } from "../features/webPart/webPart";
+import { enterWebPart, FROM_APP_EVENT, startVisit } from "../features/webPart/webPart";
 import { readWebPartAddress } from "../features/webPart/webPartAddress";
 
 const said: { type: string; [key: string]: unknown }[] = [];
@@ -209,5 +209,21 @@ describe("a dialog whose title is in the bar", () => {
         let box: HTMLElement | null = getByText("Settings");
         while (box && getComputedStyle(box).display !== "none") box = box.parentElement;
         expect(box).not.toBeNull();
+    });
+});
+
+describe("in a view the app keeps (MIP-3847)", () => {
+    it("says the bar again for the next page, also when it is the same", async () => {
+        enterWebPart("screen", true);
+        startVisit(1);
+        const first = renderHook(() => useAppBar(1, part()));
+        await turn();
+        startVisit(2);
+        first.unmount();
+        await turn();
+        renderHook(() => useAppBar(1, part()));
+        await turn();
+        const last = said.filter((message) => message.type === "bar").at(-1);
+        expect(last).toMatchObject({ visit: 2, buttons: [{ label: "Ask" }] });
     });
 });

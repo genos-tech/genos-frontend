@@ -23,6 +23,7 @@ import { SignUpForm } from "./features/admin/components/SignUpForm";
 import { VerifyEmailHandler } from "./features/admin/components/VerifyEmailHandler";
 import { RootGate } from "./features/admin/RootGate";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
+import { KeptPage } from "./features/webPart/KeptPage";
 import { preloadWebPartScreen } from "./features/webPart/preloadScreen";
 import { hasApp, WEB_PART_PREFIX } from "./features/webPart/webPart";
 import { installBootstrapAdapter } from "./services/bootstrap/bootstrapAdapter";
@@ -152,6 +153,8 @@ const publicSegmentPage = (segment: SegmentKey) => (
 const tree = (
     <Router>
         <AnalyticsRouteGate />
+        {/* The phone app sends its one web view from page to page (MIP-3847). */}
+        {hasApp() && <KeptPage />}
         <LangPathRoutes>
             {/* Public company / marketing page. Fully isolated from the auth
                 stack: no AuthProvider, no guards, no redirects. */}
