@@ -2,7 +2,7 @@
  * The cards of the huddles that ring or were missed (MIP-3895), over every page, with their sound
  * and the computer's notification. Fetched when there is something to say (`HuddleHost`).
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import HeadsetMicRoundedIcon from "@mui/icons-material/HeadsetMicRounded";
 import { Box, Button, IconButton, Sheet } from "@mui/joy";
@@ -199,18 +199,34 @@ const useRingSound = (ringing: Ring | undefined) => {
     }, [huddleId, channelId, until, manager, inCall]);
 };
 
+/** How long a "Join" waits for the name of the call, on a page that has only just opened. */
+const NAME_WAIT_STEP_MS = 500;
+const NAME_WAIT_STEPS = 8;
+
 /** "Join" was tapped in a notification. Only a huddle that still runs: never a new one. */
 const JoinFromNotice = ({ channelId }: { channelId: string }) => {
     const words = useTranslation(withHuddle).t.huddle;
     const huddle = liveHuddleIn(channelId);
-    const name = useResolvedUserName(huddle?.participants[0]?.userId, words.people.someone);
+    const someone = words.people.someone;
+    const name = useResolvedUserName(huddle?.participants[0]?.userId, someone);
+    const [steps, setSteps] = useState(0);
     useEffect(() => {
-        joinAsked();
-        if (!huddle) return;
-        closeRing(huddle.huddleId);
+        const timer = setInterval(() => setSteps((n) => n + 1), NAME_WAIT_STEP_MS);
+        return () => clearInterval(timer);
+    }, []);
+    useEffect(() => {
+        if (!huddle) {
+            joinAsked();
+            return;
+        }
+        // The call keeps the name it is joined with: the person's, or the chat's.
         const isDirect = huddle.channelKind === DIRECT;
-        void joinHuddle(channelId, isDirect ? name : chatTitle(channelId) || name);
-    }, [channelId, huddle, name]);
+        const title = isDirect ? (name === someone ? "" : name) : chatTitle(channelId);
+        if (!title && steps < NAME_WAIT_STEPS) return;
+        joinAsked();
+        closeRing(huddle.huddleId);
+        void joinHuddle(channelId, title || name);
+    }, [channelId, huddle, name, someone, steps]);
     return null;
 };
 

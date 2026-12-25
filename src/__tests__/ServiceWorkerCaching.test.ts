@@ -1105,6 +1105,62 @@ describe("sw.js — a huddle's notification", () => {
         expect(await kept.json()).toEqual({ channelId: "c1", at: expect.any(Number) });
     });
 
+    it("a public page is not the app: Join opens a window", async () => {
+        const { listeners, self } = loadWorker(vi.fn());
+        const page = makeClient(`${ORIGIN}/manual/huddles`);
+        self.clients.matchAll.mockResolvedValue([page]);
+
+        await tap(listeners, "join");
+
+        expect(page.postMessage).not.toHaveBeenCalled();
+        expect(self.clients.openWindow).toHaveBeenCalled();
+    });
+
+    it("Join goes to the tab that is in a call", async () => {
+        const { listeners, self } = loadWorker(vi.fn());
+        const idle = { ...makeClient(), id: "idle" };
+        const busy = { ...makeClient(), id: "busy" };
+        self.clients.matchAll.mockResolvedValue([idle, busy]);
+        const held = [{ name: "genos-huddle-in-call", clientId: "busy" }];
+        Object.assign(self.navigator, { locks: { query: async () => ({ held }) } });
+
+        await tap(listeners, "join");
+
+        expect(busy.postMessage).toHaveBeenCalledWith(message("join"));
+        expect(idle.postMessage).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ["with the app open", [makeClient()], ["join", "dismiss"]],
+        ["with no app open", [], ["join"]],
+    ])("offers Not now only where it can be passed on: %s", async (_, open, offered) => {
+        const { listeners, self } = loadWorker(vi.fn());
+        self.clients.matchAll.mockResolvedValue(open);
+        let waited: Promise<unknown> = Promise.resolve();
+        const data = {
+            title: "Sam is calling you",
+            huddle: HUDDLE,
+            actions: [
+                { action: "join", title: "Join" },
+                { action: "dismiss", title: "Not now" },
+            ],
+        };
+
+        listeners.get("push")!({
+            data: { json: () => data },
+            waitUntil: (p: Promise<unknown>) => {
+                waited = p;
+            },
+        });
+        await waited;
+
+        const [, options] = self.registration.showNotification.mock.calls[0] as unknown as [
+            string,
+            { actions: { action: string }[] },
+        ];
+        expect(options.actions.map((a) => a.action)).toEqual(offered);
+    });
+
     it("an update of the worker keeps that note", async () => {
         const { listeners } = loadWorker(vi.fn());
         await harness.api.open("huddle-join");

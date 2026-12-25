@@ -2,6 +2,7 @@ import { AxiosError } from "axios";
 
 import { authApi } from "../../services/api";
 import { v3ApiBaseURL } from "../../services/v3Api";
+import { getDeviceId } from "../../utils/deviceId";
 import type { JoinAnswer, LiveList, RefusalCode } from "./types";
 
 /** A join the server refused, or that never reached it. */
@@ -95,7 +96,7 @@ export const requestDismiss = async (
 ): Promise<void> => {
     await client(accessToken).post(
         `${v3ApiBaseURL()}/api/v3/huddles/${huddleId}/dismiss/`,
-        {},
+        { deviceId: getDeviceId() },
         { suppressErrorToast: true }
     );
 };
@@ -108,7 +109,8 @@ export const requestJoin = async (
     try {
         const { data } = await client(accessToken).post<JoinAnswer>(
             `${v3ApiBaseURL()}/api/v3/channels/${channelId}/huddle/join/`,
-            {},
+            // The server sends this browser no card about what was just done in it.
+            { deviceId: getDeviceId() },
             { suppressErrorToast: true }
         );
         return data;

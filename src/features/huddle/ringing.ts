@@ -16,6 +16,10 @@ import type { LiveHuddle, MissedHuddle } from "./types";
 export const RING_MS = 30_000;
 const DIRECT = 1;
 
+/** A Web Lock held by a tab while it is in a call: no tab rings over it, and a "Join" tapped in a
+ *  notification goes to that tab. `public/sw.js` reads it by the same name. */
+export const IN_CALL_LOCK = "genos-huddle-in-call";
+
 export type Ring = {
     huddleId: string;
     channelId: string;
@@ -130,6 +134,9 @@ export const followHuddles = (
         const isRunning = huddle?.huddleId === ring.huddleId;
         if (isRunning && huddle.participants.some((person) => person.userId === myUserId)) {
             done.add(ring.huddleId);
+            drop(ring.huddleId);
+        } else if (!isRunning && ring.state === "started") {
+            // News that nobody has told yet, of a huddle that is over: nothing was missed.
             drop(ring.huddleId);
         } else if (!isRunning && ring.live) {
             stopTimer(ring.huddleId);

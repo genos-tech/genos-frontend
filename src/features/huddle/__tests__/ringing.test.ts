@@ -89,6 +89,12 @@ describe("a direct message", () => {
         expect(rings()).toEqual([]);
     });
 
+    it("a group huddle that is over before its news was told leaves nothing", () => {
+        offerHuddle(huddle({ channelKind: 2 }), "me", 0, true);
+        followHuddles(new Map(), "me");
+        expect(rings()).toEqual([]);
+    });
+
     it("called again after it was missed or declined: rings again", () => {
         offerHuddle(huddle(), "me", 0, true);
         followHuddles(running(), "me");

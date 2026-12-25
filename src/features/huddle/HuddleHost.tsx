@@ -5,7 +5,7 @@ import type { UserProps } from "../../types/admin";
 import { useCallState } from "./callStore";
 import { callScreens } from "./huddle";
 import { huddleSession } from "./liveHuddles";
-import { useRings } from "./ringing";
+import { IN_CALL_LOCK, useRings } from "./ringing";
 
 type Rings = ComponentType<{ accessToken: string | null }>;
 
@@ -24,6 +24,25 @@ const useRingCards = (): Rings | null => {
     return wanted ? cards : null;
 };
 
+/** Says to the browser's other tabs that this one is in a call (`IN_CALL_LOCK`). */
+const useInCallLock = (inCall: boolean) => {
+    useEffect(() => {
+        if (!inCall) return undefined;
+        let isOver = false;
+        let release = () => {};
+        const hold = () =>
+            new Promise<void>((done) => {
+                if (isOver) done();
+                else release = done;
+            });
+        void navigator.locks?.request(IN_CALL_LOCK, { mode: "shared" }, hold).catch(() => {});
+        return () => {
+            isOver = true;
+            release();
+        };
+    }, [inCall]);
+};
+
 /**
  * Draws the call that runs, and the huddles that ring, over every page and across teams (MIP-3532,
  * MIP-3895). Nothing without one of them.
@@ -34,6 +53,7 @@ export const HuddleHost = ({ members }: { members: Record<string, UserProps> }) 
     useEffect(() => {
         if (channelId) rememberPeople(Object.values(members));
     }, [channelId, members]);
+    useInCallLock(!!channelId);
     const Screens = channelId ? callScreens() : null;
     const Cards = useRingCards();
     return (
