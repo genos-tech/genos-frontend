@@ -3,18 +3,86 @@ import { Box, CssBaseline } from "@mui/joy";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { ErrorState } from "../../components/ui/feedback/ErrorState";
-import { Spinner } from "../../components/ui/feedback/Skeleton";
+import { DEVICE_PREFERENCE_LOCAL_STORAGE_KEYS } from "../../context/authState";
 import { I18nProvider, useTranslation } from "../../i18n";
 import { authApi } from "../../services/api";
 import { ColorThemeProvider } from "../../theme/ColorThemeProvider";
 import type { Team } from "../../types/admin";
 import { loadMyTeams, membershipTeams } from "../admin/services/loadMyTeams";
 import { rememberMyself, type MeResponse } from "../admin/services/rememberMyself";
-import { enterWebPart, tellApp, tokenFromApp } from "./webPart";
+import { UNSAVED_NOTE_BODY_PREFIX } from "../notes/common/services/unsavedNoteBody";
+import { UNSAVED_TASK_BODY_PREFIX } from "../tasks/services/unsavedTaskBody";
+import { AppWaiting } from "./AppWaiting";
+import { preloadWebPartScreens } from "./preloadScreen";
+import {
+    enterWebPart,
+    keptVisit,
+    startVisit,
+    tellApp,
+    tokenFromApp,
+    WEB_PART_IDLE,
+    WEB_PART_MARK,
+} from "./webPart";
 import { readWebPartAddress } from "./webPartAddress";
+
+/** Who the view that the app keeps has signed in as (MIP-3847). */
+let signedIn: { wanted: string | null; teamId: string; teamName: string } | null = null;
+
+const rememberTeam = ({ teamId, teamName }: { teamId: string; teamName: string }) => {
+    localStorage.setItem("teamId", teamId);
+    localStorage.setItem("teamName", teamName);
+};
+
+/** Who is signed in, as `rememberMyself` and `rememberTeam` write it, and this view's device id. */
+const WHO_KEYS = [
+    "isSigningIn",
+    "userId",
+    "userName",
+    "teamId",
+    "teamName",
+    "tsJoined",
+    "role",
+    "isOfflineForced",
+    "locationShared",
+    "customStatus",
+    "customStatusExpiry",
+    "avatarImgPath",
+    "genos.deviceId",
+];
+
+/** Typed text whose save failed, by task or note: the next opening saves it if it still can. */
+const UNSAVED_PREFIXES = [UNSAVED_TASK_BODY_PREFIX, UNSAVED_NOTE_BODY_PREFIX];
+
+/**
+ * A kept view starts each page from the storage of a new one, as every screen had before: what the
+ * page before wrote there, such as its open note tabs, would be drawn first. Who is signed in, the
+ * choices of the device, such as the language, and text that is still to be saved stay.
+ */
+const freshStorage = (): void => {
+    const visit = keptVisit();
+    if (visit === null) return;
+    const unsaved = Object.keys(localStorage).filter((key) =>
+        UNSAVED_PREFIXES.some((prefix) => key.startsWith(prefix))
+    );
+    const stay = [...WHO_KEYS, ...DEVICE_PREFERENCE_LOCAL_STORAGE_KEYS, ...unsaved].map(
+        (key) => [key, localStorage.getItem(key)] as const
+    );
+    localStorage.clear();
+    for (const [key, value] of stay) if (value !== null) localStorage.setItem(key, value);
+    // The mark stays: without it, late work of the page before would take itself for a browser's.
+    const part = sessionStorage.getItem(WEB_PART_MARK);
+    sessionStorage.clear();
+    if (part !== null) sessionStorage.setItem(WEB_PART_MARK, part);
+    startVisit(visit);
+};
 
 /** Signs the page in as the person of the app. Throws when it cannot now. */
 const signIn = async (wantedTeam: string | null): Promise<void> => {
+    // A kept view asks once: the app builds a new one for another person, team or language.
+    if (keptVisit() !== null && signedIn && signedIn.wanted === wantedTeam) {
+        rememberTeam(signedIn);
+        return;
+    }
     const token = await tokenFromApp();
     const api = token ? authApi(token) : null;
     if (!api) throw new Error("The app has no access token now");
@@ -26,8 +94,8 @@ const signIn = async (wantedTeam: string | null): Promise<void> => {
     const team = !wantedTeam || wanted?.isGuest ? own[0] : wanted;
     if (!team) throw new Error("Not a member of the team");
     rememberMyself(me);
-    localStorage.setItem("teamId", team.teamId);
-    localStorage.setItem("teamName", team.teamName);
+    rememberTeam(team);
+    signedIn = { wanted: wantedTeam, teamId: team.teamId, teamName: team.teamName };
 };
 
 /** The workspace starts on the last project opened: here that is the one in the address. */
@@ -47,6 +115,14 @@ const Entry = () => {
             setFailed(false);
             const target = readWebPartAddress(pathname, search, hash);
             try {
+                // Here the page before is gone, with all that it writes as it goes.
+                freshStorage();
+                // A kept view with no screen: ready for the next one, and showing nothing.
+                if (pathname === WEB_PART_IDLE) {
+                    await signIn(new URLSearchParams(search).get("team"));
+                    preloadWebPartScreens();
+                    return;
+                }
                 if (!target) throw new Error("Not a page for the app");
                 await signIn(target.team);
                 if (!isCurrent()) return;
@@ -80,7 +156,7 @@ const Entry = () => {
                     onRetry={() => void enter()}
                 />
             ) : (
-                <Spinner />
+                <AppWaiting />
             )}
         </Box>
     );
