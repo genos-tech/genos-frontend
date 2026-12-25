@@ -16,6 +16,7 @@ import { TOUCH_TARGET } from "../../components/ui/touchTargets";
 import { useAuth } from "../../context/authState";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
+import { compareText } from "../../i18n/collate";
 import { withSafety } from "../../i18n/sections/safety";
 import { g, type } from "../../theme/tokens";
 import {
@@ -36,7 +37,7 @@ type List =
     | { status: "hidden" }
     | { status: "ready"; words: AllowedWord[] };
 
-const byWord = (a: AllowedWord, b: AllowedWord) => a.word.localeCompare(b.word);
+const byWord = (a: AllowedWord, b: AllowedWord) => compareText(a.word, b.word);
 
 /**
  * Settings > Security: the words this team may use although the word filter knows them.
