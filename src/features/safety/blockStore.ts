@@ -14,9 +14,11 @@ type Snapshot = {
     session: string | null;
     status: "idle" | "loading" | "ready" | "error";
     people: ReadonlyMap<string, BlockedPerson>;
+    /** Goes up when somebody is blocked while the page is open, here or on another device. */
+    added: number;
 };
 
-const EMPTY: Snapshot = { session: null, status: "idle", people: new Map() };
+const EMPTY: Snapshot = { session: null, status: "idle", people: new Map(), added: 0 };
 let snapshot = EMPTY;
 // Goes up with every change of ours, so a list that was on its way does not undo it.
 let version = 0;
@@ -51,11 +53,12 @@ export const loadBlocks = async (
     if (snapshot.session !== session) return;
     if (asked !== version) return loadBlocks(accessToken, session);
     if (res.ok) {
-        publish({
-            session,
-            status: "ready",
-            people: new Map(res.data.blocks.map((row) => [row.person.id, row])),
-        });
+        const people = new Map(res.data.blocks.map((row) => [row.person.id, row]));
+        // The first read of the list is not a new block.
+        const grew =
+            snapshot.status === "ready" &&
+            [...people.keys()].some((id) => !snapshot.people.has(id));
+        publish({ session, status: "ready", people, added: snapshot.added + (grew ? 1 : 0) });
     } else if (snapshot.status !== "ready") {
         publish({ ...snapshot, status: "error" });
     }
@@ -63,7 +66,11 @@ export const loadBlocks = async (
 
 export const rememberBlock = (row: BlockedPerson) => {
     version += 1;
-    publish({ ...snapshot, people: new Map(snapshot.people).set(row.person.id, row) });
+    publish({
+        ...snapshot,
+        people: new Map(snapshot.people).set(row.person.id, row),
+        added: snapshot.added + 1,
+    });
 };
 
 export const forgetBlock = (userId: string) => {

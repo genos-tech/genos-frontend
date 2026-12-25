@@ -2276,6 +2276,8 @@ export const ja: DeepPartial<FullMessages> = {
                 "読み取り専用です。アーカイブを解除するまで、新しいタスク、編集、コメントはできません。何も削除されていません。",
             chatBannerBody:
                 "読み取り専用です。アーカイブを解除するまで、新しいメッセージは送れません。何も削除されていません。",
+            archiveProjectTitle: "アーカイブしますか？",
+            archiveAction: "アーカイブ",
             unarchiveAction: "アーカイブを解除",
             showArchived: "アーカイブを表示 ({count})",
             hideArchived: "アーカイブを隠す",

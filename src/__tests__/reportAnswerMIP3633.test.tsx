@@ -196,6 +196,16 @@ describe("the dialog", () => {
         expect(within(dialog).getByTestId("report-quote").textContent).not.toContain("task:12");
     });
 
+    it("stays fixed on Genos support after a reason is picked", async () => {
+        // A comment inside a note or a task's text has the choice (reportContentMIP3631):
+        // the lock that is there before any reason is the answer's alone.
+        const dialog = await open();
+        fireEvent.click(within(dialog).getByRole("radio", { name: "Something else" }));
+        const sendTo = within(dialog).getByRole("combobox", { name: "Send to" });
+        expect(sendTo.textContent).toContain("Genos support");
+        expect(sendTo).toHaveProperty("disabled", true);
+    });
+
     it("sends the answer without the question unless the person turns it on", async () => {
         const dialog = await open();
         fireEvent.click(within(dialog).getByRole("radio", { name: "Something else" }));

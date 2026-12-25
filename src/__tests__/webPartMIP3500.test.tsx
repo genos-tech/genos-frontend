@@ -316,6 +316,22 @@ describe("the entry", () => {
         expect(JSON.stringify([{ ...localStorage }, { ...sessionStorage }])).not.toContain("h.");
     });
 
+    it("starts the workspace on the project of the address, not on the first one", async () => {
+        startApp(jwt(30));
+        localStorage.setItem("lastProjectId", "3");
+        open("/app/workspace/tasks/project/12?team=t2&view=board");
+        await screen.findByTestId("here");
+        expect(localStorage.getItem("lastProjectId")).toBe("12");
+    });
+
+    it("leaves the project alone for an address without one", async () => {
+        startApp(jwt(30));
+        localStorage.setItem("lastProjectId", "3");
+        open("/app/workspace/notes/my/12?team=t2");
+        await screen.findByTestId("here");
+        expect(localStorage.getItem("lastProjectId")).toBe("3");
+    });
+
     it("opens what a guest was given from a team of their own", async () => {
         startApp(jwt(30));
         open("/app/workspace/notes/task/project/0/task/0/note/3?team=guest");
