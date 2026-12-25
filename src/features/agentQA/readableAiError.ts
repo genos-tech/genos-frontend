@@ -64,6 +64,10 @@ const STOPPED = new Map<string, StoppedSentence>([
     ],
 ]);
 
+/** True for a run that stopped partway because the AI credits ran out. */
+export const isCreditsStop = (message: string | null | undefined): boolean =>
+    STOPPED.get(message ?? "") === "creditsRanOut";
+
 export interface AgentErrorSentences extends Record<StoppedSentence, string> {
     notAnswered: string;
     // Carries `{ref}`.
