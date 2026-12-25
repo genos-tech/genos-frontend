@@ -410,6 +410,8 @@ export const ar: DeepPartial<FullMessages> = {
             projectBannerBody:
                 "هو للقراءة فقط: لا مهام جديدة ولا تعديلات ولا تعليقات حتى يُلغى أرشفته. لم يُحذف شيء.",
             chatBannerBody: "هي للقراءة فقط: لا رسائل جديدة حتى يُلغى أرشفتها. لم يُحذف شيء.",
+            archiveProjectTitle: "هل تريد أرشفة هذا المشروع؟",
+            archiveAction: "أرشفة",
             unarchiveAction: "إلغاء الأرشفة",
             showArchived: "عرض المؤرشفة ({count})",
             hideArchived: "إخفاء المؤرشفة",
