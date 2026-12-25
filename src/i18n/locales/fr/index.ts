@@ -7136,6 +7136,16 @@ export const fr: DeepPartial<FullMessages> = {
             emptyResponse: "Genos a renvoyé une réponse vide. Reposez votre question.",
             stepLimit:
                 "Genos n’a pas pu terminer dans sa limite d’étapes. Posez une question plus précise.",
+            badToolCall:
+                "Genos n'a pas pu préparer une étape nécessaire, même au second essai. Reposez votre question de façon plus simple ou plus précise.",
+            modelStopped:
+                "Genos s'est arrêté sans répondre, même au second essai. Reposez votre question dans un instant.",
+            promptBlocked:
+                "Un contrôle de sécurité a bloqué cette question. Formulez-la autrement ou posez une question plus précise.",
+            lengthLimit:
+                "Genos a atteint sa limite de longueur avant de pouvoir écrire une réponse. Demandez une partie plus petite.",
+            conversationTooLong:
+                "Cette conversation est trop longue pour que Genos puisse répondre. Commencez une nouvelle conversation ou demandez une partie plus petite.",
         },
         dropped: {
             message:
