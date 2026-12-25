@@ -100,8 +100,8 @@ export const downloadFile = async (rawUrl: string, filename?: string): Promise<v
         // Fallback to the original method if fetch fails
         const link = document.createElement("a");
         link.href = url;
-        // A script address is not a file.
-        if (link.protocol === "javascript:") return;
+        // Only an ordinary file address is followed.
+        if (!["http:", "https:", "blob:"].includes(link.protocol)) return;
         link.download = filename || "attachment";
         link.target = "_blank"; // This will open in new tab as fallback
         document.body.appendChild(link);

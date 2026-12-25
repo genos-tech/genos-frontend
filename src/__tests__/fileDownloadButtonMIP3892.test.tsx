@@ -90,11 +90,14 @@ describe("a file that cannot be fetched", () => {
         expect(clicked).toEqual([{ href: SVG, download: "drawing.svg" }]);
     });
 
-    it("is left alone when its address is a script", async () => {
-        await downloadFile("javascript:void 0", "a.svg");
+    it.each(["javascript:void 0", "data:text/html,hello", "vbscript:x"])(
+        "is followed only to an ordinary file address, not %s",
+        async (address) => {
+            await downloadFile(address, "a.svg");
 
-        expect(clicked).toEqual([]);
-    });
+            expect(clicked).toEqual([]);
+        }
+    );
 });
 
 describe("the editors", () => {
