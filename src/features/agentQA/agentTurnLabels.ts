@@ -56,6 +56,11 @@ export interface AgentTurnLabels {
         agentCrashed: string;
         emptyResponse: string;
         stepLimit: string;
+        badToolCall: string;
+        modelStopped: string;
+        promptBlocked: string;
+        lengthLimit: string;
+        conversationTooLong: string;
     };
     actions: {
         approve: string;
@@ -120,6 +125,11 @@ export const buildAgentTurnLabels = (t: Messages, host: AgentTurnHost): AgentTur
             agentCrashed: sp.states.agentCrashed,
             emptyResponse: sp.states.emptyResponse,
             stepLimit: sp.states.stepLimit,
+            badToolCall: sp.states.badToolCall,
+            modelStopped: sp.states.modelStopped,
+            promptBlocked: sp.states.promptBlocked,
+            lengthLimit: sp.states.lengthLimit,
+            conversationTooLong: sp.states.conversationTooLong,
         },
         actions: {
             approve: own ? own.actions.approve : sp.actions.approve,

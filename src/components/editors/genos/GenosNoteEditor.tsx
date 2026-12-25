@@ -72,6 +72,7 @@ import { ReadOnlyBlockLinkButton } from "../sub/ReadOnlyBlockLinkButton";
 import { isFromElsewhere, seedingEditors } from "../sub/remoteChange";
 import { useCommentMentionEmitter } from "../sub/useCommentMentionEmitter";
 import { useNoteDeepLink, type DeepLinkEditor } from "../sub/useNoteDeepLink";
+import { useNoteViewInAppBar } from "../sub/useNoteViewInAppBar";
 import { WrapToggleButtons } from "../sub/WrapToggleButtons";
 import { GenosSuggestionMenus } from "./GenosSuggestionMenus";
 import { GenosDocumentToolbar } from "./GenosToolbars";
@@ -314,6 +315,17 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
     );
     const commentsArchived = isNoteCommentingArchived(archiveState, note.commentHost);
 
+    // The phone app's bar holds the comments and wrap controls (MIP-3842).
+    const controlsInAppBar = useNoteViewInAppBar({
+        threadStore: hideViewControls ? null : threadStore,
+        showComments,
+        toggleComments: () => setShowComments((prev) => !prev),
+        unwrapAll,
+        setUnwrapAll,
+        unwrapCode,
+        setUnwrapCode,
+    });
+
     // Fan @-mentions left in inline comments out to the activity system, exactly as a note
     // body mention does. `note.commentHost` is the surface (6 my note, 7 task note, 8 chat
     // note) and its routing ids.
@@ -485,7 +497,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
                     corner. When the sidebar is open the cluster below shifts
                     left to clear the panel; this button stays put as the
                     open/close affordance. */}
-                {threadStore && !hideViewControls && (
+                {!controlsInAppBar && threadStore && !hideViewControls && (
                     <Box
                         ref={commentsToggleRef}
                         sx={{
@@ -530,6 +542,8 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
                             minHeight: 44,
                             right: commentsDocked ? COMMENTS_SIDEBAR_WIDTH + 12 : 60,
                         },
+                        // With no button in the corner, the title has the whole width.
+                        ...(controlsInAppBar && { "&&": { right: 12 } }),
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "flex-end",
@@ -569,7 +583,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
                                 {t.notes.editor.savedChip}
                             </Chip>
                         )}
-                        {!hideViewControls && (
+                        {!controlsInAppBar && !hideViewControls && (
                             <WrapToggleButtons
                                 setUnwrapAll={setUnwrapAll}
                                 setUnwrapCode={setUnwrapCode}
