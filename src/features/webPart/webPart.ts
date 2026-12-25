@@ -24,6 +24,8 @@ export type ToApp =
     /** The page shows what it was opened for. */
     | { type: "ready" }
     | { type: "need-token" }
+    /** What the screen was opened for is on it. */
+    | { type: "drawn" }
     /** Something this part does not show itself: the app decides where it opens. */
     | { type: "open-link"; url: string }
     /** Done here: the app goes back. */

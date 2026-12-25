@@ -54,7 +54,7 @@ const renderPanel = (over: Record<string, unknown> = {}) => {
         pauseUntil: noop,
         resume: noop,
         setSchedule: noop,
-        linkedApp: { linked: false, appSeen: false },
+        linkedApp: { linked: false, appSeen: false, look: () => {} },
     };
     const view = render(
         <CssVarsProvider>

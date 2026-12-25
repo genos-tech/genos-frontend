@@ -1,9 +1,10 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type RefObject } from "react";
 import AssignmentRoundedIcon from "@mui/icons-material/AssignmentRounded";
 import { Box, Stack, Typography } from "@mui/joy";
 
 import { TaskCard } from "./components/card";
 import { effectiveStatusOf, selectAncestorVerdicts } from "./utils/closedByAncestor";
+import { useRenderOnScroll } from "./utils/renderOnScroll";
 
 import { FAB_CLEARANCE_VAR } from "../../components/layout/spotlightFabPosition";
 import { DataState } from "../../components/ui/feedback/DataState";
@@ -78,6 +79,10 @@ export const MobileTaskList = ({ usePM, useTM }: MobileTaskListProps) => {
         );
     }, [useTM.allTasks, projectId, scopeId, backing, finishedScope]);
 
+    // A project can have hundreds of cards, and drawing them all at once holds a phone for
+    // seconds: draw the first ones and add more as the list is scrolled (MIP-3743).
+    const { limit, onScroll, scroller } = useRenderOnScroll(tasks.length);
+
     const openTask = (taskId: string | null) => {
         if (!taskId) return;
         const idNum = Number(taskId);
@@ -136,6 +141,7 @@ export const MobileTaskList = ({ usePM, useTM }: MobileTaskListProps) => {
 
     return (
         <Stack
+            ref={scroller as RefObject<HTMLDivElement>}
             spacing={1}
             sx={{
                 p: 1,
@@ -146,8 +152,9 @@ export const MobileTaskList = ({ usePM, useTM }: MobileTaskListProps) => {
                 flex: 1,
                 minHeight: 0,
             }}
+            onScroll={onScroll}
         >
-            {tasks.map((task) => (
+            {tasks.slice(0, limit).map((task) => (
                 <TaskCard
                     key={task.id ?? task.title}
                     dueWhenEmpty={false}

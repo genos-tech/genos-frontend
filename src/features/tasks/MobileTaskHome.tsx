@@ -132,9 +132,11 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
     // A screen of the phone app (MIP-3500), which has the way back and its own screen for a task.
     const webPart = inWebPart() ? webPartView() : null;
     const showBoard = webPart === "board" && hasProject;
-    const showDashboard = useTM.isTaskDashboardVisible === true && !showBoard;
-    const showList = !showDashboard && !showBoard && hasProject;
-    const showSidebar = !showDashboard && !showBoard && !showList;
+    // The description alone: the task opens over an empty screen, not over its project's list.
+    const alone = webPart === "description";
+    const showDashboard = !alone && useTM.isTaskDashboardVisible === true && !showBoard;
+    const showList = !alone && !showDashboard && !showBoard && hasProject;
+    const showSidebar = !alone && !showDashboard && !showBoard && !showList;
 
     const openSearchedTask = useOpenSearchedTask(usePM, useTM);
     const tasksInApp = webPart !== null && webPart !== "screen" && webPart !== "description";
@@ -283,7 +285,8 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
 
     // In the phone app there is one bar, the app's: what this header holds is in it (MIP-3842).
     const appBar = hasAppBar();
-    const headerShown = (hasProject || showDashboard) && !showBoard && webPart !== "dashboard";
+    const headerShown =
+        (hasProject || showDashboard) && !alone && !showBoard && webPart !== "dashboard";
     const canCreateHere = hasProject && !archived && !outside;
     const projectViews: BarAction[] = [
         {

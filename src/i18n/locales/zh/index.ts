@@ -1097,6 +1097,13 @@ export const zh: DeepPartial<FullMessages> = {
             list_note_access: "正在查看谁能打开笔记",
             fetch_note_history: "正在阅读笔记历史",
             restore_note_version: "正在恢复笔记的较早版本",
+            comment_on_note: "正在评论笔记",
+            edit_note_block: "正在编辑笔记的一部分",
+            get_genos_help: "正在查阅 Genos 使用手册",
+            get_timeline: "正在读取时间线",
+            list_my_waiting_comments: "正在查看等你回复的评论",
+            list_project_tags: "正在查看项目标签和字段",
+            remove_task_delivery: "正在取消任务与 PR 的关联",
         },
     },
     app: {
@@ -3461,68 +3468,6 @@ export const zh: DeepPartial<FullMessages> = {
             updated: "{repo} #{number} · 更新了 {date}",
             draft: "草稿",
             openOnGithub: "在 GitHub 上打开",
-            webhook: {
-                title: "当 PR 合并时自动关闭任务",
-                noSetupTitle: "无需设置",
-                noSetupBody:
-                    "将任何 GitHub PR URL 粘贴到任务的链接中，Genos 会使用你连接的 GitHub 账号在该仓库上注册我们的 webhook。当 PR 合并时，任务自动转换为“已关闭”。",
-                showManual: "显示手动设置",
-                showManualHint: "（仅在你没有仓库管理权限时需要）",
-                hideManual: "隐藏手动设置",
-                manualIntro:
-                    "如果自动注册没有发生（通常是因为你的 GitHub 用户缺少该仓库的管理员），仓库管理员可以手动将下面的 URL 粘贴到仓库的 webhook 设置中。",
-                urlLabel: "Webhook URL",
-                copied: "已复制",
-                copyUrl: "复制 webhook URL",
-                stepsTitle: "手动步骤（每个仓库仅一次）",
-                stepSettings: "在 GitHub 仓库中：",
-                settingsPath: "Settings → Webhooks → Add webhook",
-                stepPayload: "Payload URL：粘贴上面的 URL。Content type：",
-                contentTypeLabel: "application/json",
-                stepSecret:
-                    "Secret：填写任意值（GitHub 要求必填）。在已连接 GitHub 的成员关联此仓库的 PR 或分支之前，此 Webhook 不会执行任何操作；关联后，Genos 会为其生成专用的 Secret。",
-                stepEventsPrefix: "Events：选择",
-                eventSelectionLabel: '"Let me select individual events"',
-                stepEventsList:
-                    "→ 勾选 Pull requests、Issue comments 和 Pull request review comments（三项都要勾选）。",
-                saveSuffix: "保存。",
-                stepRegister:
-                    "然后用上方的按钮注册该仓库（或把其中任意 PR 关联到任务）。在此之前，这个 webhook 没有绑定到任何团队，因此不会关联任何内容。",
-            },
-            register: {
-                title: "注册仓库",
-                intro: "在仓库上安装 webhook，或接管仓库管理员手动添加的 webhook。你需要在 GitHub 上拥有该仓库的管理员权限。",
-                placeholder: "owner/repo 或 GitHub 链接",
-                button: "注册",
-                invalid: "请按 owner/repo 的格式输入仓库，或粘贴它的 GitHub 链接。",
-                success: {
-                    created: "已注册 {repo}。关联到任务的 PR 和分支今后会自动同步。",
-                    adopted:
-                        "已接管 {repo} 上现有的 webhook 并修正了它的事件。PR 和分支今后会自动同步。",
-                    already_registered: "{repo} 已经注册过了。",
-                },
-                reasons: {
-                    no_admin:
-                        "你的 GitHub 账户不是该仓库的管理员，因此无法添加 webhook。请让仓库管理员在这里注册它。",
-                    repo_not_found:
-                        "你的账户在 GitHub 上看不到该仓库。请检查名称，并确认其所属组织已授予 Genos 访问权限（见“仓库访问权限”）。",
-                    not_connected: "请先连接 GitHub。",
-                    token_unavailable: "你的 GitHub 连接已过期。请在下方重新授权 GitHub。",
-                    adopt_failed:
-                        "该仓库已有一个 GitHub 不允许我们替换的 webhook，而且它的 webhook 都没有指向 Genos。请先在 GitHub 上删除旧 webhook，然后再注册。",
-                    encryption_unavailable: "Genos 目前无法存储该 webhook 的密钥。",
-                    github_unreachable: "无法连接 GitHub，请稍后再试。",
-                    github_error: "GitHub 拒绝了该请求，请稍后再试。",
-                    invalid_repo: "这看起来不是 GitHub 仓库。",
-                    request_failed: "出了点问题，请重试。",
-                },
-                unknownTitle: "发送了 Genos 暂时无法使用的事件的仓库",
-                unknownIntro:
-                    "这些仓库有指向 Genos 的 webhook，但都没有注册到任何团队，所以它们的 PR 不会关联到任何内容。注册后即可开始同步。",
-                events: "{count, plural, one {# 个事件} other {# 个事件}}",
-                lastEvent: "最近：{event}",
-                needsAdmin: "需要该仓库的管理员权限",
-            },
             repoAccess: {
                 loadFailed: "无法加载你的仓库",
                 title: "仓库访问权限",
@@ -4398,6 +4343,12 @@ export const zh: DeepPartial<FullMessages> = {
                 idle: "应用未运行，因此由此浏览器显示通知。",
                 retry: "操作未成功，请重试。",
                 undo: "撤销",
+                openLinks: "在应用中打开 Genos 链接",
+                openLinksHelp: "应用运行时，在其他程序中点击的链接。",
+                asked: "已请求 Genos 应用打开此内容",
+                openHere: "改在此处打开",
+                openInApp: "在应用中打开",
+                notRunning: "Genos 应用未运行",
                 titleInApp: "这台电脑上的浏览器",
                 onInApp: "此应用运行时，浏览器不会发出通知。",
                 linked: {
@@ -6040,6 +5991,8 @@ export const zh: DeepPartial<FullMessages> = {
                         emailAddress: "正文包含邮箱地址。公开前请删除。",
                         phoneNumber: "正文包含电话号码。公开前请删除。",
                         teammate: "正文提到了你团队中的成员。请删除姓名。",
+                        dayLimit: "每天最多可发布 {count} 次。请明天再试。",
+                        publicLimit: "最多可以有 {count} 个公开技能。请先将其中一个设为私有。",
                     },
                     title: "发布到 Genos Hub",
                     body: "所有登录 Genos 的人都将能阅读、运行和复制这个技能。请检查清单，然后确认。",

@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
-import BoltRoundedIcon from "@mui/icons-material/BoltRounded";
 import CallMergeRoundedIcon from "@mui/icons-material/CallMergeRounded";
-import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
-import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import HubRoundedIcon from "@mui/icons-material/HubRounded";
@@ -17,11 +14,7 @@ import {
     Button,
     Card,
     Chip,
-    FormControl,
-    FormLabel,
     IconButton,
-    Input,
-    Sheet,
     Stack,
     Tab,
     TabList,
@@ -35,7 +28,6 @@ import { useNavigate } from "react-router-dom";
 import { CalendarEventModal } from "./components/CalendarEventModal";
 import { ConnectionsSection } from "./components/ConnectionsSection";
 import { GithubRepoAccessSection } from "./components/GithubRepoAccessSection";
-import { GithubRepoRegistration } from "./components/GithubRepoRegistration";
 import { ReconnectGoogleCalendarButton } from "./components/ReconnectGoogleCalendarButton";
 import { CalendarEvent, deleteEvent, listEventsAggregate } from "./services/calendar";
 import {
@@ -45,7 +37,6 @@ import {
     hasGithubAppConnection,
     isGithubConnected,
     listConnections,
-    teamUsesGithubApp,
 } from "./services/connections";
 import { GithubPullSummary, listMyPulls } from "./services/github";
 import { redirectToOAuthConnect } from "./services/oauth";
@@ -406,184 +397,13 @@ const CalendarTab = ({
     );
 };
 
-// Drives the auto-status-sync feature: when a PR merges on GitHub,
-// GitHub POSTs to our webhook URL and Genos transitions any task that
-// has the PR in its Links list → "Closed".
-//
-// Default path is **automatic**: pasting a PR URL into a task's Links
-// triggers backend webhook registration on that repo using the saving
-// user's stored GitHub OAuth token (the `repo` scope already granted
-// via "Connect GitHub"). The manual section is only relevant when the
-// user lacks repo-admin and an org admin needs to wire it up by hand.
-//
-// The secret step says "enter any value": a hook made by hand has no
-// registration row, so it delivers nothing until the repo is registered (the
-// "Register a repository" panel above, or linking a PR or branch from it).
-// Adopting it replaces the secret with one of its own (genos-api
-// `_adopt_existing_hook` → `rekey_hook`, MIP-618). The shared
-// `GITHUB_WEBHOOK_SECRET` is being retired and is not shown here. The events
-// step lists all three events the server subscribes to (`_HOOK_EVENTS`): with
-// only Pull requests ticked, PR comments never reach the activity feed.
-const WebhookSetup = () => {
-    const { t } = useTranslation();
-    const djangoUrl =
-        (import.meta.env.VITE_DJANGO_URL as string | undefined) ||
-        window.location.origin.replace(/\/+$/, "");
-    const webhookUrl = `${djangoUrl.replace(/\/+$/, "")}/api/v2/github/webhook/`;
-
-    const [copied, setCopied] = useState(false);
-    const [showManual, setShowManual] = useState(false);
-    const handleCopy = async () => {
-        try {
-            await navigator.clipboard.writeText(webhookUrl);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-        } catch {
-            /* clipboard blocked in dev / iframe — silent. */
-        }
-    };
-
-    return (
-        <Card sx={{ p: 2 }} variant="outlined">
-            <Stack spacing={1.5}>
-                <Stack alignItems="center" direction="row" spacing={1}>
-                    <BoltRoundedIcon sx={{ color: "primary.500" }} />
-                    <Typography level="title-sm">{t.integrations.github.webhook.title}</Typography>
-                </Stack>
-
-                <Alert color="success" startDecorator={<CheckRoundedIcon />}>
-                    <Box>
-                        <Typography level="body-sm" sx={{ fontWeight: 600 }}>
-                            {t.integrations.github.webhook.noSetupTitle}
-                        </Typography>
-                        <Typography level="body-xs" sx={{ color: "text.secondary" }}>
-                            {t.integrations.github.webhook.noSetupBody}
-                        </Typography>
-                    </Box>
-                </Alert>
-
-                <Box>
-                    <Button
-                        color="neutral"
-                        size="sm"
-                        sx={{ pl: 0 }}
-                        variant="plain"
-                        onClick={() => setShowManual((v) => !v)}
-                    >
-                        {showManual
-                            ? t.integrations.github.webhook.hideManual
-                            : t.integrations.github.webhook.showManual}
-                        {showManual ? "" : t.integrations.github.webhook.showManualHint}
-                    </Button>
-                </Box>
-
-                {showManual && (
-                    <>
-                        <Typography level="body-xs" sx={{ color: "text.secondary" }}>
-                            {t.integrations.github.webhook.manualIntro}
-                        </Typography>
-
-                        <FormControl>
-                            <FormLabel>{t.integrations.github.webhook.urlLabel}</FormLabel>
-                            <Input
-                                size="sm"
-                                value={webhookUrl}
-                                endDecorator={
-                                    <AppTooltip
-                                        size="sm"
-                                        title={
-                                            copied
-                                                ? t.common.ui.copy.copied
-                                                : t.common.actions.copy
-                                        }
-                                    >
-                                        <IconButton
-                                            aria-label={t.integrations.github.webhook.copyUrl}
-                                            size="sm"
-                                            variant="plain"
-                                            onClick={handleCopy}
-                                        >
-                                            {copied ? (
-                                                <CheckRoundedIcon fontSize="small" />
-                                            ) : (
-                                                <ContentCopyRoundedIcon fontSize="small" />
-                                            )}
-                                        </IconButton>
-                                    </AppTooltip>
-                                }
-                                sx={{
-                                    fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-                                }}
-                                readOnly
-                            />
-                        </FormControl>
-
-                        <Sheet sx={{ p: 1.5, borderRadius: "md" }} variant="soft">
-                            <Typography
-                                level="body-xs"
-                                sx={{ fontWeight: 600, mb: 0.5, color: "text.primary" }}
-                            >
-                                {t.integrations.github.webhook.stepsTitle}
-                            </Typography>
-                            <Stack component="ol" spacing={0.25} sx={{ pl: 2.5, my: 0 }}>
-                                <li>
-                                    <Typography level="body-xs">
-                                        {t.integrations.github.webhook.stepSettings}{" "}
-                                        <strong>
-                                            {t.integrations.github.webhook.settingsPath}
-                                        </strong>
-                                        .
-                                    </Typography>
-                                </li>
-                                <li>
-                                    <Typography level="body-xs">
-                                        {t.integrations.github.webhook.stepPayload}{" "}
-                                        <code>
-                                            {t.integrations.github.webhook.contentTypeLabel}
-                                        </code>
-                                        .
-                                    </Typography>
-                                </li>
-                                <li>
-                                    <Typography level="body-xs">
-                                        {t.integrations.github.webhook.stepSecret}
-                                    </Typography>
-                                </li>
-                                <li>
-                                    <Typography level="body-xs">
-                                        {t.integrations.github.webhook.stepEventsPrefix}{" "}
-                                        <strong>
-                                            {t.integrations.github.webhook.eventSelectionLabel}
-                                        </strong>{" "}
-                                        {t.integrations.github.webhook.stepEventsList}{" "}
-                                        {t.integrations.github.webhook.saveSuffix}
-                                    </Typography>
-                                </li>
-                                <li>
-                                    <Typography level="body-xs">
-                                        {t.integrations.github.webhook.stepRegister}
-                                    </Typography>
-                                </li>
-                            </Stack>
-                        </Sheet>
-                    </>
-                )}
-            </Stack>
-        </Card>
-    );
-};
-
 export const GithubTab = ({
     accessToken,
     githubConnected,
-    appMode = false,
     appCredential = false,
 }: {
     accessToken: string;
     githubConnected: boolean;
-    /** The team's hooks come from the App, or this person's token is the App's (MIP-2090): the
-     *  per-repository registration and manual webhook steps have nothing to do. */
-    appMode?: boolean;
     /** This person's own GitHub calls go through the App: the repo-access card says so. A person
      *  still on the legacy token keeps the OAuth wording and its re-authorize button. */
     appCredential?: boolean;
@@ -698,14 +518,6 @@ export const GithubTab = ({
             )}
 
             <GithubRepoAccessSection accessToken={accessToken} appMode={appCredential} />
-
-            {/* "Register a repository" and the manual webhook steps exist only because the OAuth
-                integration needs a hook per repository. The App has one webhook for every
-                installed repository, so for an App team there is nothing to register or paste
-                (MIP-2090). */}
-            {!appMode && <GithubRepoRegistration accessToken={accessToken} />}
-
-            {!appMode && <WebhookSetup />}
         </Stack>
     );
 };
@@ -786,7 +598,6 @@ export const IntegrationsHome = () => {
     // The App's authorization counts as a connection too (MIP-2090).
     const githubConnected = isGithubConnected(data);
     const githubAppCredential = hasGithubAppConnection(data);
-    const githubAppMode = teamUsesGithubApp(data) || githubAppCredential;
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
 
@@ -858,7 +669,6 @@ export const IntegrationsHome = () => {
                             <GithubTab
                                 accessToken={accessToken}
                                 appCredential={githubAppCredential}
-                                appMode={githubAppMode}
                                 githubConnected={githubConnected}
                             />
                         ) : (

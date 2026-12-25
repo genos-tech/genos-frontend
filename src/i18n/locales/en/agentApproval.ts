@@ -551,5 +551,12 @@ export const agentApproval = {
         list_note_access: "Checking who can open a note",
         fetch_note_history: "Reading a note's history",
         restore_note_version: "Restoring an earlier version of a note",
+        comment_on_note: "Commenting on a note",
+        edit_note_block: "Editing part of a note",
+        get_genos_help: "Looking up the Genos manual",
+        get_timeline: "Reading a timeline",
+        list_my_waiting_comments: "Checking comments that wait for you",
+        list_project_tags: "Looking up project tags and fields",
+        remove_task_delivery: "Unlinking a pull request from a task",
     },
 } as const;

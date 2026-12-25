@@ -38,6 +38,9 @@ export interface LinkedAppState {
     undoing: boolean;
     /** The last click came to nothing. */
     failed: boolean;
+    /** Ask the server again. The settings row does, since a browser whose notifications are off is
+     *  not asked otherwise, and its link also opens Genos links in the app (MIP-3779). */
+    look: () => void;
     link: () => void;
     unlink: () => void;
     /** What came of a link the app was opened for, until the message is closed. */
@@ -151,6 +154,18 @@ export const useLinkedApp = ({
         });
     }, [inApp, session, getToken]);
 
+    const look = useCallback(() => {
+        if (inApp || !session) return;
+        void fresh(fetchAppLink(getToken())).then((answer) => {
+            // With cards switched off here there is nothing to offer: only a link there already
+            // is gets shown.
+            if (!answer || (!enabled && !answer.linked)) return;
+            setLinked(answer.linked);
+            setRunning(answer.running);
+            setAppSeen(answer.appSeen);
+        });
+    }, [inApp, session, enabled, getToken, fresh]);
+
     // The browser: is it linked?
     useEffect(() => {
         if (inApp || !session || !enabled) return;
@@ -239,6 +254,7 @@ export const useLinkedApp = ({
             linking,
             undoing,
             failed,
+            look,
             link,
             unlink,
             linkResult,
@@ -252,6 +268,7 @@ export const useLinkedApp = ({
             linking,
             undoing,
             failed,
+            look,
             link,
             unlink,
             linkResult,
