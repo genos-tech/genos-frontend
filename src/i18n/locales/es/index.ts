@@ -7311,8 +7311,8 @@ export const es: DeepPartial<FullMessages> = {
                 allow: "Activa Micrófono y Cámara.",
             },
             desktop: {
-                open: "La app de escritorio de Genos aún no tiene micrófono ni cámara.",
-                allow: "Abre Genos en tu navegador y únete desde allí.",
+                open: "Abre los ajustes de privacidad de tu ordenador para el micrófono y la cámara.",
+                allow: "Activa Genos y vuelve a intentarlo. ¿No aparece? Actualiza la app de Genos.",
             },
             system: "¿Sigue bloqueado? Tu ordenador o teléfono puede bloquear el navegador en sus propios ajustes de privacidad.",
         },
