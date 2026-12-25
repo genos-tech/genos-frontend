@@ -4,9 +4,9 @@
  * did not make (MIP-3558).
  */
 
+import type { ComponentProps } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
 import { act, render, screen } from "@testing-library/react";
-import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EMPTY_ASK_STATE } from "../features/agentQA/types";
@@ -16,9 +16,7 @@ vi.mock("../services/searchApi", () => ({
     searchSpotlight: vi.fn(async () => ({ results: [] })),
 }));
 
-const props = (
-    variant: "page" | "overlay"
-): ComponentProps<typeof SpotlightContent> => ({
+const props = (variant: "page" | "overlay"): ComponentProps<typeof SpotlightContent> => ({
     query: "",
     onQueryChange: vi.fn(),
     results: [],
@@ -45,6 +43,8 @@ const props = (
     backToHistoryList: vi.fn(),
     closeHistory: vi.fn(),
     onOpenSettings: vi.fn(),
+    onUndo: vi.fn(),
+    historyLoadFailed: false,
     variant,
 });
 
