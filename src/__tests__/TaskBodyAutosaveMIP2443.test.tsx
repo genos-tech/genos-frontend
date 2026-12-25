@@ -867,3 +867,168 @@ describe("words that may not have been saved (MIP-2455)", () => {
         expect(sent()).toEqual([[1, "typed just before the loader"]]);
     });
 });
+
+// -------------------------------------------------- the page goes (MIP-3840) --
+
+const leavingFetch = vi.fn((_url: string, _init: RequestInit) => Promise.resolve(new Response()));
+/** What went out with a request made to outlive the page. */
+const outlived = () =>
+    leavingFetch.mock.calls.map(([url, init]) => ({
+        path: new URL(url, "http://x").pathname.replace(/^.*(?=\/(task|milestone)\/)/, ""),
+        method: init.method,
+        keepalive: init.keepalive,
+        body: JSON.parse(String(init.body)) as Record<string, unknown>,
+    }));
+const pageHide = () => act(async () => void window.dispatchEvent(new Event("pagehide")));
+const hide = async () => {
+    Object.defineProperty(document, "visibilityState", {
+        configurable: true,
+        get: () => "hidden",
+    });
+    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+};
+const inThePhoneApp = () => {
+    window.ReactNativeWebView = { postMessage: () => undefined };
+    sessionStorage.setItem("genos-web-part", "screen");
+};
+
+describe("words typed just before the page goes (MIP-3840)", () => {
+    beforeEach(() => {
+        leavingFetch.mockClear();
+        vi.stubGlobal("fetch", leavingFetch);
+    });
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        delete (document as { visibilityState?: string }).visibilityState;
+        delete window.ReactNativeWebView;
+        sessionStorage.clear();
+    });
+
+    it("sends a task's words with a request that outlives a closing page", async () => {
+        await mount();
+        await type("typed just before closing the tab");
+        await pageHide();
+        expect(outlived()).toEqual([
+            {
+                path: "/task/",
+                method: "PUT",
+                keepalive: true,
+                body: {
+                    task_id: 1,
+                    team: "t1",
+                    project: 7,
+                    base_project: 7,
+                    content: doc("typed just before closing the tab"),
+                },
+            },
+        ]);
+    });
+
+    it("sends nothing when nothing was typed", async () => {
+        await mount();
+        await pageHide();
+        await hide();
+        expect(leavingFetch).not.toHaveBeenCalled();
+        expect(net.puts).toHaveLength(0);
+    });
+
+    it("saves a task at once when the page is hidden", async () => {
+        await mount();
+        await type("typed just before switching apps");
+        await hide();
+        expect(sent()).toEqual([[1, "typed just before switching apps"]]);
+    });
+
+    it("saves a task in the phone app as soon as the editor's pause ends", async () => {
+        inThePhoneApp();
+        await mount();
+        await type("typed in the app");
+        await pause();
+        await pass(10);
+        expect(sent()).toEqual([[1, "typed in the app"]]);
+    });
+
+    it("waits for the interval in a browser, as before", async () => {
+        await mount();
+        await type("typed in a browser");
+        await pause();
+        await pass(10);
+        expect(net.puts).toHaveLength(0);
+    });
+
+    it("never puts a second save over one on its way, then sends the newer words", async () => {
+        inThePhoneApp();
+        await mount();
+        await type("first");
+        await pause();
+        await pass(10);
+        await type("first and second");
+        await pause();
+        await pass(6000); // the interval neither
+        expect(sent()).toEqual([[1, "first"]]);
+        await answer(net.puts[0].ok);
+        await pass(10);
+        expect(sent()[1]).toEqual([1, "first and second"]);
+    });
+
+    it("sends a milestone's words with a request that outlives a closing page", async () => {
+        await mount({ milestone: true });
+        await type("milestone words, tab closed");
+        await pageHide();
+        expect(outlived()).toEqual([
+            {
+                path: "/milestone/1/",
+                method: "PATCH",
+                keepalive: true,
+                body: { description: doc("milestone words, tab closed") },
+            },
+        ]);
+    });
+
+    it("saves a milestone at once when the page is hidden", async () => {
+        await mount({ milestone: true });
+        await type("milestone words, app switched");
+        await hide();
+        expect(patched()).toEqual([[1, "milestone words, app switched"]]);
+    });
+
+    it("saves a milestone in the phone app as soon as the editor's pause ends", async () => {
+        inThePhoneApp();
+        await mount({ milestone: true });
+        await type("typed in the app");
+        await pause();
+        await pass(10);
+        expect(patched()).toEqual([[1, "typed in the app"]]);
+    });
+
+    const closedWithMilestoneWords = async () => {
+        const view = await mount({ milestone: true });
+        await type("milestone words, no network");
+        await pageHide();
+        const key = Object.keys(localStorage).find((k) => k.endsWith("milestone-1"))!;
+        const record = localStorage.getItem(key)!;
+        view.unmount();
+        localStorage.setItem(key, record);
+        patches.length = 0;
+        server.lean = true;
+        return key;
+    };
+
+    it("sends a milestone's kept words when it is opened again", async () => {
+        const key = await closedWithMilestoneWords();
+        await mount({ milestone: true });
+        await answer(() => server.reads[0].ok());
+        expect(patched()).toEqual([[1, "milestone words, no network"]]);
+        await answer(patches[0].ok);
+        expect(localStorage.getItem(key)).toBeNull();
+    });
+
+    it("never puts kept milestone words over what someone wrote since", async () => {
+        const key = await closedWithMilestoneWords();
+        await mount({ milestone: true });
+        await answer(() => server.reads[0].ok(doc("written by someone else")));
+        await pass(6000);
+        expect(patches).toHaveLength(0);
+        expect(localStorage.getItem(key)).toBeNull();
+    });
+});

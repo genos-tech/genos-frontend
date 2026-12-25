@@ -595,3 +595,77 @@ describe("words that could not be saved (MIP-2463)", () => {
         expect(left).toEqual([]);
     });
 });
+
+describe("words typed just before the page goes (MIP-3840)", () => {
+    const leavingFetch = vi.fn((_url: string, _init: RequestInit) =>
+        Promise.resolve(new Response())
+    );
+    beforeEach(() => {
+        leavingFetch.mockClear();
+        vi.stubGlobal("fetch", leavingFetch);
+    });
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        delete (document as { visibilityState?: string }).visibilityState;
+        delete window.ReactNativeWebView;
+        sessionStorage.clear();
+    });
+    const pageHide = () => act(async () => void window.dispatchEvent(new Event("pagehide")));
+
+    it("are sent with a request that outlives a closing page", async () => {
+        const ed = mount(note(1));
+        await ed.keystroke("typed just before closing the tab");
+        await pageHide();
+
+        expect(leavingFetch).toHaveBeenCalledTimes(1);
+        const [url, init] = leavingFetch.mock.calls[0];
+        expect(url).toContain("/note/personal/");
+        expect(init).toMatchObject({ method: "PUT", keepalive: true });
+        expect(JSON.parse(String(init.body))).toEqual({
+            user_id: "me",
+            note_id: 1,
+            title: "Note 1",
+            body: doc("typed just before closing the tab"),
+        });
+    });
+
+    it("are not sent when they are what is stored already", async () => {
+        const ed = mount(note(1));
+        await ed.keystroke("Start.");
+        await pageHide();
+
+        expect(leavingFetch).not.toHaveBeenCalled();
+    });
+
+    it("are saved at once when the page is hidden", async () => {
+        const ed = mount(note(1));
+        await ed.keystroke("typed just before switching apps");
+        Object.defineProperty(document, "visibilityState", {
+            configurable: true,
+            get: () => "hidden",
+        });
+        await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+        await wait(0);
+
+        expect(texts()).toEqual(["typed just before switching apps"]);
+    });
+
+    it("are saved in the phone app as soon as the editor's pause ends", async () => {
+        window.ReactNativeWebView = { postMessage: () => undefined };
+        sessionStorage.setItem("genos-web-part", "screen");
+        const ed = mount(note(1));
+        await ed.keystroke("typed in the app");
+        await ed.sync();
+        await wait(10);
+        expect(texts()).toEqual(["typed in the app"]);
+
+        // Typed on while it is on its way: it follows the first, never over it.
+        await ed.keystroke("typed in the app, and more");
+        await ed.sync();
+        await wait(10);
+        expect(net.puts).toHaveLength(1);
+        await answer(net.puts[0].ok);
+        await wait(10);
+        expect(texts()).toEqual(["typed in the app", "typed in the app, and more"]);
+    });
+});

@@ -36,6 +36,7 @@ import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../../../hooks/common/UrlLinkModalContext";
 import { useLatestRef } from "../../../../hooks/common/useLatestRef";
+import { useLeavingPage } from "../../../../hooks/common/useLeavingPage";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
@@ -49,6 +50,7 @@ import { useTaskSaveTriggers } from "../../../../hooks/tasks/useTaskSaveTriggers
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { useNotificationsContext } from "../../../../services/notifications/notificationsContextState";
+import { sendAsPageGoes } from "../../../../services/sendAsPageGoes";
 import { shortcutText, useShortcutsVersion } from "../../../../shortcuts";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
@@ -62,10 +64,16 @@ import {
 } from "../../../../types/tasks";
 import { siteUrl } from "../../../../utils/siteUrl";
 import { ProjectReadOnlyGate } from "../../../archive/ProjectReadOnly";
+import {
+    keepUnsavedNoteBody,
+    settleUnsavedNoteBody,
+    trackNoteBodySave,
+} from "../../../notes/common/services/unsavedNoteBody";
 import { loadTaskNotes } from "../../../notes/task-notes/services/loadTaskNotes";
 import { askGenosMenuItem } from "../../../spotlight/askGenosMenuItem";
 import { askGenosTaskRequest } from "../../../taskAsk/taskAskLink";
 import { descriptionOnly } from "../../../webPart/descriptionOnly";
+import { inWebPart } from "../../../webPart/webPart";
 import { LazyTaskDiagram } from "../../diagram/components/LazyTaskDiagram";
 import { DIAGRAM_LIFT } from "../../diagram/diagramZIndex";
 import { TaskOpenLandingContext } from "../../hooks/TaskOpenLandingContext";
@@ -93,6 +101,7 @@ import { createOpenLanding, OpenLanding } from "../../services/taskOpenLanding";
 import {
     bodyFingerprint,
     forgetUnsavedBody,
+    isTaskBodySaveInFlight,
     keepUnsavedBody,
     repairUnsavedTaskBody,
     resumeKeepingUnsavedBodies,
@@ -104,6 +113,10 @@ import {
     updateTeamMembersOptions,
 } from "../../services/updateTaskAutoCompleteOptions";
 import { uploadTaskAttachments } from "../../services/uploadTaskAttachments";
+import {
+    milestoneBodyKey,
+    milestoneBodyToRepair,
+} from "../../sprint-milestone/services/unsavedMilestoneBody";
 import { Milestone } from "../../sprint-milestone/types";
 import { useProjectStatusScope } from "../../state/projectStatusScopeStore";
 import { canStillBeStarted } from "../../utils/canStillBeStarted";
@@ -353,9 +366,16 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
             lastLoadedBodyRef.current = JSON.stringify(settled);
             if (save.stored) serverBodyRef.current = bodyFingerprint(settled);
             bodyBackoff.reset();
+            // Asked for while this one was on its way: the newer words go now.
+            if (save.stored && missedSaveRef.current) saveSoonRef.current();
+            missedSaveRef.current = false;
         },
         [bodyBackoff, myself.userId]
     );
+
+    // Assigned below. See `saveBodyNow`.
+    const saveSoonRef = useRef<() => void>(() => {});
+    const missedSaveRef = useRef(false);
 
     // Assigned below, where the two body baselines are.
     const isBodyChangedRef = useRef<() => boolean>(() => false);
@@ -428,6 +448,8 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     // call time, which is also strictly fresher than the old state read.
     const handleEditorBodySync = useCallback((next: PartialBlock[]) => {
         currentBodyRef.current = next;
+        // The phone app may destroy its screen at any moment: do not wait for the interval.
+        if (inWebPart()) saveSoonRef.current();
     }, []);
 
     useEffect(() => {
@@ -479,14 +501,35 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     };
     useEffect(() => () => saveOnLeaveRef.current(), []);
 
-    // A reload or a closed tab: no request is sure to get out, so the words are only kept.
-    const keepOnPageHideRef = useRef<() => void>(() => {});
-    keepOnPageHideRef.current = () => void keepIfUnsaved();
-    useEffect(() => {
-        const onPageHide = () => keepOnPageHideRef.current();
-        window.addEventListener("pagehide", onPageHide);
-        return () => window.removeEventListener("pagehide", onPageHide);
-    }, []);
+    /** Sends unsaved words ahead of the interval. Not over a save still on its way: when that
+     *  one is over, this is asked again (`handleBodySettled`). */
+    const saveBodyNow = () => {
+        const taskId = prevTaskIdRef.current;
+        if (taskId == null || !bodyBackoff.ready()) return;
+        if (isTaskBodySaveInFlight(taskId)) missedSaveRef.current = true;
+        else if (hasUnsavedBody()) void sendUpdatedTask(false);
+    };
+    const saveBodyNowRef = useLatestRef(saveBodyNow);
+    // A turn later: the editor's sync also runs from inside a save that is being built.
+    saveSoonRef.current = () => void setTimeout(() => saveBodyNowRef.current(), 0);
+
+    // A reload or a closed tab: the words are kept in this browser, and also sent with a request
+    // that outlives the page (MIP-3840). The next open forgets them if it got there.
+    const sendAsLeaving = () => {
+        if (!keepIfUnsaved()) return;
+        const taskId = prevTaskIdRef.current;
+        const shown = taskEditStateRef.current.tmpCurrentTaskContent;
+        const projectId = shown?.storedProjectId ?? shown?.project?.projectId;
+        if (taskId == null || Number(shown?.id) !== taskId || projectId == null) return;
+        sendAsPageGoes(accessToken, "PUT", "/task/", {
+            task_id: taskId,
+            team: myself.teamId,
+            project: projectId,
+            base_project: projectId,
+            content: currentBodyRef.current,
+        });
+    };
+    useLeavingPage(saveBodyNow, sendAsLeaving);
 
     useEffect(resumeKeepingUnsavedBodies, []);
 
@@ -582,6 +625,9 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     useEffect(() => {
         const { taskEditState } = latestRef.current;
         const intervalId = setInterval(() => {
+            // Not over one still on its way (MIP-3840).
+            const taskId = prevTaskIdRef.current;
+            if (taskId != null && isTaskBodySaveInFlight(taskId)) return;
             if (taskEditState.taskBodyEdited === true && isBodyDirty() && bodyBackoff.ready()) {
                 taskEditState.setStartIntervalUpdatingTask(true);
             }
@@ -1669,10 +1715,15 @@ const MilestonePreviewInner = ({
     // branch's `currentBodyRef`).
     const bodyDraftRef = useRef<PartialBlock[]>([]);
     const bodyLoadedRef = useRef(false);
+    // What the server holds, as far as this preview knows.
+    const storedBodyRef = useRef<PartialBlock[]>([]);
+    const hasUnsentWords = () =>
+        JSON.stringify(bodyDraftRef.current) !== JSON.stringify(storedBodyRef.current);
     const takeDescription = (description: unknown) => {
         if (description === undefined || bodyLoadedRef.current) return;
         bodyLoadedRef.current = true;
         bodyDraftRef.current = (description as PartialBlock[] | null) ?? [];
+        storedBodyRef.current = bodyDraftRef.current;
         setBodyDraft(bodyDraftRef.current);
     };
 
@@ -1683,10 +1734,16 @@ const MilestonePreviewInner = ({
         if (milestoneId === -1) return;
         setBodyLoadFailed(false);
         const fresh = await sprintsRef.current.refreshMilestone(milestoneId);
-        if (fresh) takeDescription(fresh.description);
+        if (fresh) {
+            takeDescription(fresh.description);
+            // Only over the server's own copy, read just now.
+            void repairBodyRef.current(fresh);
+        }
         // Nothing came back, and nothing was held either: say so, with a retry.
         if (!bodyLoadedRef.current) setBodyLoadFailed(true);
     };
+    // Assigned below, where the save is.
+    const repairBodyRef = useRef<(fresh: Milestone) => Promise<void>>(async () => {});
     const pullMilestoneRef = useLatestRef(pullMilestone);
     useEffect(() => {
         void pullMilestoneRef.current();
@@ -1808,8 +1865,12 @@ const MilestonePreviewInner = ({
         milestoneId,
         milestone?.title
     );
+    // Assigned below, where the save is. See `saveMilestoneNow`.
+    const saveSoonRef = useRef<() => void>(() => {});
     const handleMilestoneBodySync = useCallback((next: PartialBlock[]) => {
         bodyDraftRef.current = next;
+        // The phone app may destroy its screen at any moment: do not wait for the timer.
+        if (inWebPart()) saveSoonRef.current();
     }, []);
     const [bodyEdited, setBodyEdited] = useState(false);
     const [bodySaved, setBodySaved] = useState(false);
@@ -2591,6 +2652,9 @@ const MilestonePreviewInner = ({
         if (!milestone || !bodyLoadedRef.current) return null;
         bodyFlushRef.current?.();
         const sent = bodyDraftRef.current;
+        const startedAt = Date.now();
+        const key = milestoneBodyKey(milestone.milestoneId);
+        const ended = trackNoteBodySave(key, sent);
         let retry = true;
         const updated = await useSM.updateExistingMilestone(
             {
@@ -2612,49 +2676,116 @@ const MilestonePreviewInner = ({
                 refusal: { onNotSaved: (again) => (retry = again) },
             }
         );
+        ended();
+        if (updated) {
+            storedBodyRef.current = sent;
+            settleUnsavedNoteBody(myself.userId, key, sent, { startedAt, typed: true });
+        }
         return { updated, sent, retry };
+    };
+    /** For the moments after which a save may never land: keeps the words in this browser until
+     *  a save is known to have stored them (MIP-3840). True when there are unsent words. */
+    const keepIfUnsaved = (): boolean => {
+        if (!milestone || !bodyEdited || !bodyLoadedRef.current) return false;
+        bodyFlushRef.current?.();
+        if (!hasUnsentWords()) return false;
+        keepUnsavedNoteBody(
+            myself.userId,
+            milestoneBodyKey(milestone.milestoneId),
+            bodyDraftRef.current,
+            bodyFingerprint(storedBodyRef.current)
+        );
+        return true;
     };
     // The timer lives as long as the unsaved edit does, so it calls through a ref: a retry
     // must use the current access token and milestone, not the ones it started with.
     const saveMilestoneBodyRef = useRef(saveMilestoneBody);
     saveMilestoneBodyRef.current = saveMilestoneBody;
     const [milestoneBackoff] = useState(createRetryBackoff);
-    const milestoneRef = useLatestRef(milestone);
+    const bodyEditedRef = useLatestRef(bodyEdited);
+    // One save of the description at a time: the older text must not land last.
+    const savingRef = useRef(false);
+    // Asked for while one was on its way: the newer words go when it is over.
+    const missedSaveRef = useRef(false);
+    const saveMilestoneNow = async () => {
+        if (!bodyEditedRef.current || !milestoneBackoff.ready()) return;
+        if (savingRef.current) {
+            missedSaveRef.current = true;
+            return;
+        }
+        savingRef.current = true;
+        let result: Awaited<ReturnType<typeof saveMilestoneBody>>;
+        try {
+            result = await saveMilestoneBodyRef.current(false);
+        } finally {
+            savingRef.current = false;
+        }
+        if (!result) return;
+        if (!result.updated) {
+            // Not saved: stay "edited" so the next tick sends it again.
+            setBodySaved(false);
+            if (result.retry) milestoneBackoff.failed();
+            else setBodyEdited(false);
+            return;
+        }
+        milestoneBackoff.reset();
+        pendingMilestoneSyncRef.current = result.updated;
+        // Words typed while it was in flight are not in what was sent (MIP-2443).
+        bodyFlushRef.current?.();
+        const unsent = hasUnsentWords();
+        setBodyEdited(unsent);
+        setBodySaved(!unsent);
+        if (unsent && missedSaveRef.current) saveSoonRef.current();
+        missedSaveRef.current = false;
+    };
+    const saveMilestoneNowRef = useLatestRef(saveMilestoneNow);
+    // A turn later: the editor's sync also runs from inside a save that is being built.
+    saveSoonRef.current = () => void setTimeout(() => void saveMilestoneNowRef.current(), 0);
     useEffect(() => {
-        // The milestone as it was when the timer was set up.
-        const milestone = milestoneRef.current;
-        const id = setInterval(async () => {
-            if (!milestone) return;
-            if (!bodyEdited) {
-                // The session went idle (a full tick with nothing to
-                // save) — land the deferred sync now.
-                flushPendingMilestoneSyncRef.current();
-                return;
-            }
-            if (!milestoneBackoff.ready()) return;
-            const result = await saveMilestoneBodyRef.current(false);
-            if (!result) return;
-            if (!result.updated) {
-                // Not saved: stay "edited" so the next tick sends it again.
-                setBodySaved(false);
-                if (result.retry) milestoneBackoff.failed();
-                else setBodyEdited(false);
-                return;
-            }
-            milestoneBackoff.reset();
-            pendingMilestoneSyncRef.current = result.updated;
-            // Words typed while it was in flight are not in what was sent (MIP-2443).
-            bodyFlushRef.current?.();
-            const unsent = JSON.stringify(bodyDraftRef.current) !== JSON.stringify(result.sent);
-            setBodyEdited(unsent);
-            setBodySaved(!unsent);
+        const id = setInterval(() => {
+            // The session went idle (a full tick with nothing to save): land the deferred
+            // sync now.
+            if (!bodyEditedRef.current) flushPendingMilestoneSyncRef.current();
+            else void saveMilestoneNowRef.current();
         }, 3000);
         return () => clearInterval(id);
-    }, [bodyEdited, milestone?.milestoneId, milestoneBackoff, milestoneRef]);
+    }, [bodyEdited, milestone?.milestoneId, bodyEditedRef, saveMilestoneNowRef]);
+    // The page hidden, closed or reloaded (MIP-3840).
+    useLeavingPage(
+        () => void saveMilestoneNow(),
+        () => {
+            if (!keepIfUnsaved() || !milestone) return;
+            sendAsPageGoes(accessToken, "PATCH", `/milestone/${milestone.milestoneId}/`, {
+                description: bodyDraftRef.current,
+            });
+        }
+    );
+    // Opening the milestone: save what an earlier visit could not. Not over words being typed
+    // now, whose own save is the newer one.
+    repairBodyRef.current = async (fresh) => {
+        const body = milestoneBodyToRepair(myself.userId, fresh.milestoneId, fresh.description);
+        if (!body || bodyEditedRef.current || savingRef.current) return;
+        savingRef.current = true;
+        const startedAt = Date.now();
+        const key = milestoneBodyKey(fresh.milestoneId);
+        try {
+            const updated = await sprintsRef.current.updateExistingMilestone(
+                { milestoneId: fresh.milestoneId, description: body },
+                fresh.projectId,
+                socket
+            );
+            if (!updated) return;
+            storedBodyRef.current = body;
+            settleUnsavedNoteBody(myself.userId, key, body, { startedAt, typed: false });
+        } finally {
+            savingRef.current = false;
+        }
+    };
     // Closing the preview or opening another milestone: save what the timer had not.
     const saveOnLeaveRef = useRef<() => void>(() => {});
     saveOnLeaveRef.current = () => {
         if (!bodyEdited) return;
+        keepIfUnsaved();
         void saveMilestoneBody(true).then((result) => {
             if (result?.updated) syncMilestoneToAllTasks(result.updated);
         });

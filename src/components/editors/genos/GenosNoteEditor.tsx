@@ -57,7 +57,7 @@ import { GifPicker } from "../../ui/gif/GifPicker";
 import { headerTouchTargetsSx } from "../../ui/touchTargets";
 import { useBlockNoteDictionary } from "../blockNoteI18n";
 import { logSanitizeReport, sanitizeBlocksForEditor, type SanitizeReport } from "../safeBlocks";
-import { EDITOR_BODY_SYNC_DEBOUNCE_MS } from "../sub/bodySync";
+import { editorBodySyncDelayMs } from "../sub/bodySync";
 import { CommentsWithMentions, type CommentedDocument } from "../sub/CommentEditorWithMentions";
 import { CommentHostContext } from "../sub/commentMentions";
 import {
@@ -445,7 +445,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
         } else {
             startTransition(() => setBody(doc));
         }
-    }, EDITOR_BODY_SYNC_DEBOUNCE_MS);
+    }, editorBodySyncDelayMs());
 
     useEffect(() => {
         if (!bodyReadRef || !editor) return;
