@@ -2317,6 +2317,7 @@ export const fr: DeepPartial<FullMessages> = {
             chatBannerBody:
                 "Lecture seule : aucun nouveau message tant qu'il n'est pas désarchivé. Rien n'a été supprimé.",
             archiveProjectTitle: "Archiver ce projet ?",
+            archiveGroupTitle: "Archiver ce groupe ?",
             archiveAction: "Archiver",
             unarchiveAction: "Désarchiver",
             showArchived: "Afficher les archivés ({count})",
@@ -10348,6 +10349,7 @@ export const fr: DeepPartial<FullMessages> = {
             link: "un lien d’arnaque connu",
             file: "un fichier dangereux",
             word: "un mot non autorisé",
+            cropped: "une photo recadrée impossible à traiter (enregistrez-la d’abord en JPEG)",
             quoted: "« {found} »",
         },
         fold: {

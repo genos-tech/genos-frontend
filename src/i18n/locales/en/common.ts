@@ -114,6 +114,7 @@ export const common = {
         chatBannerBody:
             "It is read-only: no new messages until it is unarchived. Nothing has been removed.",
         archiveProjectTitle: "Archive this project?",
+        archiveGroupTitle: "Archive this group?",
         archiveAction: "Archive",
         unarchiveAction: "Unarchive",
         showArchived: "Show archived ({count})",

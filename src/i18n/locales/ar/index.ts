@@ -411,6 +411,7 @@ export const ar: DeepPartial<FullMessages> = {
                 "هو للقراءة فقط: لا مهام جديدة ولا تعديلات ولا تعليقات حتى يُلغى أرشفته. لم يُحذف شيء.",
             chatBannerBody: "هي للقراءة فقط: لا رسائل جديدة حتى يُلغى أرشفتها. لم يُحذف شيء.",
             archiveProjectTitle: "هل تريد أرشفة هذا المشروع؟",
+            archiveGroupTitle: "هل تريد أرشفة هذه المجموعة؟",
             archiveAction: "أرشفة",
             unarchiveAction: "إلغاء الأرشفة",
             showArchived: "عرض المؤرشفة ({count})",
@@ -10024,6 +10025,7 @@ export const ar: DeepPartial<FullMessages> = {
             link: "رابط احتيالي معروف",
             file: "ملف خطير",
             word: "كلمة غير مسموح بها",
+            cropped: "صورة مقصوصة تتعذّر معالجتها (احفظها أولًا بصيغة JPEG)",
             quoted: "«{found}»",
         },
         fold: {
