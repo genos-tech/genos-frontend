@@ -15,6 +15,7 @@ import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
 import { UserProps } from "../../../../types/admin";
 import { TaskPreview } from "../../../tasks/components/contents/TaskPreview";
+import { BarScope } from "../../../webPart/appBar";
 import { ChatNoteEditorPanel } from "../../chat-notes/components/ChatNoteEditorPanel";
 import { ChatNoteMain } from "../../chat-notes/components/ChatNoteMain";
 import { MyNoteEditorPanel } from "../../my-notes/components/MyNoteEditorPanel";
@@ -175,7 +176,7 @@ export const NoteContentRenderer = (props: NoteContentRendererProps) => {
     const renderEditorPool = () => {
         if (useNM.tabsApi.liveTabIds.length === 0) return null;
         const tabsById = new Map(useNM.tabsApi.tabs.map((t) => [t.id, t]));
-        return useNM.tabsApi.liveTabIds.map((tabId) => {
+        const panels = useNM.tabsApi.liveTabIds.map((tabId) => {
             const tab = tabsById.get(tabId);
             if (!tab) return null;
             const isActive = tab.id === useNM.tabsApi.activeTabId;
@@ -232,6 +233,15 @@ export const NoteContentRenderer = (props: NoteContentRendererProps) => {
                 />
             );
         });
+        // Which editor is shown decides whose controls the phone app's bar holds (MIP-3842).
+        return panels.map(
+            (panel) =>
+                panel && (
+                    <BarScope.Provider key={panel.key} value={panel.props.isActive}>
+                        {panel}
+                    </BarScope.Provider>
+                )
+        );
     };
 
     /* Task preview sidebar — stays a singleton bound to the active task
