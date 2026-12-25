@@ -103,7 +103,7 @@ const NO_EFFECT: Record<string, string> = {
         "assignee_ids due_date effort_level folder_name milestone_id priority sprint_id start_date status tags task_id",
     "manage_note_folder create": "folder_id",
     "manage_note_folder rename": "parent_folder_id space",
-    "manage_note_folder move": "folder_id",
+    "manage_note_folder move": "name space",
     // The note is named by its title.
     "manage_note_sharing share": "note_type",
     "manage_note_sharing unshare": "note_type role",
@@ -180,6 +180,43 @@ describe("an approval card", () => {
             const known = (NO_EFFECT[`${tool} ${kind}`] ?? "").split(" ").filter(Boolean);
             expect([...hidden].sort(), `${tool} ${kind}`).toEqual(known.sort());
         }
+    });
+
+    // What is done, not only what it is done with: two actions never share a card.
+    it.each(
+        Object.entries(tools as Record<string, Fields>).flatMap(([tool, fields]) =>
+            ["action", "op"].flatMap((k) =>
+                typeof fields[k] === "object" ? [[tool, k, fields] as const] : []
+            )
+        )
+    )("tells the actions of %s apart", (tool, branch, fields) => {
+        const kinds = [...(fields[branch] as { enum: string[] }).enum, "an_action_of_tomorrow"];
+        const texts = kinds.map((kind) => cardText(tool, { ...allOf(fields, 0), [branch]: kind }));
+        kinds.forEach((kind, i) => {
+            const same = kinds.filter((_, j) => j !== i && texts[j] === texts[i]);
+            expect(same, `${tool} ${kind}`).toEqual([]);
+        });
+    });
+
+    // The server takes these from other apps; the assistant is not offered them.
+    it.each([
+        ["manage_project_members", { action: "add_group", group_id: "Everyone", project_id: "P" }],
+        ["manage_note_sharing", { action: "share_group", group_id: "Everyone", note_id: 1 }],
+    ])("lists what %s was asked when the card does not know the action", (tool, args) => {
+        const text = cardText(tool, args);
+        expect(text).toContain(args.action);
+        expect(text).toContain("Everyone");
+    });
+
+    it("says that a folder is moved, and where to", () => {
+        const args = { action: "move", folder_id: "Salaries", name: "Q1 ideas" };
+        const inside = cardText("manage_note_folder", { ...args, parent_folder_id: "Team wiki" });
+        expect(inside).toContain("Move folder Salaries into Team wiki");
+        expect(inside).toContain("can change who can open the folder");
+        expect(inside).not.toContain("Create folder");
+        expect(cardText("manage_note_folder", { ...args, parent_folder_id: null })).toContain(
+            "Move folder Salaries to the top level"
+        );
     });
 
     it("lists a field the app does not know yet", () => {

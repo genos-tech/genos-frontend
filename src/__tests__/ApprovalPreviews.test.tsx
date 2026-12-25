@@ -1887,13 +1887,15 @@ describe("Project tag and label previews (add_project_tag / manage_project_label
         expect(screen.getByText("7")).toBeTruthy();
     });
 
-    it("falls back to a neutral heading for an action it does not know", () => {
+    it("lists the fields as they are for an action it does not know", () => {
         renderCard("manage_project_labels", {
             action: "rename",
             project_id: "Website Redesign",
             label_ids: ["Client Work"],
         });
-        expect(screen.getByText("Change labels on Website Redesign")).toBeTruthy();
+        expect(document.body.textContent).toMatch(/action:?\s*rename/);
+        expect(document.body.textContent).toContain("Website Redesign");
+        expect(document.body.textContent).toContain("Client Work");
         expect(screen.queryByText(/^Put labels on/)).toBeNull();
         expect(screen.queryByText(/^Take labels off/)).toBeNull();
     });
