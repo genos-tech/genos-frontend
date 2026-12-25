@@ -130,8 +130,6 @@ const ARABIC_SAME_AS_ENGLISH_OK: Record<string, string> = {
     "tasks.dashboard.agentActivity.agents.claude": "the product name Claude",
     "tasks.dashboard.agentActivity.agents.chatgpt": "the product name ChatGPT",
     "admin.inviteMembers.emailPlaceholder": "an example e-mail address",
-    "integrations.github.webhook.contentTypeLabel": "GitHub's own `application/json` option",
-    "integrations.github.webhook.eventSelectionLabel": "quotes GitHub's English radio label",
     "integrations.connections.verificationError": "Google's literal error text",
     "chat.headers.quickMeetEventTitle": "the Quick Meet feature name",
     "demoPage.spotlight.groups.0.prompts.0": "demo search keyword: a library name",

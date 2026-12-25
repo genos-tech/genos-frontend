@@ -1831,6 +1831,9 @@ export const ar: DeepPartial<FullMessages> = {
                             "يحتوي النص على عنوان بريد إلكتروني. أزِله قبل أن يصبح عامًا.",
                         phoneNumber: "يحتوي النص على رقم هاتف. أزِله قبل أن يصبح عامًا.",
                         teammate: "يذكر النص اسم شخص من فريقك. أزِل الاسم.",
+                        dayLimit: "يمكنك النشر {count} مرات في اليوم. حاول مرة أخرى غدًا.",
+                        publicLimit:
+                            "الحد الأقصى للمهارات العامة هو {count}. اجعل إحداها خاصة أولًا.",
                     },
                     title: "النشر في Genos Hub",
                     body: "سيتمكن جميع المسجّلين في Genos من قراءة هذه المهارة وتشغيلها ونسخها. راجع القائمة ثم أكّد.",
@@ -5560,7 +5563,7 @@ export const ar: DeepPartial<FullMessages> = {
             emptyHint: "لا توجد حقول مخصصة حتى الآن — استخدم رمز الترس لإضافة حقل.",
             tagPlaceholder: "يختار…",
             memberPlaceholder: "اختر العضو…",
-            clearValue: "واضح",
+            clearValue: "مسح",
             manageHeading: "إدارة الحقول المخصصة",
             manageDescription:
                 "تنطبق الحقول المحددة هنا على كل مهمة ومهمة فرعية ومعلم في هذا المشروع. تظهر القيم في لوحة المهام وكأعمدة جدول.",
@@ -5796,7 +5799,7 @@ export const ar: DeepPartial<FullMessages> = {
             paste: "https://github.com/owner/repo/pull/123",
             invalid: "يجب أن يكون \u2066https://github.com/<owner>/<repo>/pull/<number>\u2069",
             connectPrompt: "قم بتوصيل GitHub لرؤية حالة PR",
-            connectButton: "تواصل GitHub",
+            connectButton: "ربط GitHub",
             stateOpen: "مفتوح",
             stateDraft: "مسودة",
             stateMerged: "تم الدمج",
@@ -6421,7 +6424,7 @@ export const ar: DeepPartial<FullMessages> = {
             },
         },
         mobile: {
-            back: "خلف",
+            back: "رجوع",
             home: "بيت",
             tasks: "المهام",
             listView: "عرض القائمة",
@@ -7704,6 +7707,12 @@ export const ar: DeepPartial<FullMessages> = {
                 idle: "التطبيق لا يعمل الآن، لذلك يعرض هذا المتصفح إشعاراتك.",
                 retry: "لم ينجح ذلك. حاول مرة أخرى.",
                 undo: "تراجع",
+                openLinks: "فتح روابط Genos في التطبيق",
+                openLinksHelp: "الروابط التي تنقرها في برامج أخرى، أثناء تشغيل التطبيق.",
+                asked: "طُلب من تطبيق Genos فتح هذا",
+                openHere: "الفتح هنا بدلاً من ذلك",
+                openInApp: "الفتح في التطبيق",
+                notRunning: "تطبيق Genos لا يعمل الآن",
                 titleInApp: "متصفحك على هذا الكمبيوتر",
                 onInApp: "لا يعرض إشعارات أثناء تشغيل هذا التطبيق.",
                 linked: {
@@ -7975,8 +7984,8 @@ export const ar: DeepPartial<FullMessages> = {
                 demoHint: "لا حاجة إلى التسجيل — استكشف التطبيق على الفور.",
                 demoWarning:
                     "يتم حذف حساب التجربة الخاص بك تلقائيًا بعد 24 ساعة (أو عند تسجيل الخروج).",
-                continueWithGoogle: "تواصل مع Google",
-                continueWithGithub: "تواصل مع GitHub",
+                continueWithGoogle: "المتابعة باستخدام Google",
+                continueWithGithub: "المتابعة باستخدام GitHub",
                 emailNotVerified: {
                     message:
                         "لم يتم التحقق من بريدك الإلكتروني بعد. تحقق من صندوق الوارد الخاص بك للحصول على الرابط.",
@@ -8367,7 +8376,7 @@ export const ar: DeepPartial<FullMessages> = {
             teamIdPlaceholder: "الصق معرف الفريق الآخر",
             connectButton: "طلب الاتصال",
             approve: "موافقة",
-            decline: "انخفاض",
+            decline: "رفض",
             disconnect: "قطع الاتصال",
             incomingNote: "يريد التواصل مع فريقك",
             outgoingNote: "في انتظار موافقتهم",
@@ -8651,8 +8660,8 @@ export const ar: DeepPartial<FullMessages> = {
         existingMilestone: "المعلم الحالي",
         project: "مشروع",
         tasks: "المهام",
-        due: "حق",
-        start: "يبدأ",
+        due: "الاستحقاق",
+        start: "البدء",
         assignee: "المكلف",
         assignees: "المكلفون",
         subtask: "مهمة فرعية",
@@ -8790,7 +8799,7 @@ export const ar: DeepPartial<FullMessages> = {
             priority: "أولوية",
             effort_level: "جهد",
             status: "حالة",
-            due_date: "حق",
+            due_date: "الاستحقاق",
             milestone_id: "معلم",
             parent_task_id: "الأصل",
             project_id: "المشروع",
@@ -9132,6 +9141,13 @@ export const ar: DeepPartial<FullMessages> = {
             list_note_access: "فحص من يمكنه فتح ملاحظة",
             fetch_note_history: "قراءة سجل ملاحظة",
             restore_note_version: "استعادة إصدار سابق من ملاحظة",
+            comment_on_note: "التعليق على ملاحظة",
+            edit_note_block: "تعديل جزء من ملاحظة",
+            get_genos_help: "الاطلاع على دليل Genos",
+            get_timeline: "قراءة الخط الزمني",
+            list_my_waiting_comments: "فحص التعليقات التي تنتظر ردك",
+            list_project_tags: "الاطلاع على علامات المشروع وحقوله",
+            remove_task_delivery: "إزالة ربط طلب دمج (PR) بمهمة",
         },
     },
     calendar: {
@@ -9143,7 +9159,7 @@ export const ar: DeepPartial<FullMessages> = {
         close: "إغلاق",
         more: "أكثر",
         connectPrompt: "قم بتوصيل Google التقويم لرؤية الأحداث الخاصة بك هنا.",
-        connectButton: "تواصل Google",
+        connectButton: "ربط Google",
         scopePrompt: "لم يتم منح الوصول إلى التقويم بعد. منحها لقراءة وإدارة الأحداث.",
         grantButton: "منح الوصول إلى التقويم",
         reauthPrompt:
@@ -9172,7 +9188,7 @@ export const ar: DeepPartial<FullMessages> = {
             failedBody: "لم يستجب تقويم Google. حاول مرة أخرى بعد قليل.",
         },
         repeat: {
-            label: "يكرر",
+            label: "التكرار",
             every: "كل",
             onDays: "في أيام",
             ends: "ينتهي",
@@ -9239,7 +9255,7 @@ export const ar: DeepPartial<FullMessages> = {
             askGenosUntitled: "حدث بلا عنوان",
             titleLabel: "عنوان",
             allDay: "طوال اليوم",
-            startLabel: "يبدأ",
+            startLabel: "البدء",
             endLabel: "نهاية",
             inclusiveEndHelper: "ينتهي في هذا اليوم (ضمنا).",
             descriptionLabel: "الوصف (اختياري)",
@@ -9610,69 +9626,6 @@ export const ar: DeepPartial<FullMessages> = {
             updated: "{repo} #{number} · تم التحديث {date}",
             draft: "مسودة",
             openOnGithub: "فتح على GitHub",
-            webhook: {
-                title: "إغلاق المهام تلقائيًا عند دمج PR",
-                noSetupTitle: "لا حاجة للإعداد",
-                noSetupBody:
-                    "الصق أي GitHub PR URL في روابط المهمة، وسيسجّل Genos خطاف الويب تلقائيًا في المستودع باستخدام حساب GitHub المرتبط. عند دمج PR، تنتقل المهمة تلقائيًا إلى الحالة «مغلقة».",
-                showManual: "عرض الإعداد اليدوي",
-                showManualHint: " (يلزم فقط إذا لم تكن مسؤولًا عن المستودع)",
-                hideManual: "إخفاء الإعداد اليدوي",
-                manualIntro:
-                    "إذا لم ينجح التسجيل التلقائي (عادةً لأن حساب GitHub لا يملك صلاحية إدارة المستودع)، فيمكن لمسؤول المستودع لصق URL أدناه يدويًا في إعدادات خطافات الويب.",
-                urlLabel: "URL لخطاف الويب",
-                copied: "تم النسخ",
-                copyUrl: "نسخ URL لخطاف الويب",
-                stepsTitle: "الخطوات اليدوية (مرة واحدة لكل مستودع)",
-                stepSettings: "في مستودع GitHub:",
-                settingsPath: "الإعدادات ← خطافات الويب ← إضافة خطاف ويب",
-                stepPayload: "Payload URL: الصق URL أعلاه. نوع المحتوى:",
-                contentTypeLabel: "application/json",
-                stepSecret:
-                    "Secret: أدخل أي قيمة (يشترطها GitHub). لا يفعل الـ webhook شيئًا إلى أن يربط عضو متصل بـ GitHub طلب سحب (PR) أو فرعًا من هذا المستودع؛ وعندئذٍ يمنحه Genos سرًّا خاصًا به.",
-                stepEventsPrefix: "الأحداث: اختر",
-                eventSelectionLabel: '"Let me select individual events"',
-                stepEventsList:
-                    "← فعّل Pull requests وIssue comments وPull request review comments (الثلاثة جميعًا).",
-                saveSuffix: "حفظ.",
-                stepRegister:
-                    "ثم سجّل المستودع بالزر أعلاه (أو اربط أي PR منه بمهمة). إلى أن تفعل ذلك لن يكون الخطاف مرتبطًا بأي فريق، ولذلك لن يربط شيئًا.",
-            },
-            register: {
-                title: "تسجيل مستودع",
-                intro: "ثبّت خطاف الويب على مستودع، أو تولَّ خطافًا أضافه مسؤول المستودع يدويًا. تحتاج إلى صلاحية المسؤول على المستودع في GitHub.",
-                placeholder: "owner/repo أو رابط GitHub",
-                button: "تسجيل",
-                invalid: "أدخل المستودع بصيغة owner/repo، أو الصق رابطه على GitHub.",
-                success: {
-                    created:
-                        "تم تسجيل {repo}. ستتم مزامنة طلبات الدمج (PR) والفروع المرتبطة بالمهام من الآن فصاعدًا.",
-                    adopted:
-                        "تم تولي خطاف الويب الموجود على {repo} وإصلاح أحداثه. ستتم مزامنة طلبات الدمج (PR) والفروع من الآن فصاعدًا.",
-                    already_registered: "{repo} مسجَّل بالفعل.",
-                },
-                reasons: {
-                    no_admin:
-                        "حساب GitHub الخاص بك ليس مسؤولًا عن هذا المستودع، لذا لا يمكنه إضافة خطاف الويب. اطلب من مسؤول المستودع تسجيله هنا.",
-                    repo_not_found:
-                        "لا يرى GitHub هذا المستودع بحسابك. تحقق من الاسم ومن أن مؤسسته منحت Genos حق الوصول (انظر الوصول إلى المستودعات).",
-                    not_connected: "اربط GitHub أولًا.",
-                    token_unavailable: "انتهت صلاحية اتصالك بـ GitHub. أعد تفويض GitHub أدناه.",
-                    adopt_failed:
-                        "يحتوي هذا المستودع بالفعل على خطاف ويب لم يسمح لنا GitHub باستبداله، ولا يشير أي من خطافاته إلى Genos. احذف خطاف الويب القديم على GitHub ثم سجّل مرة أخرى.",
-                    encryption_unavailable: "لا يستطيع Genos تخزين سر خطاف الويب الآن.",
-                    github_unreachable: "تعذّر الوصول إلى GitHub. حاول مرة أخرى بعد قليل.",
-                    github_error: "رفض GitHub الطلب. حاول مرة أخرى بعد قليل.",
-                    invalid_repo: "لا يبدو هذا مستودعًا على GitHub.",
-                    request_failed: "حدث خطأ ما. حاول مرة أخرى.",
-                },
-                unknownTitle: "مستودعات ترسل أحداثًا لا يستطيع Genos استخدامها بعد",
-                unknownIntro:
-                    "لهذه المستودعات خطاف ويب يشير إلى Genos، لكن لم يُسجَّل أي منها في فريق، ولذلك لا ترتبط طلبات الدمج (PR) الخاصة بها بأي شيء. سجّلها لتبدأ المزامنة.",
-                events: "{count, plural, one {# حدث} other {# أحداث}}",
-                lastEvent: "الأخير: {event}",
-                needsAdmin: "يتطلب صلاحية المسؤول على المستودع",
-            },
             repoAccess: {
                 loadFailed: "تعذّر تحميل مستودعاتك",
                 title: "الوصول إلى المستودعات",

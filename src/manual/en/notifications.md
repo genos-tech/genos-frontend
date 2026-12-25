@@ -1,7 +1,7 @@
 ---
 id: notifications
 title: Notifications: in-app, push, and email
-settings: [notifications, notifications.master, notifications.quietHours, notifications.linkedApp, notifications.group, notifications.category, notifications.email, notifications.emailCategory, notifications.mutedChat, notifications.mutedItem]
+settings: [notifications, notifications.master, notifications.quietHours, notifications.linkedApp, notifications.openLinksInApp, notifications.group, notifications.category, notifications.email, notifications.emailCategory, notifications.mutedChat, notifications.mutedItem]
 ---
 
 ## The three channels
@@ -15,6 +15,7 @@ settings: [notifications, notifications.master, notifications.quietHours, notifi
 - **Web notifications:** the main switch. When it is off, no category notifies you, and that includes email.
 - **Pause notifications:** silences in-app, push and email notifications. Pause For 30 minutes, For 1 hour, For 2 hours, Until tomorrow, Until next week, or pick a date and time. Under On a schedule you can pause every day during set hours, for example 17:00 to 09:00. While you are paused, others see a moon on your avatar. The status menu on your avatar also has quick pause choices.
 - **Genos app on this computer:** shown in a browser if you also have the Genos app for Mac. Choose "Use the app" and allow the browser to open Genos. From then on the app shows your notifications and this browser stays quiet while the app runs, so you get each one once. When the app is not running, the browser shows them again by itself. Your other devices are not affected. "Undo" is in the same place, in the browser and in the app. After you sign out of either of them, link them again.
+- **Open Genos links in the app:** under the row above once this browser is linked, and on from then. A link to one task, milestone, note, chat, message or comment that you click in another program (mail, Slack, a terminal) is handed to the Mac app while the app runs. The browser page says so and stays open, with "Open in the app" and "Open here instead". Use "Open in the app" if the app did not come up: Chrome opens it only once until you click or type in a page. The browser may first ask whether it may open Genos. Links you click inside Genos stay in the browser, and so do a reload, Back, the plain workspace address and phones. An address of one item that you type, paste or open from a bookmark in a new tab cannot be told apart from a clicked link, so it goes to the app too. The app counts as running only while its own notifications are on. This browser remembers the switch.
 - **Groups:** Chats, Thread replies, Mentions, Task comments, Inbox, and What my AI apps do. Each group has its own switch, and some open to finer switches:
     - Mentions: one switch for each place you can be mentioned (chat message, thread reply, task description, task comment, My Notes, task note, chat note).
     - Task comments: Task closed. It covers the push and the pop-up you get when someone else closes a task you are assigned or reported. With it off, the entry still appears in your Activity feed.

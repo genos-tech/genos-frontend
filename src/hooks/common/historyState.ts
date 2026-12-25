@@ -25,6 +25,8 @@ export type ChatHistoryEntry = {
     // messageIds within the same chat are separate rows (see
     // `keyForEntry`).
     messageId?: number | null;
+    // The same message's id (UUID): what the row's address names.
+    messageUuid?: string | null;
     messageText?: string | null;
     label: string;
     openedAt: number;
@@ -41,6 +43,7 @@ export type ThreadHistoryEntry = {
     // plus the first line of the targeted in-thread message. Different
     // in-thread messageIds are separate rows.
     messageId?: number | null;
+    messageUuid?: string | null;
     messageText?: string | null;
     // First line of the parent message's plain-text content (the
     // bubble the thread hangs off of). Captured at open time so the

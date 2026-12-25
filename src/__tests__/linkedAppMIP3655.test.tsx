@@ -521,6 +521,7 @@ describe("the row in Settings", () => {
             failed: false,
             link: vi.fn(),
             unlink: vi.fn(),
+            look: vi.fn(),
             linkResult: null,
             closeLinkResult: vi.fn(),
             ...over,

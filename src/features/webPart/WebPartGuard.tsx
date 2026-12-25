@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import { tellWhenDrawn } from "./tellWhenDrawn";
 import { openInApp, showAsWebPart, tellApp, webPartView } from "./webPart";
 import { surfaceOf } from "./webPartAddress";
 // The controls of a page shown inside the app. This file is loaded only there.
@@ -24,6 +25,8 @@ export default function WebPartGuard() {
     const touched = useRef(false);
 
     useLayoutEffect(() => showAsWebPart(webPartView()), []);
+
+    useEffect(() => tellWhenDrawn(), []);
 
     useLayoutEffect(() => {
         const address = pathname + search + hash;
