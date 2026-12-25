@@ -13,7 +13,7 @@ import type { Lang } from "../lpLang";
  *    database CSV export, from the project's menu ("Import tasks from CSV…", en/tasks.ts
  *    `importCsv`). Limits stated here are the importer's own (1,000 rows, e-mail match only).
  *  - Slack (MIP-2960): a team owner can import a Slack export ZIP from Team Profile
- *    ("Import from Slack…", en/admin.ts `slackImport`; api origin/services/slack_import*.py).
+ *    ("Import from Slack…", en/slackImport.ts; api origin/services/slack_import*.py).
  *    Checked in code: public and private channels become group chats with their messages and
  *    threads, people are matched by e-mail only, DMs and group DMs are skipped, files become links
  *    to Slack, the limits are 50 MB, 50 channels and 20,000 messages, and a run can be undone.

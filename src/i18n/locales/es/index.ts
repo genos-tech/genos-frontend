@@ -10295,4 +10295,24 @@ export const es: DeepPartial<FullMessages> = {
             hit: "De una persona que bloqueaste",
         },
     },
+    agentStops: {
+        declined:
+            "Genos rechazó responder a esta pregunta. Formúlala de otra manera o pregunta algo más concreto.",
+        requestTooLarge:
+            "Esta pregunta exigía demasiado trabajo y Genos no pudo terminarla. Haz una pregunta más concreta.",
+        creditsRanOut:
+            "Se te han acabado los créditos de IA, así que Genos se detuvo a mitad. Tus créditos se renuevan a principios del mes que viene. Para continuar ahora, mejora tu plan.",
+        writeTooLong:
+            "Era demasiado largo para escribirlo de una vez, así que no se propuso nada. Pídelo en partes más pequeñas (por ejemplo, unas pocas tareas o una sección cada vez) o pide una versión más corta.",
+        cutOffNotice:
+            "Esta respuesta alcanzó el límite de longitud y quedó cortada. Pide a Genos que continúe. Si le pediste que escribiera algo, pídelo en partes más pequeñas.",
+        stoppedNotice:
+            "Esta respuesta se detuvo antes de tiempo y puede estar incompleta. Motivo: {check}. Formula la pregunta de otra manera o pide a Genos que continúe.",
+        checkSafety: "control de seguridad",
+        checkRepeatedText: "control de texto repetido",
+        checkBlockedTerms: "control de términos bloqueados",
+        checkContentPolicy: "política de contenido",
+        checkPersonalData: "control de datos personales",
+        checkContentFilter: "filtro de contenido",
+    },
 };

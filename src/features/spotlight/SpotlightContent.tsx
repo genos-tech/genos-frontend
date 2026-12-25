@@ -54,6 +54,7 @@ import { chipHitAreaSx } from "../../components/ui/touchTargets";
 import { useBubbleStylePreference } from "../../hooks/common/bubbleStylePreferenceState";
 import { isPhoneTouch } from "../../hooks/common/useKeyboardInset";
 import { fmt, useTranslation, type Locale, type Messages } from "../../i18n";
+import { withAgentStops } from "../../i18n/sections/agentStops";
 import type {
     AgentSessionDetail,
     AgentSessionSummary,
@@ -91,7 +92,7 @@ import {
     type CompletedTurn,
     type UndoRequest,
 } from "../agentQA";
-import { readableAgentError } from "../agentQA/readableAiError";
+import { readableAgentError, readableAnswer } from "../agentQA/readableAiError";
 import { openSkillsList } from "../genos/skills/openSkillsList";
 import { useRunnableSkills } from "../genos/skills/useRunnableSkills";
 import { ReportAnswerButton } from "../safety/ReportAnswerButton";
@@ -2134,6 +2135,9 @@ const HistoryArchiveTurn = ({
     onPreview,
     onFeedback,
 }: HistoryArchiveTurnProps) => {
+    const { t } = useTranslation(withAgentStops);
+    const states = useMemo(() => ({ ...ts.states, ...t.agentStops }), [ts, t]);
+
     // Same lookup-table shape as AgentTurn's `sourcesById` so citation
     // tokens like `[chat:dm:9:thread:4]` (whose entity_id ships
     // without the `chat:` prefix from the chunker) resolve.
@@ -2149,8 +2153,8 @@ const HistoryArchiveTurn = ({
     }, [turn.sources]);
 
     const answerForRender = useMemo(
-        () => rewriteCitations(turn.answer, sourcesById),
-        [turn.answer, sourcesById]
+        () => rewriteCitations(readableAnswer(turn.answer, states), sourcesById),
+        [turn.answer, states, sourcesById]
     );
 
     const unanswered = unansweredReason(turn);
@@ -2219,7 +2223,7 @@ const HistoryArchiveTurn = ({
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                         {turn.error ? (
                             <Typography level="body-md" sx={{ color: g.danger.text }}>
-                                {readableAgentError(turn.error, ts.states)}
+                                {readableAgentError(turn.error, states)}
                             </Typography>
                         ) : unanswered && !turn.answer ? (
                             <Typography level="body-md" sx={{ color: g.text.secondary }}>

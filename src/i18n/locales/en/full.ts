@@ -3,20 +3,36 @@
 import { en } from ".";
 import { getMessages } from "../../getMessages";
 import { loadLocale } from "../../localeLoaders";
+import { withAgentStops } from "../../sections/agentStops";
+import { withCalendarEventForm } from "../../sections/calendarEventForm";
 import { withDemoPage } from "../../sections/demoPage";
 import { withFeaturesPage } from "../../sections/featuresPage";
 import { withGenos } from "../../sections/genos";
+import { withHistory } from "../../sections/history";
 import { withHuddle } from "../../sections/huddle";
 import { withInbox } from "../../sections/inbox";
 import { withSafety } from "../../sections/safety";
 import { withSettings } from "../../sections/settings";
+import { withSlackImport } from "../../sections/slackImport";
 import { withTasks } from "../../sections/tasks";
 import type { Locale } from "../../types";
 
 const addAll = (messages: typeof en) =>
-    withDemoPage(
-        withFeaturesPage(
-            withGenos(withHuddle(withInbox(withSafety(withSettings(withTasks(messages))))))
+    withSlackImport(
+        withCalendarEventForm(
+            withAgentStops(
+                withHistory(
+                    withDemoPage(
+                        withFeaturesPage(
+                            withGenos(
+                                withHuddle(
+                                    withInbox(withSafety(withSettings(withTasks(messages))))
+                                )
+                            )
+                        )
+                    )
+                )
+            )
         )
     );
 

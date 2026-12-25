@@ -10196,4 +10196,24 @@ export const ja: DeepPartial<FullMessages> = {
             hit: "ブロックした人の発言",
         },
     },
+    agentStops: {
+        declined:
+            "Genos はこの質問への回答を控えました。言い方を変えるか、より具体的に質問してください。",
+        requestTooLarge:
+            "この質問は処理が大きくなりすぎて、Genos は回答を完了できませんでした。より具体的に質問してください。",
+        creditsRanOut:
+            "AIクレジットを使い切ったため、Genos は途中で停止しました。クレジットは来月の初めにリセットされます。今すぐ続けるには、プランをアップグレードしてください。",
+        writeTooLong:
+            "一度に書くには長すぎたため、何も提案されませんでした。小さく分けて依頼する（タスクを数件ずつ、セクションを1つずつなど）か、短い版を依頼してください。",
+        cutOffNotice:
+            "この回答は長さの上限に達して途中で切れました。Genos に続きを依頼してください。何かを書くよう依頼した場合は、小さく分けて依頼してください。",
+        stoppedNotice:
+            "この回答は途中で停止したため、不完全な可能性があります。理由：{check}。質問の言い方を変えるか、Genos に続きを依頼してください。",
+        checkSafety: "安全性チェック",
+        checkRepeatedText: "既存の文章の繰り返しチェック",
+        checkBlockedTerms: "禁止用語のチェック",
+        checkContentPolicy: "コンテンツポリシー",
+        checkPersonalData: "個人データのチェック",
+        checkContentFilter: "コンテンツフィルター",
+    },
 };
