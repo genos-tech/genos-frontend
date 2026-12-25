@@ -50,7 +50,7 @@ import { Bubble, type BubbleLayout } from "../../components/ui/bubble";
 import { EmptyState } from "../../components/ui/feedback/EmptyState";
 import { ErrorState } from "../../components/ui/feedback/ErrorState";
 import { SkeletonLines, SkeletonRows, Spinner } from "../../components/ui/feedback/Skeleton";
-import { chipHitAreaSx } from "../../components/ui/touchTargets";
+import { answerActionsTouchSx, chipHitAreaSx } from "../../components/ui/touchTargets";
 import { useBubbleStylePreference } from "../../hooks/common/bubbleStylePreferenceState";
 import { isPhoneTouch } from "../../hooks/common/useKeyboardInset";
 import { fmt, useTranslation, type Locale, type Messages } from "../../i18n";
@@ -2172,7 +2172,10 @@ const HistoryArchiveTurn = ({
             tail={false}
             actions={
                 showFeedback || showReport ? (
-                    <Box className="turn-actions" sx={{ display: "flex", gap: 0.25 }}>
+                    <Box
+                        className="turn-actions"
+                        sx={{ display: "flex", gap: 0.25, ...answerActionsTouchSx }}
+                    >
                         {/* F1 — rate an archived answer, once. The archive payload
                             still has no rating field, but FeedbackThumbs persists the
                             vote per run_id in localStorage, so a run this device

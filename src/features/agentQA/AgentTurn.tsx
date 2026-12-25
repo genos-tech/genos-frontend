@@ -81,7 +81,7 @@ import remarkGfm from "remark-gfm";
 import { AppTooltip } from "../../components/ui/AppTooltip";
 import { Bubble, BubbleMeta, type BubbleLayout } from "../../components/ui/bubble";
 import { Spinner } from "../../components/ui/feedback/Skeleton";
-import { failedActionsTouchSx } from "../../components/ui/touchTargets";
+import { answerActionsTouchSx } from "../../components/ui/touchTargets";
 import { fmt } from "../../i18n";
 import {
     isOutOfCreditsError,
@@ -450,7 +450,7 @@ const AgentTurnInner = ({
                 showActions ? (
                     <Box
                         className="turn-actions"
-                        sx={{ display: "flex", gap: 0.25, ...(askError && failedActionsTouchSx) }}
+                        sx={{ display: "flex", gap: 0.25, ...answerActionsTouchSx }}
                     >
                         {extraActions}
                         {showFeedback && (
