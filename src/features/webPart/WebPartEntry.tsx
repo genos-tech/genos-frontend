@@ -3,7 +3,6 @@ import { Box, CssBaseline } from "@mui/joy";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { ErrorState } from "../../components/ui/feedback/ErrorState";
-import { Spinner } from "../../components/ui/feedback/Skeleton";
 import { DEVICE_PREFERENCE_LOCAL_STORAGE_KEYS } from "../../context/authState";
 import { I18nProvider, useTranslation } from "../../i18n";
 import { authApi } from "../../services/api";
@@ -13,6 +12,7 @@ import { loadMyTeams, membershipTeams } from "../admin/services/loadMyTeams";
 import { rememberMyself, type MeResponse } from "../admin/services/rememberMyself";
 import { UNSAVED_NOTE_BODY_PREFIX } from "../notes/common/services/unsavedNoteBody";
 import { UNSAVED_TASK_BODY_PREFIX } from "../tasks/services/unsavedTaskBody";
+import { AppWaiting } from "./AppWaiting";
 import { preloadWebPartScreens } from "./preloadScreen";
 import {
     enterWebPart,
@@ -156,7 +156,7 @@ const Entry = () => {
                     onRetry={() => void enter()}
                 />
             ) : (
-                <Spinner />
+                <AppWaiting />
             )}
         </Box>
     );

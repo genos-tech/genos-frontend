@@ -10120,6 +10120,7 @@ export const ja: DeepPartial<FullMessages> = {
             failed: "ブロックできませんでした。もう一度お試しください。",
             limit: "ブロックできる人数の上限に達しています。設定 → セキュリティで解除してください。",
             unblock: "ブロックを解除",
+            youBlocked: "{name} さんをブロックしています。",
             listTitle: "ブロックした人",
             since: "{date} から",
             none: "ブロックしている人はいません。",

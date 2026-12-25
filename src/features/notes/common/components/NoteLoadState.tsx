@@ -7,6 +7,8 @@ import {
     LoadingIndicator,
 } from "../../../../components/ui/misc/LoadingIndicator";
 import { useTranslation } from "../../../../i18n";
+import { AppWaiting } from "../../../webPart/AppWaiting";
+import { waitsLikeApp } from "../../../webPart/waitingState";
 import { NoteGoneState } from "./NoteGoneState";
 
 /**
@@ -57,6 +59,9 @@ export const NoteLoadState = ({
 }: NoteLoadStateProps) => {
     const { t } = useTranslation();
     const { mode } = useColorScheme();
+    if (isLoading && isActive && waitsLikeApp()) {
+        return <AppWaiting label={t.notes.editor.loadingNote} />;
+    }
     if (isLoading) {
         return (
             <Box

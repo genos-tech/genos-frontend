@@ -1,0 +1,92 @@
+/*
+ * The phone app's waiting look inside its web screens (features/webPart/AppWaiting.tsx). The colors,
+ * sizes and times are those of the app (genos-mobile: theme/colors.ts and components/loading), and
+ * they follow the system's light or dark, as the app does, not the choice made on the web.
+ */
+.app-waiting {
+    position: fixed;
+    inset: 0;
+    z-index: 1400;
+    box-sizing: border-box;
+    padding: 18px 16px 0;
+    overflow: hidden;
+    background: #fff;
+    --app-waiting-fill: #f0eef4;
+    --app-waiting-light: rgba(124, 58, 237, 0.16);
+}
+
+.app-waiting-line {
+    display: flex;
+    gap: 10px;
+}
+
+.app-waiting-line > span {
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.app-waiting-bone {
+    position: relative;
+    overflow: hidden;
+    background: var(--app-waiting-fill);
+}
+
+.app-waiting-bone::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        100deg,
+        transparent 30%,
+        var(--app-waiting-light) 50%,
+        transparent 70%
+    );
+    transform: translateX(-100%);
+    animation: app-waiting-sweep 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.app-waiting-mark {
+    position: absolute;
+    top: 74%;
+    left: calc(50% - 22px);
+    width: 44px;
+    height: 42px;
+    animation: app-waiting-breathe 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes app-waiting-sweep {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes app-waiting-breathe {
+    0%,
+    100% {
+        transform: scale(0.94);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .app-waiting {
+        background: #0d0b11;
+        --app-waiting-fill: #25222a;
+        --app-waiting-light: rgba(167, 139, 250, 0.22);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-waiting-bone::after {
+        display: none;
+    }
+
+    .app-waiting-mark {
+        animation: none;
+    }
+}

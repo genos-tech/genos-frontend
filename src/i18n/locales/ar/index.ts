@@ -9981,6 +9981,7 @@ export const ar: DeepPartial<FullMessages> = {
             failed: "تعذّر الحظر. حاول مرة أخرى.",
             limit: "وصلت إلى الحد الأقصى لعدد المحظورين. ألغِ حظر أحدهم من الإعدادات ← الأمان.",
             unblock: "إلغاء الحظر",
+            youBlocked: "لقد حظرت {name}.",
             listTitle: "الأشخاص المحظورون",
             since: "منذ {date}",
             none: "لم تحظر أحدًا.",
