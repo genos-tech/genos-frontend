@@ -5,6 +5,7 @@ import { channelToLegacyChat, pmChannelProject } from "../features/chat/adapters
 import { readV3CachedMessages } from "../features/chat/services/loadV3SpecificMessages";
 import { defaultChat } from "../features/chat/utils/defaults";
 import { taskTypes } from "../features/tasks/types/TaskTableTypes";
+import { shownAtOnce } from "../features/webPart/firstShow";
 import { inWebPart, webPartView } from "../features/webPart/webPart";
 import { useLatestRef } from "../hooks/common/useLatestRef";
 import { UserProps } from "../types/admin";
@@ -271,7 +272,7 @@ export const loadInitialData = (
         // description needs none of the refresh to be drawn, so it is shown at once (MIP-3743).
         // A board, project or dashboard still waits: drawn early, they show a project picker or
         // an empty list first.
-        const atOnce = inWebPart() && ["screen", "description"].includes(webPartView());
+        const atOnce = inWebPart() && shownAtOnce(webPartView());
         if (warm || firstRefreshDone || atOnce) {
             setIsLoading(false);
             // A cold boot whose first refresh FAILED fetched nothing: marking the

@@ -93,8 +93,9 @@ import { useStartTaskFromShortcut } from "./features/tasks/hooks/useStartTaskFro
 import { loadProjectTasks } from "./features/tasks/services/loadProjectTasks";
 import { loadTeamProjects } from "./features/tasks/services/loadTeamProjects";
 import { projectAvatarSrcMap } from "./features/tasks/utils/projectAvatar";
+import { sayReady } from "./features/webPart/firstShow";
 import { SettingsScreen } from "./features/webPart/SettingsScreen";
-import { inWebPart, tellApp } from "./features/webPart/webPart";
+import { inWebPart, webPartView } from "./features/webPart/webPart";
 import { SyncedPreferencesBridge } from "./hooks/common/SyncedPreferencesBridge";
 import { UiLanguageBridge } from "./hooks/common/UiLanguageBridge";
 import { UrlLinkModalProvider } from "./hooks/common/UrlLinkModalContext";
@@ -1005,7 +1006,7 @@ const AppBody = () => {
     // A screen of the phone app (MIP-3500): the app has its own bars, notices and calls.
     const webPart = inWebPart();
     useEffect(() => {
-        if (webPart && !useUISM.isLoading) tellApp({ type: "ready" });
+        if (webPart && !useUISM.isLoading) return sayReady(webPartView());
     }, [webPart, useUISM.isLoading]);
 
     // Global Cmd-K / Ctrl-K Spotlight overlay. The hook owns open/close
