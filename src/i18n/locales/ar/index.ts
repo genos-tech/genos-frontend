@@ -3606,6 +3606,7 @@ export const ar: DeepPartial<FullMessages> = {
                 addMembers: "إضافة أعضاء",
             },
             gmProfile: {
+                title: "ملف رسالة المجموعة - {name}",
                 editProfileImageTooltip: "تعديل صورة الملف الشخصي",
                 searchMembersPlaceholder: "ابحث عن الأعضاء...",
                 yes: "نعم",
