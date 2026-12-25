@@ -269,32 +269,33 @@ describe("the token of the entry", () => {
 
     const app = () => {
         const said: string[] = [];
+        const answer = tokenFor(30);
         window.ReactNativeWebView = {
             postMessage: (message: string) => {
                 said.push((JSON.parse(message) as { type: string }).type);
-                const detail = { type: "token", access: tokenFor(30) };
-                window.dispatchEvent(new CustomEvent("genos-native", { detail }));
+                const data = JSON.stringify({ type: "token", accessToken: answer });
+                window.dispatchEvent(new MessageEvent("genos-native", { data }));
             },
         };
         enterWebPart("screen");
-        return said;
+        return { said, answer };
     };
 
     it("starts the workspace without a second question to the app, once", async () => {
-        const said = app();
-        const token = tokenFor(30);
+        const { said, answer } = app();
+        const token = tokenFor(20);
         handOverToken(token);
         expect(await refreshSession()).toEqual({ kind: "ok", access: token });
         expect(said).toEqual([]);
 
-        await refreshSession();
+        expect(await refreshSession()).toEqual({ kind: "ok", access: answer });
         expect(said).toEqual(["need-token"]);
     });
 
     it("is not used when it is about to run out", async () => {
-        const said = app();
+        const { said, answer } = app();
         handOverToken(tokenFor(1));
-        await refreshSession();
+        expect(await refreshSession()).toEqual({ kind: "ok", access: answer });
         expect(said).toEqual(["need-token"]);
     });
 });
