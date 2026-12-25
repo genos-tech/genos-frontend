@@ -2046,6 +2046,7 @@ export const ja: DeepPartial<FullMessages> = {
                 addMembers: "メンバーを追加",
             },
             gmProfile: {
+                title: "グループメッセージのプロフィール - {name}",
                 editProfileImageTooltip: "プロフィール画像を編集",
                 searchMembersPlaceholder: "メンバーを検索…",
                 yes: "はい",
@@ -9116,6 +9117,7 @@ export const ja: DeepPartial<FullMessages> = {
                     unavailable: "このサーバーではまだ今日を表示できません。",
                     updating: "更新中",
                     stale: "更新できませんでした。{time}に読み込んだ内容です。",
+                    nextError: "最新のリストを読み込めませんでした。",
                 },
             },
             tabMilestones: "マイルストーン",

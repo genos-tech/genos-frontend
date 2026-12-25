@@ -14,7 +14,8 @@ import {
 
 type Props = {
     title: string;
-    count: number;
+    /** No pill while the list is on its way. */
+    count?: number;
     icon: SvgIconComponent;
     hue?: TodayHue;
     court?: TodayCourt;
@@ -74,27 +75,29 @@ export const TodaySection = ({
                 >
                     {title}
                 </Box>
-                <Box
-                    component="span"
-                    sx={{
-                        ...type("body-xs"),
-                        flexShrink: 0,
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        minWidth: 20,
-                        height: 20,
-                        px: 0.75,
-                        boxSizing: "border-box",
-                        borderRadius: g.radius.full,
-                        bgcolor: look.tint,
-                        color: look.countInk,
-                        fontWeight: 600,
-                        fontVariantNumeric: "tabular-nums",
-                    }}
-                >
-                    {count}
-                </Box>
+                {count === undefined ? null : (
+                    <Box
+                        component="span"
+                        sx={{
+                            ...type("body-xs"),
+                            flexShrink: 0,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            minWidth: 20,
+                            height: 20,
+                            px: 0.75,
+                            boxSizing: "border-box",
+                            borderRadius: g.radius.full,
+                            bgcolor: look.tint,
+                            color: look.countInk,
+                            fontWeight: 600,
+                            fontVariantNumeric: "tabular-nums",
+                        }}
+                    >
+                        {count}
+                    </Box>
+                )}
             </Typography>
             <Box component="ul" sx={{ m: 0, p: 0 }}>
                 {children}

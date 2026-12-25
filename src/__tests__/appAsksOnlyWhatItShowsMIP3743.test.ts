@@ -204,7 +204,7 @@ describe("the read that draws the screen", () => {
             "/task/getTask/?team_id=t1&project_id=1&task_id=2&attachments=meta"
         );
         expect(path("/workspace/tasks?view=today", "dashboard")).toBe(
-            "/briefing/today/?team_id=t1"
+            "/briefing/today/?team_id=t1&suggested=later"
         );
         expect(path("/workspace/tasks?view=mine", "dashboard")).toBeNull();
         expect(path("/workspace/tasks/project/1", "board")).toBeNull();

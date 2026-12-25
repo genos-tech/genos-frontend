@@ -114,7 +114,11 @@ describe("loadBriefingToday", () => {
         expect(get).toHaveBeenCalledWith(
             "/briefing/today/",
             expect.objectContaining({
-                params: { team_id: "team-1", since: "2026-11-21T00:00:00.000Z" },
+                params: {
+                    team_id: "team-1",
+                    since: "2026-11-21T00:00:00.000Z",
+                    suggested: "later",
+                },
             })
         );
         expect(out.status).toBe("ok");
@@ -128,7 +132,7 @@ describe("loadBriefingToday", () => {
         const get = vi.fn().mockResolvedValue({ data: {} });
         vi.mocked(authApi).mockReturnValue({ get } as never);
         await loadBriefingToday("tok", "team-1", null);
-        expect(get.mock.calls[0][1].params).toEqual({ team_id: "team-1" });
+        expect(get.mock.calls[0][1].params).toEqual({ team_id: "team-1", suggested: "later" });
     });
 
     it("maps 404 to unavailable and anything else to error", async () => {

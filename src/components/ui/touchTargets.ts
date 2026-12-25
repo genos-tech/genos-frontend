@@ -180,3 +180,29 @@ export const anchoredInvisibleHitAreaSx = (selector = "&") => {
         },
     } as const;
 };
+
+/**
+ * The row of icon buttons under an answer turn: buttons 20px wide at the bubble's end, each a
+ * 44 x 44 target on a touch screen with the same look. The area reaches only 6px past the button's
+ * end and the rest inwards, because the list around the bubble clips anything further out. The gap
+ * puts two buttons 44px apart, so their areas do not cover each other; a button on its own does not
+ * move. (`right` is mirrored by the RTL cache.) The areas are 6px taller than the row on each side,
+ * so the row keeps 4px more above it: with the 2px it already has, they stop at what is above.
+ */
+export const answerActionsTouchSx = {
+    "@media (pointer: coarse)": {
+        columnGap: "24px",
+        marginTop: "4px",
+        "& button": { position: "relative" },
+        "& button::after": {
+            content: '""',
+            position: "absolute",
+            top: "50%",
+            left: "auto",
+            right: -6,
+            width: TOUCH_TARGET,
+            height: TOUCH_TARGET,
+            transform: "translateY(-50%)",
+        },
+    },
+} as const;

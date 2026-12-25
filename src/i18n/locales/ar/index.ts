@@ -3607,6 +3607,7 @@ export const ar: DeepPartial<FullMessages> = {
                 addMembers: "إضافة أعضاء",
             },
             gmProfile: {
+                title: "ملف رسالة المجموعة - {name}",
                 editProfileImageTooltip: "تعديل صورة الملف الشخصي",
                 searchMembersPlaceholder: "ابحث عن الأعضاء...",
                 yes: "نعم",
@@ -4910,6 +4911,7 @@ export const ar: DeepPartial<FullMessages> = {
                     unavailable: "اليوم غير متاح على هذا الخادم بعد.",
                     updating: "جارٍ التحديث",
                     stale: "تعذّر التحديث. حُمّلت هذه البيانات {time}.",
+                    nextError: "تعذّر تحميل أحدث قائمة.",
                 },
             },
             tabMilestones: "المعالم",

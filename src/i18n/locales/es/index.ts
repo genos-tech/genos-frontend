@@ -3689,6 +3689,7 @@ export const es: DeepPartial<FullMessages> = {
                 addMembers: "Añadir miembros",
             },
             gmProfile: {
+                title: "Perfil del mensaje de grupo - {name}",
                 editProfileImageTooltip: "Editar imagen de perfil",
                 searchMembersPlaceholder: "Buscar miembros…",
                 yes: "Sí",
@@ -5010,6 +5011,7 @@ export const es: DeepPartial<FullMessages> = {
                     unavailable: "Hoy aún no está disponible en este servidor.",
                     updating: "Actualizando",
                     stale: "No se pudo actualizar. Esto se cargó {time}.",
+                    nextError: "No se pudo cargar la lista más reciente.",
                 },
             },
             tabMilestones: "Hitos",

@@ -1950,6 +1950,7 @@ export const zh: DeepPartial<FullMessages> = {
                 addMembers: "添加成员",
             },
             gmProfile: {
+                title: "群消息资料 - {name}",
                 editProfileImageTooltip: "编辑头像",
                 searchMembersPlaceholder: "搜索成员…",
                 yes: "是",
@@ -8745,6 +8746,7 @@ export const zh: DeepPartial<FullMessages> = {
                     unavailable: "此服务器暂不支持“今天”。",
                     updating: "正在更新",
                     stale: "无法更新。此内容加载于 {time}。",
+                    nextError: "无法加载最新列表。",
                 },
             },
             tabMilestones: "里程碑",

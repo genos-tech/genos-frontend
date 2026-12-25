@@ -3674,6 +3674,7 @@ export const hi: DeepPartial<FullMessages> = {
                 addMembers: "मेंबर जोड़ें",
             },
             gmProfile: {
+                title: "ग्रुप मेसेज प्रोफ़ाइल - {name}",
                 editProfileImageTooltip: "प्रोफाइल इमेज एडिट करें",
                 searchMembersPlaceholder: "मेंबर खोजें…",
                 yes: "हाँ",
@@ -5669,6 +5670,7 @@ export const hi: DeepPartial<FullMessages> = {
                     unavailable: "इस सर्वर पर आज अभी उपलब्ध नहीं है।",
                     updating: "अपडेट हो रहा है",
                     stale: "अपडेट नहीं हो सका। यह {time} लोड हुआ था।",
+                    nextError: "नवीनतम सूची लोड नहीं हो सकी।",
                 },
             },
             tabMilestones: "माइलस्टोन",
