@@ -19,7 +19,8 @@ import { PriorityIcon } from "../../tasks/components/meta/PriorityIcon";
 import { isPriorityName } from "../../tasks/meta/taskTone";
 import { agentMarkdownComponents } from "../agentMarkdownComponents";
 import type { ApprovalPreviewProps } from "./approvalRenderers";
-import { MetaChip } from "./previewHelpers";
+import { MetaChip, OtherFields } from "./previewHelpers";
+import { without } from "./previewValues";
 
 interface PlanTaskArg {
     title?: string;
@@ -32,9 +33,14 @@ interface PlanTaskArg {
     start_date?: string;
     due_date?: string;
     assignee_id?: string;
+    tags?: string[];
     parent_index?: number;
     blocked_by_indexes?: number[];
 }
+const TASK_FIELDS =
+    "title content_markdown status template priority effort_level start_date due_date assignee_id tags parent_index blocked_by_indexes".split(
+        " "
+    );
 
 interface PlanMilestoneArg {
     title?: string;
@@ -44,7 +50,12 @@ interface PlanMilestoneArg {
     start_date?: string;
     due_date?: string;
     assignee_ids?: string[];
+    tags?: string[];
 }
+const MILESTONE_FIELDS =
+    "title description_markdown priority effort_level start_date due_date assignee_ids tags".split(
+        " "
+    );
 
 const asString = (v: unknown): string | undefined =>
     typeof v === "string" || typeof v === "number" ? String(v) : undefined;
@@ -58,6 +69,21 @@ const PlanPriority = ({ value }: { value: string }) =>
     ) : (
         <MetaChip label={value} />
     );
+
+const MarkdownBody = ({ text }: { text: string }) => (
+    <Box
+        sx={{
+            ml: 1.5,
+            mt: 0.25,
+            fontSize: "0.8125rem",
+            color: g.text.secondary,
+            "& p": { m: 0 },
+            "& ul, & ol": { m: 0, pl: 2.5 },
+        }}
+    >
+        <ReactMarkdown components={agentMarkdownComponents}>{text}</ReactMarkdown>
+    </Box>
+);
 
 const TaskRow = ({
     task,
@@ -78,8 +104,11 @@ const TaskRow = ({
     const chips: string[] = [];
     if (task.status) chips.push(`${t.agentApproval.fieldLabels.status}: ${task.status}`);
     if (task.template) chips.push(`${t.agentApproval.fieldLabels.template}: ${task.template}`);
+    if (task.start_date) chips.push(`${t.agentApproval.start} ${task.start_date}`);
     if (task.due_date) chips.push(`${t.agentApproval.due} ${task.due_date}`);
     if (task.assignee_id) chips.push(String(task.assignee_id));
+    if (task.tags?.length)
+        chips.push(`${t.agentApproval.fieldLabels.tags}: ${task.tags.join(", ")}`);
 
     return (
         <Box sx={{ ml: isSubtask ? 2.25 : 0 }}>
@@ -124,21 +153,11 @@ const TaskRow = ({
                     {fmt(t.agentApproval.blockedBy, { tasks: blockedBy.join(", ") })}
                 </Typography>
             )}
+            <Box sx={{ ml: 1.5, "&:empty": { display: "none" } }}>
+                <OtherFields fields={without(task, TASK_FIELDS)} />
+            </Box>
             {showBody && task.content_markdown ? (
-                <Box
-                    sx={{
-                        ml: 1.5,
-                        mt: 0.25,
-                        fontSize: "0.8125rem",
-                        color: g.text.secondary,
-                        "& p": { m: 0 },
-                        "& ul, & ol": { m: 0, pl: 2.5 },
-                    }}
-                >
-                    <ReactMarkdown components={agentMarkdownComponents}>
-                        {task.content_markdown}
-                    </ReactMarkdown>
-                </Box>
+                <MarkdownBody text={task.content_markdown} />
             ) : null}
         </Box>
     );
@@ -159,10 +178,16 @@ export const TaskPlanPreview = ({ args }: ApprovalPreviewProps) => {
     const parentTask = asString(args.parent_task_id);
 
     const milestoneChips: string[] = [];
+    if (milestone?.start_date)
+        milestoneChips.push(`${t.agentApproval.start} ${milestone.start_date}`);
     if (milestone?.due_date) milestoneChips.push(`${t.agentApproval.due} ${milestone.due_date}`);
     if (milestone?.assignee_ids?.length) {
         milestoneChips.push(milestone.assignee_ids.join(", "));
     }
+    if (milestone?.tags?.length)
+        milestoneChips.push(`${t.agentApproval.fieldLabels.tags}: ${milestone.tags.join(", ")}`);
+    // Every task without an assignee of its own gets this person.
+    const defaultAssignee = asString(args.default_assignee_id);
 
     const depCount = tasks.reduce((n, task) => n + (task.blocked_by_indexes?.length || 0), 0);
 
@@ -194,6 +219,17 @@ export const TaskPlanPreview = ({ args }: ApprovalPreviewProps) => {
                     ))}
                 </Box>
             )}
+
+            {milestone?.description_markdown ? (
+                <MarkdownBody text={milestone.description_markdown} />
+            ) : null}
+            {milestone ? <OtherFields fields={without(milestone, MILESTONE_FIELDS)} /> : null}
+
+            {defaultAssignee ? (
+                <Typography level="body-xs" sx={{ color: g.text.primary }}>
+                    {t.agentApproval.fieldLabels.assignee_id}: {defaultAssignee}
+                </Typography>
+            ) : null}
 
             {parentTask ? (
                 // Sub-task mode: the whole batch nests under this task.

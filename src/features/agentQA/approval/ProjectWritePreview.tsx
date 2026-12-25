@@ -20,6 +20,7 @@ import CreateNewFolderRoundedIcon from "@mui/icons-material/CreateNewFolderRound
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import ManageAccountsRoundedIcon from "@mui/icons-material/ManageAccountsRounded";
 import PersonAddAltRoundedIcon from "@mui/icons-material/PersonAddAltRounded";
+import PersonRemoveRoundedIcon from "@mui/icons-material/PersonRemoveRounded";
 import { Box, Typography } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../i18n";
@@ -107,6 +108,7 @@ export const ManageProjectPreview = ({ args }: ApprovalPreviewProps) => {
 export const ManageProjectMembersPreview = ({ args }: ApprovalPreviewProps) => {
     const { t } = useTranslation();
     const isSetRole = asString(args.action) === "set_role";
+    const isRemove = asString(args.action) === "remove";
     const role = asString(args.role);
     const vars = {
         person: asString(args.user_id) ?? "",
@@ -115,7 +117,8 @@ export const ManageProjectMembersPreview = ({ args }: ApprovalPreviewProps) => {
 
     // An unknown or missing role never reads as either of the two it can be.
     let heading: string;
-    if (!isSetRole) heading = fmt(t.agentApproval.addProjectMember, vars);
+    if (isRemove) heading = fmt(t.agentApproval.removeProjectMember, vars);
+    else if (!isSetRole) heading = fmt(t.agentApproval.addProjectMember, vars);
     else if (role === "editor") heading = fmt(t.agentApproval.makeProjectEditor, vars);
     else if (role === "viewer") heading = fmt(t.agentApproval.makeProjectViewer, vars);
     else heading = fmt(t.agentApproval.changeProjectRole, vars);
@@ -123,7 +126,9 @@ export const ManageProjectMembersPreview = ({ args }: ApprovalPreviewProps) => {
     return (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, mb: 0.75 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, flexWrap: "wrap" }}>
-                {isSetRole ? (
+                {isRemove ? (
+                    <PersonRemoveRoundedIcon sx={{ fontSize: 16, color: g.warning.text }} />
+                ) : isSetRole ? (
                     <ManageAccountsRoundedIcon sx={{ fontSize: 16, color: g.warning.text }} />
                 ) : (
                     <PersonAddAltRoundedIcon sx={{ fontSize: 16, color: g.warning.text }} />
@@ -131,11 +136,16 @@ export const ManageProjectMembersPreview = ({ args }: ApprovalPreviewProps) => {
                 <Typography level="body-sm" sx={{ fontWeight: 700, color: g.text.primary }}>
                     {heading}
                 </Typography>
-                {isSetRole && role && role !== "editor" && role !== "viewer" ? (
+                {!isRemove && role && !(isSetRole && (role === "editor" || role === "viewer")) ? (
                     <MetaChip label={role} />
                 ) : null}
             </Box>
-            {!isSetRole ? (
+            {isRemove && args.unassign_open_tasks === true ? (
+                <Typography level="body-xs" sx={{ color: g.text.secondary }}>
+                    {t.agentApproval.alsoUnassigns}
+                </Typography>
+            ) : null}
+            {!isSetRole && !isRemove ? (
                 <Typography level="body-xs" sx={{ color: g.text.secondary }}>
                     {t.agentApproval.projectMemberGetsChat}
                 </Typography>

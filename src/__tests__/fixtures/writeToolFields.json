@@ -1,0 +1,456 @@
+{
+    "add_comment": {
+        "body_text": "string",
+        "task_id": "integer"
+    },
+    "add_project_tag": {
+        "color": "string",
+        "project_id": "integer",
+        "tag_name": "string"
+    },
+    "add_task_delivery": {
+        "branch": "string",
+        "pr_url": "string",
+        "repo": "string",
+        "task_id": "integer"
+    },
+    "approve_join_request": {
+        "inbox_item_id": "integer"
+    },
+    "assign_task": {
+        "assignee_id": "string",
+        "task_id": "integer"
+    },
+    "comment_on_note": {
+        "anchor_text": "string",
+        "note_id": "integer",
+        "note_type": {
+            "enum": ["personal", "team", "shared", "task", "chat"]
+        },
+        "occurrence": "integer",
+        "text": "string"
+    },
+    "create_calendar_event": {
+        "account": "string",
+        "add_meet": "boolean",
+        "attendees": "array",
+        "calendar_id": "string",
+        "description": "string",
+        "end_iso": "string",
+        "location": "string",
+        "start_iso": "string",
+        "summary": "string",
+        "time_zone": "string"
+    },
+    "create_note": {
+        "chat_id": "string",
+        "content_text": "string",
+        "folder_id": "integer",
+        "note_type": {
+            "enum": ["personal", "team", "task", "chat"]
+        },
+        "project_id": "integer",
+        "task_id": "integer",
+        "thread_id": "string",
+        "title": "string"
+    },
+    "create_task": {
+        "assignee_id": "string",
+        "collaborators": "array",
+        "content_text": "string",
+        "custom_fields": {
+            "rows": {
+                "name": "string",
+                "value": "string",
+                "values": "array"
+            }
+        },
+        "custom_status": "string",
+        "due_date": "string",
+        "effort_level": {
+            "enum": ["Minimal", "Low", "Moderate", "High", "Extensive"]
+        },
+        "links": {
+            "rows": {
+                "title": "string",
+                "url": "string"
+            }
+        },
+        "milestone_id": "integer",
+        "parent_task_id": "string",
+        "priority": {
+            "enum": ["Minimal", "Low", "Normal", "High", "Critical"]
+        },
+        "project_id": "integer",
+        "reporter_id": "string",
+        "start_date": "string",
+        "status": {
+            "enum": ["Open", "WIP", "Blocked", "Pending", "Closed", "Rejected"]
+        },
+        "tags": "array",
+        "template": "string",
+        "title": "string"
+    },
+    "create_task_plan": {
+        "default_assignee_id": "string",
+        "existing_milestone_id": "integer",
+        "milestone": {
+            "object": {
+                "assignee_ids": "array",
+                "description_markdown": "string",
+                "due_date": "string",
+                "effort_level": {
+                    "enum": ["Extensive", "High", "Low", "Minimal", "Moderate"]
+                },
+                "priority": {
+                    "enum": ["Critical", "High", "Low", "Minimal", "Normal"]
+                },
+                "start_date": "string",
+                "tags": "array",
+                "title": "string"
+            }
+        },
+        "parent_task_id": "integer",
+        "project_id": "integer",
+        "tasks": {
+            "rows": {
+                "assignee_id": "string",
+                "blocked_by_indexes": "array",
+                "content_markdown": "string",
+                "custom_status": "string",
+                "due_date": "string",
+                "effort_level": {
+                    "enum": ["Extensive", "High", "Low", "Minimal", "Moderate"]
+                },
+                "parent_index": "integer",
+                "priority": {
+                    "enum": ["Critical", "High", "Low", "Minimal", "Normal"]
+                },
+                "start_date": "string",
+                "status": {
+                    "enum": ["Open", "WIP", "Blocked", "Pending", "Closed", "Rejected"]
+                },
+                "tags": "array",
+                "template": "string",
+                "title": "string"
+            }
+        }
+    },
+    "create_todo_item": {
+        "category": "string",
+        "comment_id": "integer",
+        "notes_text": "string",
+        "remind_at": "string",
+        "remind_in_minutes": "integer",
+        "target_date": "string",
+        "task_id": "string",
+        "title": "string"
+    },
+    "decline_join_request": {
+        "inbox_item_id": "integer"
+    },
+    "delete_calendar_event": {
+        "account": "string",
+        "calendar_id": "string",
+        "event_id": "string"
+    },
+    "delete_chat_message": {
+        "message_id": "string"
+    },
+    "delete_comment": {
+        "comment_id": "integer",
+        "task_id": "integer"
+    },
+    "delete_milestone": {
+        "milestone_id": "integer"
+    },
+    "delete_note": {
+        "note_id": "integer",
+        "note_type": {
+            "enum": ["personal", "team", "shared", "task", "chat"]
+        }
+    },
+    "delete_note_folder": {
+        "folder_id": "integer",
+        "include_contents": "boolean"
+    },
+    "delete_project": {
+        "project_id": "integer",
+        "project_name": "string"
+    },
+    "delete_sprint": {
+        "sprint_id": "integer"
+    },
+    "delete_task_attachment": {
+        "attachment_id": "integer",
+        "task_id": "integer"
+    },
+    "delete_todo_item": {
+        "item_id": "integer"
+    },
+    "edit_chat_message": {
+        "body_text": "string",
+        "message_id": "string"
+    },
+    "edit_note_block": {
+        "base_block_hash": "string",
+        "block_id": "string",
+        "content_text": "string",
+        "note_id": "integer",
+        "note_type": {
+            "enum": ["personal", "team", "shared", "task", "chat"]
+        },
+        "op": {
+            "enum": ["replace", "insert_after", "delete"]
+        }
+    },
+    "favorite_note": {
+        "favorite": "boolean",
+        "folder_id": "integer",
+        "note_id": "integer",
+        "note_type": {
+            "enum": ["personal", "team", "shared", "task", "chat"]
+        }
+    },
+    "manage_milestone": {
+        "action": {
+            "enum": ["create", "update", "create_folder", "rename_folder", "delete_folder"]
+        },
+        "assignee_ids": "array",
+        "custom_status": "string",
+        "description_markdown": "string",
+        "due_date": "string",
+        "effort_level": {
+            "enum": ["Extensive", "High", "Low", "Minimal", "Moderate"]
+        },
+        "folder_name": "string",
+        "milestone_folder_id": "string",
+        "milestone_id": "integer",
+        "priority": {
+            "enum": ["Critical", "High", "Low", "Minimal", "Normal"]
+        },
+        "project_id": "integer",
+        "reason": "string",
+        "sprint_id": "string",
+        "start_date": "string",
+        "status": {
+            "enum": ["Blocked", "Closed", "Open", "Pending", "Rejected", "WIP"]
+        },
+        "tags": "array",
+        "task_id": "string",
+        "title": "string"
+    },
+    "manage_note_folder": {
+        "action": {
+            "enum": ["create", "rename", "move"]
+        },
+        "folder_id": "integer",
+        "name": "string",
+        "parent_folder_id": "integer",
+        "space": {
+            "enum": ["personal", "team"]
+        }
+    },
+    "manage_note_sharing": {
+        "action": {
+            "enum": ["share", "unshare"]
+        },
+        "note_id": "integer",
+        "note_type": {
+            "enum": ["personal", "team", "shared", "task", "chat"]
+        },
+        "role": {
+            "enum": ["editor", "viewer"]
+        },
+        "user_id": "string"
+    },
+    "manage_project": {
+        "action": {
+            "enum": ["create", "update"]
+        },
+        "code": "string",
+        "is_private": "boolean",
+        "member_ids": "array",
+        "name": "string",
+        "project_id": "integer"
+    },
+    "manage_project_labels": {
+        "action": {
+            "enum": ["create", "assign", "unassign"]
+        },
+        "color": "string",
+        "label_ids": "array",
+        "name": "string",
+        "project_id": "integer"
+    },
+    "manage_project_members": {
+        "action": {
+            "enum": ["add", "set_role", "remove"]
+        },
+        "project_id": "integer",
+        "role": {
+            "enum": ["editor", "viewer"]
+        },
+        "unassign_open_tasks": "boolean",
+        "user_id": "string"
+    },
+    "manage_sprint": {
+        "action": {
+            "enum": ["create", "update"]
+        },
+        "end_date": "string",
+        "name": "string",
+        "project_id": "integer",
+        "sprint_id": "integer",
+        "start_date": "string"
+    },
+    "remove_task_delivery": {
+        "branch": "string",
+        "pr_url": "string",
+        "repo": "string",
+        "task_id": "integer"
+    },
+    "restore_note_version": {
+        "note_id": "integer",
+        "note_type": {
+            "enum": ["personal", "team", "shared", "task", "chat"]
+        },
+        "version_no": "integer"
+    },
+    "restore_task_body": {
+        "activity_id": "integer",
+        "task_id": "integer"
+    },
+    "send_chat_message": {
+        "body_text": "string",
+        "chat_id": "string",
+        "thread_id": "string"
+    },
+    "update_calendar_event": {
+        "account": "string",
+        "add_meet": "boolean",
+        "attendees": "array",
+        "calendar_id": "string",
+        "description": "string",
+        "end_iso": "string",
+        "event_id": "string",
+        "location": "string",
+        "start_iso": "string",
+        "summary": "string",
+        "time_zone": "string"
+    },
+    "update_comment": {
+        "body_text": "string",
+        "comment_id": "integer",
+        "flag": {
+            "enum": ["flag", "unflag", "done"]
+        },
+        "reaction": "string",
+        "remove_reaction": "boolean",
+        "task_id": "integer"
+    },
+    "update_note": {
+        "content_text": "string",
+        "folder_id": "integer",
+        "note_id": "integer",
+        "note_type": {
+            "enum": ["personal", "team", "shared", "task", "chat"]
+        },
+        "title": "string"
+    },
+    "update_task": {
+        "base_body_hash": "string",
+        "body_append": "string",
+        "body_prepend": "string",
+        "body_replace": {
+            "object": {
+                "new_text": "string",
+                "old_text": "string"
+            }
+        },
+        "collaborators": "array",
+        "content_text": "string",
+        "custom_fields": {
+            "rows": {
+                "name": "string",
+                "value": "string",
+                "values": "array"
+            }
+        },
+        "custom_status": "string",
+        "due_date": "string",
+        "effort_level": {
+            "enum": ["Minimal", "Low", "Moderate", "High", "Extensive"]
+        },
+        "links": {
+            "rows": {
+                "title": "string",
+                "url": "string"
+            }
+        },
+        "milestone_id": "string",
+        "parent_task_id": "string",
+        "priority": {
+            "enum": ["Minimal", "Low", "Normal", "High", "Critical"]
+        },
+        "project_id": "integer",
+        "reason": "string",
+        "reporter_id": "string",
+        "start_date": "string",
+        "status": {
+            "enum": ["Open", "WIP", "Blocked", "Pending", "Closed", "Rejected", "Deleted"]
+        },
+        "tags": "array",
+        "task_id": "integer",
+        "title": "string"
+    },
+    "update_task_dependencies": {
+        "add": {
+            "rows": {
+                "blocked_task_id": "integer",
+                "blocker_task_id": "integer"
+            }
+        },
+        "remove": {
+            "rows": {
+                "blocked_task_id": "integer",
+                "blocker_task_id": "integer"
+            }
+        }
+    },
+    "update_tasks_bulk": {
+        "updates": {
+            "rows": {
+                "assignee_id": "string",
+                "custom_status": "string",
+                "due_date": "string",
+                "effort_level": {
+                    "enum": ["Extensive", "High", "Low", "Minimal", "Moderate"]
+                },
+                "milestone_id": "string",
+                "priority": {
+                    "enum": ["Critical", "High", "Low", "Minimal", "Normal"]
+                },
+                "rationale": "string",
+                "start_date": "string",
+                "status": {
+                    "enum": ["Blocked", "Closed", "Open", "Pending", "Rejected", "WIP"]
+                },
+                "tags": "array",
+                "task_id": "integer"
+            }
+        }
+    },
+    "update_todo_item": {
+        "cancel_reminder": "boolean",
+        "category": "string",
+        "clear_category": "boolean",
+        "is_completed": "boolean",
+        "item_id": "integer",
+        "notes_text": "string",
+        "remind_at": "string",
+        "remind_in_minutes": "integer",
+        "target_date": "string",
+        "title": "string"
+    }
+}
