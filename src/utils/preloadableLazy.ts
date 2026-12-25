@@ -108,17 +108,18 @@ export const lazyScreen = <T extends ComponentType<any>>(
 };
 
 /**
- * `lazyScreen` for a screen that shows nothing until its code is here, with no `Suspense`:
+ * `lazyScreen` for a screen that shows `pending` (nothing) until its code is here, with no `Suspense`:
  * after a fallback React holds the content back for about 300 ms even when the code has
  * already arrived, which is what a first opening then waits for (MIP-3181).
  */
 export const screenWhenLoaded = <P extends object>(
     load: () => Promise<ComponentType<P>>,
-    Failed: ComponentType<P>
-): ComponentType<P> => {
+    Failed: ComponentType<P>,
+    pending: ReactNode = null
+): ComponentType<P> & { preload: () => Promise<void> } => {
     let loaded: ComponentType<P> | undefined;
 
-    return (props: P) => {
+    const Screen = (props: P) => {
         const [screen, setScreen] = useState<{ Impl?: ComponentType<P>; failed?: boolean }>(
             () => ({
                 Impl: loaded,
@@ -141,8 +142,19 @@ export const screenWhenLoaded = <P extends object>(
             };
         }, [screen.Impl]);
         if (screen.failed) return createElement(Failed, props);
-        return screen.Impl ? createElement(screen.Impl, props) : null;
+        return screen.Impl ? createElement(screen.Impl, props) : pending;
     };
+
+    // Once this has resolved, the first draw is the screen itself. Never rejects: a failure is
+    // met again at the draw.
+    const preload = () =>
+        load().then(
+            (component) => {
+                loaded = component;
+            },
+            () => {}
+        );
+    return Object.assign(Screen, { preload });
 };
 
 /** Fetches code a person is likely to ask for, once the first screen is over. */

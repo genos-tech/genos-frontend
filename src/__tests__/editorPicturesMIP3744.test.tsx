@@ -184,15 +184,13 @@ describe("the toolbar's download button", () => {
         expect(download).toHaveBeenCalledWith(PICTURE, "holiday.png");
     });
 
-    it("opens another site's file as before", async () => {
+    it("saves another site's file too", () => {
         const open = vi.spyOn(window, "open").mockReturnValue(null);
         const download = vi.spyOn(downloads, "downloadFile").mockResolvedValue();
 
         pressOn("https://media.example.com/cat.gif");
 
-        await waitFor(() =>
-            expect(open).toHaveBeenCalledWith("https://media.example.com/cat.gif")
-        );
-        expect(download).not.toHaveBeenCalled();
+        expect(download).toHaveBeenCalledWith("https://media.example.com/cat.gif", "holiday.png");
+        expect(open).not.toHaveBeenCalled();
     });
 });
