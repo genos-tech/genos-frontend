@@ -30,7 +30,13 @@ import {
 import type { TaskProps } from "../types/tasks";
 import { clearSignOutLocalStorage } from "../utils/signOutLeftovers";
 
-type Put = { id: number; text: string; ok: () => void; fail: (retry: boolean) => void };
+type Put = {
+    id: number;
+    text: string;
+    files: number[];
+    ok: () => void;
+    fail: (retry: boolean) => void;
+};
 const net = vi.hoisted(() => ({ puts: [] as Put[] }));
 /** The unsaved-body repair's own PUT. */
 const repairs = vi.hoisted(
@@ -45,7 +51,11 @@ type BodyProps = {
     flushRef?: { current: (() => void) | null };
 };
 /** What the stubs read from the arguments the app calls them with. */
-type SentTask = { id: number; body?: { text: string }[] };
+type SentTask = {
+    id: number;
+    body?: { text: string }[];
+    attachments?: { attachment_id: number }[];
+};
 type SaveOptions = { onNotSaved?: (retry: boolean) => void };
 type MilestoneInput = { milestoneId: number; description: { text: string }[] };
 type MilestoneOpts = { refusal?: SaveOptions };
@@ -64,6 +74,7 @@ vi.mock("../features/tasks/services/sendUpdatedSpecificTask", () => ({
                 net.puts.push({
                     id: task.id,
                     text: task.body?.[0]?.text ?? "",
+                    files: (task.attachments ?? []).map((a) => a.attachment_id),
                     ok: () => resolve([]),
                     fail: (retry) => {
                         (args[6] as SaveOptions | undefined)?.onNotSaved?.(retry);
@@ -130,8 +141,13 @@ vi.mock("../features/tasks/components/contents/base/TaskBodyBlock", async () => 
 
 // -------------------------------------------------------- stubbed leaves --
 
+/** The header's close button. */
+const header = vi.hoisted(() => ({ close: () => undefined as void, hidden: 0 }));
 vi.mock("../features/tasks/components/contents/base/TaskTitleBlock", () => ({
-    TaskTitleBlock: () => null,
+    TaskTitleBlock: (p: { setTaskClosed?: (value: boolean) => void }) => {
+        header.close = () => p.setTaskClosed?.(true);
+        return null;
+    },
 }));
 vi.mock("../features/tasks/components/contents/base/TaskCustomBarBlock", () => ({
     TaskCustomBarBlock: () => null,
@@ -367,6 +383,9 @@ const Host = ({ milestone, chat }: { milestone: boolean; chat: boolean }) => {
         currentPreviewMilestoneId: milestone || asMilestone ? milestoneId : -1,
         previewLoadFailedTaskId: null,
         allTasks: [],
+        setIsTaskPreviewVisible: (visible: boolean) => {
+            if (!visible) header.hidden += 1;
+        },
         taskComments: [],
         taskCommentLines: 1,
         taskDependencies: {},
@@ -437,6 +456,7 @@ beforeEach(() => {
     server.lean = false;
     server.reads.length = 0;
     renewed = 0;
+    header.hidden = 0;
     editor.pending = false;
     editor.props = null;
 });
@@ -532,6 +552,105 @@ describe("task body autosave", () => {
         await act(async () => host.open(makeTask(1, "loaded")));
         await pass(3000);
         expect(sent()).toEqual([[1, "not saved yet"]]);
+    });
+});
+
+// MIP-3899: the save made while leaving a task follows one already on its way.
+describe("leaving a task while its description is being saved", () => {
+    const leavingWords = async () => {
+        const view = await mount();
+        await type("first");
+        await pause();
+        await pass(3000);
+        await pass(10); // the words that follow are later than the save
+        await type("first and second");
+        return view;
+    };
+    const kept = () => localStorage.getItem(`${UNSAVED_TASK_BODY_PREFIX}${ME.userId}.1`);
+
+    it("sends the last words only after that save, on closing", async () => {
+        const view = await leavingWords();
+        view.unmount();
+        await pass(10);
+        expect(sent()).toEqual([[1, "first"]]);
+        expect(kept()).toContain("first and second");
+        await answer(net.puts[0].ok);
+        expect(sent()).toEqual([
+            [1, "first"],
+            [1, "first and second"],
+        ]);
+        expect(kept()).toContain("first and second");
+        await answer(net.puts[1].ok);
+        expect(kept()).toBeNull();
+    });
+
+    it("closes at once from the header, and still sends them only after that save", async () => {
+        const view = await leavingWords();
+        await answer(() => header.close());
+        expect(header.hidden).toBe(1);
+        expect(sent()).toEqual([[1, "first"]]);
+        view.unmount();
+        await answer(net.puts[0].ok);
+        await answer(net.puts[1].ok);
+        await pass(10);
+        expect(sent()).toEqual([
+            [1, "first"],
+            [1, "first and second"],
+        ]);
+        expect(kept()).toBeNull();
+    });
+
+    it("closes from the header after its own save when none is on its way", async () => {
+        await mount();
+        await type("typed just before closing");
+        await answer(() => header.close());
+        expect(header.hidden).toBe(0);
+        await answer(net.puts[0].ok);
+        expect(header.hidden).toBe(1);
+    });
+
+    it("sends them only after that save, on opening another task", async () => {
+        await leavingWords();
+        await answer(() => host.open(makeTask(2, "other")));
+        await pass(200);
+        expect(sent()).toEqual([[1, "first"]]);
+        await answer(net.puts[0].ok);
+        expect(sent()[1]).toEqual([1, "first and second"]);
+    });
+
+    it("sends them after that save failed", async () => {
+        const view = await leavingWords();
+        view.unmount();
+        await answer(() => net.puts[0].fail(true));
+        expect(sent()[1]).toEqual([1, "first and second"]);
+    });
+
+    it("stops waiting for a save that never answers", async () => {
+        const view = await leavingWords();
+        view.unmount();
+        await pass(29_000);
+        expect(sent()).toEqual([[1, "first"]]);
+        await pass(2_000);
+        expect(sent()[1]).toEqual([1, "first and second"]);
+    });
+
+    it("does not upload again a file that save was carrying", async () => {
+        const view = await mount();
+        await type("words");
+        await pause();
+        await answer(() =>
+            host.open({
+                ...makeTask(1, "loaded"),
+                attachments: [{ attachment_id: -1, file: new File(["x"], "a.txt") }],
+            } as unknown as TaskProps)
+        );
+        await pass(10);
+        expect(net.puts.map((p) => p.files)).toEqual([[-1]]);
+        await type("words beside the file");
+        view.unmount();
+        await answer(net.puts[0].ok);
+        expect(net.puts[1].text).toBe("words beside the file");
+        expect(net.puts[1].files).toEqual([]);
     });
 });
 

@@ -500,8 +500,11 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     // the autosave interval, so what was typed in the last seconds is saved here. React runs
     // this before the editor's own cleanup, so the flush still reaches it.
     const saveOnLeaveRef = useRef<() => void>(() => {});
+    // The words the close button has already queued behind a save on its way.
+    const queuedOnCloseRef = useRef<string>(undefined);
     saveOnLeaveRef.current = () => {
-        if (keepIfUnsaved()) void sendUpdatedTask(true);
+        if (keepIfUnsaved() && JSON.stringify(currentBodyRef.current) !== queuedOnCloseRef.current)
+            void sendUpdatedTask(true);
     };
     useEffect(() => () => saveOnLeaveRef.current(), []);
 
@@ -824,11 +827,17 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
 
     useEffect(() => {
         const { useTM } = latestRef.current;
-        const { hasUnsavedBody } = unsavedRef.current;
+        const { hasUnsavedBody, keepIfUnsaved } = unsavedRef.current;
         const sendUpdatedTask = sendRef.current;
+        const taskId = prevTaskIdRef.current;
         // Save task before the opening task preview is closed.
         if (taskClosed)
-            if (hasUnsavedBody()) {
+            if (taskId != null && isTaskBodySaveInFlight(taskId) && keepIfUnsaved()) {
+                // Sent when the save on its way is over: the pane does not wait for both.
+                queuedOnCloseRef.current = JSON.stringify(currentBodyRef.current);
+                void sendUpdatedTask(false, false, true);
+                useTM.setIsTaskPreviewVisible?.(false);
+            } else if (hasUnsavedBody()) {
                 // `taskBodyEdited` alone stays set after typing that was undone, and a save of an
                 // unchanged body would write this copy's other fields (MIP-2907).
                 const execute = async () => {
