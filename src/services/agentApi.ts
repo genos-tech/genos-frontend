@@ -244,6 +244,9 @@ export type AgentEvent =
       } & PendingApprovalPayload);
 
 interface BaseStreamHandlers {
+    // The conversation the answer belongs to, told before its first event (`X-Genos-Session`), so
+    // an answer that is stopped, breaks off or fails keeps it (`onDone` says it again).
+    onSession?: (sessionId: string) => void;
     onSources: (sources: SpotlightResult[]) => void;
     onDelta: (text: string) => void;
     // `elapsedMs` = the stream's total wall time, server-measured
@@ -1867,6 +1870,8 @@ async function runNdjsonStream(
     }
 
     onAccepted?.();
+    const sessionId = resp.headers?.get("X-Genos-Session");
+    if (sessionId) handlers.onSession?.(sessionId);
 
     const reader = resp.body?.getReader();
     if (!reader) {
