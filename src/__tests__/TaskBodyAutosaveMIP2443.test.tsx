@@ -301,21 +301,28 @@ const listRow = (milestoneId: number, tsUpdatedAt?: string): Row => {
     return tsUpdatedAt ? { ...row, tsUpdatedAt } : row;
 };
 
-const patches: { milestoneId: number; text: string; ok: () => void; fail: () => void }[] = [];
+const patches: {
+    milestoneId: number;
+    text: string;
+    meta: unknown;
+    ok: () => void;
+    fail: (retry?: boolean) => void;
+}[] = [];
 const updateExistingMilestone = (
     input: MilestoneInput,
     _p: number,
     _s: unknown,
-    _m: unknown,
+    meta: unknown,
     opts?: MilestoneOpts
 ) =>
     new Promise((resolve) => {
         patches.push({
             milestoneId: input.milestoneId,
             text: input.description[0].text,
+            meta,
             ok: () => resolve(makeMilestone(input.milestoneId)),
-            fail: () => {
-                opts?.refusal?.onNotSaved?.(true);
+            fail: (retry = true) => {
+                opts?.refusal?.onNotSaved?.(retry);
                 resolve(null);
             },
         });
@@ -548,14 +555,14 @@ describe("milestone description autosave", () => {
 
     it("sends a failed save again without another keystroke", async () => {
         await firstPatchInFlight();
-        await answer(patches[0].fail);
+        await answer(() => patches[0].fail());
         await pass(3000);
         expect(patched()[1]).toEqual([1, "but it must "]);
     });
 
     it("retries with the save function of now, not the one the timer started with", async () => {
         await firstPatchInFlight();
-        await answer(patches[0].fail);
+        await answer(() => patches[0].fail());
         // The token was renewed: the app hands the preview a new save function.
         await act(async () => host.renew());
         await pass(3000);
@@ -865,5 +872,238 @@ describe("words that may not have been saved (MIP-2455)", () => {
         await act(async () => host.request(2));
         await act(async () => host.open(makeTask(2, "other")));
         expect(sent()).toEqual([[1, "typed just before the loader"]]);
+    });
+});
+
+// -------------------------------------------------- the page goes (MIP-3840) --
+
+const leavingFetch = vi.fn((_url: string, _init: RequestInit) => Promise.resolve(new Response()));
+/** What went out with a request made to outlive the page. */
+const outlived = () =>
+    leavingFetch.mock.calls.map(([url, init]) => ({
+        path: new URL(url, "http://x").pathname.replace(/^.*(?=\/(task|milestone)\/)/, ""),
+        method: init.method,
+        keepalive: init.keepalive,
+        body: JSON.parse(String(init.body)) as Record<string, unknown>,
+    }));
+const pageHide = () => act(async () => void window.dispatchEvent(new Event("pagehide")));
+const hide = async () => {
+    Object.defineProperty(document, "visibilityState", {
+        configurable: true,
+        get: () => "hidden",
+    });
+    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+};
+const inThePhoneApp = () => {
+    window.ReactNativeWebView = { postMessage: () => undefined };
+    sessionStorage.setItem("genos-web-part", "screen");
+};
+
+describe("words typed just before the page goes (MIP-3840)", () => {
+    beforeEach(() => {
+        leavingFetch.mockClear();
+        vi.stubGlobal("fetch", leavingFetch);
+    });
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        delete (document as { visibilityState?: string }).visibilityState;
+        delete window.ReactNativeWebView;
+        sessionStorage.clear();
+    });
+
+    it("sends a task's words with a request that outlives a closing page", async () => {
+        await mount();
+        await type("typed just before closing the tab");
+        await pageHide();
+        expect(outlived()).toEqual([
+            {
+                path: "/task/",
+                method: "PUT",
+                keepalive: true,
+                body: {
+                    task_id: 1,
+                    team: "t1",
+                    project: 7,
+                    base_project: 7,
+                    content: doc("typed just before closing the tab"),
+                },
+            },
+        ]);
+    });
+
+    it("sends nothing when nothing was typed", async () => {
+        await mount();
+        await pageHide();
+        await hide();
+        expect(leavingFetch).not.toHaveBeenCalled();
+        expect(net.puts).toHaveLength(0);
+    });
+
+    it("saves a task at once when the page is hidden", async () => {
+        await mount();
+        await type("typed just before switching apps");
+        await hide();
+        expect(sent()).toEqual([[1, "typed just before switching apps"]]);
+    });
+
+    it("saves a task in the phone app as soon as the editor's pause ends", async () => {
+        inThePhoneApp();
+        await mount();
+        await type("typed in the app");
+        await pause();
+        await pass(10);
+        expect(sent()).toEqual([[1, "typed in the app"]]);
+    });
+
+    it("waits for the interval in a browser, as before", async () => {
+        await mount();
+        await type("typed in a browser");
+        await pause();
+        await pass(10);
+        expect(net.puts).toHaveLength(0);
+    });
+
+    it("never puts a second save over one on its way, then sends the newer words", async () => {
+        inThePhoneApp();
+        await mount();
+        await type("first");
+        await pause();
+        await pass(10);
+        await type("first and second");
+        await pause();
+        await pass(6000); // the interval neither
+        expect(sent()).toEqual([[1, "first"]]);
+        await answer(net.puts[0].ok);
+        await pass(10);
+        expect(sent()[1]).toEqual([1, "first and second"]);
+    });
+
+    it("sends a milestone's words with a request that outlives a closing page", async () => {
+        await mount({ milestone: true });
+        await type("milestone words, tab closed");
+        await pageHide();
+        expect(outlived()).toEqual([
+            {
+                path: "/milestone/1/",
+                method: "PATCH",
+                keepalive: true,
+                body: { description: doc("milestone words, tab closed") },
+            },
+        ]);
+    });
+
+    it("saves a milestone at once when the page is hidden", async () => {
+        await mount({ milestone: true });
+        await type("milestone words, app switched");
+        await hide();
+        expect(patched()).toEqual([[1, "milestone words, app switched"]]);
+    });
+
+    it("saves a milestone in the phone app as soon as the editor's pause ends", async () => {
+        inThePhoneApp();
+        await mount({ milestone: true });
+        await type("typed in the app");
+        await pause();
+        await pass(10);
+        expect(patched()).toEqual([[1, "typed in the app"]]);
+    });
+
+    const closedWithMilestoneWords = async () => {
+        const view = await mount({ milestone: true });
+        await type("milestone words, no network");
+        await pageHide();
+        const key = Object.keys(localStorage).find((k) => k.endsWith("milestone-1"))!;
+        const record = localStorage.getItem(key)!;
+        view.unmount();
+        localStorage.setItem(key, record);
+        patches.length = 0;
+        server.lean = true;
+        return key;
+    };
+
+    it("sends a milestone's kept words when it is opened again", async () => {
+        const key = await closedWithMilestoneWords();
+        await mount({ milestone: true });
+        await answer(() => server.reads[0].ok());
+        expect(patched()).toEqual([[1, "milestone words, no network"]]);
+        await answer(patches[0].ok);
+        expect(localStorage.getItem(key)).toBeNull();
+    });
+
+    it("never puts kept milestone words over what someone wrote since", async () => {
+        const key = await closedWithMilestoneWords();
+        await mount({ milestone: true });
+        await answer(() => server.reads[0].ok(doc("written by someone else")));
+        await pass(6000);
+        expect(patches).toHaveLength(0);
+        expect(localStorage.getItem(key)).toBeNull();
+    });
+
+    const keptKeys = () => Object.keys(localStorage).filter((k) => /unsaved\w+Body/.test(k));
+    const mention = { type: "mention", props: { userId: "u2", userName: "Alice" } };
+
+    it("keeps the words first when the page is hidden with a save still on its way", async () => {
+        await mount();
+        await type("first");
+        await pause();
+        await pass(3000);
+        await type("first and second");
+        await hide();
+        expect(sent()).toEqual([[1, "first"]]);
+        expect(localStorage.getItem(keptKeys()[0])).toContain("first and second");
+    });
+
+    it("keeps a milestone's words first when the page is hidden", async () => {
+        await mount({ milestone: true });
+        await type("milestone words, app switched");
+        await hide();
+        expect(localStorage.getItem(keptKeys()[0])).toContain("milestone words");
+    });
+
+    it("leaves a new mention to the kept copy, whose save tells the person", async () => {
+        await mount();
+        await act(async () => {
+            (editor.props as BodyProps).setTaskBodyEdited(true);
+            (editor.props as BodyProps).setBody([{ type: "paragraph", content: [mention] }]);
+        });
+        await pageHide();
+        expect(leavingFetch).not.toHaveBeenCalled();
+        expect(keptKeys()).toHaveLength(1);
+    });
+
+    it("says nothing twice: a closing page turns hidden after pagehide", async () => {
+        await mount();
+        await type("closing");
+        await pageHide();
+        await hide();
+        expect(leavingFetch).toHaveBeenCalledTimes(1);
+        expect(net.puts).toHaveLength(0);
+    });
+
+    it("tells who was mentioned when it sends a milestone's kept words", async () => {
+        await closedWithMilestoneWords();
+        await mount({ milestone: true });
+        await answer(() => server.reads[0].ok());
+        expect(patches[0].meta).toMatchObject({ taskId: 100, projectId: 7 });
+    });
+
+    it("stops sending kept milestone words the server refuses for good", async () => {
+        const key = await closedWithMilestoneWords();
+        await mount({ milestone: true });
+        await answer(() => server.reads[0].ok());
+        await answer(() => patches[0].fail(false));
+        expect(localStorage.getItem(key)).toBeNull();
+    });
+
+    it("saves a milestone's last words after the save on its way, never over it", async () => {
+        const view = await mount({ milestone: true });
+        await type("first");
+        await pause();
+        await pass(3000);
+        await type("first and second");
+        view.unmount();
+        expect(patched()).toEqual([[1, "first"]]);
+        await answer(patches[0].ok);
+        expect(patched()[1]).toEqual([1, "first and second"]);
     });
 });
