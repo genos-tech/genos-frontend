@@ -4753,7 +4753,7 @@ export const fr: DeepPartial<FullMessages> = {
                 taskCommentTitle: "{senderName} a commenté une tâche",
                 commentTitle: "{senderName} a laissé un commentaire",
                 taskClosedTitle: "{senderName} a clôturé une tâche",
-                taskClosedTitleNoActor: "Une tâche a été clôturée",
+                taskClosedTitleNoActor: "Genos a clôturé une tâche",
                 activityProjectLabel: "Projet • {projectName}",
                 inboxFallback: "Nouvel élément de boîte de réception",
                 inboxTitleNewActivity: "Nouvelle activité",
