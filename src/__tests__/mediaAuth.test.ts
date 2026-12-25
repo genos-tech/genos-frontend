@@ -19,7 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
     clearMediaCache,
     isProtectedMediaUrl,
-    mediaAuthHeaders,
+    mediaRequestInit,
     resolveProtectedMediaUrl,
     setMediaAccessToken,
 } from "../utils/mediaAuth";
@@ -213,10 +213,28 @@ describe("resolveProtectedMediaUrl", () => {
     });
 });
 
-describe("mediaAuthHeaders", () => {
-    it("is empty without a session and a Bearer header with one", () => {
-        expect(mediaAuthHeaders()).toEqual({});
+describe("mediaRequestInit", () => {
+    it("has the cookie without a session token and a Bearer header with one", () => {
+        expect(mediaRequestInit(CHAT_IMAGE)).toEqual({ credentials: "include", headers: {} });
         setMediaAccessToken("tok-9");
-        expect(mediaAuthHeaders()).toEqual({ Authorization: "Bearer tok-9" });
+        expect(mediaRequestInit(CHAT_IMAGE)).toEqual({
+            credentials: "include",
+            headers: { Authorization: "Bearer tok-9" },
+        });
+    });
+
+    it("is a plain request for any other address", () => {
+        vi.stubEnv("VITE_MEDIA_ROOT_DJANGO", "https://api.genosai.dev/media");
+        setMediaAccessToken("tok-9");
+        for (const url of [
+            "https://media4.giphy.com/media/abc/giphy.gif",
+            "https://example.com/file.txt",
+            "https://api.genosai.dev.example.com/media/chats/c/x.png",
+            "https://api.genosai.dev/api/v2/user/me/",
+            "blob:https://genosai.dev/1",
+        ]) {
+            expect(mediaRequestInit(url), url).toBeUndefined();
+        }
+        vi.unstubAllEnvs();
     });
 });

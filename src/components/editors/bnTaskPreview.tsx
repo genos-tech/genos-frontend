@@ -23,6 +23,7 @@ import { useInsertSelectedEmoji } from "./utils/useInsertSelectedEmoji";
 import { useAuth } from "../../context/authState";
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { isNoteCommentingArchived, useArchiveState } from "../../features/archive/archiveState";
+import { noteTypedPrUrls } from "../../features/integrations/utils/typedPrUrls";
 import {
     dropRefusedBlock,
     refusedUpload,
@@ -434,12 +435,15 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
                         // What arrives from the shared document (an agent's write, another
                         // person, the first sync) is not this person's edit: saving it back
                         // recorded one in their name (MIP-2806).
-                        if (
-                            userInteractedRef.current &&
-                            setTaskBodyEdited &&
-                            !isFromElsewhere(getChanges()) &&
-                            !seedingEditors.has(changedEditor)
-                        ) {
+                        if (!userInteractedRef.current || seedingEditors.has(changedEditor))
+                            return;
+                        const changes = getChanges();
+                        if (isFromElsewhere(changes)) return;
+                        noteTypedPrUrls(
+                            taskId,
+                            changes.filter((change) => change.source.type !== "yjs-remote")
+                        );
+                        if (setTaskBodyEdited) {
                             startTransition(() => {
                                 setTaskBodyEdited(true);
                                 if (setTaskBodySaved) {
