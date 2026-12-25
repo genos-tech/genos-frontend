@@ -141,11 +141,12 @@ export const activityHandlers: HandlerMap<ActivityRequests> = {
                             await activityService.deleteActivityMessage(activityId);
                             continue;
                         }
-                        if (isRead || listed.unread.has(activityId)) continue;
+                        const read = !listed.unread.has(activityId);
+                        if (isRead === read) continue;
                         // The row as it is now: the delta above may have replaced it.
                         const row = await activityService.getActivityMessage(activityId);
                         if (row) {
-                            await activityService.addActivityMessage({ ...row, isRead: true });
+                            await activityService.addActivityMessage({ ...row, isRead: read });
                         }
                     }
                 }
