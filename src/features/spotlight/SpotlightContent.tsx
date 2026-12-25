@@ -91,7 +91,7 @@ import {
     type CompletedTurn,
     type UndoRequest,
 } from "../agentQA";
-import { readableAgentError } from "../agentQA/readableAiError";
+import { readableAgentError, readableAnswer } from "../agentQA/readableAiError";
 import { openSkillsList } from "../genos/skills/openSkillsList";
 import { useRunnableSkills } from "../genos/skills/useRunnableSkills";
 import { ReportAnswerButton } from "../safety/ReportAnswerButton";
@@ -2149,8 +2149,8 @@ const HistoryArchiveTurn = ({
     }, [turn.sources]);
 
     const answerForRender = useMemo(
-        () => rewriteCitations(turn.answer, sourcesById),
-        [turn.answer, sourcesById]
+        () => rewriteCitations(readableAnswer(turn.answer, ts.states), sourcesById),
+        [turn.answer, ts.states, sourcesById]
     );
 
     const unanswered = unansweredReason(turn);

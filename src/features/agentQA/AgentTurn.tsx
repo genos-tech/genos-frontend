@@ -111,7 +111,7 @@ import { droppedReferenceNotices } from "./droppedReferences";
 import { FeedbackThumbs } from "./FeedbackThumbs";
 import { markdownAnswerSx } from "./markdownAnswerSx";
 import type { AgentMentionRef } from "./mentions/types";
-import { readableAgentError } from "./readableAiError";
+import { readableAgentError, readableAnswer } from "./readableAiError";
 import { SelectedTextQuote } from "./SelectedTextQuote";
 import { formatDurationMs } from "./toolProgressHelpers";
 import { ToolProgressList } from "./ToolProgressList";
@@ -259,7 +259,7 @@ AnswerMarkdown.displayName = "AnswerMarkdown";
 
 const AgentTurnInner = ({
     askedQuery,
-    answer,
+    answer: rawAnswer,
     answerSources,
     sourcesById: sourcesByIdOverride,
     toolEvents,
@@ -291,6 +291,11 @@ const AgentTurnInner = ({
     renderExtraActions,
     renderAnswerStatus,
 }: AgentTurnProps) => {
+    // What is shown, copied and saved: the server's closing notice in the person's language.
+    const answer = useMemo(
+        () => readableAnswer(rawAnswer, labels.states),
+        [rawAnswer, labels.states]
+    );
     const [copied, setCopied] = useState(false);
     const copiedTimerRef = useRef<number | null>(null);
     useEffect(
@@ -455,7 +460,7 @@ const AgentTurnInner = ({
                             />
                         )}
                         {reportId && answer && !isStreaming && (
-                            <ReportAnswerButton answer={answer} runId={reportId} />
+                            <ReportAnswerButton answer={rawAnswer} runId={reportId} />
                         )}
                         {showCopy && (
                             <AppTooltip

@@ -6731,6 +6731,22 @@ export const zh: DeepPartial<FullMessages> = {
             lengthLimit: "Genos 在写出回答之前已达到长度上限。请缩小问题范围后再问。",
             conversationTooLong:
                 "这段对话太长，Genos 无法继续回答。请开始新对话，或缩小问题范围。",
+            declined: "Genos 拒绝回答这个问题。请换一种说法，或问得更具体一些。",
+            requestTooLarge: "这个问题需要的处理量太大，Genos 无法完成。请问得更具体一些。",
+            creditsRanOut:
+                "您的 AI 额度已用完，Genos 中途停止了。额度将在下月初重置。如需现在继续，请购买额度或升级套餐。",
+            writeTooLong:
+                "内容太长，无法一次写完，因此没有提出任何更改。请分成更小的部分提出（例如每次几个任务或一个章节），或要求更短的版本。",
+            cutOffNotice:
+                "这条回复达到长度上限，被截断了。请让 Genos 继续。如果您让它撰写内容，请分成更小的部分提出。",
+            stoppedNotice:
+                "这条回复提前停止了，内容可能不完整。原因：{check}。请换一种问法，或让 Genos 继续。",
+            checkSafety: "安全检查",
+            checkRepeatedText: "重复现有文本检查",
+            checkBlockedTerms: "屏蔽词检查",
+            checkContentPolicy: "内容政策",
+            checkPersonalData: "个人数据检查",
+            checkContentFilter: "内容过滤器",
         },
         dropped: {
             message: "Genos 无法使用你指定的消息，因此未参考该消息作答。",
