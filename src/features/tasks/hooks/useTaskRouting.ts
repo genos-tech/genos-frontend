@@ -46,6 +46,28 @@ export const useTaskRouting = ({ usePM, useTM, isActiveRoute }: UseTaskRoutingPr
     // Archived projects arrive after the active list; the lookups below re-run when they do.
     const archivedProjects = useArchiveState().archivedProjects;
 
+    // What the effects below set to happen a moment later. It goes when the hook does, also what
+    // would be set afterwards by a load still on its way (MIP-3928).
+    const timersRef = useRef(new Set<ReturnType<typeof setTimeout>>());
+    const goneRef = useRef(false);
+    const later = useCallback((run: () => void, ms: number) => {
+        if (goneRef.current) return;
+        const timer = setTimeout(() => {
+            timersRef.current.delete(timer);
+            run();
+        }, ms);
+        timersRef.current.add(timer);
+    }, []);
+    useEffect(() => {
+        const timers = timersRef.current;
+        goneRef.current = false;
+        return () => {
+            goneRef.current = true;
+            timers.forEach(clearTimeout);
+            timers.clear();
+        };
+    }, []);
+
     // Ref to track if we're currently navigating from URL (to avoid circular updates)
     const isNavigatingFromUrl = useRef(false);
     // Ref to track the last URL we navigated to
@@ -164,7 +186,7 @@ export const useTaskRouting = ({ usePM, useTM, isActiveRoute }: UseTaskRoutingPr
                 // (MIP-1337).
                 usePM.openProject(project);
 
-                setTimeout(() => {
+                later(() => {
                     isNavigatingFromUrl.current = false;
                 }, 100);
             }
@@ -178,7 +200,7 @@ export const useTaskRouting = ({ usePM, useTM, isActiveRoute }: UseTaskRoutingPr
 
                 // Use loadTask which will properly fetch and set the task
                 useTM.loadTask(projectId, taskId).finally(() => {
-                    setTimeout(
+                    later(
                         () => {
                             isNavigatingFromUrl.current = false;
                             useTM.setIsTaskPreviewVisible(true);
@@ -211,7 +233,7 @@ export const useTaskRouting = ({ usePM, useTM, isActiveRoute }: UseTaskRoutingPr
             if (needsKindFlip || needsIdSet) {
                 isNavigatingFromUrl.current = true;
                 useTM.setCurrentPreviewMilestoneId(milestoneId);
-                setTimeout(() => {
+                later(() => {
                     isNavigatingFromUrl.current = false;
                     useTM.setIsTaskPreviewVisible(true);
                 }, 100);
@@ -219,7 +241,7 @@ export const useTaskRouting = ({ usePM, useTM, isActiveRoute }: UseTaskRoutingPr
                 useTM.setIsTaskPreviewVisible(true);
             }
         }
-    }, [location.pathname, usePM.teamProjects.length, archivedProjects, latestRef]);
+    }, [location.pathname, usePM.teamProjects.length, archivedProjects, latestRef, later]);
 
     // Update URL when task preview opens/closes
     useEffect(() => {
@@ -346,12 +368,12 @@ export const useTaskRouting = ({ usePM, useTM, isActiveRoute }: UseTaskRoutingPr
                 isNavigatingFromUrl.current = true;
                 // Fetches the rows too, as above (MIP-1337).
                 usePM.openProject(project);
-                setTimeout(() => {
+                later(() => {
                     isNavigatingFromUrl.current = false;
                 }, 100);
             }
         }
-    }, [usePM.currentProject?.projectId, usePM.teamProjects, archivedProjects, latestRef]);
+    }, [usePM.currentProject?.projectId, usePM.teamProjects, archivedProjects, latestRef, later]);
 
     return {
         parseCurrentRoute,
