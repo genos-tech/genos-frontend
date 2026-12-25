@@ -4,8 +4,9 @@
 
 import { Box, Chip, Typography } from "@mui/joy";
 
+import { useTranslation } from "../../../i18n";
 import { g } from "../../../theme/tokens";
-import type { LinkEntry } from "./previewValues";
+import { placeValue, type LinkEntry } from "./previewValues";
 
 export const MetaChip = ({ label }: { label: string }) => (
     <Chip size="sm" sx={{ fontSize: "0.75rem", "--Chip-minHeight": "18px" }} variant="soft">
@@ -34,3 +35,32 @@ export const LinkLines = ({ links, label }: { links: LinkEntry[]; label: string 
         ))}
     </Box>
 );
+
+/**
+ * Fields of a call that its card has no place of its own for, one line each: whatever will be
+ * written is on the card (MIP-3818). A field this app does not know yet keeps the server's name.
+ */
+export const OtherFields = ({ fields }: { fields: Record<string, unknown> }) => {
+    const { t } = useTranslation();
+    const labels: Record<string, string> = {
+        ...t.agentApproval.fieldLabels,
+        custom_status: t.agentApproval.fieldLabels.status,
+    };
+    return Object.entries(fields).map(([name, value]) => (
+        <Typography
+            key={name}
+            level="body-xs"
+            sx={{ color: g.text.primary, overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}
+        >
+            {labels[name] ?? name.replace(/_/g, " ")}:{" "}
+            {typeof value === "object" && !Array.isArray(value)
+                ? JSON.stringify(value)
+                : placeValue(
+                      Array.isArray(value)
+                          ? value.map((v) => (typeof v === "object" ? JSON.stringify(v) : v))
+                          : value,
+                      t.agentApproval.cleared
+                  )}
+        </Typography>
+    ));
+};
