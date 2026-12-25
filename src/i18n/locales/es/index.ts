@@ -418,6 +418,7 @@ export const es: DeepPartial<FullMessages> = {
             chatBannerBody:
                 "Es de solo lectura: no se pueden enviar mensajes hasta desarchivarlo. No se ha eliminado nada.",
             archiveProjectTitle: "¿Archivar este proyecto?",
+            archiveGroupTitle: "¿Archivar este grupo?",
             archiveAction: "Archivar",
             unarchiveAction: "Desarchivar",
             showArchived: "Mostrar archivados ({count})",
@@ -10261,6 +10262,7 @@ export const es: DeepPartial<FullMessages> = {
             link: "un enlace fraudulento conocido",
             file: "un archivo peligroso",
             word: "una palabra no permitida",
+            cropped: "una foto recortada que no se puede procesar (guárdala antes como JPEG)",
             quoted: "«{found}»",
         },
         words: {
