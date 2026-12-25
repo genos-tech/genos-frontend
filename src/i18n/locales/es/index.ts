@@ -9412,6 +9412,10 @@ export const es: DeepPartial<FullMessages> = {
             "Ese no es el nombre del proyecto. El proyecto solo se elimina si el nombre coincide exactamente.",
         newNoteFolder: "Crear la carpeta {name}",
         renameNoteFolder: "Renombrar la carpeta {folder} a {name}",
+        moveNoteFolder: "Mover la carpeta {folder} a {destination}",
+        moveNoteFolderTop: "Mover la carpeta {folder} al nivel superior",
+        moveNoteFolderAccess:
+            "En las notas del equipo, esto puede cambiar quién puede abrir la carpeta y sus notas.",
         insideNoteFolder: "Dentro de {folder}",
         noteSpaceMine: "Mis notas",
         noteSpaceTeam: "Notas del equipo",

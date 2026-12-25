@@ -915,6 +915,10 @@ export const ja: DeepPartial<FullMessages> = {
             "プロジェクトの名前と一致しません。名前が完全に一致する場合にのみ削除されます。",
         newNoteFolder: "フォルダを作成: {name}",
         renameNoteFolder: "フォルダ名を変更: {folder} → {name}",
+        moveNoteFolder: "フォルダ {folder} を {destination} の中へ移動",
+        moveNoteFolderTop: "フォルダ {folder} を最上位へ移動",
+        moveNoteFolderAccess:
+            "チームノートでは、このフォルダと中のノートを開ける人が変わることがあります。",
         insideNoteFolder: "{folder} 内",
         noteSpaceMine: "マイノート",
         noteSpaceTeam: "チームノート",

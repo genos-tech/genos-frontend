@@ -936,6 +936,10 @@ export const fr: DeepPartial<FullMessages> = {
             "Ce n'est pas le nom du projet. Le projet n'est supprimé que si le nom correspond exactement.",
         newNoteFolder: "Créer le dossier {name}",
         renameNoteFolder: "Renommer le dossier {folder} en {name}",
+        moveNoteFolder: "Déplacer le dossier {folder} dans {destination}",
+        moveNoteFolderTop: "Déplacer le dossier {folder} au premier niveau",
+        moveNoteFolderAccess:
+            "Dans les notes d’équipe, cela peut changer qui peut ouvrir le dossier et ses notes.",
         insideNoteFolder: "Dans {folder}",
         noteSpaceMine: "Mes notes",
         noteSpaceTeam: "Notes d'équipe",
