@@ -53,6 +53,14 @@ export const inWebPart = (): boolean => {
 };
 
 /**
+ * A page of the phone app's web view, also before the entry has run (`inWebPart()` is false until
+ * then). The app keeps nothing of the page's storage from one opening to the next, so nothing that
+ * is asked once, and nothing that hangs on that answer, belongs here (MIP-3829).
+ */
+export const inAppWebMode = (pathname: string = window.location.pathname): boolean =>
+    inWebPart() || (hasApp() && pathname.startsWith(`${WEB_PART_PREFIX}/`));
+
+/**
  * What the page shows of itself: the whole screen, only a task's or milestone's description, a
  * project's board, a project's page, or the dashboard. A task on one of the last three opens in the
  * app's own screen.

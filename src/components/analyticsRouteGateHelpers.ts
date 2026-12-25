@@ -1,4 +1,4 @@
-import { hasApp, inWebPart, WEB_PART_PREFIX } from "../features/webPart/webPart";
+import { inAppWebMode } from "../features/webPart/webPart";
 import { routeFor } from "../lp/seo/routes";
 import { analytics } from "../services/analytics";
 import { marketingAnalyticsAllowed } from "../services/marketingConsent";
@@ -17,7 +17,7 @@ import { marketingAnalyticsAllowed } from "../services/marketingConsent";
  */
 export const startAnalyticsOutsideMarketing = (pathname: string): void => {
     // Not inside the phone app (MIP-3500).
-    if (inWebPart() || (hasApp() && pathname.startsWith(`${WEB_PART_PREFIX}/`))) return;
+    if (inAppWebMode(pathname)) return;
     if (routeFor(pathname)) {
         if (marketingAnalyticsAllowed()) analytics.startWithConsent();
         return;
