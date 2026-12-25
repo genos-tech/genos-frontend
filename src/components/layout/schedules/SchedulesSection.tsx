@@ -186,6 +186,12 @@ export const SchedulesSection = ({
         setPlanBlocked(true);
     };
 
+    /** The plan's count (MIP-1960), worded here in the member's language from the refusal. */
+    const limitSentence = (res: { limit?: number; category?: string }, listLimit: number) =>
+        fmt(res.category === "skill_schedules" ? s.skillLimitReached : s.limitReached, {
+            limit: res.limit ?? listLimit,
+        });
+
     /** A 404 means the list on screen is stale: say so and show the real one. */
     const failed = async (
         res: {
@@ -193,6 +199,8 @@ export const SchedulesSection = ({
             error: string | null;
             planRequired?: boolean;
             limitReached?: boolean;
+            limit?: number;
+            category?: string;
         },
         fallback: string
     ) => {
@@ -201,8 +209,7 @@ export const SchedulesSection = ({
             return;
         }
         if (res.limitReached && data) {
-            // The plan's count (MIP-1960): worded here, in the member's language.
-            setError(fmt(s.limitReached, { limit: data.limit }));
+            setError(limitSentence(res, data.limit));
             return;
         }
         setError(res.error ?? (res.gone ? s.gone : fallback));
@@ -254,8 +261,8 @@ export const SchedulesSection = ({
             setMode(null);
             await failed(res, s.saveFailed);
         } else if (res.limitReached && data) {
-            // The form shows `error`: the plan's count in the member's language (MIP-1960).
-            return { ...res, error: fmt(s.limitReached, { limit: data.limit }) };
+            // The form shows `error`.
+            return { ...res, error: limitSentence(res, data.limit) };
         }
         return res;
     };

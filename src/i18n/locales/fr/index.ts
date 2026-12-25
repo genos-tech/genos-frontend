@@ -5871,6 +5871,8 @@ export const fr: DeepPartial<FullMessages> = {
             newSchedule: "Nouvelle planification",
             limitReached:
                 "Vous avez atteint la limite de {limit} planifications. Supprimez-en une pour en ajouter une autre.",
+            skillLimitReached:
+                "Vous avez atteint la limite de {limit} planifications qui exécutent une compétence. Supprimez-en une pour en ajouter une autre.",
             saveFailed: "Impossible d'enregistrer cette modification. Réessayez.",
             deleteFailed: "Impossible de supprimer cette planification. Réessayez.",
             runFailed: "Impossible d'exécuter cette planification. Réessayez.",

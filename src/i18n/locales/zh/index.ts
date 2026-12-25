@@ -5519,6 +5519,7 @@ export const zh: DeepPartial<FullMessages> = {
             pausedInactive: "因账号未启用而暂停。",
             newSchedule: "新建定时任务",
             limitReached: "你已达到 {limit} 个定时任务的上限。删除一个后才能再添加。",
+            skillLimitReached: "运行技能的定时任务已达到 {limit} 个的上限。删除一个后才能再添加。",
             saveFailed: "无法保存该更改,请重试。",
             deleteFailed: "无法删除该定时任务,请重试。",
             runFailed: "无法运行该定时任务,请重试。",

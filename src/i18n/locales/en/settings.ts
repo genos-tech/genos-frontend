@@ -128,6 +128,8 @@ export const settings = {
         newSchedule: "New schedule",
         limitReached:
             "You have reached the limit of {limit} schedules. Delete one to add another.",
+        skillLimitReached:
+            "You have reached the limit of {limit} schedules that run a skill. Delete one to add another.",
         saveFailed: "Couldn't save that change. Try again.",
         deleteFailed: "Couldn't delete that schedule. Try again.",
         runFailed: "Couldn't run that schedule. Try again.",
