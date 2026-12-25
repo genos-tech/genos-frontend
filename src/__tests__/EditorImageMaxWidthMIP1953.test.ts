@@ -8,7 +8,11 @@ import { describe, expect, it } from "vitest";
  * 900 px picture ran off the right edge with its resize handle. Each editor
  * image rule caps at the smaller of its px ceiling and 100% of its container.
  */
-const css = readFileSync(join(process.cwd(), "src/App.css"), "utf8");
+// The body rules keep comment editors out (MIP-3868, pinned by its own test); read past that.
+const css = readFileSync(join(process.cwd(), "src/App.css"), "utf8").replaceAll(
+    ":not(:where(.bn-comment-editor *))",
+    ""
+);
 
 const SELECTORS = [
     ".bn-editor img",
