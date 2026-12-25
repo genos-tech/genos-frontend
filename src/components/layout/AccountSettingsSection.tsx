@@ -53,6 +53,7 @@ import { Team, UserProps } from "../../types/admin";
 import { SkeletonRows, Spinner } from "../ui/feedback/Skeleton";
 import { ModalLeaveConfirm } from "../ui/misc/ModalLeaveConfirm";
 import { ConfirmDialog } from "../ui/modal/ConfirmDialog";
+import { useRecentAuthPrompt } from "../ui/modal/RecentAuthDialog";
 import { MySecurityActivity } from "./MySecurityActivity";
 
 const CONFIRM_WORD = "DELETE";
@@ -80,6 +81,9 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
 
     const [status, setStatus] = useState<AccountDeletionStatus | null>(null);
     const [loading, setLoading] = useState(true);
+    const { guard, dialog: recentAuthDialog } = useRecentAuthPrompt({
+        description: m.exportConfirm,
+    });
     const [exporting, setExporting] = useState(false);
     const [exportError, setExportError] = useState(false);
     const [confirmOpen, setConfirmOpen] = useState(false);
@@ -132,9 +136,13 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
     const handleExport = async () => {
         setExporting(true);
         setExportError(false);
-        const ok = await downloadAccountExport(accessToken);
+        const result = await guard(
+            (recentAuthToken) => downloadAccountExport(getToken(), recentAuthToken),
+            (r) => r.status === "recent_auth" && r.ask
+        );
         setExporting(false);
-        if (!ok) setExportError(true);
+        // Still "recent_auth": the person closed the window, which is no failure.
+        if (result.status === "error") setExportError(true);
     };
 
     const handleLeave = async (team: Team) => {
@@ -187,6 +195,7 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
 
     return (
         <Stack spacing={3}>
+            {recentAuthDialog}
             {/* Export. The phone app has no place to put the file (MIP-3500). */}
             {!inWebPart() && (
                 <>
