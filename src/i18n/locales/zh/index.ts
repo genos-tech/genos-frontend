@@ -3203,8 +3203,8 @@ export const zh: DeepPartial<FullMessages> = {
                 allow: "打开“麦克风”和“摄像头”。",
             },
             desktop: {
-                open: "Genos 桌面应用尚不支持麦克风和摄像头。",
-                allow: "请在浏览器中打开 Genos 并加入。",
+                open: "打开电脑的隐私设置中的麦克风和摄像头。",
+                allow: "开启 Genos，然后重试。列表中没有？请更新 Genos 应用。",
             },
             system: "仍然无法使用？电脑或手机的隐私设置也可能会屏蔽浏览器。",
         },

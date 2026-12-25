@@ -3393,8 +3393,8 @@ export const fr: DeepPartial<FullMessages> = {
                 allow: "Activez Micro et Caméra.",
             },
             desktop: {
-                open: "L'application de bureau Genos n'a pas encore de micro ni de caméra.",
-                allow: "Ouvrez Genos dans votre navigateur et rejoignez l'appel là-bas.",
+                open: "Ouvrez les réglages de confidentialité de votre ordinateur pour le micro et la caméra.",
+                allow: "Activez Genos, puis réessayez. Absent de la liste ? Mettez à jour l'application Genos.",
             },
             system: "Toujours bloqué ? Votre ordinateur ou téléphone peut bloquer le navigateur dans ses propres réglages de confidentialité.",
         },

@@ -160,3 +160,65 @@ describe("a save made on leaving a task", () => {
         expect(carried.map((a) => a.attachment_id)).toEqual([-1]);
     });
 });
+
+describe("a save made on a task that stays open, while a description save is on its way", () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+        forgetTaskBodySaves();
+        pending = [];
+        upload.mockReset();
+        upload.mockResolvedValue([]);
+        put.mockReset();
+        put.mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    pending.push({
+                        ok: () => resolve({ data: { task: {} } }),
+                        fail: () => undefined,
+                    });
+                })
+        );
+    });
+
+    const contentOf = (n: number) => (put.mock.calls[n][1] as { content: unknown }).content;
+
+    it("sends a status or title change at once, without the description (MIP-3935)", async () => {
+        const r = openWith();
+        words("older");
+        act(() => void r.current.send(false));
+        await settle();
+        words("newer");
+        act(() => r.current.edit.setTaskTitle("New title"));
+        act(() => void r.current.send(false, true));
+        await settle();
+        expect(put).toHaveBeenCalledTimes(2);
+        expect(put.mock.calls[1][1]).toMatchObject({ title: "New title", content: null });
+        await answer(1);
+        await answer(0);
+        // The next autosave carries the newer words.
+        act(() => void r.current.send(false));
+        await settle();
+        expect(contentOf(2)).toEqual(body.current);
+    });
+
+    it("sends the save made before a delete after it (MIP-3935)", async () => {
+        const r = openWith();
+        words("older");
+        act(() => void r.current.send(false));
+        await settle();
+        words("newer");
+        act(() => void r.current.send(false));
+        await settle();
+        expect(sentWords()).toEqual(["older"]);
+        await answer(0);
+        expect(sentWords()).toEqual(["older", "newer"]);
+    });
+
+    it("sends the description with a status change when none is on its way", async () => {
+        const r = openWith();
+        words("newer");
+        act(() => void r.current.send(false, true));
+        await settle();
+        expect(contentOf(0)).toEqual(body.current);
+    });
+});

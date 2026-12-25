@@ -3,6 +3,7 @@ import { Box, Stack, Typography } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { Socket } from "socket.io-client";
 
+import { useResolvedUserName } from "../../../../../components/ui/avatars/AvatarContext";
 import { ViaChip } from "../../../../../components/ui/misc/ViaChip";
 import { ChatManagementState } from "../../../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../../../hooks/common/useTeamManagement";
@@ -13,7 +14,7 @@ import { ActivityMessageProps } from "../../../../../types/chat";
 import { extractYYYYMMDDHHMM } from "../../../../../utils/dateUtils";
 import { ActivityAvatar } from "./ActivityAvatar";
 import { ActivityTypeChips } from "./ActivityTypeChips";
-import { isClosedByGenos } from "./isClosedByGenos";
+import { isClosedByGenos, isClosedByPerson } from "./isClosedByGenos";
 
 interface ActivityHeaderProps {
     useTEM: TeamManagementState;
@@ -63,11 +64,18 @@ export const ActivityHeader: React.FC<ActivityHeaderProps> = ({
             ? useCM.allChats.find((chat) => chat.chatId === String(activity.chatId))?.chatName
             : undefined;
     const rawChatName = resolvedFromChatList || activity.chatName;
+    const closedByPerson = isClosedByPerson(activity);
+    const closerName = useResolvedUserName(
+        closedByPerson ? activity.senderId : undefined,
+        activity.senderName ?? ""
+    );
     const resolvedChatName = isClosedByGenos(activity)
         ? t.admin.brand.name
-        : rawChatName === "?"
-          ? ""
-          : rawChatName;
+        : closedByPerson
+          ? closerName
+          : rawChatName === "?"
+            ? ""
+            : rawChatName;
 
     // DM, GM and the task / note surfaces (1, 2, 5-8) have a title of their own.
     const hasTitle = activity.chatType === 1 || activity.chatType === 2 || activity.chatType >= 5;
@@ -132,7 +140,8 @@ export const ActivityHeader: React.FC<ActivityHeaderProps> = ({
                     }}
                     noWrap
                 >
-                    {title}
+                    {/* A person's name keeps its own direction in a right-to-left row. */}
+                    {closedByPerson ? <bdi className="g-bidi-island">{title}</bdi> : title}
                 </Typography>
             )}
 
