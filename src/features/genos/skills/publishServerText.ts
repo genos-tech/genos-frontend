@@ -1,11 +1,11 @@
 /**
- * The publish checklist's sentences in the reader's language (MIP-3734). The server writes them in
+ * The publish checklist's sentences and limit messages in the reader's language (MIP-3734). The server writes them in
  * English (genos-api `services/skills/hub.py` and `service.public_problems`); each one known here is
  * shown from the catalog. A text with a sentence that is not known is shown as the server wrote it.
  */
 import { fmt } from "../../../i18n";
 
-/** The server's English for each catalog key. `{days}` stands for a number. */
+/** The server's English for each catalog key. `{days}` and `{count}` stand for a number. */
 export const SERVER_SENTENCES = {
     planOk: "Core plan or above",
     planNeeded: "Publishing needs the Core plan",
@@ -36,6 +36,8 @@ export const SERVER_SENTENCES = {
     emailAddress: "The text contains an email address. Remove it before it is public.",
     phoneNumber: "The text contains a phone number. Remove it before it is public.",
     teammate: "The text names a person from your team. Remove the name.",
+    dayLimit: "You can publish {count} times a day. Try again tomorrow.",
+    publicLimit: "You can have {count} public skills. Make one private first.",
 } as const;
 
 export type ServerSentenceKey = keyof typeof SERVER_SENTENCES;
@@ -46,7 +48,7 @@ const PATTERNS = (Object.entries(SERVER_SENTENCES) as Array<[ServerSentenceKey, 
     .map(([key, sentence]) => ({
         key,
         pattern: new RegExp(
-            `^${sentence.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace("{days}", "(\\d+)")}(?= |$)`
+            `^${sentence.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{(days|count)\}/, "(\\d+)")}(?= |$)`
         ),
     }));
 
@@ -61,7 +63,8 @@ export function publishServerText(
         const hit = PATTERNS.find(({ pattern }) => pattern.test(rest));
         if (!hit) return text;
         const match = hit.pattern.exec(rest) as RegExpExecArray;
-        out.push(fmt(catalog[hit.key], { days: match[1] ?? "" }));
+        const n = match[1] ?? "";
+        out.push(fmt(catalog[hit.key], { count: n, days: n }));
         rest = rest.slice(match[0].length).trimStart();
     }
     // Japanese and Chinese put no space after their full stop.

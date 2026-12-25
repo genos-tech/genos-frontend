@@ -14,9 +14,8 @@
 // dev server doesn't read serve.json, so local dev is never blocked.
 //
 // Directive rationale (from a full audit of what the app loads):
-//   script-src  'self' + PostHog origin (posthog-js is bundled, but if
-//               session recording is ever enabled it lazy-loads
-//               recorder.js from its api_host as a <script>).
+//   script-src  'self' + the two PostHog paths posthog-js loads scripts
+//               from (below); the library itself is bundled.
 //               No 'unsafe-inline'/'unsafe-eval': index.html has only a
 //               src= module script and no dependency evals.
 //   style-src   'unsafe-inline' is required — MUI Joy/Emotion and
@@ -90,14 +89,23 @@ const posthogOrigin = originOf(env.VITE_POSTHOG_HOST);
 // dead-clicks-autocapture, the /array/<key>/config bootstrap, session
 // recorder, …) from a dedicated ASSETS subdomain, not the api_host:
 // us.i.posthog.com → us-assets.i.posthog.com (same pattern for eu).
-// Both script-src and connect-src need it or PostHog logs CSP
-// violations on every page load in prod.
+// connect-src needs both hosts or PostHog logs CSP violations on every page load in prod.
+// Every customer of PostHog has scripts on that host, so script-src names the two paths
+// posthog-js 1.467 loads from: its own files, and our project's configuration.
 const posthogAssetsOrigin = posthogOrigin
     ? posthogOrigin.replace(
           /^(https?:\/\/)([a-z0-9-]+)\.i\.posthog\.com$/,
           "$1$2-assets.i.posthog.com"
       )
     : null;
+
+const posthogKey = env.VITE_POSTHOG_KEY?.trim();
+const posthogScripts = posthogAssetsOrigin
+    ? [
+          `${posthogAssetsOrigin}/static/`,
+          /^\w+$/.test(posthogKey ?? "") && `${posthogAssetsOrigin}/array/${posthogKey}/`,
+      ]
+    : [];
 
 // LiveKit, the media server of huddles (MIP-3532): only in a build with VITE_LIVEKIT_URL,
 // the same address genos-api has as LIVEKIT_URL. Our own server is one host. On LiveKit
@@ -156,7 +164,7 @@ const turnstileOrigin = env.VITE_TURNSTILE_SITE_KEY?.trim()
 
 const csp = [
     `default-src 'self'`,
-    `script-src ${uniq(["'self'", posthogOrigin, posthogAssetsOrigin, turnstileOrigin]).join(" ")}`,
+    `script-src ${uniq(["'self'", ...posthogScripts, turnstileOrigin]).join(" ")}`,
     `style-src 'self' 'unsafe-inline'`,
     `img-src ${uniq(["'self'", "data:", "blob:", djangoOrigin, mediaOrigin, ...EXTERNAL_IMAGE_HOSTS]).join(" ")}`,
     `font-src 'self' data:`,

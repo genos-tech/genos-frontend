@@ -658,6 +658,8 @@ export default function DevelopersPage() {
                                     exposes all of them. A connected app that may read is the same.
                                     A key or app that may write can also leave a draft in one of
                                     your chats. No MCP tool sends, edits or deletes a chat message.
+                                    A report schedule that an app sets up or runs can still post
+                                    its report to a chat.
                                 </p>
 
                                 <h3>Naming a task</h3>

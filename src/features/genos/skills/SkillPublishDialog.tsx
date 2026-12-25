@@ -144,7 +144,11 @@ export const SkillPublishDialog = ({ skill, onClose, onPublished }: Props) => {
             return true;
         }
         // With a list of what is missing, the line above it only says that nothing was published.
-        setError(res.problems?.length ? p.failed : res.message || p.failed);
+        setError(
+            res.problems?.length || !res.message
+                ? p.failed
+                : publishServerText(res.message, p.server)
+        );
         setProblems(res.problems ?? []);
         return false;
     };
