@@ -4,6 +4,7 @@ import axios from "axios";
 import { Socket } from "socket.io-client";
 
 import { wasRefusedFile } from "../../features/safety/filterLine/uploadRefusals";
+import { attachmentFromUpload } from "../../features/tasks/services/attachmentFromUpload";
 import { reloadStoredTask } from "../../features/tasks/services/reloadStoredTask";
 import { sendUpdatedSpecificTask } from "../../features/tasks/services/sendUpdatedSpecificTask";
 import { emitTaskTouched } from "../../features/tasks/services/taskEvents";
@@ -508,18 +509,9 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 if (metadataSave) retryAttemptsRef.current = 0;
             }
 
-            const persistedAttachments: AttachmentFileProps[] =
-                uploadAttachments && uploadAttachments.length > 0
-                    ? uploadAttachments
-                          .filter((a) => a.attachment_id)
-                          .map((a) => ({
-                              attachment_id: a.attachment_id,
-                              file: a.attached_file,
-                              file_base64: a.file_base64,
-                              name: a.name,
-                              type: a.attached_type,
-                          }))
-                    : [];
+            const persistedAttachments: AttachmentFileProps[] = (uploadAttachments ?? [])
+                .filter((a) => a.attachment_id)
+                .map(attachmentFromUpload);
 
             // The rows of files the content filter did not take go too, or the next save would
             // send them again (MIP-3694).

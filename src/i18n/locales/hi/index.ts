@@ -5666,6 +5666,8 @@ export const hi: DeepPartial<FullMessages> = {
                     error: "आज लोड नहीं हो सका।",
                     retry: "फिर कोशिश करें",
                     unavailable: "इस सर्वर पर आज अभी उपलब्ध नहीं है।",
+                    updating: "अपडेट हो रहा है",
+                    stale: "अपडेट नहीं हो सका। यह {time} लोड हुआ था।",
                 },
             },
             tabMilestones: "माइलस्टोन",
