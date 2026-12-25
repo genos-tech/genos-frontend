@@ -380,6 +380,7 @@ export const uploadNewTask = async (props: uploadTaskProps): Promise<UploadNewTa
                         channelService.send(String(taskContent.chatId), createTaskMessage, {
                             bodyText: taskContent.title,
                             parentId: String(taskContent.threadId),
+                            resendIfFailed: true,
                             automatic: true,
                             metadata: {
                                 taskId: taskCreateData.task.task_id,

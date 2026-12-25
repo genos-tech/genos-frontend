@@ -37,8 +37,14 @@ export class FakeEditor {
         this.document = next.length > 0 ? next : [para("")];
         this.view()?.onChange?.();
     });
-    insertBlocks = vi.fn((blocks: any[]) => {
-        this.document = [...this.document, ...blocks];
+    insertBlocks = vi.fn((blocks: any[], at?: any, placement: "before" | "after" = "after") => {
+        const found = this.document.findIndex((b) => b.id === at?.id);
+        const index = found < 0 ? this.document.length : found + (placement === "after" ? 1 : 0);
+        this.document = [
+            ...this.document.slice(0, index),
+            ...blocks,
+            ...this.document.slice(index),
+        ];
         this.view()?.onChange?.();
     });
     getTextCursorPosition = () => ({ block: this.document[0] });

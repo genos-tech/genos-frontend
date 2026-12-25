@@ -193,7 +193,9 @@ function unwrapAxiosError(err: unknown): ChannelServiceError {
  *   3. Retry-on-failure: if the ack returns `ok=false`, the entry
  *      transitions to "failed" with `lastError` populated. A future
  *      dev panel / chat row can offer a "retry" button that calls
- *      `retryPending(correlationId)` to re-emit with the same id.
+ *      `retryPending(correlationId)` to re-emit with the same id. A
+ *      reconnect leaves a failed entry alone (its writer has the text
+ *      back), unless the caller asked for `resendIfFailed`.
  *
  * The map is keyed by `correlationId` because that's how the server
  * round-trips the identity — the broadcast on `message.created` echoes
@@ -213,6 +215,8 @@ export interface PendingMessage {
     metadata: Record<string, unknown>;
     /** A thread reply that also shows in the main chat (MIP-2486). */
     alsoInChannel: boolean;
+    /** Sent again at the next reconnect if it fails: for a card no one can send by hand. */
+    resendIfFailed: boolean;
     /**
      * - `queued`: created but not yet emitted (socket was down).
      * - `sending`: emit has gone out, waiting on ack.
@@ -1933,6 +1937,9 @@ export class ChannelService {
             metadata?: Record<string, unknown>;
             /** With `parentId`: also show the reply in the main chat (MIP-2486). */
             alsoInChannel?: boolean;
+            /** For a send with no message box to give the text back to (a task or
+             *  milestone card): a reconnect sends it again if it failed. */
+            resendIfFailed?: boolean;
             /**
              * Opt-in optimistic local echo: insert a synthetic Message
              * row (id = correlationId, sender = `echo.sender`) into the
@@ -1957,6 +1964,7 @@ export class ChannelService {
             parentId: opts.parentId ?? null,
             metadata: opts.metadata ?? {},
             alsoInChannel: opts.parentId != null && opts.alsoInChannel === true,
+            resendIfFailed: opts.resendIfFailed === true,
             status: "queued",
             enqueuedAt: new Date().toISOString(),
             attempts: 0,
@@ -2114,8 +2122,8 @@ export class ChannelService {
     }
 
     /**
-     * Drain every queued/failed pending message via `_emitPending` in
-     * enqueuedAt order. Called by the bootstrap on socket reconnect.
+     * Drain every queued pending message (and the failed ones that asked
+     * for `resendIfFailed`) via `_emitPending` in enqueuedAt order. Called by the bootstrap on socket reconnect.
      * Sequential so the per-channel ordering matches what the user
      * typed during the disconnect.
      */
@@ -2123,11 +2131,13 @@ export class ChannelService {
         const entries = Array.from(this._pendingByCorrelationId.values()).sort((a, b) =>
             a.enqueuedAt < b.enqueuedAt ? -1 : 1
         );
-        for (const p of entries) {
-            // Only retry queued + failed entries; `sending` ones are
-            // already in flight (or the previous attempt is racing).
-            if (p.status === "sending") continue;
-            await this._emitPending(p.correlationId);
+        for (const { correlationId } of entries) {
+            // Read as it is now: it may have been sent, or have failed, while an
+            // earlier one was in flight. A `sending` one is already on its way.
+            const now = this._pendingByCorrelationId.get(correlationId);
+            if (!now || now.status === "sending") continue;
+            if (now.status === "failed" && !now.resendIfFailed) continue;
+            await this._emitPending(correlationId);
         }
     }
 

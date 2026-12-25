@@ -1,4 +1,5 @@
 import { ElementType, ReactElement, ReactNode, useCallback, useRef } from "react";
+import type { SuggestionMenuOptions } from "@blocknote/core/extensions";
 import {
     createReactInlineContentSpec,
     DefaultReactSuggestionItem,
@@ -542,7 +543,14 @@ export const serverTaskItems = (
 // the `:` emoji menu's threshold.
 // `filterAndRankSuggestionItems` strictly narrows to substring matches and
 // floats the exact match to the top.
-export const HashSuggestionMenuController = ({ editor }: { editor: any }) => {
+export const HashSuggestionMenuController = ({
+    editor,
+    shouldOpen,
+}: {
+    editor: any;
+    /** `opensOutsideAWord` in a box that sends; a document leaves it out. */
+    shouldOpen?: SuggestionMenuOptions["shouldOpen"];
+}) => {
     const data = useHashMentionData();
     const accessToken = useOptionalAccessToken();
     // BlockNote re-runs `getItems` whenever its IDENTITY changes (its loader
@@ -595,6 +603,7 @@ export const HashSuggestionMenuController = ({ editor }: { editor: any }) => {
         <SuggestionMenuController
             getItems={getItems}
             minQueryLength={2}
+            shouldOpen={shouldOpen}
             suggestionMenuComponent={MentionSuggestionMenu}
             triggerCharacter={"#"}
         />

@@ -264,6 +264,75 @@ describe("send() — offline queue", () => {
     });
 });
 
+describe("flushPendingQueue() and a send that failed", () => {
+    beforeEach(async () => {
+        await resetService();
+    });
+    afterEach(() => {
+        vi.restoreAllMocks();
+        detachSocket();
+    });
+
+    const refuseAll = () => {
+        const sock = stubSocket();
+        sock.setEmitImpl((_event, _payload, ack) => {
+            ack({ ok: false, code: "BACKEND_ERROR", message: "no" });
+        });
+        return sock;
+    };
+    const acceptAll = () => {
+        const sock = stubSocket();
+        sock.setEmitImpl((_event, payload, ack) => {
+            ack({ ok: true, data: fakeMessage(payload.correlation_id as string, "c-1") });
+        });
+        return sock;
+    };
+
+    it("leaves a failed send where it is: the writer has the text back", async () => {
+        refuseAll();
+        await expect(channelService.send("c-1", [{ t: "p" }])).rejects.toThrow("no");
+
+        const sock = acceptAll();
+        await channelService.flushPendingQueue();
+        expect(sock.emit).not.toHaveBeenCalled();
+    });
+
+    it("sends a failed one again when the caller asked for that", async () => {
+        refuseAll();
+        const card = channelService.send("c-1", [{ t: "p" }], { resendIfFailed: true });
+        await expect(card).rejects.toThrow("no");
+
+        const sock = acceptAll();
+        await channelService.flushPendingQueue();
+        expect(sock.emit).toHaveBeenCalledTimes(1);
+        expect(channelService.getSnapshot().pendingByChannel.get("c-1")).toBeUndefined();
+    });
+
+    it("does not resend one that failed while another flush was running", async () => {
+        detachSocket();
+        const sends = ["first", "second"].map((bodyText) =>
+            channelService.send("c-1", [{ t: "p" }], { bodyText }).catch(() => "failed")
+        );
+        const held: ((a: SocketAck) => void)[] = [];
+        const sock = stubSocket();
+        sock.setEmitImpl((_event, _payload, ack) => {
+            held.push(ack);
+        });
+
+        const one = channelService.flushPendingQueue();
+        // A second reconnect while the first message is in flight: it takes the second.
+        const two = channelService.flushPendingQueue();
+        const refusal: SocketAck = { ok: false, code: "BACKEND_ERROR", message: "no" };
+        held[1](refusal);
+        await two;
+        held[0](refusal);
+        await one;
+
+        await Promise.all(sends);
+        expect(sock.emit).toHaveBeenCalledTimes(2);
+    });
+});
+
 describe("retryPending / discardPending", () => {
     beforeEach(async () => {
         await resetService();
