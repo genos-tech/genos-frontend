@@ -3,6 +3,7 @@ import { CommentsExtension, type CommentData } from "@blocknote/core/comments";
 import { BlockNoteView, components as mantineComponents } from "@blocknote/mantine";
 import {
     ComponentsContext,
+    EmojiPickerController,
     FloatingComposerController,
     FloatingThreadController,
     FormattingToolbar,
@@ -24,6 +25,7 @@ import { UserProps } from "../../../types/admin";
 import { filterAndRankSuggestionItems } from "../../../utils/suggestionRanking";
 import { HashSuggestionMenuController } from "../HashMention";
 import { MentionMenuItems, MentionSuggestionMenu } from "../Mention";
+import { opensOutsideAWord } from "../opensOutsideAWord";
 import { ThreadsSidebarErrorBoundary } from "./ThreadsSidebarErrorBoundary";
 import { useCommentAuthor } from "./useCommentAuthor";
 
@@ -96,6 +98,8 @@ const CommentEditorWithMentions = (props: CommentEditorProps) => {
             className={className}
             editable={editable}
             editor={editor}
+            // Ours is mounted below: BlockNote's own also opens inside "10:30".
+            emojiPicker={false}
             filePanel={false}
             formattingToolbar={false}
             sideMenu={false}
@@ -129,6 +133,9 @@ const CommentEditorWithMentions = (props: CommentEditorProps) => {
             )}
             {/* `#` hash mentions — self-sufficient (reads its own context). */}
             {editable && <HashSuggestionMenuController editor={editor} />}
+            {editable && (
+                <EmojiPickerController shouldOpen={opensOutsideAWord} triggerCharacter={":"} />
+            )}
         </BlockNoteView>
     );
 };

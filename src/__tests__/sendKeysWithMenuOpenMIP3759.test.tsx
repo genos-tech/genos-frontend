@@ -2,7 +2,9 @@
  * Cmd/Ctrl+Enter while a suggestion menu is open (MIP-3759).
  *
  * BlockNote's menu takes every Enter on the editor, chord included, also when it lists nothing:
- * a message ending in an address with a path ("example.com/login") could not be sent.
+ * a message ending in an address with a path ("example.com/login") could not be sent. When it
+ * lists something, Enter picks it: a message ending in a time ("10:30") got an emoji instead of
+ * being sent (MIP-3766).
  *
  * The real editor, menus and composer hook, typed into as ProseMirror reports typing
  * (`handleTextInput`, where a trigger character opens its menu).
@@ -226,4 +228,79 @@ it("the menu a button opens is not held back by the text before the cursor", asy
     });
     await settle();
     expect(menuItems().length).toBeGreaterThan(0);
+});
+
+/** Every item of the emoji menu shows its shortcode. */
+const listsEmoji = async () => waitFor(() => expect(menuItems().join(" ")).toMatch(/:smile:/));
+
+describe.each([
+    ["Ctrl", { ctrlKey: true }],
+    ["Cmd", { metaKey: true }],
+])("%s+Enter after a time (MIP-3766)", (_name, chord) => {
+    it.each(["see you at 10:30", "the train leaves at 16:10", "wake me at 8:05"])(
+        "sends the message as typed: %s",
+        async (message) => {
+            await mount();
+            await type(message);
+
+            await press(chord);
+
+            expect(submit).toHaveBeenCalledTimes(1);
+            expect(sentText()).toBe(message);
+        }
+    );
+});
+
+describe('the ":" emoji menu (MIP-3766)', () => {
+    it.each([
+        ["at the start of a line", ":smile"],
+        ["after a space", "thanks :smile"],
+        ["after Japanese text, which has no spaces", "ありがとう:smile"],
+        ["after Japanese punctuation", "できました。:smile"],
+        ["after another emoji", "🎉:smile"],
+    ])("opens %s", async (_name, message) => {
+        await mount();
+        await type(message);
+        await listsEmoji();
+    });
+
+    it.each([
+        "10:30",
+        "16:10",
+        "8:05",
+        "thanks:smile",
+        "done!:smile",
+        "(:smile",
+        "café:smile",
+        "std::smile",
+    ])("stays shut inside a word, a time or code: %s", async (message) => {
+        await mount();
+        await type(message);
+        expect(menu()).toBeNull();
+    });
+
+    it("stays shut after a bold number, which is a piece of text of its own", async () => {
+        await mount();
+        await act(async () => {
+            editor.addStyles({ bold: true });
+        });
+        await type("10");
+        await act(async () => {
+            editor.removeStyles({ bold: true });
+        });
+        await type(":30");
+        expect(menu()).toBeNull();
+    });
+
+    it("is the same in the scheduled message box", async () => {
+        await mount("message");
+        await type("see you at 10:30");
+        expect(menu()).toBeNull();
+    });
+
+    it.each(["document", "todo"] as const)("leaves a %s's menu as it was", async (preset) => {
+        await mount(preset);
+        await type("thanks:smile");
+        await listsEmoji();
+    });
 });
