@@ -47,6 +47,18 @@ describe("telling the app that the content is there", () => {
         stop();
     });
 
+    it("takes an empty editor that can be typed in as loaded", async () => {
+        document.body.innerHTML =
+            '<div class="bn-editor" contenteditable="false"><p><br></p></div>';
+        const stop = tellWhenDrawn();
+        await settled();
+        expect(said).toEqual([]);
+        document.querySelector(".bn-editor")!.setAttribute("contenteditable", "true");
+        await settled();
+        expect(said).toHaveLength(1);
+        stop();
+    });
+
     it("says so at once when it is there already", () => {
         card();
         tellWhenDrawn()();

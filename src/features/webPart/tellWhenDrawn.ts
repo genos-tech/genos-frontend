@@ -12,19 +12,28 @@ const CONTENT = [
     '[role="dialog"] [role="tabpanel"]', // settings
 ].join(", ");
 
-/** The editor is there, with one empty line, before the text of a note or a description is. */
+/**
+ * The editor is there, with one empty line, before the text of a note or a description is. It can
+ * be typed in only once the text has loaded, so an empty one that can is what there is.
+ */
 const written = (editor: Element): boolean =>
-    !!editor.textContent?.trim() || !!editor.querySelector("img, video, table");
+    editor.getAttribute("contenteditable") === "true" ||
+    !!editor.textContent?.trim() ||
+    !!editor.querySelector("img, video, table");
 
 const isDrawn = (): boolean =>
     !!document.querySelector(CONTENT) ||
     [...document.querySelectorAll(".bn-editor")].some(written);
 
-/** An empty screen never shows any: stop looking. */
-const GIVE_UP_MS = 60_000;
-
-/** Tells the app once, when the content is first there. Returns how to stop looking. */
-export const tellWhenDrawn = (): (() => void) => {
+/**
+ * Calls `then` once, when the content is first there. After `giveUpMs` it stops looking and calls
+ * `orElse`. Returns how to stop.
+ */
+export const whenDrawn = (
+    then: () => void,
+    giveUpMs: number,
+    orElse?: () => void
+): (() => void) => {
     let watch: MutationObserver | undefined;
     let timer: number | undefined;
     const stop = () => {
@@ -34,13 +43,29 @@ export const tellWhenDrawn = (): (() => void) => {
     const look = () => {
         if (!isDrawn()) return false;
         stop();
-        tellApp({ type: "drawn" });
+        then();
         return true;
     };
     if (!look()) {
         watch = new MutationObserver(look);
-        watch.observe(document.body, { childList: true, subtree: true, characterData: true });
-        timer = window.setTimeout(stop, GIVE_UP_MS);
+        watch.observe(document.body, {
+            childList: true,
+            subtree: true,
+            characterData: true,
+            attributes: true,
+            attributeFilter: ["contenteditable"],
+        });
+        timer = window.setTimeout(() => {
+            stop();
+            orElse?.();
+        }, giveUpMs);
     }
     return stop;
 };
+
+/** An empty screen never shows any: stop looking. */
+const GIVE_UP_MS = 60_000;
+
+/** Tells the app once, when the content is first there. Returns how to stop looking. */
+export const tellWhenDrawn = (): (() => void) =>
+    whenDrawn(() => tellApp({ type: "drawn" }), GIVE_UP_MS);
