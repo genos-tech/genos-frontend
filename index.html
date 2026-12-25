@@ -85,8 +85,8 @@
             }
         </script>
         <!-- Boot splash (MIP-2774): the dots of the boot screen, in plain HTML and CSS, until
-             React replaces the content of #root. No script (the CSP allows none inline) and no
-             text (no translations yet). It fades in after 150 ms so a cached load never shows it.
+             React replaces the content of #root. No script and no text: the script below adds
+             words only when a start file does not load. It fades in after 150 ms so a cached load never shows it.
              The dots sit where `BootScreen` draws its own, so the hand-over does not jump. -->
         <style>
             #boot-splash {
@@ -117,9 +117,54 @@
             #boot-splash span:nth-child(3) {
                 animation-delay: 0.32s;
             }
+            /* The splash of a start that failed: the words replace the dots. */
+            #boot-splash[data-failed] {
+                flex-direction: column;
+                padding-inline: 24px;
+                text-align: center;
+                font-family: system-ui, sans-serif;
+                line-height: 1.5;
+                color: #52525b;
+            }
+            #boot-splash[data-failed] p {
+                margin: 0;
+                max-width: 22rem;
+                font-size: 14px;
+            }
+            #boot-splash[data-failed] p:first-child {
+                color: #18181b;
+                font-size: 17px;
+                font-weight: 600;
+            }
+            #boot-splash button {
+                min-height: 44px;
+                margin-top: 8px;
+                padding: 0 28px;
+                border: 0;
+                border-radius: 8px;
+                background: #7c3aed;
+                color: #fff;
+                font:
+                    500 14px system-ui,
+                    sans-serif;
+                cursor: pointer;
+            }
+            #boot-splash button:hover {
+                background: #6d28d9;
+            }
+            #boot-splash button:focus-visible {
+                outline: 2px solid #7c3aed;
+                outline-offset: 2px;
+            }
             @media (prefers-color-scheme: dark) {
                 #boot-splash {
                     background: #12121a;
+                }
+                #boot-splash[data-failed] {
+                    color: #a1a1aa;
+                }
+                #boot-splash[data-failed] p:first-child {
+                    color: #f4f4f5;
                 }
             }
             @keyframes boot-splash-in {
@@ -151,6 +196,205 @@
                 }
             }
         </style>
+        <!-- A start file that does not load (MIP-3879): while the boot splash is still up, one
+             reload, then words and a Reload button. It is inline because it has to run when no file
+             arrives; the policy allows it by its hash (scripts/generate-serve-config.mjs). The
+             sentences are the app's own (`common.initialLoad`), pinned by a test. -->
+        <script data-boot-guard>
+            (function () {
+                var TRIED = "genos-boot-retry";
+                var TEXT = {
+                    en: {
+                        takingLonger: "Taking longer than expected?",
+                        stillConnecting:
+                            "Still connecting to the server. On a slow connection this can take a moment.",
+                        reload: "Reload",
+                        offlineTitle: "You're offline",
+                        offlineBody:
+                            "Genos can't reach the server right now. It will pick up on its own as soon as your connection returns.",
+                    },
+                    ja: {
+                        takingLonger: "時間がかかっていますか？",
+                        stillConnecting:
+                            "サーバーへの接続を待っています。回線が遅い場合は少し時間がかかることがあります。",
+                        reload: "再読み込み",
+                        offlineTitle: "オフラインです",
+                        offlineBody:
+                            "現在サーバーに接続できません。接続が回復すると自動的に再開します。",
+                    },
+                    zh: {
+                        takingLonger: "加载时间比预期长？",
+                        stillConnecting: "仍在连接服务器。网络较慢时可能需要一点时间。",
+                        reload: "重新加载",
+                        offlineTitle: "你已离线",
+                        offlineBody: "目前无法连接服务器。网络恢复后会自动继续。",
+                    },
+                    es: {
+                        takingLonger: "¿Está tardando más de lo esperado?",
+                        stillConnecting:
+                            "Seguimos conectando con el servidor. Con una conexión lenta puede tardar un momento.",
+                        reload: "Recargar",
+                        offlineTitle: "Estás sin conexión",
+                        offlineBody:
+                            "No se puede conectar con el servidor ahora mismo. Se reanudará automáticamente en cuanto vuelva la conexión.",
+                    },
+                    fr: {
+                        takingLonger: "Cela prend plus de temps que prévu ?",
+                        stillConnecting:
+                            "Connexion au serveur en cours. Sur une connexion lente, cela peut prendre un moment.",
+                        reload: "Recharger",
+                        offlineTitle: "Vous êtes hors ligne",
+                        offlineBody:
+                            "Genos ne peut pas joindre le serveur pour le moment. Tout reprendra automatiquement dès le retour de la connexion.",
+                    },
+                    hi: {
+                        takingLonger: "उम्मीद से ज़्यादा समय लग रहा है?",
+                        stillConnecting:
+                            "अब भी सर्वर से कनेक्ट हो रहा है। धीमे कनेक्शन पर इसमें थोड़ा समय लग सकता है।",
+                        reload: "फिर से लोड करें",
+                        offlineTitle: "आप ऑफ़लाइन हैं",
+                        offlineBody:
+                            "अभी सर्वर से कनेक्ट नहीं हो पा रहा है। कनेक्शन लौटते ही यह अपने आप फिर से शुरू हो जाएगा।",
+                    },
+                    ar: {
+                        takingLonger: "هل يستغرق الأمر وقتًا أطول من المتوقع؟",
+                        stillConnecting:
+                            "يُعيد الاتصال بالخادم ويحمّل مساحة العمل. قد يستغرق ذلك لحظة على اتصال بطيء.",
+                        reload: "إعادة التحميل",
+                        offlineTitle: "أنت غير متصل بالإنترنت",
+                        offlineBody:
+                            "يتعذر الوصول إلى الخادم حاليًا. سيستأنف Genos تلقائيًا فور عودة الاتصال.",
+                    },
+                };
+                var retrying = false;
+
+                function splash() {
+                    return document.getElementById("boot-splash");
+                }
+
+                function reload() {
+                    location.reload();
+                }
+
+                /* The order of `resolveInitialLocale` (src/i18n/localeSource.ts). */
+                function language() {
+                    var asked = [];
+                    try {
+                        asked.push(localStorage.getItem("genos-locale"));
+                    } catch (e) {}
+                    var param = /[?&]lang=([^&]*)/.exec(location.search);
+                    asked.push(param && param[1]);
+                    asked.push(String(navigator.language).slice(0, 2).toLowerCase());
+                    for (var i = 0; i < asked.length; i++) {
+                        if (Object.prototype.hasOwnProperty.call(TEXT, asked[i])) return asked[i];
+                    }
+                    return "en";
+                }
+
+                /* True once per start: false when this start was already tried, or when that
+                   cannot be remembered (a reload without the memory could repeat for ever). */
+                function takeTry() {
+                    try {
+                        if (sessionStorage.getItem(TRIED)) return false;
+                        sessionStorage.setItem(TRIED, "1");
+                        return true;
+                    } catch (e) {
+                        return false;
+                    }
+                }
+
+                function add(box, tag, words) {
+                    var el = document.createElement(tag);
+                    el.textContent = words;
+                    box.appendChild(el);
+                    return el;
+                }
+
+                function show(box) {
+                    var lang = language();
+                    var offline = navigator.onLine === false;
+                    box.textContent = "";
+                    box.setAttribute("data-failed", "");
+                    box.setAttribute("role", "alert");
+                    box.removeAttribute("aria-label");
+                    box.setAttribute("lang", lang);
+                    box.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+                    add(box, "p", offline ? TEXT[lang].offlineTitle : TEXT[lang].takingLonger);
+                    add(box, "p", offline ? TEXT[lang].offlineBody : TEXT[lang].stillConnecting);
+                    if (offline) {
+                        window.addEventListener("online", reload);
+                        return;
+                    }
+                    var button = add(box, "button", TEXT[lang].reload);
+                    button.type = "button";
+                    button.onclick = reload;
+                }
+
+                function failed() {
+                    var box = splash();
+                    if (!box) {
+                        /* Either the app is running, which handles its own failures, or the
+                           file failed before the parser reached the splash. */
+                        if (document.readyState === "loading") {
+                            document.addEventListener("DOMContentLoaded", function () {
+                                if (splash()) failed();
+                            });
+                        }
+                        return;
+                    }
+                    if (retrying) return;
+                    if (navigator.onLine !== false && takeTry()) {
+                        retrying = true;
+                        /* A moment, for a network that is just changing. */
+                        setTimeout(reload, 1000);
+                        return;
+                    }
+                    show(box);
+                }
+
+                /* The start script and styles. A file the script imports reports on the script;
+                   an early download (modulepreload) alone stops nothing. */
+                window.addEventListener(
+                    "error",
+                    function (event) {
+                        var el = event.target;
+                        if (!el || !el.tagName) return;
+                        var url =
+                            el.tagName === "SCRIPT"
+                                ? el.getAttribute("src")
+                                : el.tagName === "LINK" && el.getAttribute("rel") === "stylesheet"
+                                  ? el.getAttribute("href")
+                                  : null;
+                        if (url && new URL(url, location.href).origin === location.origin)
+                            failed();
+                    },
+                    true
+                );
+                window.addEventListener("vite:preloadError", failed);
+
+                /* The app is on screen: the next start gets its own try. */
+                function watchStart() {
+                    var root = document.getElementById("root");
+                    if (!root) return;
+                    var observer = new MutationObserver(check);
+                    function check() {
+                        if (splash()) return;
+                        observer.disconnect();
+                        if (retrying) return;
+                        try {
+                            sessionStorage.removeItem(TRIED);
+                        } catch (e) {}
+                    }
+                    observer.observe(root, { childList: true });
+                    check();
+                }
+                if (document.readyState === "loading") {
+                    document.addEventListener("DOMContentLoaded", watchStart);
+                } else {
+                    watchStart();
+                }
+            })();
+        </script>
     </head>
 
     <body>
