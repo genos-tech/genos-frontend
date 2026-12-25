@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BlockNoteSchema, PartialBlock, type User } from "@blocknote/core";
-import { CommentsExtension, DefaultThreadStoreAuth } from "@blocknote/core/comments";
+import { CommentsExtension } from "@blocknote/core/comments";
 import { blocksToYXmlFragment, withCollaboration, YjsThreadStore } from "@blocknote/core/yjs";
 import { useCreateBlockNote } from "@blocknote/react";
 import { HocuspocusProvider } from "@hocuspocus/provider";
@@ -32,6 +32,7 @@ import {
     createCollabReconnect,
     type CollabReconnect,
 } from "./collabReconnect";
+import { NoteCommentAuth } from "./noteCommentAuth";
 
 const COLLAB_URL = import.meta.env.VITE_COLLAB_URL;
 const MEDIA_URL = import.meta.env.VITE_MEDIA_ROOT_DJANGO;
@@ -215,7 +216,9 @@ export function useCollaborativeBlockNote({
     const safeSetConnectionStatus = useCallback((s: ConnectionStatus) => {
         if (mountedRef.current) setConnectionStatus(s);
     }, []);
+    const collabScopeRef = useRef<string | undefined>(undefined);
     const safeSetCollabScope = useCallback((scope: string | undefined) => {
+        collabScopeRef.current = scope;
         if (mountedRef.current) setCollabScope(scope);
     }, []);
 
@@ -619,7 +622,7 @@ export function useCollaborativeBlockNote({
             new YjsThreadStore(
                 userId,
                 doc.getMap("threads"),
-                new DefaultThreadStoreAuth(userId, "editor")
+                new NoteCommentAuth(userId, () => collabScopeRef.current === "readonly")
             ),
             () => ({ accessToken: accessTokenRef.current, teamId: teamIdRef.current })
         );
