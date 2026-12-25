@@ -23,9 +23,10 @@ const ORIGIN = "https://app.test";
 
 type Handler = (event: unknown) => void;
 
-/** Minimal Response stand-in: the worker only needs ok/clone. */
-function fakeResponse(body: string, ok = true) {
-    const res = { body, ok, clone: () => ({ ...res, clone: () => res }) };
+/** Minimal Response stand-in: the worker only needs ok/headers/clone. */
+function fakeResponse(body: string, ok = true, type = "text/html; charset=utf-8") {
+    const headers = new Headers({ "Content-Type": type });
+    const res = { body, ok, headers, clone: () => ({ ...res, clone: () => res }) };
     return res;
 }
 
@@ -162,6 +163,30 @@ describe("sw.js — navigations are network-first", () => {
         const shell = await harness.api.match("/");
         expect(shell).toBeDefined();
     });
+
+    it.each([
+        ["a picture", "/genos-logo.png", "image/png"],
+        ["the manifest", "/manifest.webmanifest", "application/manifest+json"],
+        ["a text file", "/robots.txt", "text/plain; charset=utf-8"],
+        ["an SVG", "/drawing.svg", "image/svg+xml"],
+    ])(
+        "keeps the app's page as the shell when %s is opened (MIP-3921)",
+        async (_n, path, type) => {
+            const network = vi.fn(async () => fakeResponse("a file", true, type));
+            const { listeners } = loadWorker(network);
+            const cache = await harness.api.open("genos-shell-v1");
+            await cache.put("/", fakeResponse("app page"));
+
+            const res = (await dispatchFetch(listeners, {
+                url: `${ORIGIN}${path}`,
+                mode: "navigate",
+            })) as { body: string };
+            await new Promise((resolve) => setTimeout(resolve, 0));
+
+            expect(res.body).toBe("a file");
+            expect(((await harness.api.match("/")) as { body: string }).body).toBe("app page");
+        }
+    );
 
     it("a deployed change is never masked by the cache while online", async () => {
         const network = vi.fn(async () => fakeResponse("v2-shell"));

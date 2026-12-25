@@ -88,10 +88,16 @@ const putInCache = (cacheName, key, response) => {
         .catch(() => {});
 };
 
+// A page load is not always the app: opening a file's address is one too. Every page of the app is
+// HTML, so nothing else is kept as the offline start page.
+const isHtml = (response) => /^text\/html\b/i.test(response.headers.get("Content-Type") || "");
+
 const networkFirstShell = async (request) => {
     try {
         const response = await fetch(request);
-        if (response && response.ok) putInCache(SHELL_CACHE, SHELL_URL, response);
+        if (response && response.ok && isHtml(response)) {
+            putInCache(SHELL_CACHE, SHELL_URL, response);
+        }
         return response;
     } catch (err) {
         const cached = await caches.match(SHELL_URL);
