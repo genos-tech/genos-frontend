@@ -13,6 +13,10 @@ Open the person's profile, then … beside **Send DM** > **Block…**. If you do
 - They aren't told, and you still share projects and group chats.
 - To take it back, choose **Unblock** in the same menu, or in Settings > **Security** > **Blocked people**, which lists everyone you blocked.
 
+## Allowed words
+
+The word filter stops a short list of the worst words. The team's owner and editors can allow one for their team: Settings > **Security** > **Allowed words**, type the word or phrase and choose **Allow**. Choose the × on a word to take it back. Members don't see this list. If you don't see it as an owner or editor, the filter is not turned on in your Genos yet.
+
 ## Passkeys
 
 A passkey lets you sign in with Face ID, Touch ID, a fingerprint or your device PIN instead of a password. It stays on your device and can't be phished. Settings > **Security** > **Passkeys** lists yours. If you don't see a **Passkeys** section there, passkeys are not available yet.

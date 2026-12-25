@@ -10038,6 +10038,7 @@ export const hi: DeepPartial<FullMessages> = {
             reportComment: "टिप्पणी की रिपोर्ट करें…",
             reportNote: "नोट की रिपोर्ट करें…",
             reportPerson: "इस व्यक्ति की रिपोर्ट करें…",
+            reportAnswer: "इस जवाब की रिपोर्ट करें…",
             block: "ब्लॉक करें…",
         },
         report: {
@@ -10045,6 +10046,7 @@ export const hi: DeepPartial<FullMessages> = {
             titleComment: "टिप्पणी की रिपोर्ट करें",
             titleNote: "नोट की रिपोर्ट करें",
             titlePerson: "इस व्यक्ति की रिपोर्ट करें",
+            titleAnswer: "इस जवाब की रिपोर्ट करें",
             reasonLabel: "कारण",
             reasons: {
                 harassment: "उत्पीड़न या धौंस",
@@ -10063,6 +10065,10 @@ export const hi: DeepPartial<FullMessages> = {
             whoSees: "उन्हें आपका नाम और इसकी एक प्रति दिखेगी।",
             whoSeesPerson:
                 "उन्हें आपका नाम और इसकी एक प्रति दिखेगी। {name} को सूचना नहीं दी जाती।",
+            answerSupportOnly:
+                "आपकी टीम इसे नहीं देखती। Genos सपोर्ट को आपका नाम और जवाब की एक प्रति दिखती है।",
+            includeQuestion: "सवाल भी भेजें",
+            includeQuestionHint: "इसे चालू न करने पर केवल जवाब भेजा जाता है।",
             alsoBlock: "{name} को ब्लॉक भी करें",
             alsoBlockHint: "उनकी ओर से कोई सीधा संदेश, कॉल या सूचना नहीं।",
             send: "रिपोर्ट भेजें",
@@ -10102,6 +10108,7 @@ export const hi: DeepPartial<FullMessages> = {
                 answer: "{name} ने Genos के एक जवाब की रिपोर्ट की",
             },
             somebody: "किसी",
+            question: "सवाल",
             loading: "रिपोर्ट",
             answerBy: "{when} तक जवाब दें",
             supportToo: "Genos सपोर्ट भी इसे देखता है",
@@ -10139,6 +10146,18 @@ export const hi: DeepPartial<FullMessages> = {
             cropped:
                 "क्रॉप की हुई फ़ोटो जिसे प्रोसेस नहीं किया जा सकता (पहले इसे JPEG में सेव करें)",
             quoted: "“{found}”",
+        },
+        words: {
+            title: "अनुमत शब्द",
+            hint: "इस टीम में शब्द फ़िल्टर इन्हें नहीं रोकता।",
+            input: "शब्द या वाक्यांश",
+            add: "अनुमति दें",
+            remove: "{word} हटाएँ",
+            none: "अभी कोई अनुमत शब्द नहीं है।",
+            loadFailed: "अनुमत शब्द लोड नहीं हुए।",
+            addFailed: "शब्द नहीं जुड़ा। फिर से कोशिश करें।",
+            removeFailed: "“{word}” अब भी अनुमत है। फिर से कोशिश करें।",
+            full: "सूची भर गई है। पहले कोई शब्द हटाएँ।",
         },
         fold: {
             messageOne: "{name} का 1 संदेश",

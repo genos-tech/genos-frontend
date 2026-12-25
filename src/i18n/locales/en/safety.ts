@@ -5,6 +5,7 @@ export const safety = {
         reportComment: "Report comment…",
         reportNote: "Report note…",
         reportPerson: "Report person…",
+        reportAnswer: "Report answer…",
         block: "Block…",
     },
     report: {
@@ -12,6 +13,7 @@ export const safety = {
         titleComment: "Report comment",
         titleNote: "Report note",
         titlePerson: "Report person",
+        titleAnswer: "Report answer",
         reasonLabel: "Reason",
         reasons: {
             harassment: "Harassment or bullying",
@@ -29,6 +31,10 @@ export const safety = {
         alwaysSupport: "Genos support answers these.",
         whoSees: "They see your name and a copy of this.",
         whoSeesPerson: "They see your name and a copy of this. {name} isn't told.",
+        answerSupportOnly:
+            "Your team doesn't see it. Genos support sees your name and a copy of the answer.",
+        includeQuestion: "Include the question",
+        includeQuestionHint: "Only the answer is sent unless this is on.",
         alsoBlock: "Also block {name}",
         alsoBlockHint: "No direct messages, calls or notifications from them.",
         send: "Send report",
@@ -68,6 +74,7 @@ export const safety = {
             answer: "{name} reported an answer from Genos",
         },
         somebody: "Somebody",
+        question: "Question",
         loading: "Report",
         answerBy: "Answer by {when}",
         supportToo: "Genos support looks at it too",
@@ -100,6 +107,18 @@ export const safety = {
         word: "a word that isn't allowed",
         cropped: "a cropped photo that can't be processed (save it as a JPEG first)",
         quoted: "“{found}”",
+    },
+    words: {
+        title: "Allowed words",
+        hint: "The word filter lets these through in this team.",
+        input: "Word or phrase",
+        add: "Allow",
+        remove: "Remove {word}",
+        none: "No allowed words yet.",
+        loadFailed: "The allowed words didn't load.",
+        addFailed: "The word was not added. Try again.",
+        removeFailed: "“{word}” is still allowed. Try again.",
+        full: "The list is full. Remove a word first.",
     },
     fold: {
         messageOne: "1 message from {name}",

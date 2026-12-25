@@ -94,6 +94,8 @@ import {
 import { readableAgentError } from "../agentQA/readableAiError";
 import { openSkillsList } from "../genos/skills/openSkillsList";
 import { useRunnableSkills } from "../genos/skills/useRunnableSkills";
+import { ReportAnswerButton } from "../safety/ReportAnswerButton";
+import { useSafetyOn } from "../safety/safetySwitch";
 import { takePendingAskRefs } from "./askGenosAbout";
 import {
     isServiceDisabledByProjectScope,
@@ -1858,6 +1860,7 @@ const ConversationPanel = memo(
                                 noteScopes={noteScopes}
                                 renderAnswerStatus={renderSaveAnswerStatus}
                                 renderExtraActions={renderSaveAnswerActions}
+                                reportRunId={turn.reportRunId}
                                 runId={turn.runId}
                                 selection={turn.selection}
                                 toolEvents={turn.toolEvents}
@@ -1890,6 +1893,7 @@ const ConversationPanel = memo(
                                 pendingApproval={ask.pendingApproval}
                                 renderAnswerStatus={renderSaveAnswerStatus}
                                 renderExtraActions={renderSaveAnswerActions}
+                                reportRunId={ask.reportRunId}
                                 runId={ask.runId}
                                 selection={ask.askedSelection}
                                 toolEvents={ask.toolEvents}
@@ -2151,10 +2155,13 @@ const HistoryArchiveTurn = ({
 
     const unanswered = unansweredReason(turn);
     const showFeedback = !turn.error && !unanswered && Boolean(onFeedback);
+    // Also for an answer that stopped half way: what it wrote is shown, so it can be reported.
+    const safetyOn = useSafetyOn();
+    const showReport = safetyOn && !turn.error && Boolean(turn.answer);
 
     // The live turn's frame, label type and colors (`AgentTurn`); only the
     // content differs: no steps, sources or copy / retry, because an archived
-    // turn is read-only. The thumbs are the one action it keeps.
+    // turn is read-only. It keeps the thumbs and Report.
     return (
         <Bubble
             actionsPosition="bottom"
@@ -2162,7 +2169,7 @@ const HistoryArchiveTurn = ({
             sx={turnFrameSx(layout)}
             tail={false}
             actions={
-                showFeedback ? (
+                showFeedback || showReport ? (
                     <Box className="turn-actions" sx={{ display: "flex", gap: 0.25 }}>
                         {/* F1 — rate an archived answer, once. The archive payload
                             still has no rating field, but FeedbackThumbs persists the
@@ -2170,14 +2177,19 @@ const HistoryArchiveTurn = ({
                             already rated opens pre-selected + locked instead of
                             inviting a re-vote. Hidden for error turns, which have no
                             answer worth rating. */}
-                        <FeedbackThumbs
-                            runId={turn.run_id}
-                            labels={{
-                                up: ts.actions.feedbackUp,
-                                down: ts.actions.feedbackDown,
-                            }}
-                            onFeedback={onFeedback}
-                        />
+                        {showFeedback && (
+                            <FeedbackThumbs
+                                runId={turn.run_id}
+                                labels={{
+                                    up: ts.actions.feedbackUp,
+                                    down: ts.actions.feedbackDown,
+                                }}
+                                onFeedback={onFeedback}
+                            />
+                        )}
+                        {showReport && (
+                            <ReportAnswerButton answer={turn.answer} runId={turn.run_id} />
+                        )}
                     </Box>
                 ) : undefined
             }
