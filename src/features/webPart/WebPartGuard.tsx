@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import { openInApp, showAsWebPart, tellApp, webPartView } from "./webPart";
 import { surfaceOf } from "./webPartAddress";
+// The controls of a page shown inside the app. This file is loaded only there.
+import "./webPartControls.css";
 
 const projectOf = (pathname: string): string | undefined =>
     /^\/workspace\/tasks\/project\/(\d+)/.exec(pathname)?.[1];

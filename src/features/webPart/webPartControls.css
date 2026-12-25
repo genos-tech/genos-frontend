@@ -1,0 +1,103 @@
+/* ==========================================================================
+   Controls inside a screen of the phone app (MIP-3842)
+   --------------------------------------------------------------------------
+   The same sizes and shapes as the app's own screens (genos-mobile `theme/`):
+   44pt targets, capsule buttons, fields with 12pt corners, the flat accent, and
+   a question that rises from the bottom. Every rule starts at `[data-web-part]`,
+   which only a page inside the app has, so a browser is not touched.
+   ========================================================================== */
+
+/* Buttons */
+:root[data-web-part] .MuiButton-root {
+    min-height: 44px;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+:root[data-web-part]
+    .MuiButton-root.MuiButton-variantSolid.MuiButton-colorPrimary:not(.Mui-disabled) {
+    background: var(--joy-palette-primary-solidBg);
+}
+
+:root[data-web-part]
+    .MuiButton-root.MuiButton-variantSolid.MuiButton-colorPrimary:not(.Mui-disabled):active {
+    opacity: 0.6;
+}
+
+/* Fields. Text of 16px or more: a smaller one makes the phone zoom into the field. */
+:root[data-web-part] :is(.MuiInput-root, .MuiSelect-root, .MuiAutocomplete-root) {
+    min-height: 44px;
+    border-radius: 12px;
+}
+
+:root[data-web-part] .MuiTextarea-root {
+    border-radius: 12px;
+}
+
+:root[data-web-part]
+    :is(.MuiInput-sizeSm, .MuiSelect-sizeSm, .MuiAutocomplete-sizeSm, .MuiTextarea-sizeSm) {
+    font-size: 16px;
+}
+
+/* Switches, boxes and dots */
+:root[data-web-part] .MuiSwitch-root {
+    --Switch-trackWidth: 51px;
+    --Switch-trackHeight: 31px;
+    --Switch-thumbSize: 27px;
+}
+
+:root[data-web-part] .MuiCheckbox-root {
+    --Checkbox-size: 22px;
+}
+
+:root[data-web-part] .MuiRadio-root {
+    --Radio-size: 22px;
+}
+
+/* Menus and drop-downs: rows a thumb can hit */
+:root[data-web-part] :is(.MuiMenu-root, .MuiSelect-listbox, .MuiAutocomplete-listbox) {
+    --ListItem-minHeight: 44px;
+    --ListItem-radius: 10px;
+    padding: 6px;
+    border-radius: 14px;
+}
+
+:root[data-web-part] :is(.MuiMenuItem-root, .MuiOption-root, .MuiAutocomplete-option) {
+    min-height: 44px;
+    font-size: 16px;
+}
+
+:root[data-web-part] .MuiTab-root {
+    min-height: 44px;
+}
+
+/* Dialogs: the footer's buttons are as wide as the dialog, the main one on top. */
+:root[data-web-part] .MuiModalDialog-root [data-frame-actions] {
+    flex-direction: column-reverse;
+    flex-wrap: nowrap;
+    align-items: stretch;
+}
+
+/* A question rises from the bottom, where the thumb is. */
+:root[data-web-part] .MuiModalDialog-root[role="alertdialog"] {
+    top: auto;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - 16px);
+    max-width: 640px;
+    border-radius: 20px;
+    transform: translateX(-50%);
+    animation: g-web-part-rise var(--g-motion-base, 200ms) var(--g-ease, ease-out);
+}
+
+@keyframes g-web-part-rise {
+    from {
+        transform: translate(-50%, 40%);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root[data-web-part] .MuiModalDialog-root[role="alertdialog"] {
+        animation: none;
+    }
+}

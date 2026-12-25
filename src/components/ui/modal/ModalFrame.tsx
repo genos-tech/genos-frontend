@@ -473,6 +473,8 @@ export const ModalFrame = ({
 
                 {actions != null && (
                     <Box
+                        // Full width, one under the other, inside the phone app (MIP-3842).
+                        data-frame-actions=""
                         sx={{
                             display: "flex",
                             justifyContent: "flex-end",
