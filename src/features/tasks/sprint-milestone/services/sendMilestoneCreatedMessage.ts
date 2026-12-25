@@ -71,6 +71,7 @@ export const sendMilestoneCreatedMessage = async ({
         await channelService.send(fromThread.chatId, createMilestoneMessage, {
             bodyText: milestone.title,
             parentId: fromThread.threadId,
+            resendIfFailed: true,
             automatic: true,
             metadata: {
                 taskId: milestone.taskId,

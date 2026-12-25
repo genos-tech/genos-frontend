@@ -26,6 +26,7 @@
 import { useCallback, useMemo, useState } from "react";
 
 import type { Message, UserLite } from "../../../types/channel";
+import { useBoxState } from "./useBoxState";
 
 export interface MentionCandidate {
     userId: string;
@@ -113,10 +114,20 @@ export function candidatesFromMessages(
     return Array.from(seen.values());
 }
 
-export function useMentionDraft(candidates: readonly MentionCandidate[]): UseMentionDraftResult {
-    const [draft, setDraftState] = useState("");
-    const [caret, setCaretPos] = useState(0);
-    const [picked, setPicked] = useState<MentionRef[]>([]);
+interface Written {
+    draft: string;
+    picked: MentionRef[];
+}
+
+const NOTHING: Written = { draft: "", picked: [] };
+
+/** With a `boxKey` the text belongs to that thread (see `useBoxState`). */
+export function useMentionDraft(
+    candidates: readonly MentionCandidate[],
+    boxKey?: string
+): UseMentionDraftResult {
+    const [{ draft, picked }, setWritten] = useBoxState(boxKey, NOTHING);
+    const [caret, setCaretPos] = useState(draft.length);
 
     const trigger = useMemo(() => detectTrigger(draft, caret), [draft, caret]);
 
@@ -128,13 +139,16 @@ export function useMentionDraft(candidates: readonly MentionCandidate[]): UseMen
         return candidates.filter((c) => c.userName.toLowerCase().startsWith(q)).slice(0, 6);
     }, [candidates, trigger]);
 
-    const setDraft = useCallback((next: string) => {
-        setDraftState(next);
-        // When the caller sets a new draft programmatically (e.g. on
-        // reset), pin the caret to the end. Real input changes call
-        // setCaret separately right after.
-        setCaretPos(next.length);
-    }, []);
+    const setDraft = useCallback(
+        (next: string) => {
+            setWritten((prev) => ({ ...prev, draft: next }));
+            // When the caller sets a new draft programmatically (e.g. on
+            // reset), pin the caret to the end. Real input changes call
+            // setCaret separately right after.
+            setCaretPos(next.length);
+        },
+        [setWritten]
+    );
 
     const setCaret = useCallback((pos: number) => {
         setCaretPos(pos);
@@ -147,14 +161,15 @@ export function useMentionDraft(candidates: readonly MentionCandidate[]): UseMen
             const after = draft.slice(caret);
             const inserted = `@${c.userName} `;
             const next = `${before}${inserted}${after}`;
-            setDraftState(next);
             setCaretPos(before.length + inserted.length);
-            setPicked((prev) => {
-                if (prev.some((p) => p.userId === c.userId)) return prev;
-                return [...prev, { userId: c.userId, userName: c.userName }];
-            });
+            setWritten((prev) => ({
+                draft: next,
+                picked: prev.picked.some((p) => p.userId === c.userId)
+                    ? prev.picked
+                    : [...prev.picked, { userId: c.userId, userName: c.userName }],
+            }));
         },
-        [trigger, draft, caret]
+        [trigger, draft, caret, setWritten]
     );
 
     const buildBody = useCallback((): unknown[] => {
@@ -202,10 +217,9 @@ export function useMentionDraft(candidates: readonly MentionCandidate[]): UseMen
     }, [draft, picked]);
 
     const reset = useCallback(() => {
-        setDraftState("");
+        setWritten(NOTHING);
         setCaretPos(0);
-        setPicked([]);
-    }, []);
+    }, [setWritten]);
 
     return {
         draft,
