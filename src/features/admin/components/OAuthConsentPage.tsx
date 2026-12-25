@@ -38,9 +38,17 @@ import { firstWorkspaceName } from "../utils/firstWorkspace";
 type Phase =
     | { kind: "loading" }
     | { kind: "invalid" }
-    | { kind: "failed"; failure: ConsentError }
+    | { kind: "failed"; failure: ConsentError; backTo?: string }
     | { kind: "ready"; context: ConsentContext }
     | { kind: "leaving"; host: string };
+
+const hostOf = (url: string): string => {
+    try {
+        return new URL(url).hostname;
+    } catch {
+        return "";
+    }
+};
 
 /**
  * `/oauth/consent?<authorization query>`: where an AI app (Claude, ChatGPT…)
@@ -158,7 +166,14 @@ export const OAuthConsentPage = () => {
                 navigate("/signin", { replace: true });
                 return;
             }
-            leaveOrShow(res.failure);
+            // Nobody has pressed anything yet, so the page does not go anywhere by itself: a link to
+            // it must not be a way to another site. It names the address and offers the way back.
+            const action = actionForFailure(res.failure);
+            setPhase({
+                kind: "failed",
+                failure: res.failure,
+                backTo: action.kind === "navigate" ? action.url : undefined,
+            });
         });
         return () => {
             cancelled = true;
@@ -168,13 +183,7 @@ export const OAuthConsentPage = () => {
 
     const leave = (url: string) => {
         takeReturn();
-        let host = "";
-        try {
-            host = new URL(url).hostname;
-        } catch {
-            // isSafeRedirect already parsed it.
-        }
-        setPhase({ kind: "leaving", host });
+        setPhase({ kind: "leaving", host: hostOf(url) });
         // A full navigation, not the router: the client's callback is another site (or an app).
         window.location.assign(url);
     };
@@ -298,6 +307,16 @@ export const OAuthConsentPage = () => {
                         <Typography level="body-sm" sx={{ color: styles.subtitleColor }}>
                             {c.failedBody}
                         </Typography>
+                        {phase.backTo && hostOf(phase.backTo) && (
+                            <Button
+                                color="neutral"
+                                sx={{ alignSelf: "flex-start", overflowWrap: "anywhere" }}
+                                variant="outlined"
+                                onClick={() => phase.backTo && leave(phase.backTo)}
+                            >
+                                {fmt(c.backTo, { host: hostOf(phase.backTo) })}
+                            </Button>
+                        )}
                     </Stack>
                 )}
 

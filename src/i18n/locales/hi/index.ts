@@ -1121,7 +1121,7 @@ export const hi: DeepPartial<FullMessages> = {
                 expiresSoon: "{count, plural, one {# दिन} other {# दिन}} में समाप्त",
                 neverExpires: "कभी समाप्त नहीं होती — इसे नई कुंजी से बदलें",
                 allowDestructive:
-                    "ऐसी कार्रवाइयों की भी अनुमति दें जिन्हें वापस नहीं किया जा सकता या जो एक्सेस बदलती हैं (कैलेंडर इवेंट, माइलस्टोन, स्प्रिंट, नोट्स और नोट फ़ोल्डर हटाना; लोगों को प्रोजेक्ट में जोड़ना या उनके जुड़ने के अनुरोध मंज़ूर करना; नोट्स शेयर करना)",
+                    "ऐसी कार्रवाइयों की भी अनुमति दें जिन्हें वापस नहीं किया जा सकता या जो एक्सेस बदलती हैं (कैलेंडर इवेंट, माइलस्टोन, स्प्रिंट, नोट्स और नोट फ़ोल्डर हटाना; लोगों को प्रोजेक्ट में जोड़ना या उनके जुड़ने के अनुरोध मंज़ूर करना; नोट्स शेयर करना; टीम के बाहर के मेहमानों वाले कैलेंडर इवेंट)",
                 destructiveChip: "हटा सकता है",
                 // A key Genos paused after unusual activity (MIP-2259).
                 paused: "रुका हुआ",
@@ -1250,6 +1250,7 @@ export const hi: DeepPartial<FullMessages> = {
                     "account.deleted": "अकाउंट हटाया गया",
                     "webhook.created": "वेबहुक बनाया गया",
                     "webhook.deleted": "वेबहुक हटाया गया",
+                    "webhook.paused": "वेबहुक रोका गया",
                     "oauth.connected": "अकाउंट कनेक्ट हुआ",
                     "oauth.disconnected": "अकाउंट डिस्कनेक्ट हुआ",
                     "alert.export": "अलर्ट: डेटा एक्सपोर्ट हुआ",
@@ -1303,7 +1304,10 @@ export const hi: DeepPartial<FullMessages> = {
                     "आपकी टीम का प्लान {limit} वेबहुक की अनुमति देता है, और उसमें अभी {used} हैं। एक हटाएँ, या टीम का प्लान अपग्रेड करें। मौजूदा वेबहुक डिलीवर करते रहेंगे।",
                 planLimitFree:
                     "आपकी टीम के प्लान में वेबहुक शामिल नहीं हैं। जोड़ने के लिए टीम का प्लान अपग्रेड करें।",
-                projectScopeAll: "परियोजनाएँ: सभी (संक्षिप्त करने के लिए कुछ का चयन करें)",
+                paused: "रोका गया",
+                pausedWhy:
+                    "जिसने इसे जोड़ा था, वह अब इस टीम को मैनेज नहीं करता। अब भी ज़रूरत हो तो इसे फिर से जोड़ें।",
+                projectScopeAll: "परियोजनाएँ: जिनमें आप हैं, वे सभी (सीमित करने के लिए कुछ चुनें)",
                 projectScopeSome: "परियोजनाएँ: केवल चयनित",
                 channelScopeRequired:
                     "देखने के लिए चैनल - आवश्यक। संदेश टेक्स्ट आपके URL पर भेजा जाता है, इसलिए प्रत्येक चैनल को चुनना होगा। सीधे संदेश कभी भी पात्र नहीं होते.",
@@ -1328,6 +1332,8 @@ export const hi: DeepPartial<FullMessages> = {
             exportDescription:
                 "आपने जो कुछ बनाया है — प्रोफ़ाइल, नोट्स, टूडू, टास्क, संदेश और टिप्पणी — उसे JSON फ़ाइल में डाउनलोड करें। दूसरों द्वारा लिखी गई टीम सामग्री शामिल नहीं है।",
             exportButton: "मेरा डेटा डाउनलोड करें",
+            exportConfirm:
+                "आपकी सुरक्षा के लिए, डेटा डाउनलोड करने से पहले अपना पासवर्ड डालें। कुछ मिनटों तक दोबारा नहीं पूछा जाएगा।",
             activityHeading: "आपकी सुरक्षा गतिविधि",
             activityDescription:
                 "आपके हाल के साइन-इन, साइन-आउट, डेटा एक्सपोर्ट, कनेक्टेड अकाउंट और API कुंजियाँ, साथ ही आपके अकाउंट में साइन इन करने की विफल कोशिशें। विफल कोशिश के लिए दिखाया गया पता वह है जहाँ से कोशिश हुई, आपका नहीं। अगर यहाँ कुछ ऐसा है जो आपने नहीं किया, तो अपना पासवर्ड बदलें।",
@@ -8894,6 +8900,7 @@ export const hi: DeepPartial<FullMessages> = {
             loading: "अनुरोध जाँचा जा रहा है…",
             leaving: "आपको वापस {host} भेजा जा रहा है…",
             leavingNoHost: "आपको वापस भेजा जा रहा है…",
+            backTo: "{host} पर वापस जाएँ",
             title: "{name} को Genos से कनेक्ट करें",
             titleUnnamed: "किसी ऐप को Genos से कनेक्ट करें",
             registeredNote: "यह ऐप आपकी तरह Genos इस्तेमाल करना चाहता है।",
@@ -9121,6 +9128,10 @@ export const hi: DeepPartial<FullMessages> = {
         changesTitle: "शीर्षक",
         changesBody: "सामग्री",
         changesFolder: "फ़ोल्डर बदलना",
+        textTakenOut: "हटाया जाने वाला टेक्स्ट",
+        textPutIn: "जोड़ा जाने वाला टेक्स्ट",
+        hiddenCharacters:
+            "इस टेक्स्ट में न दिखने वाले कैरेक्टर हैं। मंज़ूरी देने से पहले ध्यान से देखें।",
         showDetails: "विवरण दिखाएँ",
         hideDetails: "विवरण छिपाएँ",
         planFooter: "{tasks} टास्क · {deps} निर्भरताएँ",
@@ -9195,6 +9206,8 @@ export const hi: DeepPartial<FullMessages> = {
             links: "लिंक",
             template: "टेम्पलेट",
             tags: "टैग",
+            assignee_id: "असाइनी",
+            reason: "कारण",
             assignee_ids: "असाइनी",
             milestone_folder_id: "फ़ोल्डर",
             sprint_id: "स्प्रिंट",
@@ -9252,6 +9265,8 @@ export const hi: DeepPartial<FullMessages> = {
             "{count, plural, one {# व्यक्ति} other {# लोग}} जोड़े जा रहे हैं: {people}",
         projectCodeHint: "कोड प्रोजेक्ट के टास्क आईडी का उपसर्ग होता है।",
         addProjectMember: "{person} को {project} में जोड़ें",
+        removeProjectMember: "{person} को {project} से हटाएँ",
+        alsoUnassigns: "प्रोजेक्ट के उनके खुले टास्क भी असाइन नहीं रहेंगे।",
         projectMemberGetsChat: "उन्हें प्रोजेक्ट की चैट भी मिलती है।",
         makeProjectEditor: "{person} को {project} का एडिटर बनाएँ",
         makeProjectViewer: "{person} को {project} का व्यूअर बनाएँ",

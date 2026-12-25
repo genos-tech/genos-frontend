@@ -22,7 +22,7 @@ A key connects an AI agent that cannot sign in. It gives all Genos tools, the 3 
 2. Type what the key is for, for example "CI bot".
 3. Choose Read or Read & write.
 4. Choose when it expires ("Expires after": 30, 90, 180 or 365 days). The default is 90 days, and no key lasts longer than a year. After that, you make a new key.
-5. For a Read & write key only, you can tick "Also allow actions that can't be undone or that change who has access". This covers deleting calendar events, milestones, sprints, notes and note folders, adding people to projects or approving their requests to join, and sharing notes. It is off by default. Leave it off unless the key really needs it.
+5. For a Read & write key only, you can tick "Also allow actions that can't be undone or that change who has access". This covers deleting calendar events, milestones, sprints, notes and note folders, adding people to projects or approving their requests to join, sharing notes, and calendar events with guests from outside the team. It is off by default. Leave it off unless the key really needs it.
 6. Press "Create key". Genos asks for your password again ("Confirm it's you") and does not ask again for 10 minutes. Accounts that sign in only with Google or GitHub have no password and are not asked.
 
 - The key is shown once ("Copy your API key now"). Copy it straight into wherever it will live. You cannot read it again later. If you lose it, revoke it and make another.
@@ -69,12 +69,13 @@ A webhook is Genos telling your server when something happens, instead of your s
 
 1. Type an https address. It must be a public address.
 2. Tick the events it should receive: task.created, task.updated, task.completed, task.rejected, task.comment_created, message.created.
-3. Optional: choose projects. If you choose none, every project counts.
-4. For message.created, you must choose the channels to watch, because message text is sent to your address. If you choose none, no chat events are sent. Direct messages can never be sent to a webhook.
+3. Optional: choose projects. If you choose none, every project you are a member of counts. If you leave a project, its events stop.
+4. For message.created, you must choose the channels to watch, from the group chats you are in, because message text is sent to your address. If you choose none, no chat events are sent. Direct messages can never be sent to a webhook.
 5. Press "Add webhook". Genos asks for your password again, as for a key, and emails you that a webhook was added.
 
 - The signing secret is shown once ("Copy your signing secret now"). Use it to check the X-Genos-Signature header on each delivery.
 - If your address fails 10 times in a row, Genos switches the webhook off. It then shows "Disabled after repeated failures". Fix your endpoint, delete the webhook, and add it again. Adding it again creates a new secret.
+- If the person who added a webhook leaves the team, or is no longer its owner or an editor, Genos pauses it, shows "Paused" and emails the team owner. Somebody who still manages the team can add it again.
 - Webhooks count per team: none on Free, 3 on Core, 10 on Pro, 25 on Max. The team's plan or the team owner's plan, whichever is better, decides. A disabled webhook still counts until you delete it. Existing webhooks keep delivering after a downgrade.
 
 ## The team's view (owners and editors)

@@ -928,6 +928,8 @@ export const es: DeepPartial<FullMessages> = {
             exportDescription:
                 "Descarga todo lo que has creado — perfil, notas, tareas, mensajes y comentarios — en un archivo JSON. No incluye contenido del equipo escrito por otras personas.",
             exportButton: "Descargar mis datos",
+            exportConfirm:
+                "Por tu seguridad, introduce tu contraseña antes de descargar tus datos. No se te volverá a pedir durante unos minutos.",
             activityHeading: "Tu actividad de seguridad",
             activityDescription:
                 "Tus inicios y cierres de sesión recientes, exportaciones de datos, cuentas conectadas y claves de API, además de los intentos fallidos de iniciar sesión en tu cuenta. En un intento fallido, la dirección mostrada es la de origen del intento, no la tuya. Si algo de aquí no fuiste tú, cambia tu contraseña.",
@@ -2668,7 +2670,7 @@ export const es: DeepPartial<FullMessages> = {
                 expiresSoon: "Caduca en {count, plural, one {# día} other {# días}}",
                 neverExpires: "No caduca nunca: sustitúyela por una clave nueva",
                 allowDestructive:
-                    "Permitir también acciones que no se pueden deshacer o que cambian quién tiene acceso (eliminar eventos de calendario, hitos, sprints, notas y carpetas de notas; añadir personas a proyectos o aprobar sus solicitudes de unión; compartir notas)",
+                    "Permitir también acciones que no se pueden deshacer o que cambian quién tiene acceso (eliminar eventos de calendario, hitos, sprints, notas y carpetas de notas; añadir personas a proyectos o aprobar sus solicitudes de unión; compartir notas; eventos de calendario con invitados de fuera del equipo)",
                 destructiveChip: "Puede eliminar",
                 // A key Genos paused after unusual activity (MIP-2259).
                 paused: "En pausa",
@@ -2798,6 +2800,7 @@ export const es: DeepPartial<FullMessages> = {
                     "account.deleted": "Cuenta eliminada",
                     "webhook.created": "Webhook creado",
                     "webhook.deleted": "Webhook eliminado",
+                    "webhook.paused": "Webhook en pausa",
                     "oauth.connected": "Cuenta conectada",
                     "oauth.disconnected": "Cuenta desconectada",
                     "alert.export": "Alerta: datos exportados",
@@ -2855,7 +2858,11 @@ export const es: DeepPartial<FullMessages> = {
                     "El plan de tu equipo permite {limit} webhooks y ya tiene {used}. Elimina uno o mejora el plan del equipo. Los webhooks existentes siguen entregando.",
                 planLimitFree:
                     "Los webhooks no están incluidos en el plan de tu equipo. Mejora el plan del equipo para añadir uno.",
-                projectScopeAll: "Proyectos: todos (seleccione algunos para limitarlos)",
+                paused: "En pausa",
+                pausedWhy:
+                    "La persona que lo añadió ya no administra este equipo. Vuelve a añadirlo si aún lo necesitas.",
+                projectScopeAll:
+                    "Proyectos: todos en los que participas (selecciona algunos para limitarlos)",
                 projectScopeSome: "Proyectos: sólo los seleccionados",
                 channelScopeRequired:
                     "Canales para mirar: obligatorios. El texto del mensaje se envía a su URL, por lo que se debe elegir cada canal. Los mensajes directos nunca son elegibles.",
@@ -8642,6 +8649,7 @@ export const es: DeepPartial<FullMessages> = {
             loading: "Comprobando la solicitud…",
             leaving: "Devolviéndote a {host}…",
             leavingNoHost: "Devolviéndote…",
+            backTo: "Volver a {host}",
             title: "Conectar {name} a Genos",
             titleUnnamed: "Conectar una app a Genos",
             registeredNote: "Esta app quiere usar Genos como si fueras tú.",
@@ -9240,6 +9248,10 @@ export const es: DeepPartial<FullMessages> = {
         changesTitle: "Título",
         changesBody: "Cuerpo",
         changesFolder: "Mover carpeta",
+        textTakenOut: "Texto que se quita",
+        textPutIn: "Texto que se pone",
+        hiddenCharacters:
+            "El texto contiene caracteres invisibles. Revísalo bien antes de aprobar.",
         showDetails: "Mostrar detalles",
         hideDetails: "Ocultar detalles",
         planFooter: "Tarea(s) {tasks} · Dependencia(s) {deps}",
@@ -9315,6 +9327,8 @@ export const es: DeepPartial<FullMessages> = {
             links: "Enlaces",
             template: "Plantilla",
             tags: "Etiquetas",
+            assignee_id: "Asignado",
+            reason: "Motivo",
             assignee_ids: "Asignados",
             milestone_folder_id: "Carpeta",
             sprint_id: "Sprint",
@@ -9373,6 +9387,8 @@ export const es: DeepPartial<FullMessages> = {
             "Añadiendo {count, plural, one {# persona} other {# personas}}: {people}",
         projectCodeHint: "El código es el prefijo de los ids de tarea del proyecto.",
         addProjectMember: "Añadir a {person} a {project}",
+        removeProjectMember: "Quitar a {person} de {project}",
+        alsoUnassigns: "Sus tareas abiertas del proyecto quedan sin asignar.",
         projectMemberGetsChat: "También recibe el chat del proyecto.",
         makeProjectEditor: "Hacer a {person} editor de {project}",
         makeProjectViewer: "Hacer a {person} lector de {project}",

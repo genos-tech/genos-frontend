@@ -903,6 +903,8 @@ export const ar: DeepPartial<FullMessages> = {
             exportDescription:
                 "نزّل كل ما أنشأته — ملفك الشخصي وملاحظاتك ومهامك ورسائلك وتعليقاتك — كملف JSON. لا يشمل محتوى الفريق الذي كتبه آخرون.",
             exportButton: "تنزيل بياناتي",
+            exportConfirm:
+                "لحمايتك، أدخل كلمة المرور قبل تنزيل بياناتك. لن تُطلب منك مرة أخرى لبضع دقائق.",
             activityHeading: "نشاطك الأمني",
             activityDescription:
                 "عمليات تسجيل الدخول والخروج الأخيرة، وتصدير البيانات، والحسابات المتصلة، ومفاتيح API الخاصة بك، إضافةً إلى محاولات تسجيل الدخول الفاشلة إلى حسابك. في المحاولة الفاشلة، العنوان المعروض هو عنوان مصدر المحاولة وليس عنوانك. إذا كان هناك ما لم تقم به، فغيّر كلمة المرور.",
@@ -2602,7 +2604,7 @@ export const ar: DeepPartial<FullMessages> = {
                 expiresSoon: "تنتهي صلاحيته خلال {count, plural, one {# يوم} other {# أيام}}",
                 neverExpires: "لا تنتهي صلاحيته أبدًا — استبدله بمفتاح جديد",
                 allowDestructive:
-                    "السماح أيضًا بالإجراءات التي لا يمكن التراجع عنها أو التي تغيّر من لديه حق الوصول (حذف أحداث التقويم والمعالم والسبرنتات والملاحظات ومجلدات الملاحظات؛ إضافة أشخاص إلى المشاريع أو الموافقة على طلبات انضمامهم؛ مشاركة الملاحظات)",
+                    "السماح أيضًا بالإجراءات التي لا يمكن التراجع عنها أو التي تغيّر من لديه حق الوصول (حذف أحداث التقويم والمعالم والسبرنتات والملاحظات ومجلدات الملاحظات؛ إضافة أشخاص إلى المشاريع أو الموافقة على طلبات انضمامهم؛ مشاركة الملاحظات؛ أحداث التقويم التي تضم ضيوفًا من خارج الفريق)",
                 destructiveChip: "يمكنه الحذف",
                 // A key Genos paused after unusual activity (MIP-2259).
                 paused: "متوقف مؤقتًا",
@@ -2731,6 +2733,7 @@ export const ar: DeepPartial<FullMessages> = {
                     "account.deleted": "حذف الحساب",
                     "webhook.created": "إنشاء خطاف ويب",
                     "webhook.deleted": "حذف خطاف ويب",
+                    "webhook.paused": "إيقاف خطاف ويب مؤقتًا",
                     "oauth.connected": "ربط حساب",
                     "oauth.disconnected": "فصل حساب",
                     "alert.export": "تنبيه: تصدير بيانات",
@@ -2786,7 +2789,10 @@ export const ar: DeepPartial<FullMessages> = {
                     "تسمح خطة فريقك بـ {limit} من خطافات الويب، ولديه حاليًا {used}. احذف واحدًا أو قم بترقية خطة الفريق. تستمر الخطافات الحالية في التسليم.",
                 planLimitFree:
                     "خطافات الويب غير مضمّنة في خطة فريقك. قم بترقية خطة الفريق لإضافة واحد.",
-                projectScopeAll: "المشاريع: الكل (اختر بعضها للتضييق)",
+                paused: "متوقف مؤقتًا",
+                pausedWhy:
+                    "الشخص الذي أضافه لم يعد يدير هذا الفريق. أضفه من جديد إذا كنت ما زلت بحاجة إليه.",
+                projectScopeAll: "المشاريع: كل ما تشارك فيه (اختر بعضها للتضييق)",
                 projectScopeSome: "المشاريع: المختارة فقط",
                 channelScopeRequired:
                     "القنوات المراد مشاهدتها – مطلوبة. يتم إرسال نص الرسالة إلى URL الخاص بك، لذلك يجب اختيار كل قناة. الرسائل المباشرة ليست مؤهلة أبدًا.",
@@ -8434,6 +8440,7 @@ export const ar: DeepPartial<FullMessages> = {
             loading: "جارٍ التحقق من الطلب…",
             leaving: "جارٍ إعادتك إلى {host}…",
             leavingNoHost: "جارٍ إعادتك…",
+            backTo: "العودة إلى {host}",
             title: "ربط {name} بـ Genos",
             titleUnnamed: "ربط تطبيق بـ Genos",
             registeredNote: "يريد هذا التطبيق استخدام Genos نيابةً عنك.",
@@ -8722,6 +8729,9 @@ export const ar: DeepPartial<FullMessages> = {
         changesTitle: "عنوان",
         changesBody: "جسم",
         changesFolder: "نقل المجلد",
+        textTakenOut: "النص المحذوف",
+        textPutIn: "النص المُضاف",
+        hiddenCharacters: "يحتوي هذا النص على أحرف غير مرئية. راجعه جيدًا قبل الموافقة.",
         showDetails: "إظهار التفاصيل",
         hideDetails: "إخفاء التفاصيل",
         planFooter: "{tasks} المهام (المهام) · {deps} التبعيات",
@@ -8796,6 +8806,8 @@ export const ar: DeepPartial<FullMessages> = {
             links: "الروابط",
             template: "قالب",
             tags: "العلامات",
+            assignee_id: "المُسنَد إليه",
+            reason: "السبب",
             assignee_ids: "المُسنَد إليهم",
             milestone_folder_id: "المجلد",
             sprint_id: "السبرنت",
@@ -8851,6 +8863,8 @@ export const ar: DeepPartial<FullMessages> = {
         projectPeopleAdded: "إضافة {count, plural, one {# شخص} other {# أشخاص}}: {people}",
         projectCodeHint: "الرمز هو بادئة معرّفات مهام المشروع.",
         addProjectMember: "إضافة {person} إلى {project}",
+        removeProjectMember: "إزالة {person} من {project}",
+        alsoUnassigns: "وتصبح مهامه المفتوحة في المشروع بلا مُسنَد إليه.",
         projectMemberGetsChat: "ينضم أيضًا إلى محادثة المشروع.",
         makeProjectEditor: "جعل {person} محررًا في {project}",
         makeProjectViewer: "جعل {person} مشاهدًا في {project}",
