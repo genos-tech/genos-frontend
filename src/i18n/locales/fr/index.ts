@@ -9221,6 +9221,8 @@ export const fr: DeepPartial<FullMessages> = {
                     error: "Impossible de charger Aujourd'hui.",
                     retry: "Réessayer",
                     unavailable: "Aujourd'hui n'est pas encore disponible sur ce serveur.",
+                    updating: "Actualisation",
+                    stale: "Actualisation impossible. Chargé : {time}.",
                 },
             },
             tabMilestones: "Jalons",
