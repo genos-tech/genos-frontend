@@ -4398,6 +4398,12 @@ export const zh: DeepPartial<FullMessages> = {
                 idle: "应用未运行，因此由此浏览器显示通知。",
                 retry: "操作未成功，请重试。",
                 undo: "撤销",
+                openLinks: "在应用中打开 Genos 链接",
+                openLinksHelp: "应用运行时，在其他程序中点击的链接。",
+                asked: "已请求 Genos 应用打开此内容",
+                openHere: "改在此处打开",
+                openInApp: "在应用中打开",
+                notRunning: "Genos 应用未运行",
                 titleInApp: "这台电脑上的浏览器",
                 onInApp: "此应用运行时，浏览器不会发出通知。",
                 linked: {

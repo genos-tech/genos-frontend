@@ -460,9 +460,13 @@ self.addEventListener("notificationclick", (event) => {
                     return;
                 }
             }
-            // No tab open: open one at the deep-link URL.
+            // No tab open: open one at the deep-link URL. The hash says that a notification of
+            // Genos opens it, so the page does not take it for a link of another program and
+            // hand it to the Mac app (`openLinksInApp.ts`, MIP-3779). The page takes it off.
             if (self.clients.openWindow) {
-                await self.clients.openWindow(targetUrl);
+                const opened = new URL(targetUrl);
+                if (!opened.hash) opened.hash = "from-notification";
+                await self.clients.openWindow(opened.href);
             }
         })()
     );
