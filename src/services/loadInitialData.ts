@@ -304,12 +304,13 @@ export const loadInitialData = (
     // the team is known (MIP-3743). A board, project or dashboard still waits above: drawn
     // early, they show a project picker or an empty list first.
     useEffect(() => {
-        if (!myself.teamId || !inWebPart() || !shownAtOnce(webPartView())) return;
+        if (!inWebPart() || !shownAtOnce(webPartView())) return;
+        if (!isReady(accessToken, myself) || !myself.teamId) return;
         // After App has entered the team: entering shows the loading screen again, in the
         // same pass as this effect.
         const t = window.setTimeout(() => latestRef.current.setIsLoading(false), 0);
         return () => window.clearTimeout(t);
-    }, [myself.teamId, latestRef]);
+    }, [myself, accessToken, latestRef]);
 
     // Safety cap: never hold the spinner longer than the ceiling. Does NOT
     // mark the team hydrated (the cache may not have refreshed), so a boot that

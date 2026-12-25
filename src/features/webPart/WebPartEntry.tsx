@@ -55,11 +55,10 @@ const Entry = () => {
             const target = readWebPartAddress(pathname, search, hash);
             try {
                 if (!target) throw new Error("Not a page for the app");
-                // Before the sign-in: the project's rows are loaded as the address says.
-                openProjectFirst(target.address);
                 await signIn(target);
                 if (!isCurrent()) return;
                 enterWebPart(target.view, target.appBar);
+                openProjectFirst(target.address);
                 navigate(target.address, { replace: true });
             } catch (error) {
                 console.error("[webPart] could not open:", error);

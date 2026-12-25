@@ -191,11 +191,13 @@ const InboxHome = lazyScreen(
 );
 const NoteHome = sectionScreen(
     () => import("./features/notes/NoteHome").then((m) => m.NoteHome),
-    ScreenLoadFailed
+    ScreenLoadFailed,
+    <RouteLoadingFallback />
 );
 const TaskHome = sectionScreen(
     () => import("./features/tasks/taskHome").then((m) => m.TaskHome),
-    ScreenLoadFailed
+    ScreenLoadFailed,
+    <RouteLoadingFallback />
 );
 const IntegrationsHome = lazyScreen(
     () =>

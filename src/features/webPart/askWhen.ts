@@ -9,7 +9,7 @@
 import { useEffect, useState } from "react";
 
 import { whenDrawn } from "./tellWhenDrawn";
-import { inWebPart } from "./webPart";
+import { inWebPart, webPartView } from "./webPart";
 import { surfaceOf } from "./webPartAddress";
 
 export type Read =
@@ -24,7 +24,6 @@ export type Read =
     | "presence"
     /** Whether the person still belongs to the team. */
     | "team"
-    | "emoji"
     | "mentionGroups"
     /** Only the `#` menu shows to-dos in these screens. */
     | "todos";
@@ -44,6 +43,13 @@ const whenFor = (read: Read, pathname: string): When => {
         case "noteLists":
             // A task's note and a chat's note are drawn from their list's row.
             return /^\/workspace\/notes\/(task|chat)\//.test(pathname) ? "now" : "drawn";
+        case "channels":
+            // A chat's note names its chat, and the task screens draw the projects' pictures,
+            // which are their chats'.
+            if (/^\/workspace\/notes\/chat\//.test(pathname)) return "now";
+            return surface === "/workspace/tasks" && webPartView() !== "description"
+                ? "now"
+                : "drawn";
         case "mentionGroups":
             // A tab of the settings lists them.
             return settings ? "drawn" : "touch";
@@ -78,6 +84,15 @@ const afterDrawn = (run: () => void): (() => void) => {
     return () => waiting?.delete(run);
 };
 
+/** What has had its time on this page. */
+const reached = new Set<Read>();
+
+/**
+ * True while `read` still waits for its time: for a loader that several places start, so that
+ * none of them asks the server early. In a browser, never.
+ */
+export const isHeld = (read: Read): boolean => !isNow(read) && !reached.has(read);
+
 /** Runs `run` when its time has come: in a browser, now. Returns how to stop waiting. */
 export const askWhen = (read: Read, run: () => void): (() => void) => {
     if (isNow(read)) {
@@ -95,6 +110,7 @@ export const askWhen = (read: Read, run: () => void): (() => void) => {
     const go = () => {
         if (done) return;
         stop();
+        reached.add(read);
         run();
     };
     TOUCHES.forEach((name) => window.addEventListener(name, go, true));

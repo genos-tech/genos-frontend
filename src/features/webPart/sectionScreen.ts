@@ -1,4 +1,4 @@
-import { createElement, type ComponentType } from "react";
+import { createElement, type ComponentType, type ReactNode } from "react";
 
 import { lazyScreen, screenWhenLoaded } from "../../utils/preloadableLazy";
 import { inWebPart } from "./webPart";
@@ -12,12 +12,14 @@ export const sectionScreen = <P extends object>(
     load: () => Promise<ComponentType<P>>,
     // The failure screen takes none of the screen's props.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    Failed: ComponentType<any>
+    Failed: ComponentType<any>,
+    /** Drawn while the code is still on its way. */
+    pending: ReactNode
 ): ComponentType<P> => {
     const InBrowser = lazyScreen(
         () => load().then((component) => ({ default: component })),
         Failed
     ) as unknown as ComponentType<P>;
-    const InApp = screenWhenLoaded<P>(load, Failed);
+    const InApp = screenWhenLoaded<P>(load, Failed, pending);
     return (props: P) => createElement(inWebPart() ? InApp : InBrowser, props);
 };

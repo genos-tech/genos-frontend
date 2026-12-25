@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadSpecificNote } from "../features/notes/common/services/loadSpecificNote";
 import { loadBriefingToday, sinceForView } from "../features/today/briefingToday";
 import { askContentFirst, contentPath } from "../features/webPart/askContentFirst";
-import { askWhen, type Read } from "../features/webPart/askWhen";
+import { askWhen, isHeld, type Read } from "../features/webPart/askWhen";
 import { enterWebPart, type WebPartView } from "../features/webPart/webPart";
 import { authApi } from "../services/api";
 import { createBootstrapAdapter, primeGet } from "../services/bootstrap/bootstrapAdapter";
@@ -30,7 +30,6 @@ const ALL: Read[] = [
     "live",
     "presence",
     "team",
-    "emoji",
     "mentionGroups",
     "todos",
 ];
@@ -84,10 +83,10 @@ describe("what a screen asks for, and when", () => {
 
         draw();
         await vi.advanceTimersByTimeAsync(0);
-        expect(asked).toEqual(["noteLists", "channels", "live", "presence", "team", "emoji"]);
+        expect(asked).toEqual(["noteLists", "channels", "live", "presence", "team"]);
 
         window.dispatchEvent(new Event("pointerdown"));
-        expect(asked.slice(6)).toEqual(["projects", "mentionGroups", "todos"]);
+        expect(asked.slice(5)).toEqual(["projects", "mentionGroups", "todos"]);
         stop();
     });
 
@@ -100,6 +99,15 @@ describe("what a screen asks for, and when", () => {
         expect(run).toHaveBeenCalledTimes(1);
     });
 
+    it("holds back a loader that several places start, until its time", async () => {
+        window.history.pushState({}, "", "/workspace/notes/my/1");
+        expect(isHeld("presence")).toBe(false);
+
+        inApp("/workspace/notes/chat/1/abc/note/3");
+        // A chat's note names its chat: its list is not held.
+        expect(isHeld("channels")).toBe(false);
+    });
+
     it("asks for a task's or a chat's note list at once: it draws the note", () => {
         inApp("/workspace/notes/chat/1/abc/note/3");
         const run = vi.fn();
@@ -107,11 +115,19 @@ describe("what a screen asks for, and when", () => {
         expect(run).toHaveBeenCalledTimes(1);
     });
 
-    it("asks for the projects at once on a task screen", () => {
+    it("asks for the projects and their pictures at once on a task screen", () => {
         inApp("/workspace/tasks/project/1", "board");
         const run = vi.fn();
         askWhen("projects", run);
-        expect(run).toHaveBeenCalledTimes(1);
+        askWhen("channels", run);
+        expect(run).toHaveBeenCalledTimes(2);
+    });
+
+    it("has no use for the chats before a description is drawn", () => {
+        inApp("/workspace/tasks/project/1/task/2", "description");
+        const run = vi.fn();
+        askWhen("channels", run)();
+        expect(run).not.toHaveBeenCalled();
     });
 
     it("does not wait for ever on a screen with nothing to draw", async () => {

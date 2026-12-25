@@ -22,6 +22,7 @@ import {
     resolveV3ThreadRootUuid,
 } from "../../features/chat/utils/channelIdResolvers";
 import { threadTaskMessage } from "../../features/chat/utils/threadTask";
+import { isHeld } from "../../features/webPart/askWhen";
 import { inWebPart } from "../../features/webPart/webPart";
 import { channelService } from "../../services/channel/channelService";
 import { UserProps } from "../../types/admin";
@@ -245,7 +246,12 @@ export const useChatManagement = (
         //     write. The v3 channelService is the single source of truth
         //     in the main thread, so the prior-state merge isn't
         //     necessary on this path.
-        const fresh = await loadV3Chats(myself.userId || null, opts);
+        // Several places start this; in a screen of the phone app the server's list is asked
+        // for only once it is drawn (MIP-3743).
+        const fresh = await loadV3Chats(
+            myself.userId || null,
+            isHeld("channels") ? { fromStore: true } : opts
+        );
         setAllChats(fresh);
         setUnReadChatCounts(countUnreadChats(fresh));
     };
