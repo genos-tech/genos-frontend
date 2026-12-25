@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cssOf } from "./utils/cssOf";
 
 import { ChatListItemForFlagMessages } from "../features/chat/components/sidebar/chatListItemForFlagMessages";
+import { setSafetySwitch } from "./helpers/safetySwitch";
 
 const service = vi.hoisted(() => ({
     completeFlag: vi.fn().mockResolvedValue(undefined),
@@ -29,6 +30,7 @@ vi.mock("../components/ui/avatars/ProjectAvatar", () => ({ ProjectAvatar: () => 
 afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+    vi.restoreAllMocks();
 });
 
 const FLAG = {
@@ -45,12 +47,12 @@ const FLAG = {
     tsSent: "2026-11-07T10:00:00Z",
 };
 
-const mount = (viewMode: "active" | "past" = "active") =>
+const mount = (viewMode: "active" | "past" = "active", over: Record<string, unknown> = {}) =>
     render(
         <MemoryRouter>
             <CssVarsProvider>
                 <ChatListItemForFlagMessages
-                    flaggedMessage={FLAG as never}
+                    flaggedMessage={{ ...FLAG, ...over } as never}
                     myself={{ userId: "me" } as never}
                     selectedFlaggedMessageId=""
                     setCurrentProject={() => {}}
@@ -69,6 +71,23 @@ const mount = (viewMode: "active" | "past" = "active") =>
 
 const slot = () => document.querySelector(".NavItem-actions") as HTMLElement;
 const rowButton = () => document.querySelector(".MuiListItemButton-root") as HTMLElement;
+
+describe("a flagged message of a blocked person", () => {
+    const blocked = { fromBlocked: true, sender: { userId: "u2", userName: "Viktor Hale" } };
+
+    it.each(["active", "past"] as const)("shows who wrote, not what (%s)", (viewMode) => {
+        setSafetySwitch(true);
+        mount(viewMode, { ...blocked, chatType: 2 });
+        expect(screen.getByText("Message from Viktor Hale")).toBeTruthy();
+        expect(screen.queryByText(FLAG.contentText)).toBeNull();
+    });
+
+    it("keeps the words of a direct message, as the chat does", () => {
+        setSafetySwitch(true);
+        mount("active", blocked);
+        expect(screen.getByText(FLAG.contentText)).toBeTruthy();
+    });
+});
 
 describe("flagged-message card actions", () => {
     it("Complete and Unflag sit in the actions slot, not inside the row button", () => {

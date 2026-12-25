@@ -300,7 +300,7 @@ export const chat = {
         previewAudio: "Audio",
         previewFile: "File",
         previewTable: "Table",
-        unreadCount: "{count, plural, one {# unread message} other {# unread messages}}",
+        unreadCount: "{count, plural, one {# unread chat} other {# unread chats}}",
         allCaughtUp: "All caught up",
         unreadFilter: "Unread",
         // Short on purpose — it sits inline next to the chat name, and

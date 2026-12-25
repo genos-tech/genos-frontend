@@ -2,14 +2,28 @@
  * What a blocked person says in a shared place is one line until the reader opens it (MIP-3631).
  */
 import { CssVarsProvider } from "@mui/joy/styles";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    renderHook,
+    screen,
+    waitFor,
+} from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ReactionTaskCommentEmojiDisplay } from "../components/ui/emoji/ReactionTaskCommentEmojiDisplay";
 import { BubbleUnderBar } from "../features/chat/components/bubbles/BubbleUnderBar";
 import { ChatListItemMessage } from "../features/chat/components/sidebar/ChatListItemMessage";
-import { forgetBlock, rememberBlock, resetBlocks, useBlocks } from "../features/safety/blockStore";
+import {
+    forgetBlock,
+    loadBlocks,
+    rememberBlock,
+    resetBlocks,
+    useBlocks,
+} from "../features/safety/blockStore";
 import { FoldedLine } from "../features/safety/fold/FoldedLine";
 import { computeFolds } from "../features/safety/fold/folds";
 import { useFoldedPeople, useOpenedFolds } from "../features/safety/fold/useFoldedPeople";
@@ -163,6 +177,39 @@ describe("the line", () => {
         expect(screen.getByText("the words")).toBeTruthy();
         expect(screen.queryByRole("button")).toBeNull();
         expect(asked).toBe(0);
+    });
+});
+
+describe("opened rows", () => {
+    const sam = { person: { ...viktor, id: "u-3" }, blockedAt: "2026-12-24T02:00:00Z" };
+    const open = () => {
+        const view = renderHook(() => useOpenedFolds());
+        act(() => view.result.current.toggle(["a"], true));
+        return view.result;
+    };
+
+    it("close when the reader blocks somebody", async () => {
+        await loadBlocks("t", "s");
+        const folds = open();
+        act(() => rememberBlock(sam));
+        expect([...folds.current.opened]).toEqual([]);
+    });
+
+    it("close when another device blocked somebody", async () => {
+        await loadBlocks("t", "s");
+        const folds = open();
+        server.use(
+            http.get("*/api/v3/blocks/", () => HttpResponse.json({ blocks: [block, sam] }))
+        );
+        await act(() => loadBlocks("t", "s"));
+        expect([...folds.current.opened]).toEqual([]);
+    });
+
+    it("stay open through the first read of the list, and an unblock", async () => {
+        const folds = open();
+        await act(() => loadBlocks("t", "s"));
+        act(() => forgetBlock("u-2"));
+        expect([...folds.current.opened]).toEqual(["a"]);
     });
 });
 

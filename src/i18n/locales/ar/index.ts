@@ -3244,7 +3244,8 @@ export const ar: DeepPartial<FullMessages> = {
             navActivity: "النشاط الأخير (آخر 30 يومًا)",
             navActivityShort: "النشاط",
             currentSectionFallback: "الرسائل",
-            unreadCount: "{count, plural, one {# رسالة غير مقروءة} other {# رسائل غير مقروءة}}",
+            unreadCount:
+                "{count, plural, one {# محادثة غير مقروءة} two {محادثتان غير مقروءتين} few {# محادثات غير مقروءة} many {# محادثة غير مقروءة} other {# محادثة غير مقروءة}}",
             allCaughtUp: "أنجزت كل شيء",
             newGroupMessageMenu: "رسالة مجموعة جديدة",
             newDmWithFriendsMenu: "رسالة مباشرة جديدة مع الأصدقاء",

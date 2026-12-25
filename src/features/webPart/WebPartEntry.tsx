@@ -59,7 +59,7 @@ const Entry = () => {
                 openProjectFirst(target.address);
                 await signIn(target);
                 if (!isCurrent()) return;
-                enterWebPart(target.view);
+                enterWebPart(target.view, target.appBar);
                 navigate(target.address, { replace: true });
             } catch (error) {
                 console.error("[webPart] could not open:", error);

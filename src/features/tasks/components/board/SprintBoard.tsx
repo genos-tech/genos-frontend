@@ -21,6 +21,8 @@ import { withTasks } from "../../../../i18n/sections/tasks";
 import { useTasksSyncFailure } from "../../../../services/syncStatus";
 import { UserProps } from "../../../../types/admin";
 import { TagListProps, TaskTableProps } from "../../../../types/tasks";
+import { hasAppBar, useAppBar } from "../../../webPart/appBar";
+import { webPartView } from "../../../webPart/webPart";
 import { LazyTaskDiagram } from "../../diagram/components/LazyTaskDiagram";
 import { useIsOutsideProject } from "../../hooks/useIsOutsideProject";
 import { readTaskAhead } from "../../services/cachedTaskDraw";
@@ -119,6 +121,26 @@ export const SprintBoard = (props: SprintBoardProps) => {
         : expandExtraDepth
           ? t.tasks.board.depthTooltipTasksOn
           : t.tasks.board.depthTooltipTasksOff;
+    // The phone app's board has one bar, the app's: the switch is a line of its menu (MIP-3842).
+    const depthInAppBar = hasAppBar() && webPartView() === "board";
+    useAppBar(
+        10,
+        depthInAppBar && depthToggleVisible
+            ? {
+                  menu: [
+                      [
+                          {
+                              id: "depth",
+                              label: scoped ? t.tasks.board.showSubtasks : t.tasks.board.showTasks,
+                              icon: "tasks",
+                              on: expandExtraDepth,
+                              onPress: () => setExpandExtraDepth((shown) => !shown),
+                          },
+                      ],
+                  ],
+              }
+            : null
+    );
 
     // Per-column sort tiers. Sourced from the shared
     // `useTaskSortPreferences` hook so the Settings modal is the only
@@ -683,7 +705,7 @@ export const SprintBoard = (props: SprintBoardProps) => {
                     adapts on scope: "Show tasks" (no milestone scope, adds
                     milestones' tasks) / "Show subtasks" (milestone scoped, adds
                     the tasks' subtasks). Hidden under a Member filter. */}
-                {depthToggleVisible && (
+                {depthToggleVisible && !depthInAppBar && (
                     <AppTooltip placement="bottom-start" title={depthTooltip}>
                         <Stack
                             alignItems="center"

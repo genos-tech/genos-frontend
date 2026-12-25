@@ -1133,6 +1133,7 @@ export function v3FlagsToLegacy(args: {
                 tsJoined: "",
                 isSystemUser: message.sender?.isSystemUser ?? false,
             },
+            ...(message.fromBlocked ? { fromBlocked: true as const } : {}),
             dmPartnerUser: dmPartner,
             project: pmChannelProject(channel),
             taskId,
