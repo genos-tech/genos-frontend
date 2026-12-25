@@ -213,6 +213,42 @@ describe("useSelfEchoReconcile", () => {
         expect(mgr.getIsSnoozedNow()).toBe(true);
     });
 
+    it("reads nothing for repeated statuses that do not mention the pause (MIP-3728)", async () => {
+        // The phone's presence signal: it says nothing about the pause.
+        const mgr = new NotificationManager({ currentUserId: "u-me" });
+        mgr.hydratePreferences({
+            ...DEFAULT_NOTIFICATION_PREFERENCE,
+            snoozeUntil: "2999-01-01T00:00:00.000Z",
+        });
+        const myself = mkUser({ isOfflineForced: "false", customStatus: "" });
+
+        renderHook(() => useSelfEchoReconcile(myself, vi.fn(), "tok", mgr));
+        for (let i = 0; i < 3; i += 1) {
+            dispatchSelfEcho({ userId: "u-me", isOfflineForced: "false", customStatus: "" });
+            await vi.advanceTimersByTimeAsync(55_000);
+        }
+
+        expect(mockedGetPrefs).not.toHaveBeenCalled();
+        expect(mockedGetMyProfile).not.toHaveBeenCalled();
+    });
+
+    it("reads the settings when another tab says the pause ended", async () => {
+        const mgr = new NotificationManager({ currentUserId: "u-me" });
+        mgr.hydratePreferences({
+            ...DEFAULT_NOTIFICATION_PREFERENCE,
+            snoozeUntil: "2999-01-01T00:00:00.000Z",
+        });
+        mockedGetPrefs.mockResolvedValue({ ...DEFAULT_NOTIFICATION_PREFERENCE });
+        const myself = mkUser();
+
+        renderHook(() => useSelfEchoReconcile(myself, vi.fn(), "tok", mgr));
+        dispatchSelfEcho({ userId: "u-me", isNotificationsPaused: false });
+        await vi.advanceTimersByTimeAsync(900);
+
+        expect(mockedGetPrefs).toHaveBeenCalledTimes(1);
+        expect(mgr.getIsSnoozedNow()).toBe(false);
+    });
+
     it("coalesces a burst of echoes into a single fetch (debounce)", async () => {
         const setMyself = vi.fn();
         const mgr = new NotificationManager({ currentUserId: "u-me" });

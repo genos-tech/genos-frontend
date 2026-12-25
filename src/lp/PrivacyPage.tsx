@@ -60,6 +60,9 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * Decided (owner): MIP-767 Stripe keeps the customer email (needed for
  *   receipts and Checkout); Stripe customer and billing history are kept
  *   at account deletion (2026-11-02, MIP-874).
+ *
+ * Ken approved on 2026-12-24: the sentence on when a chat draft left by a connected app is
+ * deleted (MIP-3522).
  */
 
 const LAST_UPDATED_JA = "最終更新日：2026年12月25日";
@@ -168,7 +171,9 @@ const JA_SECTIONS: Section[] = [
                     アシスタントへの質問と回答は 180 日後（そのツール出力は 30
                     日後）、セキュリティの記録は最長 365 日後（IP アドレスとブラウザの情報は 90
                     日後）、AI アプリからの通知と AI アプリの呼び出しログは 90
-                    日後です。現在のメッセージ、タスク、ノートには、自動の削除期間を設けていません。
+                    日後です。現在のメッセージ、タスク、ノートには、自動の削除期間を設けていません。接続した
+                    AI アプリが残したチャットの下書きは、送信または破棄した時点で削除され、遅くとも
+                    7 日後には削除されます。
                 </p>
                 <p>
                     <b>AI アプリの呼び出しログ</b>
@@ -308,7 +313,9 @@ const EN_SECTIONS: Section[] = [
                     days; AI assistant questions and answers after 180 days, and their tool output
                     after 30 days; security records after up to 365 days (the IP address and
                     browser after 90 days); AI-app notices and the AI-app call log after 90 days.
-                    Your current messages, tasks and notes have no automatic deletion period.
+                    Your current messages, tasks and notes have no automatic deletion period. A
+                    chat draft left by a connected app is deleted when you send or discard it, and
+                    after 7 days at the latest.
                 </p>
                 <p>
                     <b>AI-app call log:</b> when a connected AI app uses Genos for you, Genos keeps

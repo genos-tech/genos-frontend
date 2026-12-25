@@ -3094,6 +3094,14 @@ export class ChannelService {
      * live event: notify + persist per row) and `ingestMessages` (sync/
      * resync batches: one notify + one IDB transaction for the lot).
      */
+    /** Per chat, the newest `seq` its listed row covers: the server's `unreadCount` already
+     *  counted everything up to it (MIP-3723). */
+    private _listedSeq = new Map<string, number>();
+
+    private _noteListed(channel: Channel): void {
+        this._listedSeq.set(channel.id, channel.latestMessage?.seq ?? 0);
+    }
+
     private _applyMessageCreated(message: Message): void {
         // The broadcast payload from the v3 server includes the
         // originating `correlation_id` (see `socketio_events_v3/
@@ -3110,6 +3118,11 @@ export class ChannelService {
             this._removePending(corr);
             this._settlePending(corr, { ok: true, message });
         }
+
+        // Uncounted: newer than the listed row, and not one this store already applied.
+        const uncounted =
+            message.seq > (this._listedSeq.get(message.channelId) ?? 0) &&
+            !this._messages.get(message.channelId)?.some((m) => m.id === message.id);
 
         this._upsertMessage(message);
         // Chat-list `latestMessage` + `unreadCount` reflect the MAIN TIMELINE
@@ -3128,6 +3141,7 @@ export class ChannelService {
             // Nor do the messages of somebody the reader blocked: the server leaves them out too.
             const senderId = message.sender?.userId;
             if (
+                uncounted &&
                 this.currentUserId &&
                 senderId !== this.currentUserId &&
                 !(senderId && isBlockedPerson(senderId))
@@ -3365,6 +3379,7 @@ export class ChannelService {
 
     handleChannelCreated(channel: Channel): void {
         this._channels.set(channel.id, channel);
+        this._noteListed(channel);
         this._bumpChannels();
         if (!this._messages.has(channel.id)) this._messages.set(channel.id, []);
         // Auto-subscribe to the new channel room so subsequent message
@@ -3396,6 +3411,7 @@ export class ChannelService {
         for (const c of channels) {
             if (!this._channels.has(c.id)) discovered.push(c);
             this._channels.set(c.id, c);
+            this._noteListed(c);
             if (!this._messages.has(c.id)) this._messages.set(c.id, []);
         }
         if (this.socket?.connected) {
