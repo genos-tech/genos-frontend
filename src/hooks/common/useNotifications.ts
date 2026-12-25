@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { useAskWhen } from "../../features/webPart/askWhen";
 import { CoarseGroup, NotificationCategory } from "../../services/notifications/categories";
 import {
     clearPresence,
@@ -316,8 +317,10 @@ export const useNotifications = (
     //
     // Leaving withdraws it instead of letting it expire: until it is gone the server stays quiet,
     // and a phone's page may be frozen before it could raise anything itself.
+    // In a screen of the phone app, once it is drawn (MIP-3743).
+    const present = useAskWhen("presence");
     useEffect(() => {
-        if (!sessionKey || !myself.userId) return;
+        if (!present || !sessionKey || !myself.userId) return;
         const reporter = startPresenceReporter({
             beat: (surface) => void sendPresenceHeartbeat(getToken(), surface),
             withdraw: () => clearPresence(getToken()),
@@ -331,7 +334,7 @@ export const useNotifications = (
             manager.setServerHoldsPush(() => false);
             reporter.stop();
         };
-    }, [manager, sessionKey, getToken, myself.userId]);
+    }, [manager, sessionKey, getToken, myself.userId, present]);
 
     // Refresh permission state on tab focus in case the user changed it via
     // browser settings without a prompt.

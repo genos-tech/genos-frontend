@@ -108,13 +108,14 @@ export const lazyScreen = <T extends ComponentType<any>>(
 };
 
 /**
- * `lazyScreen` for a screen that shows nothing until its code is here, with no `Suspense`:
+ * `lazyScreen` for a screen that shows `pending` (nothing) until its code is here, with no `Suspense`:
  * after a fallback React holds the content back for about 300 ms even when the code has
  * already arrived, which is what a first opening then waits for (MIP-3181).
  */
 export const screenWhenLoaded = <P extends object>(
     load: () => Promise<ComponentType<P>>,
-    Failed: ComponentType<P>
+    Failed: ComponentType<P>,
+    pending: ReactNode = null
 ): ComponentType<P> => {
     let loaded: ComponentType<P> | undefined;
 
@@ -141,7 +142,7 @@ export const screenWhenLoaded = <P extends object>(
             };
         }, [screen.Impl]);
         if (screen.failed) return createElement(Failed, props);
-        return screen.Impl ? createElement(screen.Impl, props) : null;
+        return screen.Impl ? createElement(screen.Impl, props) : pending;
     };
 };
 
