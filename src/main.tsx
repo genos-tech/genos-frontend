@@ -33,6 +33,7 @@ import { hasApp, WEB_PART_PREFIX } from "./features/webPart/webPart";
 import { installBootstrapAdapter } from "./services/bootstrap/bootstrapAdapter";
 import { noteArrival, watchOwnLinks } from "./services/notifications/openLinksInApp";
 import { registerServiceWorkerOnBoot } from "./services/notifications/pushSubscription";
+import { startStoredCodeCleanup } from "./services/notifications/storedCode";
 import { startLongTaskObserver } from "./services/perfObserver";
 import { startLabellingExternalLinks } from "./utils/labelExternalLinks";
 import { lazyScreen, screenWhenLoaded } from "./utils/preloadableLazy";
@@ -121,6 +122,7 @@ startAnalyticsOutsideMarketing(window.location.pathname);
 // and on iOS, no worker means the page can't become a push-capable
 // installed PWA at all.
 registerServiceWorkerOnBoot();
+startStoredCodeCleanup();
 
 if (hasApp()) preloadWebPartScreen(window.location.pathname);
 
