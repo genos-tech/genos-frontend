@@ -11,7 +11,8 @@ interface MessageSource {
     chatType: number;
     chatId: number;
     threadId: number | null;
-    messageId: number;
+    /** The message's number in the chat, or its id (a project chat's main timeline). */
+    messageId: number | string;
     isThread: boolean;
     messageText: string;
     /** A task comment: it is linked on the TASK page, not through a chat (MIP-1436). */
