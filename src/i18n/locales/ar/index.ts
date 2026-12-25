@@ -9619,69 +9619,6 @@ export const ar: DeepPartial<FullMessages> = {
             updated: "{repo} #{number} · تم التحديث {date}",
             draft: "مسودة",
             openOnGithub: "فتح على GitHub",
-            webhook: {
-                title: "إغلاق المهام تلقائيًا عند دمج PR",
-                noSetupTitle: "لا حاجة للإعداد",
-                noSetupBody:
-                    "الصق أي GitHub PR URL في روابط المهمة، وسيسجّل Genos خطاف الويب تلقائيًا في المستودع باستخدام حساب GitHub المرتبط. عند دمج PR، تنتقل المهمة تلقائيًا إلى الحالة «مغلقة».",
-                showManual: "عرض الإعداد اليدوي",
-                showManualHint: " (يلزم فقط إذا لم تكن مسؤولًا عن المستودع)",
-                hideManual: "إخفاء الإعداد اليدوي",
-                manualIntro:
-                    "إذا لم ينجح التسجيل التلقائي (عادةً لأن حساب GitHub لا يملك صلاحية إدارة المستودع)، فيمكن لمسؤول المستودع لصق URL أدناه يدويًا في إعدادات خطافات الويب.",
-                urlLabel: "URL لخطاف الويب",
-                copied: "تم النسخ",
-                copyUrl: "نسخ URL لخطاف الويب",
-                stepsTitle: "الخطوات اليدوية (مرة واحدة لكل مستودع)",
-                stepSettings: "في مستودع GitHub:",
-                settingsPath: "الإعدادات ← خطافات الويب ← إضافة خطاف ويب",
-                stepPayload: "Payload URL: الصق URL أعلاه. نوع المحتوى:",
-                contentTypeLabel: "application/json",
-                stepSecret:
-                    "Secret: أدخل أي قيمة (يشترطها GitHub). لا يفعل الـ webhook شيئًا إلى أن يربط عضو متصل بـ GitHub طلب سحب (PR) أو فرعًا من هذا المستودع؛ وعندئذٍ يمنحه Genos سرًّا خاصًا به.",
-                stepEventsPrefix: "الأحداث: اختر",
-                eventSelectionLabel: '"Let me select individual events"',
-                stepEventsList:
-                    "← فعّل Pull requests وIssue comments وPull request review comments (الثلاثة جميعًا).",
-                saveSuffix: "حفظ.",
-                stepRegister:
-                    "ثم سجّل المستودع بالزر أعلاه (أو اربط أي PR منه بمهمة). إلى أن تفعل ذلك لن يكون الخطاف مرتبطًا بأي فريق، ولذلك لن يربط شيئًا.",
-            },
-            register: {
-                title: "تسجيل مستودع",
-                intro: "ثبّت خطاف الويب على مستودع، أو تولَّ خطافًا أضافه مسؤول المستودع يدويًا. تحتاج إلى صلاحية المسؤول على المستودع في GitHub.",
-                placeholder: "owner/repo أو رابط GitHub",
-                button: "تسجيل",
-                invalid: "أدخل المستودع بصيغة owner/repo، أو الصق رابطه على GitHub.",
-                success: {
-                    created:
-                        "تم تسجيل {repo}. ستتم مزامنة طلبات الدمج (PR) والفروع المرتبطة بالمهام من الآن فصاعدًا.",
-                    adopted:
-                        "تم تولي خطاف الويب الموجود على {repo} وإصلاح أحداثه. ستتم مزامنة طلبات الدمج (PR) والفروع من الآن فصاعدًا.",
-                    already_registered: "{repo} مسجَّل بالفعل.",
-                },
-                reasons: {
-                    no_admin:
-                        "حساب GitHub الخاص بك ليس مسؤولًا عن هذا المستودع، لذا لا يمكنه إضافة خطاف الويب. اطلب من مسؤول المستودع تسجيله هنا.",
-                    repo_not_found:
-                        "لا يرى GitHub هذا المستودع بحسابك. تحقق من الاسم ومن أن مؤسسته منحت Genos حق الوصول (انظر الوصول إلى المستودعات).",
-                    not_connected: "اربط GitHub أولًا.",
-                    token_unavailable: "انتهت صلاحية اتصالك بـ GitHub. أعد تفويض GitHub أدناه.",
-                    adopt_failed:
-                        "يحتوي هذا المستودع بالفعل على خطاف ويب لم يسمح لنا GitHub باستبداله، ولا يشير أي من خطافاته إلى Genos. احذف خطاف الويب القديم على GitHub ثم سجّل مرة أخرى.",
-                    encryption_unavailable: "لا يستطيع Genos تخزين سر خطاف الويب الآن.",
-                    github_unreachable: "تعذّر الوصول إلى GitHub. حاول مرة أخرى بعد قليل.",
-                    github_error: "رفض GitHub الطلب. حاول مرة أخرى بعد قليل.",
-                    invalid_repo: "لا يبدو هذا مستودعًا على GitHub.",
-                    request_failed: "حدث خطأ ما. حاول مرة أخرى.",
-                },
-                unknownTitle: "مستودعات ترسل أحداثًا لا يستطيع Genos استخدامها بعد",
-                unknownIntro:
-                    "لهذه المستودعات خطاف ويب يشير إلى Genos، لكن لم يُسجَّل أي منها في فريق، ولذلك لا ترتبط طلبات الدمج (PR) الخاصة بها بأي شيء. سجّلها لتبدأ المزامنة.",
-                events: "{count, plural, one {# حدث} other {# أحداث}}",
-                lastEvent: "الأخير: {event}",
-                needsAdmin: "يتطلب صلاحية المسؤول على المستودع",
-            },
             repoAccess: {
                 loadFailed: "تعذّر تحميل مستودعاتك",
                 title: "الوصول إلى المستودعات",
