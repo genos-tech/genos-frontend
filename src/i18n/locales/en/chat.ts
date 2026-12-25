@@ -709,6 +709,7 @@ export const chat = {
             addMembers: "Add Members",
         },
         gmProfile: {
+            title: "Group Message Profile - {name}",
             editProfileImageTooltip: "Edit Profile Image",
             searchMembersPlaceholder: "Search members...",
             yes: "Yes",

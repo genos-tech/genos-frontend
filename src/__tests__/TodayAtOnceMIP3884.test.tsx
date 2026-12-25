@@ -87,7 +87,7 @@ describe("the last Today, while the new one loads", () => {
         expect(titleOf(open().result.current)).toBe("first");
         expect(get.mock.calls[0]).toEqual([
             "/briefing/today/",
-            expect.objectContaining({ params: { team_id: "t" } }),
+            expect.objectContaining({ params: { team_id: "t", suggested: "later" } }),
         ]);
     });
 
