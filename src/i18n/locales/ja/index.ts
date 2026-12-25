@@ -1163,6 +1163,13 @@ export const ja: DeepPartial<FullMessages> = {
             list_note_access: "ノートを開ける人を確認中",
             fetch_note_history: "ノートの履歴を読んでいます",
             restore_note_version: "ノートの以前のバージョンを復元中",
+            comment_on_note: "ノートにコメント中",
+            edit_note_block: "ノートの一部を編集中",
+            get_genos_help: "Genos のマニュアルを確認中",
+            get_timeline: "タイムラインを読んでいます",
+            list_my_waiting_comments: "返信待ちのコメントを確認中",
+            list_project_tags: "プロジェクトのタグと項目を確認中",
+            remove_task_delivery: "タスクからプルリクエストのリンクを外しています",
         },
     },
     app: {

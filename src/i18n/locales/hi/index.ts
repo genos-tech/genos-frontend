@@ -9487,6 +9487,13 @@ export const hi: DeepPartial<FullMessages> = {
             list_note_access: "जाँच रहा है कि नोट कौन खोल सकता है",
             fetch_note_history: "नोट की हिस्ट्री पढ़ रहा है",
             restore_note_version: "नोट का पुराना वर्शन वापस ला रहा है",
+            comment_on_note: "नोट पर टिप्पणी कर रहा है",
+            edit_note_block: "नोट का एक हिस्सा बदल रहा है",
+            get_genos_help: "Genos की गाइड देख रहा है",
+            get_timeline: "समयरेखा पढ़ रहा है",
+            list_my_waiting_comments: "आपके जवाब का इंतज़ार कर रही टिप्पणियाँ देख रहा है",
+            list_project_tags: "प्रोजेक्ट के टैग और फ़ील्ड देख रहा है",
+            remove_task_delivery: "टास्क से पुल रिक्वेस्ट का लिंक हटा रहा है",
         },
     },
     calendar: {

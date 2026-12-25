@@ -9608,6 +9608,13 @@ export const es: DeepPartial<FullMessages> = {
             list_note_access: "Comprobando quién puede abrir una nota",
             fetch_note_history: "Leyendo el historial de una nota",
             restore_note_version: "Restaurando una versión anterior de una nota",
+            comment_on_note: "Comentando una nota",
+            edit_note_block: "Editando parte de una nota",
+            get_genos_help: "Consultando el manual de Genos",
+            get_timeline: "Leyendo una cronología",
+            list_my_waiting_comments: "Revisando los comentarios que te esperan",
+            list_project_tags: "Consultando las etiquetas y campos del proyecto",
+            remove_task_delivery: "Desvinculando un pull request de una tarea",
         },
     },
     calendar: {
