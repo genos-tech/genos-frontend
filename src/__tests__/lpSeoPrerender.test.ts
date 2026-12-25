@@ -237,7 +237,10 @@ describe("serve-spa", () => {
         const asset = await get("/assets/app-abc.js", { headers: { "accept-encoding": "gzip" } });
         expect(asset.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
         expect(asset.headers.get("content-type")).toContain("javascript");
-        expect((await get("/assets/missing.js")).status).toBe(404);
+        const missing = await get("/assets/missing.js");
+        expect(missing.status).toBe(404);
+        // A browser must ask again at the next load: the file may be there by then (MIP-3879).
+        expect(missing.headers.get("cache-control")).toBe("no-store");
         expect((await get("/_seo/en/plans.html")).status).toBe(404);
         expect((await get("/_seo/manifest.json")).status).toBe(404);
     });
