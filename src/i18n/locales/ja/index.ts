@@ -10163,6 +10163,7 @@ export const ja: DeepPartial<FullMessages> = {
             link: "既知の詐欺リンク",
             file: "危険なファイル",
             word: "使用できない言葉",
+            cropped: "処理できないトリミングされた写真（先にJPEGで書き出してください）",
             quoted: "「{found}」",
         },
         fold: {
