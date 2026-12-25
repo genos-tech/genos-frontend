@@ -19,6 +19,8 @@ export type WebPartAddress = {
     /** The team the app is in; null leaves the choice to the page. */
     team: string | null;
     view: WebPartView;
+    /** The app draws the page's title and actions in its own bar (`bar=1`). */
+    appBar?: true;
 };
 
 /**
@@ -41,9 +43,11 @@ export const readWebPartAddress = (
     const own = wanted === "description" || wanted === "board";
     const view: WebPartView = own ? wanted : viewOf(page);
     // Any other `view` is the page's own: a tab of the dashboard.
+    const appBar = query.get("bar") === "1";
     // `kept` numbers the visit of a view that the app keeps (`KeptPage`).
-    const forEntry = ["team", "lang", "kept", ...(own ? ["view"] : [])];
+    const forEntry = ["team", "lang", "bar", "kept", ...(own ? ["view"] : [])];
     for (const name of forEntry) query.delete(name);
     const rest = query.toString();
-    return { address: page + (rest ? `?${rest}` : "") + hash, team, view };
+    const address = page + (rest ? `?${rest}` : "") + hash;
+    return { address, team, view, ...(appBar && { appBar }) };
 };

@@ -329,8 +329,12 @@ export const createSpaServer = (distDir, { log = console.log } = {}) => {
         finish(body, false);
     };
 
+    // Never stored: the file rules above would let a browser keep the "not found" of an asset
+    // for a year, and a reload would not ask again (MIP-3879).
     const notFound = (req, res) =>
-        send(req, res, 404, Buffer.from("Not found"), "text/plain; charset=utf-8");
+        send(req, res, 404, Buffer.from("Not found"), "text/plain; charset=utf-8", {
+            "Cache-Control": "no-store",
+        });
 
     const fileCache = new Map();
     const readStatic = (abs, st) => {

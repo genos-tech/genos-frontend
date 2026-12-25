@@ -54,6 +54,7 @@ import { canCustomizeTaskFields, isOwnerOfProject } from "../archive/projectOwne
 import { ChatNoteMain } from "../notes/chat-notes/components/ChatNoteMain";
 import { MyNoteMain } from "../notes/my-notes/components/MyNoteMain";
 import { TaskNoteMain } from "../notes/task-notes/components/TaskNoteMain";
+import { hasAppBar, useAppBar, type BarAction } from "../webPart/appBar";
 import { useOpenTasksInApp } from "../webPart/useOpenTasksInApp";
 import { inWebPart, webPartView } from "../webPart/webPart";
 import { LazyTaskDiagram } from "./diagram/components/LazyTaskDiagram";
@@ -289,6 +290,130 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
         }
     };
 
+    // In the phone app there is one bar, the app's: what this header holds is in it (MIP-3842).
+    const appBar = hasAppBar();
+    const headerShown =
+        (hasProject || showDashboard) && !alone && !showBoard && webPart !== "dashboard";
+    const canCreateHere = hasProject && !archived && !outside;
+    const projectViews: BarAction[] = [
+        {
+            id: "list",
+            label: t.tasks.mobile.listView,
+            icon: "list",
+            on: showList,
+            onPress: () => useTM.setIsTaskDashboardVisible(false),
+        },
+        {
+            id: "dashboard",
+            label: t.tasks.mobile.dashboard,
+            icon: "dashboard",
+            on: showDashboard,
+            onPress: () => useTM.setIsTaskDashboardVisible(true),
+        },
+    ];
+    const projectLooks: BarAction[] = [];
+    if (pmChat) {
+        projectLooks.push({
+            id: "profile",
+            label: fmt(t.chat.avatarButtons.projectProfile, { name: projectName }),
+            icon: "info",
+            onPress: () => setProfileProjectId(pmChat.project!.projectId),
+        });
+    }
+    if (graphProject) {
+        projectLooks.push({
+            id: "graph",
+            label: t.tasks.tooltips.openMilestoneGraph,
+            icon: "graph",
+            onPress: () => setGraphProjectId(graphProject.projectId),
+        });
+    }
+    projectLooks.push({
+        id: "refresh",
+        label: t.tasks.mobile.refreshTasks,
+        icon: "reload",
+        onPress: () => {
+            if (openProjectId) void usePM.refreshProjectTasks(openProjectId);
+        },
+    });
+    const projectSetup: BarAction[] = [];
+    if (!outside) {
+        projectSetup.push({
+            id: "tags",
+            label: t.tasks.mobile.manageTags,
+            icon: "tag",
+            onPress: () => useTM.setOpenManageTags(true),
+        });
+    }
+    if (canCustomizeFields) {
+        projectSetup.push({
+            id: "fields",
+            label: t.tasks.header.customizeFieldsMenuItem,
+            icon: "fields",
+            onPress: () => setOpenCustomizeFields(true),
+        });
+    }
+    if (canManageStatuses) {
+        projectSetup.push({
+            id: "statuses",
+            label: t.tasks.projectStatuses.menuItem,
+            icon: "statuses",
+            onPress: () => setOpenStatuses(true),
+        });
+    }
+    if (importProjectId != null && !importArchived && !outside) {
+        projectSetup.push({
+            id: "csv",
+            label: t.tasks.importCsv.menuItem,
+            icon: "import",
+            onPress: () => setOpenImportCsv(true),
+        });
+    }
+    projectSetup.push({
+        id: "newProject",
+        label: t.tasks.mobile.newProject,
+        icon: "new-project",
+        onPress: () => usePM.setOpenCreateProject(true),
+    });
+    const projectKeeping: BarAction[] =
+        hasProject && isProjectOwner
+            ? [
+                  {
+                      id: "archive",
+                      label: archived
+                          ? t.common.archive.unarchiveMenuProject
+                          : t.common.archive.archiveMenuProject,
+                      icon: "archive",
+                      onPress: () => void toggleArchive(),
+                  },
+              ]
+            : [];
+    useAppBar(
+        10,
+        // Only the project's own screen: a description alone has its own actions.
+        appBar && headerShown && webPart === "project"
+            ? {
+                  title: showDashboard && !hasProject ? t.tasks.mobile.home : projectName,
+                  buttons: canCreateHere
+                      ? [
+                            {
+                                id: "create",
+                                label: t.tasks.mobile.createTask,
+                                icon: "add",
+                                onPress: handleCreateTaskClick,
+                            },
+                        ]
+                      : [],
+                  menu: [
+                      hasProject ? projectViews : [],
+                      projectLooks,
+                      projectSetup,
+                      projectKeeping,
+                  ].filter((section) => section.length > 0),
+              }
+            : null
+    );
+
     return (
         <Box
             sx={{
@@ -329,7 +454,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                 AND for the project task list. The bare sidebar (no
                 project, no dashboard) has its own search/header inside
                 TaskSidebar so we don't add a second one above it. */}
-            {(hasProject || showDashboard) && !alone && !showBoard && webPart !== "dashboard" && (
+            {headerShown && !appBar && (
                 <Stack
                     direction="row"
                     sx={{

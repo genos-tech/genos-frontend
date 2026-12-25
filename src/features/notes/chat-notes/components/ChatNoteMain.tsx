@@ -15,6 +15,7 @@ import type { NoteTab } from "../../../../hooks/notes/useNoteTabs";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { UserProps } from "../../../../types/admin";
 import { ChatNoteProps } from "../../../../types/notes";
+import { hasAppBar } from "../../../webPart/appBar";
 import { HtmlNoteView } from "../../common/components/HtmlNoteView";
 import { NoteTabStrip } from "../../common/components/NoteTabStrip";
 import { isHtmlNote } from "../../common/utils/htmlNote";
@@ -266,6 +267,8 @@ export const ChatNoteMain = (props: ChatNoteMainProps) => {
                     direction="row"
                     justifyContent="space-between"
                     sx={{
+                        // The phone app's own bar holds the title and the actions (MIP-3842).
+                        ...(hasAppBar() && { display: "none" }),
                         width: "100%",
                         // Keep back + title + actions on one row on
                         // mobile (see ChatNoteHeader).

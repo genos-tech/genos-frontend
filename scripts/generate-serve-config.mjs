@@ -16,8 +16,9 @@
 // Directive rationale (from a full audit of what the app loads):
 //   script-src  'self' + the two PostHog paths posthog-js loads scripts
 //               from (below); the library itself is bundled.
-//               No 'unsafe-inline'/'unsafe-eval': index.html has only a
-//               src= module script and no dependency evals.
+//               No 'unsafe-inline'/'unsafe-eval': one inline script, the boot
+//               guard of index.html, is allowed by the hash of its text; the
+//               rest of the app is src= module scripts with no dependency evals.
 //   style-src   'unsafe-inline' is required — MUI Joy/Emotion and
 //               BlockNote inject runtime <style> without nonces.
 //   img-src     an ALLOWLIST, not "any https origin" (MIP-734): an <img>
@@ -50,7 +51,8 @@
 //               challenges.cloudflare.com, MIP-2294). frame-ancestors 'none' mirrors
 //               X-Frame-Options: DENY (it protects the app, not the frame).
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -162,9 +164,22 @@ const turnstileOrigin = env.VITE_TURNSTILE_SITE_KEY?.trim()
     ? "https://challenges.cloudflare.com"
     : null;
 
+// Overridable so a test can write somewhere other than a real build's dist/.
+const outDir = process.env.SERVE_CONFIG_OUT_DIR || join(root, "dist");
+
+// The boot guard runs before any file of the app (MIP-3879), so it is inline and allowed by the
+// hash of exactly what is served: the built page, or the source page where nothing is built.
+const builtPage = join(outDir, "index.html");
+const page = readFileSync(existsSync(builtPage) ? builtPage : join(root, "index.html"), "utf8");
+const bootGuard = /<script data-boot-guard>([\s\S]*?)<\/script>/.exec(page)?.[1];
+if (!bootGuard) throw new Error("[serve-config] no boot guard script in index.html");
+const bootGuardHash = `'sha256-${createHash("sha256")
+    .update(bootGuard.replace(/\r\n?/g, "\n"))
+    .digest("base64")}'`;
+
 const csp = [
     `default-src 'self'`,
-    `script-src ${uniq(["'self'", ...posthogScripts, turnstileOrigin]).join(" ")}`,
+    `script-src ${uniq(["'self'", bootGuardHash, ...posthogScripts, turnstileOrigin]).join(" ")}`,
     `style-src 'self' 'unsafe-inline'`,
     `img-src ${uniq(["'self'", "data:", "blob:", djangoOrigin, mediaOrigin, ...EXTERNAL_IMAGE_HOSTS]).join(" ")}`,
     `font-src 'self' data:`,
@@ -237,8 +252,6 @@ const config = {
     ],
 };
 
-// Overridable so a test can write somewhere other than a real build's dist/.
-const outDir = process.env.SERVE_CONFIG_OUT_DIR || join(root, "dist");
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "serve.json"), JSON.stringify(config, null, 4) + "\n");
 console.log(`[serve-config] wrote ${join(outDir, "serve.json")}`);

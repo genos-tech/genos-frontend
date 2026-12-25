@@ -23,6 +23,37 @@ const CASES = [
     ["a crash", `Agent crashed (ref ${REF}).`, "agentCrashed"],
     ["an empty response", "Model returned an empty response.", "emptyResponse"],
     ["the step limit", "Agent did not reach a final answer in 12 steps.", "stepLimit"],
+    // The five below are genos-api's own strings, word for word (agent/controller.py).
+    [
+        "a bad tool call",
+        "The AI model could not put together the request it needed in order to answer, " +
+            "even after a second try. Please try again, or ask in a simpler or narrower way.",
+        "badToolCall",
+    ],
+    [
+        "a model that stopped",
+        "The AI model stopped without giving an answer, even after a second try. " +
+            "This is usually temporary: please try again in a moment.",
+        "modelStopped",
+    ],
+    [
+        "a blocked prompt",
+        "The AI model's safety check blocked this request before it could be answered. " +
+            "Try rephrasing it or asking about something more specific.",
+        "promptBlocked",
+    ],
+    [
+        "a used-up length limit",
+        "The AI model used up its length limit thinking about this and did not write an answer. " +
+            "Ask for a smaller part of it, or a narrower question.",
+        "lengthLimit",
+    ],
+    [
+        "a conversation that is too long",
+        "This conversation has grown too long for the AI model to answer in. " +
+            "Start a new conversation, or ask about a smaller part of it.",
+        "conversationTooLong",
+    ],
 ] as const;
 
 const sentenceFor = (locale: Locale, key: (typeof CASES)[number][2]) =>
@@ -141,7 +172,7 @@ describe("readableAgentError", () => {
     it("leaves every other message as it is", () => {
         for (const own of [
             "You have no access to this note.",
-            "The AI model stopped without giving an answer.",
+            "The AI model declined to answer this request.",
         ]) {
             expect(readableAgentError(own, states)).toBe(own);
         }

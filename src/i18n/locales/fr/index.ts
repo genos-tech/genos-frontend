@@ -1691,7 +1691,8 @@ export const fr: DeepPartial<FullMessages> = {
             previewAudio: "Audio",
             previewFile: "Fichier",
             previewTable: "Tableau",
-            unreadCount: "{count, plural, one {# message non lu} other {# messages non lus}}",
+            unreadCount:
+                "{count, plural, one {# discussion non lue} other {# discussions non lues}}",
             allCaughtUp: "Tout est à jour",
             unreadFilter: "Non lu",
             externalBadge: "Externe",
@@ -2316,6 +2317,7 @@ export const fr: DeepPartial<FullMessages> = {
             chatBannerBody:
                 "Lecture seule : aucun nouveau message tant qu'il n'est pas désarchivé. Rien n'a été supprimé.",
             archiveProjectTitle: "Archiver ce projet ?",
+            archiveGroupTitle: "Archiver ce groupe ?",
             archiveAction: "Archiver",
             unarchiveAction: "Désarchiver",
             showArchived: "Afficher les archivés ({count})",
@@ -7135,6 +7137,16 @@ export const fr: DeepPartial<FullMessages> = {
             emptyResponse: "Genos a renvoyé une réponse vide. Reposez votre question.",
             stepLimit:
                 "Genos n’a pas pu terminer dans sa limite d’étapes. Posez une question plus précise.",
+            badToolCall:
+                "Genos n'a pas pu préparer une étape nécessaire, même au second essai. Reposez votre question de façon plus simple ou plus précise.",
+            modelStopped:
+                "Genos s'est arrêté sans répondre, même au second essai. Reposez votre question dans un instant.",
+            promptBlocked:
+                "Un contrôle de sécurité a bloqué cette question. Formulez-la autrement ou posez une question plus précise.",
+            lengthLimit:
+                "Genos a atteint sa limite de longueur avant de pouvoir écrire une réponse. Demandez une partie plus petite.",
+            conversationTooLong:
+                "Cette conversation est trop longue pour que Genos puisse répondre. Commencez une nouvelle conversation ou demandez une partie plus petite.",
         },
         dropped: {
             message:
@@ -10337,6 +10349,7 @@ export const fr: DeepPartial<FullMessages> = {
             link: "un lien d’arnaque connu",
             file: "un fichier dangereux",
             word: "un mot non autorisé",
+            cropped: "une photo recadrée impossible à traiter (enregistrez-la d’abord en JPEG)",
             quoted: "« {found} »",
         },
         fold: {
