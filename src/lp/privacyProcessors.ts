@@ -94,7 +94,7 @@ export const PROCESSORS: Processor[] = [
     },
     {
         name: "Apple（iPhone アプリの通知）",
-        ja: "Genos の iPhone アプリへの通知の配信（Apple Push Notification service）。Apple には、端末の通知用トークン、アプリのアイコンに表示する件数、通知をまとめるための識別子、固定の文（「新しい通知があります」）が送られます。送信者名、場所、メッセージの冒頭、タップで開く画面の情報は、お使いの iPhone で作成し、その iPhone と当サービスのサーバーだけが持つ鍵で暗号化して送るため、Apple は読めません。トークンと鍵は、サインアウトするかサインインの有効期限が切れるまで、当サービスのサーバーに保存します。",
+        ja: "Genos の iPhone アプリへの通知の配信（Apple Push Notification service）。Apple には、端末の通知用トークン、アプリのアイコンに表示する件数、通知をまとめるための識別子、固定の文（「新しい通知があります」）が送られます。送信者名、場所、メッセージの冒頭、タップで開く画面の情報は、お使いの iPhone で作成した鍵（その iPhone と当サービスのサーバーだけが持ちます）で暗号化して送るため、Apple は読めません。トークンと鍵は、サインアウトするかサインインの有効期限が切れるまで、当サービスのサーバーに保存します。",
         en: "Delivery of notifications to the Genos iPhone app, through Apple Push Notification service. Apple receives your device's notification token, the number shown on the app icon, identifiers that group notifications, and a fixed sentence (\"You have a new notification\"). The sender's name, the place, the start of the message and what a tap opens are encrypted with a key made on your iPhone and held only by that iPhone and our server, so Apple cannot read them. We keep the token and the key on our server until you sign out or the sign-in expires.",
     },
     {
