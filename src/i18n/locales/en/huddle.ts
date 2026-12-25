@@ -132,8 +132,8 @@ export const huddle = {
             allow: "Turn on Microphone and Camera.",
         },
         desktop: {
-            open: "The Genos desktop app has no microphone or camera yet.",
-            allow: "Open Genos in your browser and join there.",
+            open: "Open your computer's privacy settings for the microphone and camera.",
+            allow: "Turn on Genos, then try again. Not listed there? Update the Genos app.",
         },
         system: "Still blocked? Your computer or phone can block the browser in its own privacy settings.",
     },
