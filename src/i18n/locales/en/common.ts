@@ -113,6 +113,8 @@ export const common = {
             "It is read-only: no new tasks, edits or comments until it is unarchived. Nothing has been removed.",
         chatBannerBody:
             "It is read-only: no new messages until it is unarchived. Nothing has been removed.",
+        archiveProjectTitle: "Archive this project?",
+        archiveAction: "Archive",
         unarchiveAction: "Unarchive",
         showArchived: "Show archived ({count})",
         hideArchived: "Hide archived",

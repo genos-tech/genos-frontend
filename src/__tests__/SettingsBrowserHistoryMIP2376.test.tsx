@@ -4,7 +4,7 @@
  */
 import { useState } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, configure, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SETTINGS_TABS, SettingsModal } from "../components/layout/SettingsModal";
@@ -35,7 +35,17 @@ vi.mock("../components/layout/TeamEmojiPanel", () => ({ TeamEmojiPanel: () => <d
 
 const labelOf = (key: SettingsTabKey) => SETTINGS_TABS.find((d) => d.key === key)!.label(en);
 const selectedTab = () => screen.getByRole("tab", { selected: true }).textContent ?? "";
-const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 30))));
+
+// The browser answers a history move later, how much later depends on the machine: each case
+// waits for the state it asserts, with room for a busy one.
+configure({ asyncUtilTimeout: 10_000 });
+const onTab = (key: SettingsTabKey) =>
+    waitFor(() => expect(selectedTab()).toContain(labelOf(key)));
+const closed = () =>
+    waitFor(() => {
+        expect(screen.queryByRole("dialog")).toBeNull();
+        expect(modalHistoryDepth()).toBe(0);
+    });
 
 const Host = ({ initialTab }: { initialTab?: SettingsTabKey }) => {
     const [open, setOpen] = useState(false);
@@ -60,7 +70,7 @@ beforeEach(() => {
 });
 afterEach(() => resetModalHistoryForTests());
 
-describe("Settings and browser history (MIP-2376)", () => {
+describe("Settings and browser history (MIP-2376)", { timeout: 60_000 }, () => {
     it("Back goes to the previous tab, then closes; Forward returns", async () => {
         renderHost();
         fireEvent.click(screen.getByText("open"));
@@ -70,20 +80,17 @@ describe("Settings and browser history (MIP-2376)", () => {
         expect(modalHistoryDepth()).toBe(2);
 
         await act(async () => window.history.back());
-        await settle();
-        expect(selectedTab()).toContain(labelOf("general"));
+        await onTab("general");
 
         await act(async () => window.history.forward());
-        await settle();
-        expect(selectedTab()).toContain(labelOf("security"));
+        await onTab("security");
 
         // Back from the first page closes Settings (its parent owns "open", so Forward cannot
         // reopen it: only the pages between tabs are walked forward).
         await act(async () => window.history.back());
-        await settle();
+        await onTab("general");
         await act(async () => window.history.back());
-        await settle();
-        expect(screen.queryByRole("dialog")).toBeNull();
+        await closed();
     });
 
     it("after Back and Forward the selected tab, the focused tab and the shown panel agree, and the tab is scrolled into view", async () => {
@@ -122,9 +129,7 @@ describe("Settings and browser history (MIP-2376)", () => {
         fireEvent.click(screen.getByText("open"));
         fireEvent.click(screen.getByRole("tab", { name: labelOf("security") }));
         fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
-        await settle();
-        expect(screen.queryByRole("dialog")).toBeNull();
-        expect(modalHistoryDepth()).toBe(0);
+        await closed();
     });
 
     it("opening on a requested tab is one entry", () => {

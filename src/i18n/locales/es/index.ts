@@ -417,6 +417,8 @@ export const es: DeepPartial<FullMessages> = {
                 "Es de solo lectura: no se pueden crear tareas, editar ni comentar hasta desarchivarlo. No se ha eliminado nada.",
             chatBannerBody:
                 "Es de solo lectura: no se pueden enviar mensajes hasta desarchivarlo. No se ha eliminado nada.",
+            archiveProjectTitle: "¿Archivar este proyecto?",
+            archiveAction: "Archivar",
             unarchiveAction: "Desarchivar",
             showArchived: "Mostrar archivados ({count})",
             hideArchived: "Ocultar archivados",
@@ -7581,6 +7583,11 @@ export const es: DeepPartial<FullMessages> = {
             notDecided: "Esta pregunta no se aprobó ni se rechazó.",
             approvalExpired: "Esta pregunta caducó antes de aprobarse o rechazarse.",
             notAnswered: "No se pudo responder a esta pregunta.",
+            agentCrashed:
+                "Algo salió mal mientras Genos respondía. Vuelve a preguntar. Referencia: {ref}",
+            emptyResponse: "Genos devolvió una respuesta vacía. Vuelve a preguntar.",
+            stepLimit:
+                "Genos no pudo terminar dentro de su límite de pasos. Pregunta por una parte más pequeña.",
         },
         dropped: {
             message: "Genos no pudo usar el mensaje que indicaste, así que respondió sin él.",
@@ -9357,6 +9364,10 @@ export const es: DeepPartial<FullMessages> = {
             "Ese no es el nombre del proyecto. El proyecto solo se elimina si el nombre coincide exactamente.",
         newNoteFolder: "Crear la carpeta {name}",
         renameNoteFolder: "Renombrar la carpeta {folder} a {name}",
+        moveNoteFolder: "Mover la carpeta {folder} a {destination}",
+        moveNoteFolderTop: "Mover la carpeta {folder} al nivel superior",
+        moveNoteFolderAccess:
+            "En las notas del equipo, esto puede cambiar quién puede abrir la carpeta y sus notas.",
         insideNoteFolder: "Dentro de {folder}",
         noteSpaceMine: "Mis notas",
         noteSpaceTeam: "Notas del equipo",

@@ -18,7 +18,11 @@ import { describe, expect, it } from "vitest";
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 const stripComments = (text: string) =>
     text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-const css = stripComments(readFileSync(join(SRC, "App.css"), "utf8"));
+// The body rules keep comment editors out (MIP-3868, pinned by its own test); read past that.
+const css = stripComments(readFileSync(join(SRC, "App.css"), "utf8")).replaceAll(
+    ":not(:where(.bn-comment-editor *))",
+    ""
+);
 const shell = stripComments(
     readFileSync(join(SRC, "components/editors/genos/GenosNoteEditor.tsx"), "utf8")
 );

@@ -144,6 +144,15 @@ describe("CommentsSidebar on a desktop (dock): unchanged", () => {
         expect(screen.queryByRole("button", { name: /hide comments/i })).toBeNull();
     });
 
+    it("is stretched to the editor's height and scrolls its own list (MIP-3868)", () => {
+        render(<CommentsSidebar open />);
+        const style = getComputedStyle(sheet());
+        expect(style.alignSelf).toBe("stretch");
+        // Its rows add nothing to the height of the row it sits in.
+        expect(style.contain).toBe("size");
+        expect(style.height).not.toBe("100%");
+    });
+
     it("takes no focus and ignores Escape", () => {
         const onClose = vi.fn();
         render(<CommentsSidebar open onClose={onClose} />);

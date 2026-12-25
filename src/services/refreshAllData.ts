@@ -2,6 +2,7 @@ import { activityChannel, inboxChannel } from "../db/workers/channels";
 import { requestTeamRoster } from "../features/admin/services/requestTeamRoster";
 import { markInboxSyncing } from "../features/inbox/inboxResyncEvent";
 import { loadProjectTasksAtBoot } from "../features/tasks/services/loadProjectTasks";
+import { inWebPart } from "../features/webPart/webPart";
 import { UserProps } from "../types/admin";
 import { channelService } from "./channel/channelService";
 import { syncStatus, type SyncScope } from "./syncStatus";
@@ -82,17 +83,23 @@ export const refreshAllData = async ({
     // The project's task load is `null`: `loadProjectTasks` reports itself, under
     // the project's own scope, and a project that is gone must not be re-marked as
     // failed here (MIP-1323).
-    const scopes: (SyncScope | null)[] = ["inbox", "activity", "members"];
+    const scopes: (SyncScope | null)[] = ["members"];
     const tasks: Array<Promise<unknown>> = [
-        withTimeout(inboxChannel.request("loadInbox", { myself, accessToken }), "loadInbox"),
-        withTimeout(
-            // A delta plus the ids still unread: a read on another device clears its badge
-            // here, without re-downloading the window (MIP-2722).
-            activityChannel.request("loadActivityHistory", { myself, accessToken }),
-            "loadActivityHistory"
-        ),
         withTimeout(requestTeamRoster(myself, accessToken), "loadTeamMembers"),
     ];
+    // A screen of the phone app shows no inbox and no activity: they are not read there (MIP-3743).
+    if (!inWebPart()) {
+        scopes.push("inbox", "activity");
+        tasks.push(
+            withTimeout(inboxChannel.request("loadInbox", { myself, accessToken }), "loadInbox"),
+            withTimeout(
+                // A delta plus the ids still unread: a read on another device clears its badge
+                // here, without re-downloading the window (MIP-2722).
+                activityChannel.request("loadActivityHistory", { myself, accessToken }),
+                "loadActivityHistory"
+            )
+        );
+    }
     if (currentProjectId != null && currentProjectId > 0) {
         scopes.push(null);
         // Go through the `loadProjectTasks` wrapper (not `tasksChannel` directly): on boot

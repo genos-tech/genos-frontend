@@ -858,6 +858,9 @@ export const zh: DeepPartial<FullMessages> = {
         projectNameDiffers: "这不是该项目的名称。只有名称完全一致时才会删除项目。",
         newNoteFolder: "创建文件夹 {name}",
         renameNoteFolder: "将文件夹 {folder} 重命名为 {name}",
+        moveNoteFolder: "将文件夹 {folder} 移动到 {destination} 中",
+        moveNoteFolderTop: "将文件夹 {folder} 移动到顶层",
+        moveNoteFolderAccess: "在团队笔记中，这可能会改变谁能打开该文件夹及其中的笔记。",
         insideNoteFolder: "位于 {folder} 内",
         noteSpaceMine: "我的笔记",
         noteSpaceTeam: "团队笔记",
@@ -2173,6 +2176,8 @@ export const zh: DeepPartial<FullMessages> = {
             projectBannerBody:
                 "为只读状态：取消归档前无法新建任务、编辑或评论。没有任何内容被删除。",
             chatBannerBody: "为只读状态：取消归档前无法发送新消息。没有任何内容被删除。",
+            archiveProjectTitle: "要归档此项目吗？",
+            archiveAction: "归档",
             unarchiveAction: "取消归档",
             showArchived: "显示已归档 ({count})",
             hideArchived: "隐藏已归档",
@@ -6698,6 +6703,9 @@ export const zh: DeepPartial<FullMessages> = {
             notDecided: "此提问未被批准，也未被拒绝。",
             approvalExpired: "此提问在批准或拒绝之前已过期。",
             notAnswered: "此提问未能得到回答。",
+            agentCrashed: "Genos 作答时出现问题，请重新提问。参考代码：{ref}",
+            emptyResponse: "Genos 返回了空白回答，请重新提问。",
+            stepLimit: "Genos 未能在步骤上限内完成回答，请缩小问题范围后再问。",
         },
         dropped: {
             message: "Genos 无法使用你指定的消息，因此未参考该消息作答。",

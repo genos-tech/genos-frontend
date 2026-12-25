@@ -525,7 +525,11 @@ export const CommentsSidebar = ({
                     : {
                           width: COMMENTS_SIDEBAR_WIDTH,
                           flexShrink: 0,
-                          height: "100%",
+                          // As tall as the editor beside it, however few or many the rows: the
+                          // panel is stretched to the row and adds nothing to its height, so a
+                          // long list scrolls inside it.
+                          alignSelf: "stretch",
+                          contain: "size",
                           minHeight: 0,
                           display: "flex",
                           flexDirection: "column",
