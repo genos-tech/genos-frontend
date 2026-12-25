@@ -10,6 +10,7 @@ import { MessageComposerV3 } from "../features/channel/components/MessageCompose
 import { ThreadPanelV3 } from "../features/channel/components/ThreadPanelV3";
 import { clearBoxState } from "../features/channel/hooks/useBoxState";
 import { channelService } from "../services/channel/channelService";
+import { clearAllEditorDrafts, readDraft } from "../utils/editorDraftStorage";
 import { harness, lastEditor, typeInto } from "./helpers_composerHarness";
 
 vi.mock("../db/config/schema", () => ({
@@ -123,6 +124,14 @@ describe("MessageComposerV3 across chats", () => {
         expect(lastEditor().document[0].content).toEqual([]);
         view.rerender(composer("c-1"));
         expect(text()).toBe("for c-1");
+    });
+
+    it("does not write the text back once sign-out has cleared the drafts", () => {
+        const view = render(composer("c-1"));
+        typeInto("unsent", 1);
+        clearAllEditorDrafts();
+        view.unmount();
+        expect(readDraft("v3-channel:c-1")).toBeFalsy();
     });
 
     it("a send finishing after the switch leaves the other chat's box alone", async () => {

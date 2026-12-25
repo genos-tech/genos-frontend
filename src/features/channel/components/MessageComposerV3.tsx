@@ -56,7 +56,7 @@ import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { useTranslation } from "../../../i18n";
 import { channelService, ChannelServiceError } from "../../../services/channel/channelService";
 import type { Message } from "../../../types/channel";
-import { removeDraft, writeDraft } from "../../../utils/editorDraftStorage";
+import { draftClearings, removeDraft, writeDraft } from "../../../utils/editorDraftStorage";
 import { filterAndRankSuggestionItems } from "../../../utils/suggestionRanking";
 import { useAttachmentDraft } from "../hooks/useAttachmentDraft";
 import { useBoxState } from "../hooks/useBoxState";
@@ -224,15 +224,17 @@ function ComposerBox({
         else clearRef.current();
     }, [sent]);
 
-    // Text typed within the draft's save delay is stored before the box goes.
-    useEffect(
-        () => () => {
+    // Text typed within the draft's save delay is stored before the box goes, unless the drafts
+    // were cleared meanwhile (sign-out): that text must not come back.
+    useEffect(() => {
+        const clearings = draftClearings();
+        return () => {
+            if (draftClearings() !== clearings) return;
             const blocks = editor.document;
             if (hasSendableContent(blocks)) writeDraft(boxKey, blocks);
             else removeDraft(boxKey);
-        },
-        [editor, boxKey]
-    );
+        };
+    }, [editor, boxKey]);
 
     const getMentionItems = useCallback(
         async (query: string): Promise<DefaultReactSuggestionItem[]> => {
