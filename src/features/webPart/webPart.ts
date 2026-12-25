@@ -140,7 +140,7 @@ const sources = new Map<string, string>();
 
 /** Remembers it, so that the app can be handed an address it can fetch itself. */
 export const cameFrom = (shown: string, source: string): string => {
-    if (shown.startsWith("blob:")) sources.set(shown, source);
+    if (/^(blob|data):/.test(shown) && shown !== source) sources.set(shown, source);
     return shown;
 };
 

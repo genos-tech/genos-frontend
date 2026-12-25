@@ -23,6 +23,7 @@ export type SettingsTabKey =
     | "chat"
     | "tasks"
     | "notifications"
+    | "huddles"
     | "mentionGroups"
     | "customEmoji"
     | "shortcuts"
@@ -257,6 +258,29 @@ export const SETTINGS_MAP = {
             },
             mutedChat: { name: "Muted chats", ...SELF, default: "Nothing muted" },
             mutedItem: { name: "Muted items", ...SELF, default: "Nothing muted" },
+        },
+    },
+    huddles: {
+        ...SELF,
+        labelPath: "settings.tabs.huddles",
+        default: "Joining, Microphone, camera and speaker, Ringing and notices",
+        serverSwitch: "HUDDLES_ENABLED",
+        items: {
+            joinMicrophone: { name: "Join with your microphone on", ...SELF, default: "On" },
+            joinCamera: { name: "Join with your camera on", ...SELF, default: "Off" },
+            preview: { name: "Check before you join", ...SELF, default: "Off" },
+            noiseRemoval: { name: "Remove background noise", ...SELF, default: "On" },
+            microphone: {
+                name: "Microphone",
+                ...SELF,
+                who: "browser",
+                default: "Computer's default",
+            },
+            camera: { name: "Camera", ...SELF, who: "browser", default: "Computer's default" },
+            speaker: { name: "Speaker", ...SELF, who: "browser", default: "Computer's default" },
+            ring: { name: "Ring for direct messages", ...SELF, default: "On" },
+            ringSound: { name: "Ring sound", ...SELF, who: "browser", default: "Chime" },
+            groupNotice: { name: "Notice of a group or channel huddle", ...SELF, default: "On" },
         },
     },
     mentionGroups: {

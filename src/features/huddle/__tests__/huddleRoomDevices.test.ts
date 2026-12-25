@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createHuddleRoom, type HuddleRoom } from "../huddleRoom";
+import { saveHuddlePrefs } from "../prefs";
 
 type FakeTrack = { stop: ReturnType<typeof vi.fn> };
 const me = vi.hoisted(() => ({
@@ -13,9 +14,13 @@ const me = vi.hoisted(() => ({
     setCameraEnabled: vi.fn(),
     setScreenShareEnabled: vi.fn(),
 }));
+const made = vi.hoisted(() => ({ options: [] as unknown[] }));
 vi.mock("livekit-client", async (original) => ({
     ...(await original<typeof import("livekit-client")>()),
     Room: class {
+        constructor(options: unknown) {
+            made.options.push(options);
+        }
         localParticipant = me;
         remoteParticipants = new Map();
         on = vi.fn();
@@ -47,6 +52,32 @@ beforeEach(() => {
         onReconnected: nothing,
         onClosed: nothing,
         onSoundBlocked: nothing,
+    });
+});
+
+describe("this computer's devices (MIP-3896)", () => {
+    const events = {
+        onPeople: () => undefined,
+        onReconnecting: () => undefined,
+        onReconnected: () => undefined,
+        onClosed: () => undefined,
+        onSoundBlocked: () => undefined,
+    };
+
+    it("opens the call with them and with the noise removal as chosen", () => {
+        saveHuddlePrefs({ microphone: "desk", speaker: "head", noiseRemoval: false });
+        createHuddleRoom(events);
+        expect(made.options.at(-1)).toMatchObject({
+            audioCaptureDefaults: { deviceId: "desk", noiseSuppression: false },
+            videoCaptureDefaults: { deviceId: undefined },
+            audioOutput: { deviceId: "head" },
+        });
+    });
+
+    it("leaves the speaker to the computer until one is chosen", () => {
+        localStorage.clear();
+        createHuddleRoom(events);
+        expect(made.options.at(-1)).not.toHaveProperty("audioOutput");
     });
 });
 

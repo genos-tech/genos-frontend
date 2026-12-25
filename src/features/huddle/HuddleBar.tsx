@@ -76,6 +76,12 @@ const useMessage = (
             onClose: () => patchCall({ problem: null }),
         };
     }
+    // I started it in a direct message, and nobody came yet (MIP-3895).
+    const isAlone = call.aloneSince !== null && now - call.aloneSince < ALONE_SAID_AFTER_MS;
+    if (call.ringingUntil && isAlone) {
+        const text = now < call.ringingUntil ? messages.ringing : messages.noAnswer;
+        return { text: fmt(text, { name: call.chatName }) };
+    }
     if (call.aloneSince !== null && now - call.aloneSince >= ALONE_SAID_AFTER_MS) {
         const left = call.aloneSince + ALONE_ENDS_MS - now;
         return {

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 
 import { leaveHuddle } from "./huddle";
 import { refreshLiveHuddles, setHuddleSession } from "./liveHuddles";
+import { listenForNoticeTaps } from "./noticeTaps";
 
 /** Every way of signing out empties this key of the browser's storage. */
 const SIGNED_IN_KEY = "isSigningIn";
@@ -30,6 +31,9 @@ export const useHuddles = (
     useEffect(() => {
         if (!isSignedIn || isReplaced) leaveHuddle();
     }, [isSignedIn, isReplaced, userId]);
+
+    // A tap on a huddle's notification, also one that opened this page (MIP-3895).
+    useEffect(() => (isSignedIn ? listenForNoticeTaps() : undefined), [isSignedIn]);
 
     // Another tab's sign-out is heard from the browser's storage. Only this browser's: a call on
     // another device goes on.

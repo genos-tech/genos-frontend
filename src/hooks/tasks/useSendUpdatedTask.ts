@@ -15,6 +15,10 @@ import {
 } from "../../features/tasks/services/taskSaveFields";
 import { TaskSaveRefusedError } from "../../features/tasks/services/taskSaveRefusedError";
 import {
+    earlierTaskBodySave,
+    isTaskBodySaveInFlight,
+    queuedTaskBodySaveOf,
+    queueTaskBodySave,
     trackTaskBodySave,
     unsavedBodyRepairOf,
 } from "../../features/tasks/services/unsavedTaskBody";
@@ -160,7 +164,8 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
         // `metadataSave` is true only from the metadata-save effect in
         // TaskPreview; body autosaves / switch-persist / close saves leave it
         // false (see `sendUpdatedSpecificTask`).
-        async (taskSwitched: boolean, metadataSave: boolean = false) => {
+        // `leaving` is true for the save of a task being closed that is still the one shown.
+        async (taskSwitched: boolean, metadataSave: boolean = false, leaving: boolean = false) => {
             // A save the person started (an edit, a switch) ends a wait for a retry: it sends the
             // same fields with their newest values.
             const isRetry = retryFiringRef.current;
@@ -187,7 +192,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             // by the time this one compares, and this copy's record is from before it.
             const alsoSend = fieldsInFlight(Number(baseTaskContent.id));
             const repair = unsavedBodyRepairOf(Number(baseTaskContent.id));
-            if (repair) await repair;
+            // Files another save is uploading stay with it. Read before any wait below.
             const uploadKey = (id: number) => `${baseTaskContent.id}:${id}`;
             if (baseTaskContent.attachments?.some((a) => a.attachment_id < 0)) {
                 baseTaskContent.attachments = baseTaskContent.attachments.filter(
@@ -204,6 +209,24 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                     .filter((a) => a.attachment_id < 0)
                     .map((a) => a.attachment_id)
             );
+            // Taken now, so that a save made while this one waits leaves them alone.
+            sentNegativeIds.forEach((id) => uploadingRef.current.add(uploadKey(id)));
+
+            // The body of a task being left goes after the save on its way, so that the newer
+            // text is the one stored (MIP-3899). Saves made after it wait for it in turn.
+            const taskId = Number(baseTaskContent.id);
+            const before = queuedTaskBodySaveOf(taskId);
+            const takesTurn =
+                (taskSwitched || leaving) &&
+                sendContent &&
+                (!!before || isTaskBodySaveInFlight(taskId));
+            const endTurn = before || takesTurn ? queueTaskBodySave(taskId) : () => {};
+            if (before) await before;
+            if (repair) await repair;
+            if (takesTurn) {
+                let earlier;
+                while ((earlier = earlierTaskBodySave(taskId))) await earlier;
+            }
 
             // A project move makes the server drop the collaborators who cannot
             // open the task in the destination (MIP-1587). The working copy
@@ -286,7 +309,6 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 setTmpCurrentTaskContent((prev) => stamp(prev));
                 setCurrentPreviewTask((prev) => stamp(prev));
             };
-            sentNegativeIds.forEach((id) => uploadingRef.current.add(uploadKey(id)));
             const endBodySave = sendContent
                 ? trackTaskBodySave(Number(baseTaskContent.id), baseTaskContent.body ?? [])
                 : () => {};
@@ -495,6 +517,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 return;
             } finally {
                 endBodySave();
+                endTurn();
                 sentNegativeIds.forEach((id) => uploadingRef.current.delete(uploadKey(id)));
             }
 

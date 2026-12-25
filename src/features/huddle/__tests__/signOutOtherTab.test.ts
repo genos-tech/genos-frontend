@@ -6,7 +6,10 @@ import { joinHuddle } from "../huddle";
 import { fetchLiveHuddles, requestJoin } from "../huddleApi";
 import { createHuddleRoom } from "../huddleRoom";
 import { resetLiveHuddles } from "../liveHuddles";
+import type { LiveHuddle } from "../types";
 import { useHuddles } from "../useHuddles";
+
+const listed = (huddles: LiveHuddle[]) => ({ huddles, missed: [], dismissed: [] });
 
 vi.mock("../huddleRoom", () => ({
     createHuddleRoom: vi.fn(),
@@ -40,7 +43,7 @@ beforeEach(() => {
     dropped.mockClear();
     resetCallState();
     resetLiveHuddles();
-    vi.mocked(fetchLiveHuddles).mockReset().mockResolvedValue([]);
+    vi.mocked(fetchLiveHuddles).mockReset().mockResolvedValue(listed([]));
     vi.mocked(requestJoin)
         .mockReset()
         .mockResolvedValue({
