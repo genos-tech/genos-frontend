@@ -22,6 +22,7 @@
  */
 
 import { UserProps } from "../../../../types/admin";
+import { isProtectedMediaUrl } from "../../../../utils/mediaAuth";
 import { loadAllMyNotes } from "../../my-notes/services/loadAllMyNotes";
 import { safePathSegment, type ExportEntry, type FolderExportPlan } from "./folderExportPlan";
 import { loadSpecificNote } from "./loadSpecificNote";
@@ -143,8 +144,14 @@ export const assetFileName = (href: string): string => {
  * session's HttpOnly cookie. Both are tried because which one works
  * depends on how the deployment is fronted, and the cost of a second
  * attempt is far smaller than the cost of a zip full of missing images.
+ * A picture from another site is fetched with neither.
  */
 const fetchAsset = async (href: string, accessToken: string): Promise<Blob> => {
+    if (!isProtectedMediaUrl(href)) {
+        const res = await fetch(href);
+        if (!res.ok) throw new Error(`fetch failed (${res.status})`);
+        return await res.blob();
+    }
     try {
         const res = await fetch(href, {
             headers: { Authorization: `Bearer ${accessToken}` },

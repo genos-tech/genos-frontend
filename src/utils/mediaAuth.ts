@@ -214,7 +214,12 @@ export const resolveProtectedMediaUrl = async (url: string): Promise<string> => 
     return entry.url;
 };
 
-/** Authorization header for the current session, or `{}`. Used by the
- *  download path, which fetches the same protected trees. */
-export const mediaAuthHeaders = (): Record<string, string> =>
-    accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+/** How to fetch a file: with this session's credentials when it is one of our protected files,
+ *  as anybody would otherwise. */
+export const mediaRequestInit = (url: string): RequestInit | undefined =>
+    isProtectedMediaUrl(url)
+        ? {
+              credentials: "include",
+              headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+          }
+        : undefined;
