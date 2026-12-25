@@ -22,6 +22,7 @@ import { useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import { TERMS_PATH } from "../../admin/legalPaths";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
+import { publishServerText } from "./publishServerText";
 import {
     fetchPublishCheck,
     publishToHub,
@@ -48,7 +49,7 @@ type CheckState =
 
 /**
  * "Publish to the Hub" (MIP-2047): the owner's confirmation before a skill is readable by every
- * signed-in Genos user. It shows the server's own checklist (plan, verified email, account age,
+ * signed-in Genos user. It shows the server's own checklist, in the reader's language (plan, verified email, account age,
  * title / description / tag, no secrets or personal data, the automatic safety check), asks for the
  * public handle the first time, and for the owner's agreement to the terms for published skills,
  * which the tick box links to. Nothing is public until the confirm button is pressed, and the server
@@ -142,7 +143,8 @@ export const SkillPublishDialog = ({ skill, onClose, onPublished }: Props) => {
             onPublished(res.data);
             return true;
         }
-        setError(res.message || p.failed);
+        // With a list of what is missing, the line above it only says that nothing was published.
+        setError(res.problems?.length ? p.failed : res.message || p.failed);
         setProblems(res.problems ?? []);
         return false;
     };
@@ -201,7 +203,7 @@ export const SkillPublishDialog = ({ skill, onClose, onPublished }: Props) => {
                                         level="body-sm"
                                         sx={{ minWidth: 0, overflowWrap: "anywhere" }}
                                     >
-                                        {check.text}
+                                        {publishServerText(check.text, p.server)}
                                     </Typography>
                                 </Box>
                             );
@@ -251,7 +253,7 @@ export const SkillPublishDialog = ({ skill, onClose, onPublished }: Props) => {
                         <Box component="ul" sx={{ m: 0, mt: 1, pl: 2.5 }}>
                             {problems.map((problem) => (
                                 <Typography key={problem} component="li" level="body-xs">
-                                    {problem}
+                                    {publishServerText(problem, p.server)}
                                 </Typography>
                             ))}
                         </Box>
