@@ -7287,7 +7287,7 @@ export const es: DeepPartial<FullMessages> = {
             stopTest: "Detener",
             playing: "Reproduciendo…",
             micLevel: "Nivel del micrófono",
-            noSpeakerChoice: "Este navegador elige el altavoz por sí mismo.",
+            speakerByBrowser: "Este navegador elige el altavoz por sí mismo.",
             ringing: "Tonos y avisos",
             notificationsOff: "Tus ajustes de notificaciones los desactivan.",
             ring: "Sonar cuando alguien te llame en un mensaje directo",

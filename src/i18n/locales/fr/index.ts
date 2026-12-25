@@ -3311,7 +3311,7 @@ export const fr: DeepPartial<FullMessages> = {
             stopTest: "Arrêter",
             playing: "Lecture…",
             micLevel: "Niveau du micro",
-            noSpeakerChoice: "Ce navigateur choisit lui-même le haut-parleur.",
+            speakerByBrowser: "Ce navigateur choisit lui-même le haut-parleur.",
             ringing: "Sonneries et avis",
             notificationsOff: "Vos réglages de notifications les désactivent.",
             ring: "Sonner quand quelqu'un vous appelle en message direct",

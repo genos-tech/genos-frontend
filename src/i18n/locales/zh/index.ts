@@ -3121,7 +3121,7 @@ export const zh: DeepPartial<FullMessages> = {
             stopTest: "停止",
             playing: "播放中…",
             micLevel: "麦克风音量",
-            noSpeakerChoice: "此浏览器会自行选择扬声器。",
+            speakerByBrowser: "此浏览器会自行选择扬声器。",
             ringing: "响铃和通知",
             notificationsOff: "你的通知设置已将这些关闭。",
             ring: "有人在私信中呼叫你时响铃",

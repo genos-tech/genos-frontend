@@ -3258,7 +3258,7 @@ export const ja: DeepPartial<FullMessages> = {
             stopTest: "停止",
             playing: "再生中…",
             micLevel: "マイクの音量",
-            noSpeakerChoice: "このブラウザーではスピーカーは自動で選ばれます。",
+            speakerByBrowser: "このブラウザーではスピーカーは自動で選ばれます。",
             ringing: "着信と通知",
             notificationsOff: "通知の設定により、これらはオフになっています。",
             ring: "ダイレクトメッセージで呼ばれたら着信音を鳴らす",

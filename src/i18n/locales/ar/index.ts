@@ -7123,7 +7123,7 @@ export const ar: DeepPartial<FullMessages> = {
             stopTest: "إيقاف",
             playing: "جارٍ التشغيل…",
             micLevel: "مستوى الميكروفون",
-            noSpeakerChoice: "يختار هذا المتصفح مكبر الصوت بنفسه.",
+            speakerByBrowser: "يختار هذا المتصفح مكبر الصوت بنفسه.",
             ringing: "الرنين والتنبيهات",
             notificationsOff: "إعدادات الإشعارات لديك توقف هذه.",
             ring: "الرنين عندما يتصل بك أحد في رسالة مباشرة",

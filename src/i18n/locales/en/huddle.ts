@@ -53,7 +53,7 @@ export const huddle = {
         stopTest: "Stop",
         playing: "Playing…",
         micLevel: "Microphone level",
-        noSpeakerChoice: "This browser picks the speaker itself.",
+        speakerByBrowser: "This browser picks the speaker itself.",
         ringing: "Ringing and notices",
         notificationsOff: "Your notification settings turn these off.",
         ring: "Ring when someone calls you in a direct message",

@@ -7203,7 +7203,7 @@ export const hi: DeepPartial<FullMessages> = {
             stopTest: "रोकें",
             playing: "चल रही है…",
             micLevel: "माइक्रोफ़ोन का स्तर",
-            noSpeakerChoice: "यह ब्राउज़र स्पीकर खुद चुनता है।",
+            speakerByBrowser: "यह ब्राउज़र स्पीकर खुद चुनता है।",
             ringing: "घंटी और सूचनाएँ",
             notificationsOff: "आपकी सूचना सेटिंग ने इन्हें बंद कर रखा है।",
             ring: "सीधे संदेश में कोई कॉल करे तो घंटी बजाएँ",

@@ -263,7 +263,7 @@ export const HuddleSettingsSection = () => {
                                 onChange={(speaker) => saveHuddlePrefs({ speaker })}
                             />
                         ) : (
-                            <Typography level="body-xs">{text.noSpeakerChoice}</Typography>
+                            <Typography level="body-xs">{text.speakerByBrowser}</Typography>
                         )
                     }
                 >
