@@ -1,6 +1,7 @@
 import { trackPending } from "../../../services/pending/pendingStore";
 import { UserProps } from "../../../types/admin";
 import { getLocalCurrentTimestamp } from "../../../utils/dateUtils";
+import { forgetToday } from "../../today/todayMemory";
 import { leaveDepartedTeam } from "./departedTeam";
 import { joinTeam } from "./joinTeam";
 
@@ -45,6 +46,8 @@ export const switchTeam = async ({
         if (teamId === localStorage.getItem("teamId")) leaveDepartedTeam();
         return;
     }
+    // The last "Today" is the team being left (MIP-3884).
+    forgetToday();
     localStorage.setItem("teamId", teamId);
     localStorage.setItem("teamName", teamName);
     localStorage.removeItem("lastProjectId");
