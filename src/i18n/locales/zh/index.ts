@@ -9744,6 +9744,7 @@ export const zh: DeepPartial<FullMessages> = {
             link: "已知的诈骗链接",
             file: "危险文件",
             word: "不允许使用的词语",
+            cropped: "无法处理的裁剪照片（请先另存为 JPEG）",
             quoted: "“{found}”",
         },
         fold: {

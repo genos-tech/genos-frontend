@@ -26,7 +26,7 @@ import { cameFrom, inWebPart } from "../../features/webPart/webPart";
 import { getMessages } from "../../i18n";
 import { isDueForRefresh } from "../../services/accessTokenExpiry";
 import { UserProps } from "../../types/admin";
-import { resolveInsecureFileUrl } from "../../utils/downloadUtils";
+import { resolveInsecureFileUrl, upgradeInsecureUrl } from "../../utils/downloadUtils";
 import {
     ACCESS_CHECK_UNAVAILABLE,
     createCollabReconnect,
@@ -122,7 +122,20 @@ function isBlankBody(body: PartialBlock[]): boolean {
     );
 }
 
-const resolveForApp = async (url: string) => cameFrom(await resolveInsecureFileUrl(url), url);
+/** The files fetched with the token in a browser: raster pictures. */
+const PICTURE_PATH = /\.(?:png|jpe?g|gif|webp|avif|bmp|heic)(?:[?#]|$)/i;
+
+/** A file's address, fetched with the session's token. `cameFrom` keeps the real one, which
+ *  zooming, downloading and the phone app use. */
+const resolveWithToken = async (url: string) => cameFrom(await resolveInsecureFileUrl(url), url);
+
+/**
+ * What the live editor shows a file from. The cookie is not there in a browser that blocks it,
+ * nor in a screen of the phone app (MIP-3500), so pictures are fetched with the token (MIP-3744).
+ * A browser streams video and audio from their own address; the phone app fetches those too.
+ */
+const resolveLiveFileUrl = async (url: string) =>
+    inWebPart() || PICTURE_PATH.test(url) ? resolveWithToken(url) : upgradeInsecureUrl(url);
 
 function buildAvatarUrl(path: string | undefined): string {
     if (!path) return "";
@@ -755,7 +768,7 @@ export function useCollaborativeBlockNote({
                 ...TAB_INDENT_OPTIONS,
                 tables: genosTableOptions,
                 schema,
-                resolveFileUrl: resolveInsecureFileUrl,
+                resolveFileUrl: resolveWithToken,
                 dictionary,
                 uploadFile,
                 // No collab server: the body goes in as `initialContent`, where one block the
@@ -787,8 +800,7 @@ export function useCollaborativeBlockNote({
             schema,
             dictionary,
             uploadFile,
-            // No cookie in a screen of the phone app (MIP-3500): pictures are fetched with the token.
-            ...(inWebPart() ? { resolveFileUrl: resolveForApp } : {}),
+            resolveFileUrl: resolveLiveFileUrl,
             ...(allExtensions.length > 0 ? { extensions: allExtensions } : {}),
             collaboration: {
                 // Hocuspocus types `awareness` as `Awareness | null`; BlockNote's
