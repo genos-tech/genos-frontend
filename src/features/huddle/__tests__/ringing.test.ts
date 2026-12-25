@@ -95,16 +95,6 @@ describe("a direct message", () => {
         expect(rings()).toEqual([]);
     });
 
-    it("called again after it was missed or declined: rings again", () => {
-        offerHuddle(huddle(), "me", 0, true);
-        followHuddles(running(), "me");
-        offerHuddle(huddle(), "me", 0, true);
-        expect(rings()).toEqual([["h1", "ringing", true]]);
-        dismissRing("h1", "token");
-        offerHuddle(huddle(), "me", 0, true);
-        expect(rings()).toEqual([["h1", "ringing", true]]);
-    });
-
     it("my own huddle and a blocked person's do not ring", () => {
         offerHuddle(huddle({}, "me"), "me", 0, true);
         vi.mocked(isBlockedPerson).mockReturnValue(true);

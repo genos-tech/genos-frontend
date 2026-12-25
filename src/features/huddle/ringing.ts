@@ -107,11 +107,7 @@ export const offerHuddle = (
     const { huddleId, channelId, channelKind, participants } = huddle;
     const callerId = participants[0]?.userId;
     if (!channelKind || !callerId) return;
-    // Started again is a new call, whatever was said to the one before (a direct message that is
-    // called a second time before its room closed).
-    if (isNews) done.delete(huddleId);
-    const known = find(huddleId);
-    if (done.has(huddleId) || (known && !(isNews && known.state === "missed"))) return;
+    if (done.has(huddleId) || find(huddleId)) return;
     if (participants.some((person) => person.userId === myUserId)) {
         done.add(huddleId);
         return;
