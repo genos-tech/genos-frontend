@@ -184,7 +184,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             // Only a body the person changed goes out: the copy held here may be older than the
             // stored one (an agent's write the editor never received), and sending it with a
             // status change put it back (MIP-2806). Read now, with the body.
-            const sendContent = isBodyChanged ? isBodyChanged() : true;
+            let sendContent = isBodyChanged ? isBodyChanged() : true;
             // An unsaved-body repair of this task goes first: it carries older text
             // (MIP-2455). Only AFTER the body is read above: by the time the repair is over
             // `bodyRef` may hold the next task's.
@@ -212,12 +212,13 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             // Taken now, so that a save made while this one waits leaves them alone.
             sentNegativeIds.forEach((id) => uploadingRef.current.add(uploadKey(id)));
 
-            // The body of a task being left goes after the save on its way, so that the newer
-            // text is the one stored (MIP-3899). Saves made after it wait for it in turn.
+            // Saves that carry the body reach the server in the order they were made, so that
+            // the newer text is the one stored (MIP-3899). Saves made after a waiting one wait
+            // for it in turn. A metadata save does not wait (MIP-3935): see below.
             const taskId = Number(baseTaskContent.id);
             const before = queuedTaskBodySaveOf(taskId);
             const takesTurn =
-                (taskSwitched || leaving) &&
+                (!metadataSave || taskSwitched || leaving) &&
                 sendContent &&
                 (!!before || isTaskBodySaveInFlight(taskId));
             const endTurn = before || takesTurn ? queueTaskBodySave(taskId) : () => {};
@@ -227,6 +228,9 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 let earlier;
                 while ((earlier = earlierTaskBodySave(taskId))) await earlier;
             }
+            // A status or title change goes out without the body while a save of it is on its
+            // way. The body stays marked as edited, so the autosave sends the newest text next.
+            if (metadataSave && isTaskBodySaveInFlight(taskId)) sendContent = false;
 
             // A project move makes the server drop the collaborators who cannot
             // open the task in the destination (MIP-1587). The working copy
