@@ -9515,6 +9515,7 @@ export const es: DeepPartial<FullMessages> = {
             },
         },
         stepRejected: "Rechazada",
+        stepFailed: "No se pudo completar la acción",
         notPrepared: "No se pudo preparar, así que no se cambió nada.",
         toolNames: {
             search_knowledge_base: "Buscando en tu espacio de trabajo",

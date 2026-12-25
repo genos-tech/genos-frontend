@@ -1,7 +1,8 @@
 /**
  * A step that ended without its change (MIP-3758): the person rejected the card, or the card
  * could not be prepared. The server sends `refusal_code` on `tool_call_error`; the row says it in
- * the person's language. With no code, or one this client does not know, it shows the sentence.
+ * the person's language. With no code, or one this client does not know, it says the action
+ * couldn't be completed: the server's sentence is written for the model and is not shown.
  */
 
 import { CssVarsProvider } from "@mui/joy/styles";
@@ -97,13 +98,25 @@ describe("a step that ended without its change", () => {
         expect(container.textContent).not.toContain(SENTENCE);
     });
 
-    it.each([undefined, "a_code_from_later", "toString"])(
-        "shows the server's sentence for %s",
-        (refusal_code) => {
-            show(failed({ refusal_code }), "ja");
-            expect(screen.getByText(`${label("ja")}: ${SENTENCE}`)).toBeTruthy();
-        }
-    );
+    it.each(ALL)("says any other failure couldn't be completed (%s)", (locale) => {
+        const { container } = show(failed(), locale);
+        const words = LOCALES[locale].agentApproval!.stepFailed as string;
+        expect(words).toBeTruthy();
+        expect(screen.getByText(`${label(locale)}: ${words}`)).toBeTruthy();
+        expect(container.textContent).not.toContain(SENTENCE);
+    });
+
+    it.each(["a_code_from_later", "toString"])("says the same for the code %s", (refusal_code) => {
+        show(failed({ refusal_code }), "ja");
+        const words = ja.agentApproval!.stepFailed as string;
+        expect(screen.getByText(`${label("ja")}: ${words}`)).toBeTruthy();
+    });
+
+    it("has its own words for a failure in every language", () => {
+        const all = ALL.map((l) => LOCALES[l].agentApproval!.stepFailed);
+        expect(new Set(all).size).toBe(ALL.length);
+        expect(en.agentApproval.stepFailed).toBe("Couldn't complete that action");
+    });
 
     it("reads the code off the stream", async () => {
         const line = JSON.stringify({

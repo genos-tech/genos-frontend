@@ -995,6 +995,7 @@ export const zh: DeepPartial<FullMessages> = {
             },
         },
         stepRejected: "已拒绝",
+        stepFailed: "操作无法完成",
         notPrepared: "无法准备此操作，因此未做任何更改。",
         toolNames: {
             search_knowledge_base: "正在搜索你的工作区",

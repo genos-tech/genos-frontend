@@ -6,8 +6,10 @@
 // Rules:
 //   - Pending step → spinner + a friendly label for the tool
 //   - Done step    → green ✓ + the backend-produced `summary`
-//   - Errored step → red ✗ + the friendly label and the error text. When the
-//     server names the reason with a code, words in the person's language
+//   - Errored step → red ✗ + the friendly label and why, in the person's
+//     language: the reason when the server names it with a code, else one line
+//     saying the action couldn't be completed. `error` itself is written for
+//     the model and is not shown (MIP-3758)
 //
 // The pending / error label comes from `getToolLabel` (the localized
 // tool_name → phrase map) so a non-technical user never sees a raw
@@ -143,7 +145,9 @@ const ToolProgressRow = ({ event }: { event: ToolEvent }) => {
 
     const label = event.summary || getToolLabel(event.tool_name, t);
     const why = isError
-        ? (noCardWords(t, event.refusal_code) ?? refusedWords(t, event) ?? event.error)
+        ? (noCardWords(t, event.refusal_code) ??
+          refusedWords(t, event) ??
+          t.agentApproval.stepFailed)
         : undefined;
 
     return (
