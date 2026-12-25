@@ -14,6 +14,7 @@ import { ProjectManagementState } from "../../hooks/common/useProjectManagement"
 import { NoteManagementState } from "../../hooks/notes/useNoteManagement";
 import { SprintMilestoneManagementState } from "../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
+import { channelService } from "../../services/channel/channelService";
 import { taskNotePath } from "../../utils/note";
 import { preloadWhenIdle } from "../../utils/preloadableLazy";
 import { HistoryDialog } from "./historyDialog";
@@ -31,6 +32,15 @@ const CHAT_TYPE_PATH: Record<number, string> = {
     2: "gm",
     3: "pm",
     4: "mdm",
+};
+
+// The message a row's address names: its id, because in a project chat a number there is a
+// task's. A row stored with the number alone is matched to the loaded message.
+const messageRef = (entry: ChatHistoryEntry | ThreadHistoryEntry) => {
+    if (entry.messageId == null) return undefined;
+    if (entry.messageUuid) return entry.messageUuid;
+    const messages = channelService.getSnapshot().messagesByChannel.get(entry.chatId);
+    return messages?.find((m) => m.seq === entry.messageId)?.id ?? entry.messageId;
 };
 
 type Props = {
@@ -72,7 +82,7 @@ export const HistoryShell = ({ open, onClose, useCM, useTM, useSM, useNM, usePM 
                 false,
                 useTM.setCurrentPreviewTaskId,
                 usePM.setCurrentProject,
-                entry.messageId ?? undefined
+                messageRef(entry)
             );
             onClose();
         },
@@ -89,7 +99,7 @@ export const HistoryShell = ({ open, onClose, useCM, useTM, useSM, useNM, usePM 
                 true,
                 useTM.setCurrentPreviewTaskId,
                 usePM.setCurrentProject,
-                entry.messageId ?? undefined
+                messageRef(entry)
             );
             onClose();
         },
