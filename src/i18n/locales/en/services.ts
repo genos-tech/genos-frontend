@@ -17,6 +17,10 @@ export const services = {
         outOfCredits: "You've used all your AI credits, so Genos can't answer right now.",
         outOfCreditsBuy: "Buy credits",
         outOfCreditsUpgrade: "Upgrade plan",
+        costPaused:
+            "AI assistance is temporarily paused for your account this month. Please contact support if you need more.",
+        temporarilyUnavailable:
+            "AI assistance is temporarily unavailable. Please try again shortly.",
         monthlyLimit:
             "Genos AI has reached its monthly limit, so it can't do this right now. It comes back at the start of next month. Search and everything else still work.",
         dailyAskLimit:

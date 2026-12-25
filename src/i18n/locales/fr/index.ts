@@ -4540,6 +4540,10 @@ export const fr: DeepPartial<FullMessages> = {
                 "Vous avez utilisé tous vos crédits d'IA : Genos ne peut pas répondre pour le moment.",
             outOfCreditsBuy: "Acheter des crédits",
             outOfCreditsUpgrade: "Changer de formule",
+            costPaused:
+                "L’assistance IA est temporairement suspendue sur votre compte pour ce mois-ci. Contactez l’assistance si vous avez besoin de plus.",
+            temporarilyUnavailable:
+                "L’assistance IA est temporairement indisponible. Réessayez dans un instant.",
             monthlyLimit:
                 "Genos AI a atteint sa limite mensuelle et ne peut donc pas le faire pour le moment. Elle revient au début du mois prochain. La recherche et tout le reste continuent de fonctionner.",
             dailyAskLimit:
