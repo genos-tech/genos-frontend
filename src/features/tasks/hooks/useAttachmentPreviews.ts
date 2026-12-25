@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 
 import { AttachmentFileProps } from "../../../types/tasks";
 import { buildAvatarSrc } from "../../../utils/avatarSrc";
+import { isPictureType, isUndrawableImage } from "../../../utils/drawableImage";
 
 export type AttachmentPreview = {
     url: string;
@@ -23,7 +24,8 @@ const base64ToBlob = (b64: string, mime?: string): Blob => {
 
 const resolvePreview = (item: AttachmentFileProps): AttachmentPreview | null => {
     const mime = item.type ?? (item.file instanceof File ? item.file.type : undefined);
-    const kind: AttachmentPreview["kind"] = mime?.startsWith("image/") ? "image" : "file";
+    const kind: AttachmentPreview["kind"] =
+        isPictureType(mime) && !isUndrawableImage("", item.name) ? "image" : "file";
 
     if (item.file_base64) {
         const blob = base64ToBlob(item.file_base64, mime);

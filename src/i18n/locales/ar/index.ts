@@ -4907,6 +4907,8 @@ export const ar: DeepPartial<FullMessages> = {
                     error: "تعذّر تحميل اليوم.",
                     retry: "أعد المحاولة",
                     unavailable: "اليوم غير متاح على هذا الخادم بعد.",
+                    updating: "جارٍ التحديث",
+                    stale: "تعذّر التحديث. حُمّلت هذه البيانات {time}.",
                 },
             },
             tabMilestones: "المعالم",
