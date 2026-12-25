@@ -128,7 +128,7 @@ describe("registerSocketRouter", () => {
         expect(V3_NAMESPACE).toBe("/v3");
     });
 
-    it("registers exactly one handler per server event (33 events)", () => {
+    it("registers exactly one handler per server event (34 events)", () => {
         const expected = [
             "message.created",
             "message.updated",
@@ -154,6 +154,7 @@ describe("registerSocketRouter", () => {
             "flag.completed",
             "flag.uncompleted",
             "activity.created",
+            "activity.read_changed",
             "app.card",
             "inbox.changed",
             "blocks.changed",
@@ -166,7 +167,7 @@ describe("registerSocketRouter", () => {
         ];
         expect([...env.handlers.keys()].sort()).toEqual([...expected].sort());
         expect(env.socket.on).toHaveBeenCalledTimes(expected.length);
-        expect(expected).toHaveLength(33);
+        expect(expected).toHaveLength(34);
     });
 
     // ---- huddle.* (MIP-3532) ----------------------------------------------
@@ -183,6 +184,20 @@ describe("registerSocketRouter", () => {
         expect(liveHuddleIn("c1")?.participants).toHaveLength(2);
         env.fire("huddle.ended", huddle());
         expect(liveHuddleIn("c1")).toBeUndefined();
+    });
+
+    // ---- activity.read_changed (MIP-3926) ---------------------------------
+
+    it.each([true, false])("activity.read_changed lands the ids as isRead=%s", (isRead) => {
+        env.fire("activity.read_changed", { activityIds: ["a1"], isRead });
+        expect(handleV3ActivitiesRead).toHaveBeenCalledWith(["a1"], isRead);
+    });
+
+    it("activity.read_changed ignores a payload without ids and a flag", () => {
+        for (const bad of [{}, { activityIds: ["a1"] }, { isRead: false }]) {
+            env.fire("activity.read_changed", bad);
+        }
+        expect(handleV3ActivitiesRead).not.toHaveBeenCalled();
     });
 
     // ---- inbox.changed (MIP-1627) -----------------------------------------
@@ -591,13 +606,13 @@ describe("registerSocketRouter", () => {
         }
     });
 
-    it("a second registerSocketRouter call is independent: its teardown removes only its own 33 handlers", () => {
+    it("a second registerSocketRouter call is independent: its teardown removes only its own 34 handlers", () => {
         // Sanity: registering twice produces independent handler sets; the
         // second registration's teardown only removes its own handlers.
         const env2 = makeFakeSocket();
         const teardown2 = registerSocketRouter(env2.socket);
-        expect(env2.socket.on).toHaveBeenCalledTimes(33);
+        expect(env2.socket.on).toHaveBeenCalledTimes(34);
         teardown2();
-        expect(env2.socket.off).toHaveBeenCalledTimes(33);
+        expect(env2.socket.off).toHaveBeenCalledTimes(34);
     });
 });

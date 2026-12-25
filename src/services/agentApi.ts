@@ -1712,6 +1712,17 @@ const isMonthlyLimitRefusal = (status: number, data: unknown): boolean =>
 const isOutOfCreditsRefusal = (status: number, data: unknown): boolean =>
     status === 429 && (data as { category?: unknown } | null)?.category === "ai_credits";
 
+/** AI paused for the account this month (429 `{category: "cost_ceiling"}`) or unavailable for the
+ *  moment (503 `{category: "service_unavailable"}`): the server's sentence is English only, so ours
+ *  is shown. `null` for any other answer. */
+const pausedRefusal = (status: number, data: unknown): string | null => {
+    const category = (data as { category?: unknown } | null)?.category;
+    const m = getMessages().services.agent;
+    if (status === 429 && category === "cost_ceiling") return m.costPaused;
+    if (status === 503 && category === "service_unavailable") return m.temporarilyUnavailable;
+    return null;
+};
+
 /** A daily AI limit refuses the request (429): the server's sentence is English only, so ours is
  *  shown. `null` for any other answer, and for a body without what the sentence names. */
 const dailyLimitRefusal = (status: number, data: unknown): string | null => {
@@ -1802,6 +1813,7 @@ async function runNdjsonStream(
                 message = getMessages().services.agent.monthlyLimit;
             }
             message = dailyLimitRefusal(resp.status, data) ?? message;
+            message = pausedRefusal(resp.status, data) ?? message;
             platformError = typeof data?.error === "string";
             if (data?.code === "install_required" && typeof data.slug === "string") {
                 skillList = asSkillsList(data.where);

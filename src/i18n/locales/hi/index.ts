@@ -3378,6 +3378,8 @@ export const hi: DeepPartial<FullMessages> = {
             addMembersMenu: "मेंबर जोड़ें",
             manageTagsMenu: "टैग",
             openInSplitView: "स्प्लिट व्यू में खोलें",
+            markUnread: "अनरीड चिह्नित करें",
+            markUnreadFailed: "इस चैट को अनरीड चिह्नित नहीं किया जा सका। फिर से कोशिश करें।",
             threadChip: "थ्रेड",
         },
         gmTags: {
@@ -8157,6 +8159,10 @@ export const hi: DeepPartial<FullMessages> = {
             outOfCredits: "आपके सभी AI क्रेडिट खत्म हो गए हैं, इसलिए Genos अभी जवाब नहीं दे सकता।",
             outOfCreditsBuy: "क्रेडिट खरीदें",
             outOfCreditsUpgrade: "प्लान अपग्रेड करें",
+            costPaused:
+                "इस महीने आपके खाते के लिए AI सहायता अस्थायी रूप से रोक दी गई है। और चाहिए तो सहायता टीम से संपर्क करें।",
+            temporarilyUnavailable:
+                "AI सहायता अस्थायी रूप से उपलब्ध नहीं है। थोड़ी देर में फिर कोशिश करें।",
             monthlyLimit:
                 "Genos AI अपनी मासिक सीमा तक पहुँच गया है, इसलिए अभी यह नहीं कर सकता। यह अगले महीने की शुरुआत में फिर चालू होगा। खोज और बाकी सब काम करता रहेगा।",
             dailyAskLimit:

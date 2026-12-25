@@ -3409,6 +3409,8 @@ export const es: DeepPartial<FullMessages> = {
             unknown: "Desconocido",
             addMembersMenu: "Añadir miembros",
             openInSplitView: "Abrir en vista dividida",
+            markUnread: "Marcar como no leído",
+            markUnreadFailed: "No se pudo marcar este chat como no leído. Inténtalo de nuevo.",
             threadChip: "Hilo",
             completeFlag: "Marcar hecho",
             reopenFlag: "Reabrir",
@@ -7842,6 +7844,10 @@ export const es: DeepPartial<FullMessages> = {
                 "Has usado todos tus créditos de IA, así que Genos no puede responder ahora.",
             outOfCreditsBuy: "Comprar créditos",
             outOfCreditsUpgrade: "Mejorar el plan",
+            costPaused:
+                "La ayuda de IA está en pausa temporalmente en tu cuenta este mes. Si necesitas más, ponte en contacto con el equipo de soporte.",
+            temporarilyUnavailable:
+                "La ayuda de IA no está disponible temporalmente. Vuelve a intentarlo en un momento.",
             monthlyLimit:
                 "Genos AI ha alcanzado su límite mensual, así que ahora no puede hacer esto. Vuelve a principios del mes que viene. La búsqueda y todo lo demás siguen funcionando.",
             dailyAskLimit:

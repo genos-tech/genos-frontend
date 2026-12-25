@@ -397,6 +397,8 @@ export const chat = {
         addMembersMenu: "Add members",
         manageTagsMenu: "Tags",
         openInSplitView: "Open in split view",
+        markUnread: "Mark as unread",
+        markUnreadFailed: "Couldn't mark this chat as unread. Try again.",
         threadChip: "Thread",
     },
     // Personal GM tags (private per-user labels) — the assign +

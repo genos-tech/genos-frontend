@@ -3333,6 +3333,8 @@ export const ar: DeepPartial<FullMessages> = {
             unknown: "غير معروف",
             addMembersMenu: "إضافة أعضاء",
             openInSplitView: "فتح في عرض مقسّم",
+            markUnread: "وضع علامة غير مقروء",
+            markUnreadFailed: "تعذر وضع علامة غير مقروء على هذه الدردشة. حاول مرة أخرى.",
             threadChip: "موضوع",
             completeFlag: "ضع علامة على الانتهاء",
             reopenFlag: "إعادة فتح",
@@ -7666,6 +7668,10 @@ export const ar: DeepPartial<FullMessages> = {
             outOfCredits: "استنفدت كل رصيد الذكاء الاصطناعي، لذا لا يستطيع Genos الإجابة الآن.",
             outOfCreditsBuy: "شراء رصيد",
             outOfCreditsUpgrade: "ترقية الخطة",
+            costPaused:
+                "المساعدة بالذكاء الاصطناعي متوقفة مؤقتًا في حسابك هذا الشهر. تواصل مع الدعم إذا كنت بحاجة إلى المزيد.",
+            temporarilyUnavailable:
+                "المساعدة بالذكاء الاصطناعي غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل.",
             monthlyLimit:
                 "بلغ Genos AI حدّه الشهري، لذا لا يمكنه تنفيذ هذا الآن. سيعود في بداية الشهر المقبل. يظل البحث وكل ما سواه يعمل.",
             dailyAskLimit:
