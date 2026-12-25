@@ -6,5 +6,5 @@ export const plainAnswer = (answer: string): string =>
     rewriteCitations(answer, new Map())
         .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
         .replace(/^\s{0,3}(?:#{1,6}|>)\s+/gm, "")
-        .replace(/\*\*|__|`/g, "")
+        .replace(/\*\*|`/g, "")
         .trim();

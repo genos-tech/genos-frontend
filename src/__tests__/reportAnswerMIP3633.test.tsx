@@ -2,6 +2,7 @@
  * Report an answer of the Genos assistant (MIP-3633): the button under every answer, and what the
  * dialog sends. Nothing of it shows while the server's switch is off.
  */
+import type { ComponentProps } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
@@ -123,7 +124,7 @@ describe("the button under an answer", () => {
     });
 
     it("is on an archived answer in History, also one that stopped half way", () => {
-        const turn = (run_id: string, over: Record<string, unknown>) => ({
+        const turn = (run_id: string, over: Record<string, string>) => ({
             run_id,
             query: "q",
             answer: "An answer",
@@ -165,7 +166,7 @@ describe("the button under an answer", () => {
                         closeHistory: vi.fn(),
                         openHistory: vi.fn(),
                         viewHistorySession: vi.fn(),
-                    } as never)}
+                    } as unknown as ComponentProps<typeof SpotlightContent>)}
                 />
             </CssVarsProvider>
         );

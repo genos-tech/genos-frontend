@@ -39,7 +39,7 @@ The owner of a group can archive it. An archived group keeps everything but is r
 
 - Those who answer see your name and a copy of what you reported. The person you report isn't told that you did.
 - **Also block** blocks the person with the same tap. It is off until you turn it on, and the message that follows has **Undo block**.
-- A report of an answer from Genos always goes to **Genos support**, never to your team, and no AI is used. It holds the answer. Your question is added only if you turn on **Include the question**.
+- A report of an answer from Genos always goes to **Genos support**, never to your team, and no AI is used. It holds the answer. The question is added only if you turn on **Include the question**.
 - You can't report your own content, or the messages Genos posts in a chat.
 
 ### When something is not sent

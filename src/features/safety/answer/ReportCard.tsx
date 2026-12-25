@@ -9,7 +9,6 @@ import { fmt, useTranslation } from "../../../i18n";
 import { withSafety } from "../../../i18n/sections/safety";
 import { g, type } from "../../../theme/tokens";
 import { extractYYYYMMDDHHMM } from "../../../utils/dateUtils";
-import { plainAnswer } from "../plainAnswer";
 import { ReportIcon } from "../ReportIcon";
 import { ReportQuote } from "../ReportQuote";
 import type { ReportCopy, ReportDetail } from "../safetyApi";
@@ -170,13 +169,13 @@ export const ReportCard = (props: Props) => {
 };
 
 const quoteOf = (report: ReportDetail) => {
-    // An answer of the assistant has no person behind it, and is stored as markdown.
+    // Genos wrote an answer, whoever asked for it. Its text is shown as stored, markdown and all:
+    // whoever answers must see where a link in it goes.
     const isAnswer = report.item.kind === "assistant_answer";
-    const text = report.copy ? copyText(report.copy) : "";
     return {
         author: isAnswer ? "Genos" : (report.reportedPerson?.name ?? ""),
         time: report.copy?.sentAt ? extractYYYYMMDDHHMM(report.copy.sentAt) : undefined,
-        text: isAnswer ? plainAnswer(text) : text,
+        text: report.copy ? copyText(report.copy) : "",
     };
 };
 
