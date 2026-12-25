@@ -515,6 +515,7 @@ export const ja: DeepPartial<FullMessages> = {
             loading: "リクエストを確認しています…",
             leaving: "{host} に戻ります…",
             leavingNoHost: "元のアプリに戻ります…",
+            backTo: "{host} に戻る",
             title: "{name} を Genos に接続",
             titleUnnamed: "アプリを Genos に接続",
             registeredNote: "このアプリはあなたとして Genos を使おうとしています。",

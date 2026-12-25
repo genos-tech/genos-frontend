@@ -13,6 +13,7 @@ import { authApi } from "../../../services/api";
 import { trackSignupCompleted } from "../../../services/marketingFunnel";
 import { refreshSession } from "../../../services/refreshSession";
 import { purplePalette } from "../../../theme/purplePalette";
+import { inAppPath } from "../../../utils/inAppPath";
 import { takeReturn } from "../../../utils/pendingReturn";
 import {
     forgetRememberedOAuthProvider,
@@ -41,9 +42,9 @@ const REMEDY_IS_ANOTHER_METHOD = new Set(["email_in_use", "not_a_login_account"]
 // page offers the sign-up page itself, without preselecting any provider.
 const OFFERS_PLAIN_SIGN_UP = new Set(["email_not_verified"]);
 
-// A same-origin path only: "//host" and "/\\host" would leave the app.
+// A same-origin path only.
 const safeNextPath = (value: string | null): string | null =>
-    value && /^\/(?![/\\])/.test(value) ? value : null;
+    value?.startsWith("/") ? inAppPath(value) : null;
 
 export const OAuthSuccessHandler = () => {
     const navigate = useNavigate();
