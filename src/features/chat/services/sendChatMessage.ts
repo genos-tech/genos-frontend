@@ -96,11 +96,9 @@ export const sendChatMessage = async ({
         });
     } catch (e) {
         // The send failed — server rejected it, the ack timed out, or the
-        // socket server couldn't reach Django. channelService keeps the
-        // message on its pending queue (retried on reconnect), but this
-        // pane doesn't render that queue, so we surface a toast and report
-        // failure to the caller — bnChatEditor restores the text to the
-        // composer so it isn't lost.
+        // socket server couldn't reach Django. Nothing sends it again by
+        // itself: we surface a toast and report failure to the caller, and
+        // bnChatEditor restores the text to the composer so it isn't lost.
         console.error("[sendChatMessage] channelService.send failed:", e);
         const refusal = refusalOf(e);
         if (refusal && onRefused) onRefused(refusal);
