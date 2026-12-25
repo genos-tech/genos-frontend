@@ -95,7 +95,9 @@ export const withQuickActions = (
     if (!data) return data;
     let out = data;
     for (const [key, a] of actions) {
-        const applies = hidden.has(key) || (a.committed === true && a.base === data);
+        // `window` is one object per answer, also after its "Look at these first" arrives.
+        const applies =
+            hidden.has(key) || (a.committed === true && a.base?.window === data.window);
         if (!applies) continue;
         out = applyTodayAction(out, Number(key.slice(KEY.length)), a.action, a.due);
     }
@@ -220,6 +222,12 @@ export const useTodayQuickActions = ({ useTM, localDate, data, projects }: Deps)
             onRestore: () => actions.delete(key),
         });
     }, []);
+};
+
+/** Closed from Today and written: a list kept from the answer before must not show it again. */
+export const closedByQuickAction = (taskId: number): boolean => {
+    const entry = actions.get(keyOf(taskId));
+    return entry?.committed === true && entry.action === "done";
 };
 
 export const isQuickActionPending = (hidden: ReadonlySet<string>, taskId: number): boolean =>

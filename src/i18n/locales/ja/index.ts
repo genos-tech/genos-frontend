@@ -9040,6 +9040,7 @@ export const ja: DeepPartial<FullMessages> = {
                     unavailable: "このサーバーではまだ今日を表示できません。",
                     updating: "更新中",
                     stale: "更新できませんでした。{time}に読み込んだ内容です。",
+                    nextError: "このリストを読み込めませんでした。",
                 },
             },
             tabMilestones: "マイルストーン",

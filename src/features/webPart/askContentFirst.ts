@@ -37,7 +37,7 @@ export const contentPath = (
     if (view === "dashboard" && tab === "today") {
         const since = sinceForView(userId, teamId);
         const after = since ? `&since=${encodeURIComponent(since)}` : "";
-        return `/briefing/today/?team_id=${teamId}${after}`;
+        return `/briefing/today/?team_id=${teamId}${after}&suggested=later`;
     }
     return null;
 };

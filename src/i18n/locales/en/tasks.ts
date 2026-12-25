@@ -1921,6 +1921,7 @@ export const tasks = {
                 unavailable: "Today is not available on this server yet.",
                 updating: "Updating",
                 stale: "Could not update. This was loaded {time}.",
+                nextError: "This list could not be loaded.",
             },
         },
         tabMilestones: "Milestones",

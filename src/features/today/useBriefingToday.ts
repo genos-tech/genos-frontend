@@ -2,8 +2,16 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import axios from "axios";
 
 import { useTokenSession } from "../../hooks/common/useTokenSession";
-import { BriefingToday, loadBriefingToday, markLooked, sinceForView } from "./briefingToday";
+import {
+    BriefingTask,
+    BriefingToday,
+    loadBriefingToday,
+    loadSuggestedNext,
+    markLooked,
+    sinceForView,
+} from "./briefingToday";
 import { forgetToday, recallBriefing, rememberBriefing, todayTurn } from "./todayMemory";
+import { closedByQuickAction } from "./useTodayQuickActions";
 
 export type BriefingTodayStatus = "loading" | "ready" | "unavailable" | "error";
 
@@ -14,6 +22,8 @@ export type BriefingTodayView = {
     since: string | null;
     /** `data` is on screen and a newer answer is on its way. */
     updating?: boolean;
+    /** The request for "Look at these first" failed; the rest of `data` is this answer's. */
+    suggestedFailed?: boolean;
     /** When `data` came from the server, in ms. With status `error` it may be out of date. */
     loadedAt?: number;
     refresh: () => void;
@@ -26,15 +36,17 @@ type Answer = {
     data: BriefingToday | null;
     updating: boolean;
     loadedAt?: number;
+    suggestedFailed?: boolean;
 };
 
 const NONE: Answer = { owner: "", status: "loading", data: null, updating: false };
 
 /**
  * The today briefing for the Tasks dashboard tab and the Genos page card (MIP-1005, MIP-1696).
- * One request per mount (and per refresh): the answer is computed from a dozen sources on the
- * server, so it is never polled. While it is on its way, the last answer this page was given is
- * shown (MIP-3884, `todayMemory`). When the viewer leaves, "last looked" moves to now, so the
+ * Read once per mount (and per refresh): the answer is computed from a dozen sources on the
+ * server, so it is never polled. "Look at these first" is asked for after the rest (MIP-3854),
+ * so the page does not wait for it; until it comes, the list on screen keeps its place. While
+ * an answer is on its way, the last one this page was given is shown (MIP-3884, `todayMemory`). When the viewer leaves, "last looked" moves to now, so the
  * next visit lists what changed in between. Failures are a status, never an exception.
  */
 export const useBriefingToday = (
@@ -50,6 +62,8 @@ export const useBriefingToday = (
     const [reload, setReload] = useState(0);
     // Fixed for the life of the view, so a refresh asks the same question.
     const sinceRef = useRef<string | null>(null);
+    // The last "Look at these first" known for one person and team, to hold its place.
+    const knownRef = useRef<{ owner: string; rows: BriefingTask[] } | null>(null);
     const owner = `${teamId ?? ""}|${userId ?? ""}`;
 
     useEffect(() => {
@@ -69,6 +83,12 @@ export const useBriefingToday = (
             reload > 0 ? sinceRef.current : last ? last.since : sinceForView(userId, teamId);
         sinceRef.current = since;
         const askedAt = todayTurn();
+        if (knownRef.current?.owner !== owner) {
+            knownRef.current =
+                last && !last.data.suggestedNextLater
+                    ? { owner, rows: last.data.suggestedNext }
+                    : null;
+        }
         setAnswer((shown) => {
             const own = shown.owner === owner && shown.data ? shown : null;
             const kept = own ? null : last;
@@ -83,6 +103,39 @@ export const useBriefingToday = (
                   }
                 : { owner, status: "loading", data: null, updating: false };
         });
+        const show = (data: BriefingToday, loadedAt: number, updating: boolean) => {
+            if (!data.suggestedNextLater) {
+                knownRef.current = { owner, rows: data.suggestedNext };
+            }
+            rememberBriefing(askedAt, userId, teamId, since, data);
+            setAnswer({ owner, status: "ready", data, loadedAt, updating });
+        };
+        // Not this person's to read any more: nothing of it stays.
+        const drop = () => {
+            knownRef.current = null;
+            forgetToday();
+        };
+        // "Look at these first", once the rest is on screen. `first` is that answer.
+        const addSuggested = async (first: BriefingToday, loadedAt: number): Promise<void> => {
+            const next = await loadSuggestedNext(getToken(), teamId, since, controller.signal);
+            if (controller.signal.aborted) return;
+            // The same `window` object, so it is still the same answer (`withQuickActions`).
+            const whole = { ...first, suggestedNextLater: undefined };
+            if (next.status === "ok") {
+                show({ ...whole, suggestedNext: next.tasks }, loadedAt, false);
+            } else if (next.status === "unavailable") {
+                drop();
+                setAnswer({
+                    owner,
+                    status: "ready",
+                    data: { ...whole, suggestedNext: [] },
+                    loadedAt,
+                    updating: false,
+                });
+            } else {
+                setAnswer((shown) => ({ ...shown, updating: false, suggestedFailed: true }));
+            }
+        };
         // What is on screen stays when the newer answer could not be had.
         const failed = () =>
             setAnswer((shown) => ({ ...shown, owner, status: "error", updating: false }));
@@ -95,21 +148,28 @@ export const useBriefingToday = (
                     controller.signal
                 );
                 if (controller.signal.aborted) return;
-                if (result.status === "ok") {
-                    rememberBriefing(askedAt, userId, teamId, since, result.data);
-                    setAnswer({
-                        owner,
-                        status: "ready",
-                        data: result.data,
-                        loadedAt: Date.now(),
-                        updating: false,
-                    });
-                } else if (result.status === "unavailable") {
-                    // Not this person's to read any more: nothing of it stays.
-                    forgetToday();
+                if (result.status === "unavailable") {
+                    drop();
                     setAnswer({ owner, status: "unavailable", data: null, updating: false });
-                } else {
+                } else if (result.status === "error") {
                     failed();
+                } else if (!result.data.suggestedNextLater) {
+                    show(result.data, Date.now(), false);
+                } else {
+                    const loadedAt = Date.now();
+                    const known = knownRef.current;
+                    // The rows on screen stay where they are until the new list comes.
+                    const data = known
+                        ? {
+                              ...result.data,
+                              suggestedNextLater: undefined,
+                              suggestedNext: known.rows.filter(
+                                  (t) => !closedByQuickAction(t.taskId)
+                              ),
+                          }
+                        : result.data;
+                    show(data, loadedAt, known !== null && known.rows.length > 0);
+                    await addSuggested(result.data, loadedAt);
                 }
             } catch (error) {
                 if (!axios.isCancel(error)) failed();
@@ -125,6 +185,7 @@ export const useBriefingToday = (
         data: own.data,
         since: own.data?.window.since ?? sinceRef.current,
         updating: own.updating,
+        suggestedFailed: own.suggestedFailed,
         loadedAt: own.loadedAt,
         refresh,
     };

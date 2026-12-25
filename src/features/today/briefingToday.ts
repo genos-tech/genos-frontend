@@ -11,6 +11,10 @@ import { entityRefToHref } from "../../utils/entityHref";
  * and what "waits on me" mean is defined once, on the server. This module only types the
  * answer, loads it, and turns a row into the in-app path that opens it. A 404 means the API
  * has no such endpoint yet (or the viewer is outside the team): the calm "not available" state.
+ *
+ * "Look at these first" is the slowest part (MIP-3854), so it is asked for after the rest: the
+ * first request says `suggested=later` and `loadSuggestedNext` fetches the list. An older API
+ * ignores the parameter and sends the list at once, with no `suggestedNextLater`.
  */
 
 export type BriefingTask = {
@@ -114,6 +118,8 @@ export type BriefingToday = {
     mentions: BriefingMention[];
     changed: { items: BriefingChange[]; total: number; truncated: boolean };
     suggestedNext: BriefingTask[];
+    /** `suggestedNext` is not known yet: the API left it for a second request (MIP-3854). */
+    suggestedNextLater?: boolean;
     blocked: BriefingBlocked[];
     delegated: BriefingTask[];
     delegatedTotal: number;
@@ -143,28 +149,30 @@ export const normaliseBriefing = (raw: Partial<BriefingToday>): BriefingToday =>
         truncated: raw.changed?.truncated ?? false,
     },
     suggestedNext: list(raw.suggestedNext),
+    ...(raw.suggestedNextLater === true ? { suggestedNextLater: true } : {}),
     blocked: list(raw.blocked).map((b) => ({ ...b, waitingFor: list(b.waitingFor) })),
     delegated: list(raw.delegated),
     delegatedTotal: raw.delegatedTotal ?? list(raw.delegated).length,
     ...(typeof raw.doneToday?.count === "number" ? { doneToday: raw.doneToday } : {}),
 });
 
-/** Load the briefing. Never throws: 404 is `unavailable`, anything else `error`. */
-export const loadBriefingToday = async (
+/** One of the page's two reads. Never throws but on cancel: 404 is `unavailable`. */
+const read = async <T>(
     accessToken: string | null,
+    path: string,
     teamId: string,
-    since: string | null,
+    params: Record<string, string>,
     signal?: AbortSignal
-): Promise<BriefingTodayResult> => {
+): Promise<{ status: "ok"; body: T } | { status: "unavailable" } | { status: "error" }> => {
     const api = authApi(accessToken);
     if (!api || !teamId) return { status: "error" };
     try {
-        const res = await api.get<Partial<BriefingToday>>("/briefing/today/", {
-            params: { team_id: teamId, ...(since ? { since } : {}) },
+        const res = await api.get<T>(path, {
+            params: { team_id: teamId, ...params },
             signal,
             suppressErrorToast: true,
         });
-        return { status: "ok", data: normaliseBriefing(res.data) };
+        return { status: "ok", body: res.data };
     } catch (error) {
         if (axios.isCancel(error)) throw error;
         if (axios.isAxiosError(error) && error.response?.status === 404) {
@@ -172,6 +180,42 @@ export const loadBriefingToday = async (
         }
         return { status: "error" };
     }
+};
+
+/** Load the briefing, without "Look at these first" where the API can leave it for later. */
+export const loadBriefingToday = async (
+    accessToken: string | null,
+    teamId: string,
+    since: string | null,
+    signal?: AbortSignal
+): Promise<BriefingTodayResult> => {
+    const res = await read<Partial<BriefingToday>>(
+        accessToken,
+        "/briefing/today/",
+        teamId,
+        { ...(since ? { since } : {}), suggested: "later" },
+        signal
+    );
+    return res.status === "ok" ? { status: "ok", data: normaliseBriefing(res.body) } : res;
+};
+
+/** The list the first answer left out (`suggestedNextLater`), for the same `since`. */
+export const loadSuggestedNext = async (
+    accessToken: string | null,
+    teamId: string,
+    since: string | null,
+    signal?: AbortSignal
+): Promise<
+    { status: "ok"; tasks: BriefingTask[] } | { status: "unavailable" } | { status: "error" }
+> => {
+    const res = await read<Partial<BriefingToday>>(
+        accessToken,
+        "/briefing/today/next/",
+        teamId,
+        since ? { since } : {},
+        signal
+    );
+    return res.status === "ok" ? { status: "ok", tasks: list(res.body.suggestedNext) } : res;
 };
 
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -249,7 +293,7 @@ const sessionSinceKey = (userId: string, teamId: string) =>
     `genos.today.since.${userId}.${teamId}`;
 const MAX_BACK_MS = 30 * 24 * 3600 * 1000; // the API refuses more than 31 days
 
-const read = (store: () => Storage, key: string): string | null => {
+const stored = (store: () => Storage, key: string): string | null => {
     try {
         return store().getItem(key);
     } catch {
@@ -278,12 +322,12 @@ const validSince = (value: string | null, now: number): string | null => {
  */
 export const sinceForView = (userId: string, teamId: string, now = Date.now()): string | null => {
     const fromSession = validSince(
-        read(() => window.sessionStorage, sessionSinceKey(userId, teamId)),
+        stored(() => window.sessionStorage, sessionSinceKey(userId, teamId)),
         now
     );
     if (fromSession) return fromSession;
     const fromLast = validSince(
-        read(() => window.localStorage, lastLookedKey(userId, teamId)),
+        stored(() => window.localStorage, lastLookedKey(userId, teamId)),
         now
     );
     if (fromLast) write(() => window.sessionStorage, sessionSinceKey(userId, teamId), fromLast);
