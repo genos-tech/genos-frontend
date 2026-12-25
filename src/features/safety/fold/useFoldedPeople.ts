@@ -34,9 +34,16 @@ export const useShownReactions = (reactions: ReactionProps[]): ReactionProps[] =
     );
 };
 
-/** Which folded rows the reader opened, for as long as the list is on screen. */
+/** Which folded rows the reader opened, for as long as the list is on screen. A new block closes
+ *  them: a row opened before it (the message a link or a click led to) would stay in sight. */
 export const useOpenedFolds = () => {
     const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+    const { added } = useBlockList();
+    const [seen, setSeen] = useState(added);
+    if (seen !== added) {
+        setSeen(added);
+        setOpened(new Set());
+    }
     const toggle = useCallback((keys: readonly string[], open: boolean) => {
         setOpened((prev) => {
             const next = new Set(prev);
