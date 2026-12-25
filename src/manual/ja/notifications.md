@@ -1,7 +1,7 @@
 ---
 id: notifications
 title: 通知: アプリ内、プッシュ、メール
-settings: [notifications, notifications.master, notifications.quietHours, notifications.linkedApp, notifications.group, notifications.category, notifications.email, notifications.emailCategory, notifications.mutedChat, notifications.mutedItem]
+settings: [notifications, notifications.master, notifications.quietHours, notifications.linkedApp, notifications.openLinksInApp, notifications.group, notifications.category, notifications.email, notifications.emailCategory, notifications.mutedChat, notifications.mutedItem]
 ---
 
 ## 3 つのチャネル
@@ -15,6 +15,7 @@ settings: [notifications, notifications.master, notifications.quietHours, notifi
 - **ウェブ通知:** メインのスイッチです。オフにすると、どのカテゴリも通知されず、メールも止まります。
 - **通知を一時停止:** アプリ内、プッシュ、メールの通知を止めます。30分間、1時間、2時間、明日まで、来週までから選ぶか、日時を指定…で日付と時刻を選びます。スケジュール設定では、毎日決まった時間帯(たとえば 17:00 から 09:00)に一時停止できます。一時停止中は、他の人にはあなたのアバターに月のマークが見えます。アバターのステータスメニューにも、すぐ使える一時停止の選択肢があります。
 - **このコンピューターの Genos アプリ:** Mac 用の Genos アプリも使っている場合に、ブラウザに表示されます。「アプリを使う」を選び、ブラウザが Genos を開くのを許可します。そのあとは、アプリの起動中は通知がアプリに表示され、このブラウザは通知を出しません。同じ通知が 2 回届くことはなくなります。アプリが起動していないときは、自動でブラウザに通知が戻ります。他のデバイスには影響しません。「元に戻す」は、ブラウザとアプリの同じ場所にあります。どちらかでサインアウトしたあとは、もう一度リンクしてください。
+- **Genos のリンクをアプリで開く:** このブラウザをリンクすると、上の項目の下に表示され、オンになります。ほかのプログラム(メール、Slack、ターミナル)で、タスク、マイルストーン、ノート、チャット、メッセージ、コメントのいずれか 1 つを指すリンクをクリックすると、アプリの起動中は Mac アプリに渡されます。ブラウザのページにはその旨が表示され、ページはそのまま使えます。「ここで開く」も選べます。ブラウザが最初に、Genos を開いてよいか確認することがあります。Genos の中でクリックしたリンク、再読み込み、戻る、ワークスペースのアドレスだけのもの、スマートフォンでは、ブラウザのままです。1 つの項目のアドレスを、新しいタブで入力したり、貼り付けたり、ブックマークから開いたりした場合は、クリックしたリンクと区別できないため、同じくアプリに渡されます。アプリが起動中とみなされるのは、アプリ自体の通知がオンの間だけです。スイッチの設定はこのブラウザに保存されます。
 - **グループ:** チャット、スレッド返信、メンション、タスクコメント、受信箱、AI アプリの操作。グループごとにスイッチがあり、さらに細かいスイッチに分かれるものもあります。
     - メンション: メンションされる可能性のある場所ごとに 1 つずつスイッチがあります(チャットメッセージ、スレッド返信、タスクの説明、タスクのコメント、マイノート、タスクノート、チャットノート)。
     - タスクコメント: タスクのクローズ。あなたが担当者または報告者のタスクを他の人がクローズしたときの、プッシュ通知とアプリ内の通知です。オフにしても、アクティビティには表示されます。

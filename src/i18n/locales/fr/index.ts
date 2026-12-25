@@ -4660,6 +4660,11 @@ export const fr: DeepPartial<FullMessages> = {
                 idle: "L’application n’est pas ouverte : ce navigateur affiche vos notifications.",
                 retry: "Cela n’a pas fonctionné. Réessayez.",
                 undo: "Annuler",
+                openLinks: "Ouvrir les liens Genos dans l’application",
+                openLinksHelp:
+                    "Les liens cliqués dans d’autres programmes, tant que l’application est ouverte.",
+                asked: "Ouverture demandée à l’application Genos",
+                openHere: "Ouvrir ici",
                 titleInApp: "Votre navigateur sur cet ordinateur",
                 onInApp: "Il reste silencieux tant que cette application est ouverte.",
                 linked: {

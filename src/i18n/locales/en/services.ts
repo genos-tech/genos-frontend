@@ -184,6 +184,11 @@ export const services = {
             idle: "The app is not running, so this browser shows your notifications.",
             retry: "That did not work. Please try again.",
             undo: "Undo",
+            // Genos links clicked in other programs open in the app (MIP-3779).
+            openLinks: "Open Genos links in the app",
+            openLinksHelp: "Links clicked in other programs, while the app runs.",
+            asked: "Asked the Genos app to open this",
+            openHere: "Open here instead",
             titleInApp: "Your browser on this computer",
             onInApp: "It stays quiet while this app runs.",
             linked: {
