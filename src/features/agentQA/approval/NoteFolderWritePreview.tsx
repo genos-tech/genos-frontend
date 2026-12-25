@@ -46,7 +46,7 @@ export const ManageNoteFolderPreview = ({ args }: ApprovalPreviewProps) => {
             <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, mb: 0.75 }}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, flexWrap: "wrap" }}>
                     <DriveFileMoveRoundedIcon sx={{ fontSize: 16, color: g.warning.text }} />
-                    <Typography level="body-sm" sx={{ fontWeight: 700, color: g.text.primary }}>
+                    <Typography level="body-sm" sx={{ fontWeight: 600, color: g.text.primary }}>
                         {destination
                             ? fmt(t.agentApproval.moveNoteFolder, { folder, destination })
                             : fmt(t.agentApproval.moveNoteFolderTop, { folder })}
