@@ -26,11 +26,12 @@ import { ModalTaskDiagram } from "../features/tasks/diagram/components/ModalTask
 import { useDiagramZIndex } from "../features/tasks/diagram/diagramZIndex";
 import { SprintManagerDialog } from "../features/tasks/sprint-milestone/components/SprintManagerDialog";
 import { NotificationPauseSection } from "../services/notifications/NotificationPausePicker";
-import { downloadFile } from "../utils/downloadUtils";
+import { downloadPicture } from "../utils/downloadUtils";
 
 vi.mock("../utils/downloadUtils", async (importOriginal) => ({
     ...(await importOriginal<typeof import("../utils/downloadUtils")>()),
     downloadFile: vi.fn(async () => undefined),
+    downloadPicture: vi.fn(async () => undefined),
 }));
 vi.mock("../context/authState", async (importOriginal) => ({
     ...(await importOriginal<typeof import("../context/authState")>()),
@@ -145,10 +146,10 @@ describe("ImageZoomModal (the one lightbox)", () => {
     it("downloads under the host's filename stem, as each inlined copy did", async () => {
         wrap(<ImageZoomModal filenameStem="task-preview-image" src="blob:x" onClose={vi.fn()} />);
         fireEvent.click(screen.getByRole("button", { name: "Download" }));
-        await waitFor(() => expect(downloadFile).toHaveBeenCalledTimes(1));
-        const [url, name] = vi.mocked(downloadFile).mock.calls[0] as [string, string];
+        await waitFor(() => expect(downloadPicture).toHaveBeenCalledTimes(1));
+        const [url, name] = vi.mocked(downloadPicture).mock.calls[0] as [string, string];
         expect(url).toBe("blob:x");
-        expect(name).toMatch(/^task-preview-image-.*\.png$/);
+        expect(name).toMatch(/^task-preview-image-[^.]+$/);
     });
 
     it("a host's own download replaces the default one", async () => {
@@ -156,7 +157,7 @@ describe("ImageZoomModal (the one lightbox)", () => {
         wrap(<ImageZoomModal src="blob:y" onClose={vi.fn()} onDownload={onDownload} />);
         fireEvent.click(screen.getByRole("button", { name: "Download" }));
         await waitFor(() => expect(onDownload).toHaveBeenCalledWith("blob:y"));
-        expect(downloadFile).not.toHaveBeenCalled();
+        expect(downloadPicture).not.toHaveBeenCalled();
     });
 
     it("the X and Escape close it", () => {

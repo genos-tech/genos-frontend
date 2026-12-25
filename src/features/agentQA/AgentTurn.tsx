@@ -112,7 +112,7 @@ import { droppedReferenceNotices } from "./droppedReferences";
 import { FeedbackThumbs } from "./FeedbackThumbs";
 import { markdownAnswerSx } from "./markdownAnswerSx";
 import type { AgentMentionRef } from "./mentions/types";
-import { readableAgentError, readableAnswer } from "./readableAiError";
+import { isCreditsStop, readableAgentError, readableAnswer } from "./readableAiError";
 import { SelectedTextQuote } from "./SelectedTextQuote";
 import { formatDurationMs } from "./toolProgressHelpers";
 import { ToolProgressList } from "./ToolProgressList";
@@ -607,31 +607,32 @@ const AgentTurnInner = ({
                             </Box>
                         )}
 
-                        {isOutOfCreditsError(askError) && canBuyHere() && (
-                            <Box
-                                sx={{
-                                    display: "flex",
-                                    flexWrap: "wrap",
-                                    gap: 1,
-                                    mb: 0.75,
-                                }}
-                            >
-                                <Button
-                                    size="sm"
-                                    variant="solid"
-                                    onClick={() => requestAppNavigate(CREDIT_PACKS_PATH)}
+                        {(isOutOfCreditsError(askError) || isCreditsStop(askError)) &&
+                            canBuyHere() && (
+                                <Box
+                                    sx={{
+                                        display: "flex",
+                                        flexWrap: "wrap",
+                                        gap: 1,
+                                        mb: 0.75,
+                                    }}
                                 >
-                                    {labels.outOfCredits.buy}
-                                </Button>
-                                <Button
-                                    size="sm"
-                                    variant="outlined"
-                                    onClick={() => requestAppNavigate(PLANS_PATH)}
-                                >
-                                    {labels.outOfCredits.upgrade}
-                                </Button>
-                            </Box>
-                        )}
+                                    <Button
+                                        size="sm"
+                                        variant="solid"
+                                        onClick={() => requestAppNavigate(CREDIT_PACKS_PATH)}
+                                    >
+                                        {labels.outOfCredits.buy}
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        variant="outlined"
+                                        onClick={() => requestAppNavigate(PLANS_PATH)}
+                                    >
+                                        {labels.outOfCredits.upgrade}
+                                    </Button>
+                                </Box>
+                            )}
 
                         {answer && (
                             <Box

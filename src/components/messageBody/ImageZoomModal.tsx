@@ -17,7 +17,7 @@ import { useProtectedMediaSrc } from "../../hooks/common/useProtectedMediaSrc";
 import { useTranslation } from "../../i18n";
 import { focusRing, g } from "../../theme/tokens";
 import { getLocalCurrentTimestamp } from "../../utils/dateUtils";
-import { downloadFile } from "../../utils/downloadUtils";
+import { downloadPicture } from "../../utils/downloadUtils";
 import { useNoteModalHostZIndex } from "../modals/noteModalHostZIndex";
 import { AppTooltip } from "../ui/AppTooltip";
 import { ModalFrame } from "../ui/modal/ModalFrame";
@@ -27,7 +27,7 @@ export type ImageZoomModalProps = {
      *  session, like the picture that was clicked. */
     src: string | null;
     onClose: () => void;
-    /** Start of the downloaded file's name (`<stem>-<timestamp>.png`). */
+    /** Start of the downloaded file's name (`<stem>-<timestamp>.<extension>`). */
     filenameStem?: string;
     /** Replaces the default download (fetch the src, save it under `filenameStem`). */
     onDownload?: (src: string) => void | Promise<void>;
@@ -58,7 +58,7 @@ export const ImageZoomModal = ({
             await onDownload(url);
             return;
         }
-        await downloadFile(url, `${filenameStem}-${getLocalCurrentTimestamp()}.png`);
+        await downloadPicture(url, `${filenameStem}-${getLocalCurrentTimestamp()}`);
     };
 
     return (

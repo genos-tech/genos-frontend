@@ -103,7 +103,7 @@ export type GenosNoteConfig = {
     uploadFields?: Record<string, string>;
     /** Where a comment's @-mention is routed: the surface and its host ids. */
     commentHost: Omit<CommentHostContext, "noteId" | "title">;
-    /** Name stem of a downloaded image: `${stem}-<timestamp>.png`. */
+    /** Name stem of a downloaded image: `${stem}-<timestamp>.<extension>`. */
     imageFilenameStem: string;
 };
 
