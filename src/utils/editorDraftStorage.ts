@@ -40,11 +40,18 @@ export const removeDraft = (cacheKey: string): void => {
     }
 };
 
+let clearings = 0;
+
+/** How often the drafts have been cleared in this page. What was taken from a box before a
+ *  clearing is not written back after it (MIP-3755). */
+export const draftClearings = (): number => clearings;
+
 /**
  * Sweep every draft key — called from logout flows so a shared
  * browser doesn't leak one user's in-progress messages to the next.
  */
 export const clearAllEditorDrafts = (): void => {
+    clearings += 1;
     if (typeof window === "undefined") return;
     try {
         const toRemove: string[] = [];

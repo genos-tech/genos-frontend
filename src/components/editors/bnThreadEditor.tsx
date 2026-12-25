@@ -136,6 +136,8 @@ export const BnThreadEditor = (props: BnThreadEditorProps) => {
     // "Also send to <chat>": off for each reply. The ref is what `submit` reads, so a send
     // fired from a stale closure still sees the box as it is now.
     const threadKey = `${thread.chatId}:${thread.threadId}`;
+    const threadKeyRef = useRef(threadKey);
+    threadKeyRef.current = threadKey;
     const [alsoSendFor, setAlsoSendFor] = useState<string | null>(null);
     const alsoSendForRef = useRef(alsoSendFor);
     const chooseAlsoSend = (key: string | null) => {
@@ -240,7 +242,8 @@ export const BnThreadEditor = (props: BnThreadEditorProps) => {
                 const refusal = refusalOf(e);
                 if (refusal) answer.refused(refusal);
                 else emitRequestError("messageSendFailed");
-                if (alsoInChannel) chooseAlsoSend(sentFor);
+                // Not over the tick of a thread opened meanwhile (MIP-3755).
+                if (alsoInChannel && threadKeyRef.current === sentFor) chooseAlsoSend(sentFor);
                 return false;
             }
         },
