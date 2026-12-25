@@ -3378,6 +3378,8 @@ export const hi: DeepPartial<FullMessages> = {
             addMembersMenu: "मेंबर जोड़ें",
             manageTagsMenu: "टैग",
             openInSplitView: "स्प्लिट व्यू में खोलें",
+            markUnread: "अनरीड चिह्नित करें",
+            markUnreadFailed: "इस चैट को अनरीड चिह्नित नहीं किया जा सका। फिर से कोशिश करें।",
             threadChip: "थ्रेड",
         },
         gmTags: {

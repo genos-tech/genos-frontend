@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import ChecklistIcon from "@mui/icons-material/Checklist";
 import CircleIcon from "@mui/icons-material/Circle";
 import DeleteForeverRoundedIcon from "@mui/icons-material/DeleteForeverRounded";
+import MarkChatUnreadOutlinedIcon from "@mui/icons-material/MarkChatUnreadOutlined";
 import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
 import PersonAddRoundedIcon from "@mui/icons-material/PersonAddRounded";
 import PushPinIcon from "@mui/icons-material/PushPin";
@@ -76,6 +77,18 @@ export const ChatListItemActions: React.FC<ChatListItemActionsProps> = ({
             toast.success(t.chat.listItem.removedFromSidebar);
         } catch {
             toast.error(t.chat.listItem.removeFromSidebarFailed);
+        }
+    };
+
+    // "Mark as unread" (the person's own mark): on a chat that reads as read and has a message
+    // whose row can show it.
+    const latestSeq = chat.latestMessage?.messageId ?? 0;
+    const canMarkUnread = latestSeq > 0 && Number(chat.lastReadMessageId || "0") >= latestSeq;
+    const markUnread = async () => {
+        try {
+            await channelService.markUnread(String(chat.chatId));
+        } catch {
+            toast.error(t.chat.listItem.markUnreadFailed);
         }
     };
 
@@ -181,6 +194,18 @@ export const ChatListItemActions: React.FC<ChatListItemActionsProps> = ({
                     >
                         {t.chat.listItem.openInSplitView}
                     </MenuRow>
+
+                    {canMarkUnread && (
+                        <MenuRow
+                            icon={<MarkChatUnreadOutlinedIcon />}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                void markUnread();
+                            }}
+                        >
+                            {t.chat.listItem.markUnread}
+                        </MenuRow>
+                    )}
 
                     {/* Add Members Option (for DM and MDM chats) */}
                     {showAddMembers && (

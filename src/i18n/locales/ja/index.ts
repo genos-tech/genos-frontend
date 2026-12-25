@@ -1750,6 +1750,8 @@ export const ja: DeepPartial<FullMessages> = {
             addMembersMenu: "メンバーを追加",
             manageTagsMenu: "タグ",
             openInSplitView: "スプリットビューで開く",
+            markUnread: "未読にする",
+            markUnreadFailed: "このチャットを未読にできませんでした。もう一度お試しください。",
             threadChip: "スレッド",
         },
         gmTags: {

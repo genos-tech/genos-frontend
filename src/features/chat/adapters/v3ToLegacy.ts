@@ -418,8 +418,11 @@ export function channelToLegacyChat(args: {
     // no longer self-sent and the clamp stops applying.
     const latestIsSelfSent =
         !!currentUserId && channel.latestMessage?.sender?.userId === currentUserId;
+    // A mark the reader made by hand wins over both.
     const lastReadForLegacy =
-        channel.unreadCount === 0 || latestIsSelfSent ? String(latestSeq) : "0";
+        !channel.markedUnread && (channel.unreadCount === 0 || latestIsSelfSent)
+            ? String(latestSeq)
+            : "0";
     return {
         chatType: KIND_TO_CHAT_TYPE[channel.kind] ?? 0,
         chatId: channel.id,

@@ -26,6 +26,7 @@ import { useTranslation } from "../../../i18n";
 import { channelService, ChannelServiceError } from "../../../services/channel/channelService";
 import type { Message } from "../../../types/channel";
 import { isV3Uuid } from "../../../utils/legacyId";
+import { useClearUnreadOnOpen } from "../../chat/hooks/useClearUnreadOnOpen";
 import { useChannel } from "../hooks/useChannel";
 import { MessageAttachments, type ImportableAttachment } from "./MessageAttachments";
 import { MessageBody } from "./MessageBody";
@@ -64,6 +65,7 @@ export function MessagesPaneV3({
     const { t } = useTranslation();
     const { channel, messages, readCursor, isLoading, loadFailed, reload, reloading } =
         useChannel(channelId);
+    useClearUnreadOnOpen(channelId);
     // Separate subscription for the flag index so each row knows
     // whether it's flagged without a prop dance from useChannel.
     const snapshot = useSyncExternalStore(

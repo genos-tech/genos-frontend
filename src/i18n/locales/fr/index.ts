@@ -1779,6 +1779,8 @@ export const fr: DeepPartial<FullMessages> = {
             addMembersMenu: "Ajouter des membres",
             manageTagsMenu: "Balises",
             openInSplitView: "Ouvrir en vue divisée",
+            markUnread: "Marquer comme non lu",
+            markUnreadFailed: "Impossible de marquer cette discussion comme non lue. Réessayez.",
             threadChip: "Fil",
         },
         gmTags: {

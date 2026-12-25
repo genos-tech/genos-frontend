@@ -3333,6 +3333,8 @@ export const ar: DeepPartial<FullMessages> = {
             unknown: "غير معروف",
             addMembersMenu: "إضافة أعضاء",
             openInSplitView: "فتح في عرض مقسّم",
+            markUnread: "وضع علامة غير مقروء",
+            markUnreadFailed: "تعذر وضع علامة غير مقروء على هذه الدردشة. حاول مرة أخرى.",
             threadChip: "موضوع",
             completeFlag: "ضع علامة على الانتهاء",
             reopenFlag: "إعادة فتح",

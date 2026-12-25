@@ -1665,6 +1665,8 @@ export const zh: DeepPartial<FullMessages> = {
             addMembersMenu: "添加成员",
             manageTagsMenu: "标签",
             openInSplitView: "在分屏中打开",
+            markUnread: "标记为未读",
+            markUnreadFailed: "无法将此聊天标记为未读，请重试。",
             threadChip: "话题",
         },
         gmTags: {

@@ -3409,6 +3409,8 @@ export const es: DeepPartial<FullMessages> = {
             unknown: "Desconocido",
             addMembersMenu: "Añadir miembros",
             openInSplitView: "Abrir en vista dividida",
+            markUnread: "Marcar como no leído",
+            markUnreadFailed: "No se pudo marcar este chat como no leído. Inténtalo de nuevo.",
             threadChip: "Hilo",
             completeFlag: "Marcar hecho",
             reopenFlag: "Reabrir",
