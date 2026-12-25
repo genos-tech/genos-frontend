@@ -61,15 +61,20 @@ const CHAT = "(?:dm|gm|pm|mdm)";
 const TASK = new RegExp(
     `^/workspace/tasks/project/${NUMBER}/(?:task/${NUMBER}(?:/comment/${NUMBER})?|milestone/${NUMBER})/?$`
 );
-const OTHER_ITEMS = [
+const shapes = (...paths: string[]) => paths.map((path) => new RegExp(`^${path}/?$`, "i"));
+const NOTES = shapes(
     `/workspace/notes/(?:my|shared|team)/${NUMBER}`,
     `/workspace/notes/task/project/${NUMBER}/(?:task/${NUMBER}/)?note/${NUMBER}`,
-    `/workspace/notes/chat/${CHAT}/${ID}/thread/${ID}/note/${NUMBER}`,
+    `/workspace/notes/chat/${CHAT}/${ID}/thread/${ID}/note/${NUMBER}`
+);
+const CHATS = shapes(
     `/workspace/chat/${CHAT}/${ID}(?:/thread/${ID})?(?:/(?:message|comment)/${ID})?`,
-    `/workspace/v3/${UUID}(?:/t/${UUID})?`,
-].map((shape) => new RegExp(`^${shape}/?$`, "i"));
-/** The one query an item's address has: the changes to show in a task's activity. */
+    `/workspace/v3/${UUID}(?:/t/${UUID})?`
+);
+/** The queries an item's address can have: the changes to show in a task's activity, and the one
+ *  block or comment thread of a note ("Copy link to block", `noteTarget.ts`). */
 const ACTIVITY = /^\?activity=\d{1,15}(?:(?:,|%2C)\d{1,15})?$/i;
+const NOTE_TARGET = /^\?(?:block|comment)=[A-Za-z0-9_-]{1,64}$/;
 
 /**
  * An address of one task, milestone, note, chat, thread, message or comment, in exactly the shapes
@@ -80,7 +85,10 @@ const ACTIVITY = /^\?activity=\d{1,15}(?:(?:,|%2C)\d{1,15})?$/i;
 export const isOneItem = (pathname: string, search: string, hash: string): boolean => {
     if (hash) return false;
     if (TASK.test(pathname)) return search === "" || ACTIVITY.test(search);
-    return search === "" && OTHER_ITEMS.some((shape) => shape.test(pathname));
+    if (NOTES.some((shape) => shape.test(pathname))) {
+        return search === "" || NOTE_TARGET.test(search);
+    }
+    return search === "" && CHATS.some((shape) => shape.test(pathname));
 };
 
 // ---- What Genos opens itself ----

@@ -75,6 +75,7 @@ import { useIsV3ChatEnabled } from "./features/channel/chatRolloutFlags";
 import { AddToTodoHost } from "./features/chat/components/todo/AddToTodoHost";
 import { DesktopBrowserNotifyHint } from "./features/desktop/DesktopBrowserNotifyHint";
 import { DesktopCaptureBridge } from "./features/desktop/DesktopCaptureBridge";
+import { useDesktopOpenLinks } from "./features/desktop/useDesktopOpenLinks";
 import { SkillRunCardHost } from "./features/genos/skills/SkillRunCardHost";
 import { isInHuddle } from "./features/huddle/callStore";
 import { HuddleHost } from "./features/huddle/HuddleHost";
@@ -1001,6 +1002,8 @@ const AppBody = () => {
     // A toast raised outside React ("Report ready" after Run now) opens the
     // Inbox through this, so it works after the dialog that started it is gone.
     useAppNavigateRequests(navigate);
+    // In the Mac app: a link from another program opens here without a new load (MIP-3779).
+    useDesktopOpenLinks(navigate, Boolean(accessToken && myself.teamId && myself.userId));
     // `?settings=<tab>` opens Settings on that tab (MIP-2323).
     useSettingsDeepLink();
     // A screen of the phone app (MIP-3500): the app has its own bars, notices and calls.
