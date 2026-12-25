@@ -9,9 +9,9 @@ import { formatSize } from "../../../features/channel/components/messageAttachme
 import { getMessages } from "../../../i18n";
 import { downloadFile } from "../../../utils/downloadUtils";
 import {
-    DRAWABLE_IMAGE_TYPES,
     isUndrawableImage,
     mayFailToDraw,
+    PICKED_PICTURE_TYPES,
 } from "../../../utils/drawableImage";
 import { fetchFileSize } from "../../../utils/fileSize";
 import { isSizePlaceholder } from "../../../utils/imageSize";
@@ -105,7 +105,7 @@ export const fileCardBlockSpecs = () => ({
             ...defaultBlockSpecs.image.implementation,
             meta: {
                 ...defaultBlockSpecs.image.implementation.meta,
-                fileBlockAccept: DRAWABLE_IMAGE_TYPES,
+                fileBlockAccept: PICKED_PICTURE_TYPES,
             },
             render: renderPicture,
         } as unknown as typeof defaultBlockSpecs.image.implementation,

@@ -75,6 +75,9 @@ describe("which types are pictures", () => {
         expect(accept).toContain("image/png");
         expect(accept).not.toContain("image/*");
         expect(accept).not.toContain("image/tiff");
+        // Named here, an iPhone would hand over the HEIC original instead of a JPEG copy.
+        expect(accept).not.toContain("image/heic");
+        expect(accept).not.toContain("image/heif");
     });
 });
 

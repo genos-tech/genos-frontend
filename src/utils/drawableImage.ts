@@ -3,7 +3,7 @@
  * raw photos and TIFF among them, is a file card with its name, size and download.
  */
 
-/** What the editors take as a picture block (drop, paste, the image panel). */
+/** The types a browser draws: what a stored file or an upload is shown as a picture for. */
 export const DRAWABLE_IMAGE_TYPES: string[] = [
     "image/jpeg",
     "image/jpg",
@@ -24,6 +24,12 @@ export const DRAWABLE_IMAGE_TYPES: string[] = [
 ];
 
 const DRAWABLE = new Set(DRAWABLE_IMAGE_TYPES);
+
+/** What the editors take as a picture block (drop, paste, the image panel). HEIC/HEIF is left
+ *  out: an iPhone hands over its original to a picker that names it, and a JPEG copy otherwise. */
+export const PICKED_PICTURE_TYPES: string[] = DRAWABLE_IMAGE_TYPES.filter(
+    (type) => type !== "image/heic" && type !== "image/heif"
+);
 
 export const isPictureType = (mime: string | null | undefined): boolean =>
     DRAWABLE.has((mime ?? "").split(";")[0].trim().toLowerCase());
