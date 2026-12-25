@@ -352,11 +352,11 @@ export const ChatListItemForActivity = (props: ChatListItemForActivityProps) => 
         // renderer's `focusKey` ultimately reads. Without this nav,
         // an activity click in a chat that's already open updates
         // `moveToSpecificIndex` via the local `setCurrentMainChat`
-        // but a later URL-driven sync can clobber it; for PM the
-        // URL `messageId` segment is the task id (matches
-        // `MessageBubble.handleMessageClick`).
+        // but a later URL-driven sync can clobber it. The segment is the
+        // task id for a PM row with a task, else the message's id (matches
+        // `MessageBubble.handleMessageClick` in a project chat).
         const typePath = CHAT_TYPE_PATH[chatType];
-        const idForUrl = chatType === 3 && activity.taskId ? activity.taskId : activity.messageId;
+        const idForUrl = chatType === 3 && activity.taskId ? activity.taskId : messageUniqueKey;
         if (typePath && idForUrl && !isThread) {
             navigate(`/workspace/chat/${typePath}/${v3ChannelUuid}/message/${idForUrl}`);
         }
