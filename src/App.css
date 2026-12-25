@@ -595,22 +595,33 @@ input[type="checkbox"] {
  *   • `.bn-unwrap-code` — per-block scroll, scoped to code blocks only.
  *                         Prose stays wrapped and readable.
  * Both are independent and can be on at once. */
-.bn-unwrap-all .bn-editor {
+/* A comment is its own small BlockNote editor, nested inside the note or task body editor. Every
+   rule that styles a body's `.bn-editor` carries `:not(:where(.bn-comment-editor *))`, which
+   keeps the comment out and adds no specificity (MIP-3868). */
+.bn-unwrap-all .bn-editor:not(:where(.bn-comment-editor *)) {
     overflow-x: auto;
 }
-.bn-unwrap-all .bn-editor .ProseMirror {
+.bn-unwrap-all .bn-editor:not(:where(.bn-comment-editor *)) .ProseMirror {
     width: max-content;
     min-width: 100%;
 }
-.bn-unwrap-all .bn-editor .bn-inline-content,
-.bn-unwrap-all .bn-editor .bn-block-content {
+.bn-unwrap-all .bn-editor:not(:where(.bn-comment-editor *)) .bn-inline-content,
+.bn-unwrap-all .bn-editor:not(:where(.bn-comment-editor *)) .bn-block-content {
     white-space: pre !important;
 }
-.bn-unwrap-code .bn-editor .bn-block-content[data-content-type="codeBlock"] {
+.bn-unwrap-code
+    .bn-editor:not(:where(.bn-comment-editor *))
+    .bn-block-content[data-content-type="codeBlock"] {
     overflow-x: auto;
 }
-.bn-unwrap-code .bn-editor .bn-block-content[data-content-type="codeBlock"] pre,
-.bn-unwrap-code .bn-editor .bn-block-content[data-content-type="codeBlock"] code {
+.bn-unwrap-code
+    .bn-editor:not(:where(.bn-comment-editor *))
+    .bn-block-content[data-content-type="codeBlock"]
+    pre,
+.bn-unwrap-code
+    .bn-editor:not(:where(.bn-comment-editor *))
+    .bn-block-content[data-content-type="codeBlock"]
+    code {
     white-space: pre !important;
 }
 
@@ -687,15 +698,15 @@ input[type="checkbox"] {
 }
 
 /* Task body editor styles */
-.bn-task-body-box-light .bn-editor,
-.bn-task-body-box-dark .bn-editor {
+.bn-task-body-box-light .bn-editor:not(:where(.bn-comment-editor *)),
+.bn-task-body-box-dark .bn-editor:not(:where(.bn-comment-editor *)) {
     background-color: var(--editor-bg);
     padding: 30px 50px;
     height: var(--task-body-editor-height, 500px);
     overflow-y: scroll;
 }
 
-.bn-task-body-box-light .bn-editor img {
+.bn-task-body-box-light .bn-editor:not(:where(.bn-comment-editor *)) img {
     max-width: min(600px, 100%);
     max-height: 600px;
     width: auto;
@@ -710,7 +721,7 @@ input[type="checkbox"] {
     color: var(--editor-code-color);
 }
 
-.bn-task-body-box-dark .bn-editor img {
+.bn-task-body-box-dark .bn-editor:not(:where(.bn-comment-editor *)) img {
     max-width: min(600px, 100%);
     max-height: 600px;
     width: auto;
@@ -760,8 +771,8 @@ input[type="checkbox"] {
     background-color: var(--editor-bg);
 }
 
-.bn-note-body-box-light .bn-editor,
-.bn-note-body-box-dark .bn-editor {
+.bn-note-body-box-light .bn-editor:not(:where(.bn-comment-editor *)),
+.bn-note-body-box-dark .bn-editor:not(:where(.bn-comment-editor *)) {
     background-color: var(--editor-bg);
     margin-top: var(--note-header-h);
     padding: max(0px, calc(var(--note-body-top) - var(--note-header-h))) 50px 20px
@@ -770,7 +781,7 @@ input[type="checkbox"] {
     overflow-y: scroll;
 }
 
-.bn-note-body-box-light .bn-editor img {
+.bn-note-body-box-light .bn-editor:not(:where(.bn-comment-editor *)) img {
     max-width: min(600px, 100%);
     max-height: 600px;
     width: auto;
@@ -785,7 +796,7 @@ input[type="checkbox"] {
     color: var(--editor-code-color);
 }
 
-.bn-note-body-box-dark .bn-editor img {
+.bn-note-body-box-dark .bn-editor:not(:where(.bn-comment-editor *)) img {
     max-width: min(600px, 100%);
     max-height: 600px;
     width: auto;
@@ -835,8 +846,8 @@ input[type="checkbox"] {
     min-height: 0;
 }
 
-.note-editor-pool-fill .bn-note-body-box-light .bn-editor,
-.note-editor-pool-fill .bn-note-body-box-dark .bn-editor {
+.note-editor-pool-fill .bn-note-body-box-light .bn-editor:not(:where(.bn-comment-editor *)),
+.note-editor-pool-fill .bn-note-body-box-dark .bn-editor:not(:where(.bn-comment-editor *)) {
     /* The scroller starts below the title row (MIP-1668), so it is the rest of the column. */
     height: calc(100% - var(--note-header-h));
 }
@@ -862,8 +873,22 @@ input[type="checkbox"] {
    is a custom read-only list that drives this same card via `selectThread`,
    not BlockNote's own docked `.bn-threads-sidebar`. */
 .bn-thread {
-    max-width: 420px;
+    max-width: min(420px, calc(100vw - 16px));
     word-break: break-word;
+}
+
+/* BlockNote's own minimum (350px) is wider than the narrowest phones. Two classes and `html`
+   out-specify its `.bn-mantine .bn-thread`, which loads after this sheet. */
+html .bn-mantine .bn-thread {
+    min-width: min(350px, calc(100vw - 16px));
+}
+
+/* The actions of a comment (react, resolve, more) float at the far end of its name line.
+   BlockNote pins them with an inline `right: 0`, which in a right-to-left language is the end
+   the name starts from. */
+[dir="rtl"] .bn-thread-comment > .mantine-Group-root[style*="position: absolute"] {
+    right: auto !important;
+    left: 0 !important;
 }
 
 /* Dark mode: the card was the editor's own colour. BlockNote's dark theme makes
@@ -1220,8 +1245,8 @@ div[data-floating-ui-focusable] {
        floating Comments toggle (top: 8) and the title rendered above
        the editor box. Mirrors the desktop 30/50/55 figures, scaled down
        so reading width isn't crushed at 390px. */
-    .bn-task-body-box-light .bn-editor,
-    .bn-task-body-box-dark .bn-editor {
+    .bn-task-body-box-light .bn-editor:not(:where(.bn-comment-editor *)),
+    .bn-task-body-box-dark .bn-editor:not(:where(.bn-comment-editor *)) {
         /* The bottom keeps room for the floating Genos button (0 where it is not shown). */
         padding-block: 32px calc(20px + var(--fab-clearance, 0px));
         padding-inline: 44px 22px;
@@ -1250,8 +1275,8 @@ div[data-floating-ui-focusable] {
         align-items: center;
     }
 
-    .bn-note-body-box-light .bn-editor,
-    .bn-note-body-box-dark .bn-editor {
+    .bn-note-body-box-light .bn-editor:not(:where(.bn-comment-editor *)),
+    .bn-note-body-box-dark .bn-editor:not(:where(.bn-comment-editor *)) {
         padding-block: max(0px, calc(var(--note-body-top) - var(--note-header-h)))
             calc(20px + var(--fab-clearance, 0px));
         padding-inline: var(--note-body-start) 22px;
@@ -1436,8 +1461,8 @@ body
         max-height: 400px;
     }
 
-    .bn-task-body-box-light .bn-editor,
-    .bn-task-body-box-dark .bn-editor {
+    .bn-task-body-box-light .bn-editor:not(:where(.bn-comment-editor *)),
+    .bn-task-body-box-dark .bn-editor:not(:where(.bn-comment-editor *)) {
         height: var(--task-body-editor-height, 400px);
     }
 }
@@ -1450,8 +1475,8 @@ body
         max-height: 500px;
     }
 
-    .bn-task-body-box-light .bn-editor,
-    .bn-task-body-box-dark .bn-editor {
+    .bn-task-body-box-light .bn-editor:not(:where(.bn-comment-editor *)),
+    .bn-task-body-box-dark .bn-editor:not(:where(.bn-comment-editor *)) {
         height: var(--task-body-editor-height, 600px);
     }
 }

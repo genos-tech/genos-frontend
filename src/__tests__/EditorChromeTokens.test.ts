@@ -14,7 +14,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const css = readFileSync(join(__dirname, "..", "App.css"), "utf8");
+// The body rules keep comment editors out (MIP-3868, pinned by its own test); read past that.
+const css = readFileSync(join(__dirname, "..", "App.css"), "utf8").replaceAll(
+    ":not(:where(.bn-comment-editor *))",
+    ""
+);
 
 /** Declarations of the first rule whose selector list contains `selector` exactly. */
 const ruleBody = (selector: string): string => {

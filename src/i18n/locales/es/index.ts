@@ -417,6 +417,8 @@ export const es: DeepPartial<FullMessages> = {
                 "Es de solo lectura: no se pueden crear tareas, editar ni comentar hasta desarchivarlo. No se ha eliminado nada.",
             chatBannerBody:
                 "Es de solo lectura: no se pueden enviar mensajes hasta desarchivarlo. No se ha eliminado nada.",
+            archiveProjectTitle: "¿Archivar este proyecto?",
+            archiveAction: "Archivar",
             unarchiveAction: "Desarchivar",
             showArchived: "Mostrar archivados ({count})",
             hideArchived: "Ocultar archivados",

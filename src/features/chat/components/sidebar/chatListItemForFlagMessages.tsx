@@ -48,6 +48,7 @@ import {
 import { ProjectProps } from "../../../../types/tasks";
 import { extractYYYYMMDDHHMM, getLocalCurrentTimestamp } from "../../../../utils/dateUtils";
 import { toggleMessagesPane } from "../../../../utils/sidebarUtils";
+import { useFoldedPreview } from "../../../safety/fold/useFoldedPreview";
 import { formatTaskDisplayId } from "../../../tasks/utils/taskDisplayId";
 import { useMessageReminder } from "../../hooks/useMessageReminder";
 import { loadV3SpecificMessages } from "../../services/loadV3SpecificMessages";
@@ -177,6 +178,7 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
     } = props;
     const { mode } = useColorScheme();
     const { t, locale } = useTranslation();
+    const foldedPreview = useFoldedPreview();
     const navigate = useNavigate();
     const isDark = mode === "dark";
     // Same legacy-slot cast as every other read of this field below: the
@@ -960,7 +962,15 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
                                 WebkitLineClamp: 2,
                             }}
                         >
-                            <EmojiText text={flaggedMessage.contentText} />
+                            <EmojiText
+                                text={
+                                    foldedPreview(
+                                        flaggedMessage.chatType,
+                                        flaggedMessage.sender,
+                                        flaggedMessage.fromBlocked
+                                    ) ?? flaggedMessage.contentText
+                                }
+                            />
                         </Typography>
                     </Box>
                 </Stack>
