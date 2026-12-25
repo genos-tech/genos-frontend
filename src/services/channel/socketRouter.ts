@@ -221,6 +221,13 @@ export function registerSocketRouter(socket: Socket): () => void {
         void handleV3Activity(a);
     });
 
+    // Marked done, or not done, on one of the member's devices (MIP-3926). Ids and the flag only.
+    on<{ activityIds?: string[]; isRead?: boolean }>("activity.read_changed", (e) => {
+        if (Array.isArray(e.activityIds) && typeof e.isRead === "boolean") {
+            void handleV3ActivitiesRead(e.activityIds, e.isRead);
+        }
+    });
+
     // The member's Inbox changed on the server with no browser to relay it (a digest, reminder
     // or report filed by a cron, an approved agent write) or on another device (a read flag).
     // The event carries no row: run the checkpointed delta sync the Sync button runs, which
