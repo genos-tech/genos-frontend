@@ -373,7 +373,7 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                     plan: "Core以上",
                 },
                 { text: "スキル：よく使う指示を保存して、スケジュールで実行", plan: "Core以上" },
-                { text: "チャットの返信下書き。送信するのはあなた" },
+                { text: "チャットの返信下書き。送信するのはあなた", plan: "Core以上" },
             ],
             privacy:
                 "AIアプリがどの項目に触れたかというGenosの記録は、あなただけが見られます。オフにすれば削除されます。",
@@ -705,7 +705,7 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                     text: "Skills: save an instruction and run it on a schedule",
                     plan: "Core and up",
                 },
-                { text: "Reply drafts in chat; you press send" },
+                { text: "Reply drafts in chat; you press send", plan: "Core and up" },
             ],
             privacy:
                 "The record of which items your AI apps touched is visible only to you. Turn it off and it's deleted.",
