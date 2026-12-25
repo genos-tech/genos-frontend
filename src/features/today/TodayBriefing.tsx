@@ -51,8 +51,6 @@ const WAITING_ROWS_SX = {
     "& [data-skeleton] > *": { minHeight: ROW_MIN_HEIGHT, borderBottom: "1px solid transparent" },
     "& [data-skeleton] > *:not(:last-child)": { borderBottomColor: g.border.subtle },
     "& [data-skeleton] > *:last-child": { borderBottom: 0 },
-    // The theme's own placeholder fill is the card's colour in dark: the card looked empty.
-    "& .MuiSkeleton-root::before": { background: g.border.default },
 } as const;
 
 type Props = {
