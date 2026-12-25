@@ -1,6 +1,7 @@
 import { inWebPart, openInApp } from "../features/webPart/webPart";
 import { decodeTextBytes } from "./decodeText";
 import { mediaRequestInit, resolveProtectedMediaUrl } from "./mediaAuth";
+import { dataUrlToBlob } from "./pageTypes";
 
 /**
  * Upgrade an `http://` URL to `https://` when the current page is served
@@ -52,7 +53,10 @@ export const resolveInsecureFileUrl = (url: string): Promise<string> =>
  * Downloads a file from a URL using blob to ensure proper local download
  * instead of opening in a new tab
  */
-export const downloadFile = async (rawUrl: string, filename?: string): Promise<void> => {
+const saveFile = async (
+    rawUrl: string,
+    nameFor: (type: string) => string | undefined
+): Promise<void> => {
     const url = upgradeInsecureUrl(rawUrl);
     // The phone app has its own viewer, which can also save and share (MIP-3500).
     if (inWebPart()) return openInApp(url);
@@ -65,13 +69,18 @@ export const downloadFile = async (rawUrl: string, filename?: string): Promise<v
         // defaults to same-origin credentials, which sends nothing to the
         // cross-origin API host and would 401 every attachment download.
         // Another site's address gets neither (`mediaRequestInit`).
-        const response = await fetch(url, mediaRequestInit(url));
-        if (!response.ok) throw new Error("Network response was not ok");
-
-        const blob = await response.blob();
+        let blob: Blob;
+        // A picture shown from a `data:` address (an SVG) is read here.
+        if (url.startsWith("data:image/")) {
+            blob = dataUrlToBlob(url);
+        } else {
+            const response = await fetch(url, mediaRequestInit(url));
+            if (!response.ok) throw new Error("Network response was not ok");
+            blob = await response.blob();
+        }
 
         // Extract proper filename from URL if not provided
-        let finalFilename = filename;
+        let finalFilename = nameFor(blob.type);
         if (!finalFilename) {
             const urlParts = url.split("#")[0].split("/");
             const urlFilename = urlParts[urlParts.length - 1];
@@ -102,13 +111,48 @@ export const downloadFile = async (rawUrl: string, filename?: string): Promise<v
         link.href = url;
         // Only an ordinary file address is followed.
         if (!["http:", "https:", "blob:"].includes(link.protocol)) return;
-        link.download = filename || "attachment";
+        link.download = nameFor("") || "attachment";
         link.target = "_blank"; // This will open in new tab as fallback
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
     }
 };
+
+// The types whose extension is not the end of their name.
+const PICTURE_EXTENSIONS: Record<string, string> = {
+    "image/svg+xml": "svg",
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/gif": "gif",
+    "image/webp": "webp",
+    "image/avif": "avif",
+    "image/bmp": "bmp",
+    "image/heic": "heic",
+    "image/heif": "heif",
+    "image/x-icon": "ico",
+    "image/vnd.microsoft.icon": "ico",
+};
+
+/** The picture extension an address ends in, if it ends in one. */
+const pictureExtensionOf = (url: string): string | undefined => {
+    if (/^(data|blob):/.test(url)) return undefined;
+    const end = /\.([a-z0-9]+)$/i.exec(url.split(/[?#]/)[0])?.[1].toLowerCase();
+    if (end === "jpeg") return "jpg";
+    return Object.values(PICTURE_EXTENSIONS).find((extension) => extension === end);
+};
+
+/** Saves a file under `filename`, else under the name its address ends in. */
+export const downloadFile = (url: string, filename?: string): Promise<void> =>
+    saveFile(url, () => filename);
+
+/** Saves a picture as `<stem>.<extension of its type>`: by its address when the type does not
+ *  say, and as `.png` when neither does. */
+export const downloadPicture = (url: string, stem: string): Promise<void> =>
+    saveFile(
+        url,
+        (type) => `${stem}.${PICTURE_EXTENSIONS[type] ?? pictureExtensionOf(url) ?? "png"}`
+    );
 
 /**
  * Fetch an attachment as TEXT, through the same authenticated path as

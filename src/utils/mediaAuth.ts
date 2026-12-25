@@ -42,6 +42,8 @@
  * make a broken image work; it cannot make a working one break.
  */
 
+import { blobToDataUrl, isSvg } from "./pageTypes";
+
 /** Mirrors `PUBLIC_MEDIA_PREFIXES` in genos-api `media_views.py`. */
 const PUBLIC_MEDIA_PREFIXES = [
     "user_profiles/",
@@ -178,8 +180,9 @@ const evictToBudget = (keep: string): void => {
 };
 
 /**
- * The URL to actually render for `url` — an object URL when we can fetch
- * it as the signed-in user, otherwise `url` unchanged.
+ * The URL to actually render for `url` — an object URL (a `data:` one for an SVG, see
+ * `utils/pageTypes`) when we can fetch it as the signed-in user, otherwise `url`
+ * unchanged.
  */
 export const resolveProtectedMediaUrl = async (url: string): Promise<string> => {
     const token = accessToken;
@@ -201,7 +204,9 @@ export const resolveProtectedMediaUrl = async (url: string): Promise<string> => 
             });
             if (!res.ok) return url;
             const blob = await res.blob();
-            const objectUrl = URL.createObjectURL(blob);
+            const objectUrl = isSvg(blob.type)
+                ? await blobToDataUrl(blob)
+                : URL.createObjectURL(blob);
             entry.objectUrl = objectUrl;
             entry.bytes = blob.size;
             cachedBytes += blob.size;

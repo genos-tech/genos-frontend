@@ -121,7 +121,7 @@ describe("a picture in a live editor in a browser", () => {
     it("zooms and downloads by the real address, also after the token is renewed", async () => {
         const shown = await fileUrlResolver()(PICTURE);
         setMediaAccessToken("token-2");
-        const download = vi.spyOn(downloads, "downloadFile").mockResolvedValue();
+        const download = vi.spyOn(downloads, "downloadPicture").mockResolvedValue();
 
         render(<ImageZoomModal src={shown} onClose={() => {}} />);
 
