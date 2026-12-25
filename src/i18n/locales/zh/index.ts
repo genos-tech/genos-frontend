@@ -8671,7 +8671,7 @@ export const zh: DeepPartial<FullMessages> = {
                     unavailable: "此服务器暂不支持“今天”。",
                     updating: "正在更新",
                     stale: "无法更新。此内容加载于 {time}。",
-                    nextError: "无法加载此列表。",
+                    nextError: "无法加载最新列表。",
                 },
             },
             tabMilestones: "里程碑",

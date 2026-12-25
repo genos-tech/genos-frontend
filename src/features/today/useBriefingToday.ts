@@ -11,7 +11,6 @@ import {
     sinceForView,
 } from "./briefingToday";
 import { forgetToday, recallBriefing, rememberBriefing, todayTurn } from "./todayMemory";
-import { closedByQuickAction } from "./useTodayQuickActions";
 
 export type BriefingTodayStatus = "loading" | "ready" | "unavailable" | "error";
 
@@ -63,7 +62,11 @@ export const useBriefingToday = (
     // Fixed for the life of the view, so a refresh asks the same question.
     const sinceRef = useRef<string | null>(null);
     // The last "Look at these first" known for one person and team, to hold its place.
-    const knownRef = useRef<{ owner: string; rows: BriefingTask[] } | null>(null);
+    const knownRef = useRef<{
+        owner: string;
+        rows: BriefingTask[];
+        from: BriefingToday["window"];
+    } | null>(null);
     const owner = `${teamId ?? ""}|${userId ?? ""}`;
 
     useEffect(() => {
@@ -86,7 +89,11 @@ export const useBriefingToday = (
         if (knownRef.current?.owner !== owner) {
             knownRef.current =
                 last && !last.data.suggestedNextLater
-                    ? { owner, rows: last.data.suggestedNext }
+                    ? {
+                          owner,
+                          rows: last.data.suggestedNext,
+                          from: last.data.suggestedSource ?? last.data.window,
+                      }
                     : null;
         }
         setAnswer((shown) => {
@@ -104,8 +111,8 @@ export const useBriefingToday = (
                 : { owner, status: "loading", data: null, updating: false };
         });
         const show = (data: BriefingToday, loadedAt: number, updating: boolean) => {
-            if (!data.suggestedNextLater) {
-                knownRef.current = { owner, rows: data.suggestedNext };
+            if (!data.suggestedNextLater && !data.suggestedSource) {
+                knownRef.current = { owner, rows: data.suggestedNext, from: data.window };
             }
             rememberBriefing(askedAt, userId, teamId, since, data);
             setAnswer({ owner, status: "ready", data, loadedAt, updating });
@@ -124,6 +131,8 @@ export const useBriefingToday = (
             if (next.status === "ok") {
                 show({ ...whole, suggestedNext: next.tasks }, loadedAt, false);
             } else if (next.status === "unavailable") {
+                // Refused, or a server without this request yet: keep nothing, and say so. A
+                // retry asks for the whole page, which says which of the two it is.
                 drop();
                 setAnswer({
                     owner,
@@ -131,6 +140,7 @@ export const useBriefingToday = (
                     data: { ...whole, suggestedNext: [] },
                     loadedAt,
                     updating: false,
+                    suggestedFailed: true,
                 });
             } else {
                 setAnswer((shown) => ({ ...shown, updating: false, suggestedFailed: true }));
@@ -163,9 +173,8 @@ export const useBriefingToday = (
                         ? {
                               ...result.data,
                               suggestedNextLater: undefined,
-                              suggestedNext: known.rows.filter(
-                                  (t) => !closedByQuickAction(t.taskId)
-                              ),
+                              suggestedNext: known.rows,
+                              suggestedSource: known.from,
                           }
                         : result.data;
                     show(data, loadedAt, known !== null && known.rows.length > 0);

@@ -9204,7 +9204,7 @@ export const fr: DeepPartial<FullMessages> = {
                     unavailable: "Aujourd'hui n'est pas encore disponible sur ce serveur.",
                     updating: "Actualisation",
                     stale: "Actualisation impossible. Chargé : {time}.",
-                    nextError: "Impossible de charger cette liste.",
+                    nextError: "Impossible de charger la liste la plus récente.",
                 },
             },
             tabMilestones: "Jalons",

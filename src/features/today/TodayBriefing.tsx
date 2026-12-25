@@ -271,7 +271,9 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
         const taskRow = (
             task: BriefingTask,
             context?: ReactNode,
-            actions: false | "leaves" | "stays" = false
+            actions: false | "leaves" | "stays" = false,
+            // The answer the row is from: a list kept while the new one loads has its own.
+            from: BriefingToday["window"] = d.window
         ) => (
             <TodayTaskRow
                 key={task.taskId}
@@ -281,13 +283,13 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
                 href={taskHref(task)}
                 keepsOnTomorrow={actions === "stays"}
                 projectAvatarSrc={task.projectId != null ? avatars.get(task.projectId) : undefined}
-                source={d.window}
+                source={from}
                 task={withProjectName(task, projects)}
                 onAction={actions && onAction ? (act) => onAction(task, act) : undefined}
                 onOpen={open}
                 onStatus={
                     actions && onStatus
-                        ? (next, statusName) => onStatus(task, next, statusName, d.window)
+                        ? (next, statusName) => onStatus(task, next, statusName, from)
                         : undefined
                 }
             />
@@ -352,33 +354,36 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
                         </Box>
                     ) : null}
                     {d.suggestedNext.map((task) =>
-                        taskRow(task, reasonLine(task, a, locale), "stays")
+                        taskRow(
+                            task,
+                            reasonLine(task, a, locale),
+                            "stays",
+                            d.suggestedSource ?? d.window
+                        )
                     )}
                     {nextFailed ? (
-                        <Box
-                            component="li"
-                            role="alert"
-                            sx={{
-                                listStyle: "none",
-                                display: "flex",
-                                alignItems: "center",
-                                flexWrap: "wrap",
-                                gap: 1,
-                                px: 1.25,
-                                py: 0.75,
-                            }}
-                        >
-                            <Typography level="body-sm" sx={{ color: g.danger.text }}>
-                                {a.states.nextError}
-                            </Typography>
-                            <Button
-                                size="sm"
-                                sx={{ minHeight: 44 }}
-                                variant="outlined"
-                                onClick={view.refresh}
+                        <Box component="li" sx={{ listStyle: "none", px: 1.25, py: 0.75 }}>
+                            <Box
+                                role="alert"
+                                sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    flexWrap: "wrap",
+                                    gap: 1,
+                                }}
                             >
-                                {a.states.retry}
-                            </Button>
+                                <Typography level="body-sm" sx={{ color: g.danger.text }}>
+                                    {a.states.nextError}
+                                </Typography>
+                                <Button
+                                    size="sm"
+                                    sx={{ minHeight: 44 }}
+                                    variant="outlined"
+                                    onClick={view.refresh}
+                                >
+                                    {a.states.retry}
+                                </Button>
+                            </Box>
                         </Box>
                     ) : null}
                 </TodaySection>

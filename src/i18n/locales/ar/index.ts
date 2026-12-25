@@ -4909,7 +4909,7 @@ export const ar: DeepPartial<FullMessages> = {
                     unavailable: "اليوم غير متاح على هذا الخادم بعد.",
                     updating: "جارٍ التحديث",
                     stale: "تعذّر التحديث. حُمّلت هذه البيانات {time}.",
-                    nextError: "تعذّر تحميل هذه القائمة.",
+                    nextError: "تعذّر تحميل أحدث قائمة.",
                 },
             },
             tabMilestones: "المعالم",

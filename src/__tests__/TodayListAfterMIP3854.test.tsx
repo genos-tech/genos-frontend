@@ -4,7 +4,7 @@
  * testable in jsdom; it is checked in a real browser (see the PR).
  */
 import { CssVarsProvider } from "@mui/joy/styles";
-import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BriefingToday, normaliseBriefing } from "../features/today/briefingToday";
@@ -142,8 +142,14 @@ describe("the two reads of Today", () => {
         expect(view.result.current.data?.overdue[0].title).toBe("Newer");
         expect(listOf(view.result.current.data)).toEqual(["Old pick"]);
         expect(view.result.current.updating).toBe(true);
+        // What was saved against the answer they are from stays applied to the kept rows.
+        expect(view.result.current.data?.suggestedSource).not.toBe(
+            view.result.current.data?.window
+        );
+        expect(view.result.current.data?.suggestedSource).toBeDefined();
 
         await give(1, nextOf([22, "New pick"]));
+        expect(view.result.current.data?.suggestedSource).toBeUndefined();
 
         expect(listOf(view.result.current.data)).toEqual(["New pick"]);
         expect(view.result.current.updating).toBe(false);
@@ -179,7 +185,7 @@ describe("the two reads of Today", () => {
         expect(listOf(view.result.current.data)).toEqual(["Pick"]);
     });
 
-    it("keeps no list and no memory when the server says it is not this person's", async () => {
+    it("keeps no list and no memory when the server refuses the list, and says so", async () => {
         await visit();
         const view = open();
         await give(0, rest());
@@ -187,6 +193,7 @@ describe("the two reads of Today", () => {
 
         expect(listOf(view.result.current.data)).toEqual([]);
         expect(view.result.current.data?.suggestedNextLater).toBeUndefined();
+        expect(view.result.current.suggestedFailed).toBe(true);
         view.unmount();
         expect(open().result.current.data).toBeNull();
     });
@@ -244,6 +251,20 @@ describe("a task closed on the page while the list is on its way", () => {
 
         expect(listOf(result.current.shown.data)).toEqual(["Pick"]);
     });
+
+    it("stays gone when the new list cannot be had and the old one is left", async () => {
+        const { result } = page();
+        await give(0, rest());
+        await give(1, nextOf([11, "Fix login"], [21, "Pick"]));
+        act(() => result.current.run(row(11, "Fix login"), "done"));
+        await act(async () => flushUndoables());
+        act(() => result.current.view.refresh());
+
+        await give(2, { ...rest(), overdue: [], overdueCount: 0 });
+        await fail(3, 500);
+
+        expect(listOf(result.current.shown.data)).toEqual(["Pick"]);
+    });
 });
 
 describe("the card of the list", () => {
@@ -296,7 +317,7 @@ describe("the card of the list", () => {
 
     it("says it could not load the list, with a retry", () => {
         const refresh = draw({ suggestedFailed: true });
-        expect(screen.getByRole("alert")).toHaveTextContent("This list could not be loaded.");
+        expect(screen.getByRole("alert")).toHaveTextContent("Could not load the latest list.");
         expect(card()?.querySelector("[data-skeleton]")).toBeNull();
         fireEvent.click(screen.getByRole("button", { name: "Try again" }));
         expect(refresh).toHaveBeenCalled();

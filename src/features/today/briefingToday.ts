@@ -120,6 +120,10 @@ export type BriefingToday = {
     suggestedNext: BriefingTask[];
     /** `suggestedNext` is not known yet: the API left it for a second request (MIP-3854). */
     suggestedNextLater?: boolean;
+    /** Set by the page, never by the API: the `window` of the earlier answer `suggestedNext` is
+     *  still from, while this answer's own list is on its way. What was saved against that answer
+     *  stays shown on those rows. */
+    suggestedSource?: { since: string; until: string; timeZone: string; localDate: string };
     blocked: BriefingBlocked[];
     delegated: BriefingTask[];
     delegatedTotal: number;
