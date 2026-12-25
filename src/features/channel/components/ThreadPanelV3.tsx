@@ -10,7 +10,7 @@
  * proof-of-life only.
  */
 
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useSyncExternalStore } from "react";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { DataState } from "../../../components/ui/feedback/DataState";
@@ -19,6 +19,7 @@ import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
 import { useTranslation } from "../../../i18n";
 import { channelService, ChannelServiceError } from "../../../services/channel/channelService";
 import { useAttachmentDraft } from "../hooks/useAttachmentDraft";
+import { useBoxState } from "../hooks/useBoxState";
 import { useChannelThread } from "../hooks/useChannelThread";
 import { candidatesFromMessages, useMentionDraft } from "../hooks/useMentionDraft";
 import { MessageAttachments, type ImportableAttachment } from "./MessageAttachments";
@@ -33,12 +34,12 @@ interface ThreadPanelV3Props {
     onImportAsNote?: (attachment: ImportableAttachment) => void;
 }
 
-export function ThreadPanelV3({
-    channelId,
-    rootMessageId,
-    onClose,
-    onImportAsNote,
-}: ThreadPanelV3Props) {
+/** One panel per thread: nothing on it carries over to the next (MIP-3774). */
+export function ThreadPanelV3(props: ThreadPanelV3Props) {
+    return <ThreadPanel key={`${props.channelId}:${props.rootMessageId}`} {...props} />;
+}
+
+function ThreadPanel({ channelId, rootMessageId, onClose, onImportAsNote }: ThreadPanelV3Props) {
     const { t } = useTranslation();
     const { root, replies, replyInThread, isLoading, loadFailed, reload, reloading } =
         useChannelThread(channelId, rootMessageId);
@@ -50,16 +51,17 @@ export function ThreadPanelV3({
         () => candidatesFromMessages(root ? [root, ...replies] : replies, currentUserId),
         [root, replies, currentUserId]
     );
-    const mention = useMentionDraft(candidates);
-    const attachments = useAttachmentDraft();
+    const boxKey = `${channelId}:${rootMessageId}`;
+    const mention = useMentionDraft(candidates, `reply:${boxKey}`);
+    const attachments = useAttachmentDraft(`files:${boxKey}`);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const snapshot = useSyncExternalStore(
         channelService.subscribe,
         channelService.getSnapshot,
         channelService.getSnapshot
     );
-    const [busy, setBusy] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [busy, setBusy] = useBoxState(`sending:${boxKey}`, false);
+    const [error, setError] = useBoxState<string | null>(`error:${boxKey}`, null);
 
     async function toggleFlag(messageId: string, isFlagged: boolean) {
         try {
