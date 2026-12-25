@@ -1,8 +1,7 @@
 import { keyframes } from "@emotion/react";
 import { Box } from "@mui/joy";
 
-import { AppWaiting } from "../../../features/webPart/AppWaiting";
-import { waitsLikeApp } from "../../../features/webPart/waitingShape";
+import { appWaiting, waitsLikeApp } from "../../../features/webPart/waitingState";
 
 // Minimal fallback shown while a lazy-loaded feature chunk is downloading.
 // Sized to match the workspace pane so the layout doesn't reflow when the
@@ -17,9 +16,10 @@ const dotPulse = keyframes`
 `;
 
 // Inside the phone app, until a screen's first content, the wait looks as the app's own does.
-export const RouteLoadingFallback = () =>
-    waitsLikeApp() ? (
-        <AppWaiting />
+export const RouteLoadingFallback = () => {
+    const Look = waitsLikeApp() ? appWaiting.Look : undefined;
+    return Look ? (
+        <Look />
     ) : (
         <Box
             sx={{
@@ -49,3 +49,4 @@ export const RouteLoadingFallback = () =>
             </Box>
         </Box>
     );
+};

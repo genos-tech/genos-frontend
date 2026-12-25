@@ -67,7 +67,7 @@ import { askGenosMenuItem } from "../../../spotlight/askGenosMenuItem";
 import { askGenosTaskRequest } from "../../../taskAsk/taskAskLink";
 import { AppWaiting } from "../../../webPart/AppWaiting";
 import { descriptionOnly } from "../../../webPart/descriptionOnly";
-import { waitsLikeApp } from "../../../webPart/waitingShape";
+import { waitsLikeApp } from "../../../webPart/waitingState";
 import { LazyTaskDiagram } from "../../diagram/components/LazyTaskDiagram";
 import { DIAGRAM_LIFT } from "../../diagram/diagramZIndex";
 import { TaskOpenLandingContext } from "../../hooks/TaskOpenLandingContext";

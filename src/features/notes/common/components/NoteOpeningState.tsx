@@ -7,7 +7,7 @@ import {
 } from "../../../../components/ui/misc/LoadingIndicator";
 import { useTranslation } from "../../../../i18n";
 import { AppWaiting } from "../../../webPart/AppWaiting";
-import { waitsLikeApp } from "../../../webPart/waitingShape";
+import { waitsLikeApp } from "../../../webPart/waitingState";
 
 /**
  * What the notes pane shows while a note is being fetched and has no tab yet (MIP-1675).

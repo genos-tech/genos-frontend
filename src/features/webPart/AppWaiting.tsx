@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 import genosMark from "../../assets/genos-logo.png";
 import { useTranslation } from "../../i18n";
-import { appShape, keepTime, LOADING_SHAPES, waitStarted } from "./waitingShape";
+import { appShape, keepTime, LOADING_SHAPES } from "./waitingShape";
+import { appWaiting, waitStarted } from "./waitingState";
 
 import "../../theme/appWaiting.css";
 
@@ -53,3 +54,5 @@ export const AppWaiting = ({ label }: { label?: string }) => {
         </div>
     );
 };
+
+appWaiting.Look = AppWaiting;

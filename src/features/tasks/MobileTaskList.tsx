@@ -16,7 +16,7 @@ import { withTasks } from "../../i18n/sections/tasks";
 import { useSyncFailure, useTasksSyncFailure } from "../../services/syncStatus";
 import { TaskTableProps } from "../../types/tasks";
 import { AppWaiting } from "../webPart/AppWaiting";
-import { waitsLikeApp } from "../webPart/waitingShape";
+import { waitsLikeApp } from "../webPart/waitingState";
 import { isFinishedStatus } from "./meta/taskStatuses";
 
 type MobileTaskListProps = {

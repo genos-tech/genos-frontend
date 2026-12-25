@@ -1,4 +1,4 @@
-import { startOver } from "./waitingShape";
+import { startOver } from "./waitingState";
 import { tellApp } from "./webPart";
 
 /**

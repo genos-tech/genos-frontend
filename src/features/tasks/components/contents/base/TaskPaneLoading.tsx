@@ -2,7 +2,7 @@ import { Box, Sheet } from "@mui/joy";
 
 import { LoadingIndicator } from "../../../../../components/ui/misc/LoadingIndicator";
 import { AppWaiting } from "../../../../webPart/AppWaiting";
-import { waitsLikeApp } from "../../../../webPart/waitingShape";
+import { waitsLikeApp } from "../../../../webPart/waitingState";
 
 // Loading state for the task / milestone / create panes.
 //
