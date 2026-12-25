@@ -123,6 +123,18 @@ export const UpdateTaskPreview = ({ args }: ApprovalPreviewProps) => {
     const append = asString(args.body_append);
     if (prepend) added.push({ label: t.agentApproval.edit.fields.addToStart, text: prepend });
     if (append) added.push({ label: t.agentApproval.edit.fields.addToEnd, text: append });
+    // One passage of the description for another: both, or the person cannot know what goes.
+    const swap = args.body_replace as { old_text?: unknown; new_text?: unknown } | undefined;
+    if (swap && typeof swap === "object") {
+        added.push({
+            label: t.agentApproval.textTakenOut,
+            text: asString(swap.old_text) || t.agentApproval.cleared,
+        });
+        added.push({
+            label: t.agentApproval.textPutIn,
+            text: asString(swap.new_text) || t.agentApproval.cleared,
+        });
+    }
 
     return (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, mb: 0.75 }}>

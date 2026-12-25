@@ -50,7 +50,7 @@ Genos is being listed in ChatGPT's directory. Until it is listed, on a ChatGPT p
 
 This page is for anyone connecting Genos to something else: an AI app, a script, or another service. The section above needs no programming. If none of this is you, skip this page; nothing else in Genos depends on it.
 
-An AI app or an API key acts as the person who connected or created it, so it only sees what that person can see. The realtime stream acts as whoever is signed in. Webhooks are the exception: a team owner or editor sets one up for the whole team, and it carries that team's events no matter who created it.
+An AI app or an API key acts as the person who connected or created it, so it only sees what that person can see. The realtime stream acts as whoever is signed in. Webhooks work the same way: a team owner or editor adds one, and it sends events from the projects and chats that person is in.
 
 ## Scripts and automation (API key)
 
