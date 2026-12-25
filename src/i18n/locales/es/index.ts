@@ -7601,6 +7601,24 @@ export const es: DeepPartial<FullMessages> = {
                 "Genos alcanzó su límite de longitud antes de poder escribir una respuesta. Pregunta por una parte más pequeña.",
             conversationTooLong:
                 "Esta conversación es demasiado larga para que Genos responda. Empieza una conversación nueva o pregunta por una parte más pequeña.",
+            declined:
+                "Genos rechazó responder a esta pregunta. Formúlala de otra manera o pregunta algo más concreto.",
+            requestTooLarge:
+                "Esta pregunta exigía demasiado trabajo y Genos no pudo terminarla. Haz una pregunta más concreta.",
+            creditsRanOut:
+                "Se te han acabado los créditos de IA, así que Genos se detuvo a mitad. Tus créditos se renuevan a principios del mes que viene. Para continuar ahora, compra créditos o mejora tu plan.",
+            writeTooLong:
+                "Era demasiado largo para escribirlo de una vez, así que no se propuso nada. Pídelo en partes más pequeñas (por ejemplo, unas pocas tareas o una sección cada vez) o pide una versión más corta.",
+            cutOffNotice:
+                "Esta respuesta alcanzó el límite de longitud y quedó cortada. Pide a Genos que continúe. Si le pediste que escribiera algo, pídelo en partes más pequeñas.",
+            stoppedNotice:
+                "Esta respuesta se detuvo antes de tiempo y puede estar incompleta. Motivo: {check}. Formula la pregunta de otra manera o pide a Genos que continúe.",
+            checkSafety: "control de seguridad",
+            checkRepeatedText: "control de texto repetido",
+            checkBlockedTerms: "control de términos bloqueados",
+            checkContentPolicy: "política de contenido",
+            checkPersonalData: "control de datos personales",
+            checkContentFilter: "filtro de contenido",
         },
         dropped: {
             message: "Genos no pudo usar el mensaje que indicaste, así que respondió sin él.",
