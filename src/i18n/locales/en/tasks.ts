@@ -1919,6 +1919,8 @@ export const tasks = {
                 error: "Today could not be loaded.",
                 retry: "Try again",
                 unavailable: "Today is not available on this server yet.",
+                updating: "Updating",
+                stale: "Could not update. This was loaded {time}.",
             },
         },
         tabMilestones: "Milestones",

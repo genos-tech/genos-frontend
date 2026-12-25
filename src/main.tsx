@@ -11,16 +11,20 @@ import { startAnalyticsOutsideMarketing } from "./components/analyticsRouteGateH
 import { PageNotFound } from "./components/layout/pageNotFound";
 import { PublicPageLoadFailed } from "./components/ui/feedback/ScreenLoadFailed";
 import { AuthGuard, GuestGuard } from "./features/admin/authGuard";
-import { AcceptInviteHandler } from "./features/admin/components/AcceptInviteHandler";
-import { AppReturnPage } from "./features/admin/components/AppReturnPage";
+import {
+    AcceptInviteHandler,
+    AppReturnPage,
+    JoinTeam,
+    OAuthConsentPage,
+    OAuthSuccessHandler,
+    preloadAuthScreen,
+    preloadJoinTeamLater,
+    ResetPasswordForm,
+    VerifyEmailHandler,
+} from "./features/admin/authScreens";
 import { AuthShell } from "./features/admin/components/AuthShell";
-import { JoinTeam } from "./features/admin/components/joinTeamFrom";
-import { OAuthConsentPage } from "./features/admin/components/OAuthConsentPage";
-import { OAuthSuccessHandler } from "./features/admin/components/OAuthSuccessHandler";
-import { ResetPasswordForm } from "./features/admin/components/ResetPasswordForm";
 import { SignInForm } from "./features/admin/components/SignInForm";
 import { SignUpForm } from "./features/admin/components/SignUpForm";
-import { VerifyEmailHandler } from "./features/admin/components/VerifyEmailHandler";
 import { RootGate } from "./features/admin/RootGate";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
 import { KeptPage } from "./features/webPart/KeptPage";
@@ -29,6 +33,7 @@ import { hasApp, WEB_PART_PREFIX } from "./features/webPart/webPart";
 import { installBootstrapAdapter } from "./services/bootstrap/bootstrapAdapter";
 import { noteArrival, watchOwnLinks } from "./services/notifications/openLinksInApp";
 import { registerServiceWorkerOnBoot } from "./services/notifications/pushSubscription";
+import { startStoredCodeCleanup } from "./services/notifications/storedCode";
 import { startLongTaskObserver } from "./services/perfObserver";
 import { startLabellingExternalLinks } from "./utils/labelExternalLinks";
 import { lazyScreen, screenWhenLoaded } from "./utils/preloadableLazy";
@@ -117,6 +122,7 @@ startAnalyticsOutsideMarketing(window.location.pathname);
 // and on iOS, no worker means the page can't become a push-capable
 // installed PWA at all.
 registerServiceWorkerOnBoot();
+startStoredCodeCleanup();
 
 if (hasApp()) preloadWebPartScreen(window.location.pathname);
 
@@ -335,6 +341,7 @@ const mount = () => {
     // renders one (MIP-737). Started once, with the tree, and never stopped: it
     // lives as long as the page.
     startLabellingExternalLinks();
+    preloadJoinTeamLater(window.location.pathname);
 };
 
 // Gate the mount on the initial locale's catalog.
@@ -369,10 +376,13 @@ const initialLocale = resolveInitialLocale();
 // attributes match, rather than inheriting whatever the last locale set.
 applyDocumentLocale(initialLocale);
 
+// An address that opens on one of the screens in `authScreens` waits for that screen's code too,
+// behind the boot splash, so it still draws in one step.
+const firstScreen = preloadAuthScreen(window.location.pathname);
+
 if (initialLocale === "en") {
-    mount();
+    if (firstScreen) void firstScreen.then(mount);
+    else mount();
 } else {
-    void bootI18n(initialLocale)
-        .catch(() => {})
-        .then(mount);
+    void Promise.all([bootI18n(initialLocale).catch(() => {}), firstScreen]).then(mount);
 }
