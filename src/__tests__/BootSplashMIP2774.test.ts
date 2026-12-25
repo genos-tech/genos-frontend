@@ -18,8 +18,10 @@ describe("the boot splash in index.html (MIP-2774)", () => {
     it("needs nothing from the network and no script", () => {
         expect(style).not.toMatch(/url\(|@import/);
         expect(splash).not.toMatch(/<img|<link|\son\w+=/);
-        // The CSP allows no inline script; the JSON-LD data block is not one.
+        // The one inline script is the boot guard, which the CSP allows by its hash
+        // (MIP-3879); the JSON-LD data block is not one.
         expect(html).not.toMatch(/<script\s*>/i);
+        expect(html.match(/<script data-boot-guard>/g)).toHaveLength(1);
     });
 
     it("gives way to a public page's own text in the build", () => {
