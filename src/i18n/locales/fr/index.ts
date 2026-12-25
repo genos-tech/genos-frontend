@@ -7178,6 +7178,11 @@ export const fr: DeepPartial<FullMessages> = {
             notDecided: "Cette question n’a été ni approuvée ni refusée.",
             approvalExpired: "Cette question a expiré avant d’être approuvée ou refusée.",
             notAnswered: "Impossible de répondre à cette question.",
+            agentCrashed:
+                "Un problème est survenu pendant que Genos répondait. Reposez votre question. Référence : {ref}",
+            emptyResponse: "Genos a renvoyé une réponse vide. Reposez votre question.",
+            stepLimit:
+                "Genos n’a pas pu terminer dans sa limite d’étapes. Posez une question plus précise.",
         },
         dropped: {
             message:

@@ -7031,6 +7031,11 @@ export const ja: DeepPartial<FullMessages> = {
             notDecided: "この質問は承認も却下もされていません。",
             approvalExpired: "この質問は承認も却下もされないまま期限が切れました。",
             notAnswered: "この質問には回答できませんでした。",
+            agentCrashed:
+                "回答中に問題が発生しました。もう一度質問してください。参照コード：{ref}",
+            emptyResponse: "Genos の回答が空でした。もう一度質問してください。",
+            stepLimit:
+                "Genos はステップ数の上限内に回答を終えられませんでした。内容を絞って質問してください。",
         },
         dropped: {
             message:

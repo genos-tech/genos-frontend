@@ -6747,6 +6747,9 @@ export const zh: DeepPartial<FullMessages> = {
             notDecided: "此提问未被批准，也未被拒绝。",
             approvalExpired: "此提问在批准或拒绝之前已过期。",
             notAnswered: "此提问未能得到回答。",
+            agentCrashed: "Genos 作答时出现问题，请重新提问。参考代码：{ref}",
+            emptyResponse: "Genos 返回了空白回答，请重新提问。",
+            stepLimit: "Genos 未能在步骤上限内完成回答，请缩小问题范围后再问。",
         },
         dropped: {
             message: "Genos 无法使用你指定的消息，因此未参考该消息作答。",

@@ -52,6 +52,10 @@ export interface AgentTurnLabels {
         notDecided: string;
         approvalExpired: string;
         notAnswered: string;
+        // The server's error states, said in the app's words (`readableAgentError`).
+        agentCrashed: string;
+        emptyResponse: string;
+        stepLimit: string;
     };
     actions: {
         approve: string;
@@ -113,6 +117,9 @@ export const buildAgentTurnLabels = (t: Messages, host: AgentTurnHost): AgentTur
             notDecided: sp.states.notDecided,
             approvalExpired: sp.states.approvalExpired,
             notAnswered: sp.states.notAnswered,
+            agentCrashed: sp.states.agentCrashed,
+            emptyResponse: sp.states.emptyResponse,
+            stepLimit: sp.states.stepLimit,
         },
         actions: {
             approve: own ? own.actions.approve : sp.actions.approve,
