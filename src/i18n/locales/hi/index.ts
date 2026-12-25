@@ -8894,6 +8894,7 @@ export const hi: DeepPartial<FullMessages> = {
             loading: "अनुरोध जाँचा जा रहा है…",
             leaving: "आपको वापस {host} भेजा जा रहा है…",
             leavingNoHost: "आपको वापस भेजा जा रहा है…",
+            backTo: "{host} पर वापस जाएँ",
             title: "{name} को Genos से कनेक्ट करें",
             titleUnnamed: "किसी ऐप को Genos से कनेक्ट करें",
             registeredNote: "यह ऐप आपकी तरह Genos इस्तेमाल करना चाहता है।",

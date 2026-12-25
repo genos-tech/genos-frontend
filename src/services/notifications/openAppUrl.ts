@@ -1,3 +1,5 @@
+import { inAppPath } from "../../utils/inAppPath";
+
 /**
  * Navigate this tab to an in-app URL that arrived as a plain string.
  *
@@ -19,7 +21,8 @@ export const openAppUrl = (href: string): void => {
     if (typeof window === "undefined" || !href) return;
     try {
         const url = new URL(href, window.location.origin);
-        window.location.assign(url.pathname + url.search + url.hash);
+        const path = inAppPath(url.pathname + url.search + url.hash);
+        if (path) window.location.assign(path);
     } catch {
         // Malformed — ignore rather than navigate somewhere wrong.
     }

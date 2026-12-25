@@ -534,6 +534,7 @@ export const fr: DeepPartial<FullMessages> = {
             loading: "Vérification de la demande…",
             leaving: "Retour vers {host}…",
             leavingNoHost: "Retour en cours…",
+            backTo: "Revenir à {host}",
             title: "Connecter {name} à Genos",
             titleUnnamed: "Connecter une app à Genos",
             registeredNote: "Cette app souhaite utiliser Genos en votre nom.",

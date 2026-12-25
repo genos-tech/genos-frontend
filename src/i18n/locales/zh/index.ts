@@ -474,6 +474,7 @@ export const zh: DeepPartial<FullMessages> = {
             loading: "正在检查请求…",
             leaving: "正在带你返回 {host}…",
             leavingNoHost: "正在带你返回…",
+            backTo: "返回 {host}",
             title: "将 {name} 连接到 Genos",
             titleUnnamed: "将应用连接到 Genos",
             registeredNote: "此应用想以你的身份使用 Genos。",

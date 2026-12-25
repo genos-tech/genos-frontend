@@ -8434,6 +8434,7 @@ export const ar: DeepPartial<FullMessages> = {
             loading: "جارٍ التحقق من الطلب…",
             leaving: "جارٍ إعادتك إلى {host}…",
             leavingNoHost: "جارٍ إعادتك…",
+            backTo: "العودة إلى {host}",
             title: "ربط {name} بـ Genos",
             titleUnnamed: "ربط تطبيق بـ Genos",
             registeredNote: "يريد هذا التطبيق استخدام Genos نيابةً عنك.",
