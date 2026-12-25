@@ -10024,6 +10024,7 @@ export const ar: DeepPartial<FullMessages> = {
             link: "رابط احتيالي معروف",
             file: "ملف خطير",
             word: "كلمة غير مسموح بها",
+            cropped: "صورة مقصوصة تتعذّر معالجتها (احفظها أولًا بصيغة JPEG)",
             quoted: "«{found}»",
         },
         fold: {
