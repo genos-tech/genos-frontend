@@ -16,14 +16,13 @@ import { enterWebPart, tellApp, tokenFromApp } from "./webPart";
 import { readWebPartAddress, type WebPartAddress } from "./webPartAddress";
 
 /** Signs the page in as the person of the app. Throws when it cannot now. */
-const signIn = async (target: WebPartAddress): Promise<void> => {
-    const wantedTeam = target.team;
+const signIn = async (wantedTeam: string | null, target?: WebPartAddress): Promise<void> => {
     const token = await tokenFromApp();
     const api = token ? authApi(token) : null;
     if (!token || !api) throw new Error("The app has no access token now");
     // The workspace starts with the same token, and what the screen draws is asked for now.
     handOverToken(token);
-    if (wantedTeam) askContentFirst(target, wantedTeam, token);
+    if (target && wantedTeam) askContentFirst(target, wantedTeam, token);
     const me = (await api.get<MeResponse>("/user/me/")).data;
     const all = ((await loadMyTeams(token, me.id)) ?? []) as Team[];
     const own = membershipTeams(all);
@@ -34,7 +33,7 @@ const signIn = async (target: WebPartAddress): Promise<void> => {
     rememberMyself(me);
     localStorage.setItem("teamId", team.teamId);
     localStorage.setItem("teamName", team.teamName);
-    askProjectRowsFirst(target, team.teamId, me.id, token);
+    if (target) askProjectRowsFirst(target, team.teamId, me.id, token);
 };
 
 /** The workspace starts on the last project opened: here that is the one in the address. */
@@ -55,7 +54,7 @@ const Entry = () => {
             const target = readWebPartAddress(pathname, search, hash);
             try {
                 if (!target) throw new Error("Not a page for the app");
-                await signIn(target);
+                await signIn(target.team, target);
                 if (!isCurrent()) return;
                 enterWebPart(target.view, target.appBar);
                 openProjectFirst(target.address);
