@@ -484,3 +484,18 @@ describe("BnUpdateTaskCommentEditor (comment edit)", () => {
         expect(screen.queryByTestId("badge")).toBeNull();
     });
 });
+
+// MIP-3757: on a phone the floating "Open Genos" button sat on Cancel. It keeps clear of the box
+// marked `data-fab-avoid`, so that box has to hold both buttons (see MobileSpotlightFabComposer).
+describe.each([
+    { name: "BnUpdateEditor", ui: chatEdit },
+    { name: "BnUpdateThreadEditor", ui: threadEdit },
+    { name: "BnUpdateTaskCommentEditor", ui: commentEdit },
+])("$name keeps Save and Cancel clear of the floating button", ({ ui }) => {
+    it("marks the box that holds them", () => {
+        render(ui());
+        const box = save().closest('[data-fab-avoid="composer"]');
+        expect(box).not.toBeNull();
+        expect(box?.contains(cancel())).toBe(true);
+    });
+});

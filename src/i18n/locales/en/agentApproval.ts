@@ -421,6 +421,9 @@ export const agentApproval = {
             unknown: "Couldn't undo this change.",
         },
     },
+    // A step in the step list that ended without its change (MIP-3758).
+    stepRejected: "Rejected",
+    notPrepared: "This couldn't be prepared, so nothing was changed.",
     // Friendly, non-technical labels for every agent tool, keyed by the
     // backend `tool_name`. Used for the in-flight tool-progress strip
     // ("Searching your workspace") and the approval-card title

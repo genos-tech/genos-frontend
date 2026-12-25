@@ -994,6 +994,8 @@ export const zh: DeepPartial<FullMessages> = {
                 unknown: "无法撤销这项更改。",
             },
         },
+        stepRejected: "已拒绝",
+        notPrepared: "无法准备此操作，因此未做任何更改。",
         toolNames: {
             search_knowledge_base: "正在搜索你的工作区",
             search_past_conversations: "正在搜索过往对话",

@@ -208,7 +208,14 @@ export const BnUpdateEditor = (props: BnUpdateEditorProps) => {
                 showGifPicker={showGifPicker}
                 onSelect={insertGif}
             />
-            <Box ref={editorBoxRef} className={bnBoxClassName} sx={{ position: "relative" }}>
+            {/* data-fab-avoid: the floating "Open Genos" button rises above this box instead of
+                covering Cancel (MIP-3757). */}
+            <Box
+                ref={editorBoxRef}
+                className={bnBoxClassName}
+                data-fab-avoid="composer"
+                sx={{ position: "relative" }}
+            >
                 <FileUploadStatusBadge count={composer.editorUploadCount} />
                 <BlockNoteView
                     className="bn-box"
