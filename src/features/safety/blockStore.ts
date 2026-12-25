@@ -56,7 +56,8 @@ export const loadBlocks = async (
         const people = new Map(res.data.blocks.map((row) => [row.person.id, row]));
         // The first read of the list is not a new block.
         const grew =
-            snapshot.status === "ready" && [...people.keys()].some((id) => !snapshot.people.has(id));
+            snapshot.status === "ready" &&
+            [...people.keys()].some((id) => !snapshot.people.has(id));
         publish({ session, status: "ready", people, added: snapshot.added + (grew ? 1 : 0) });
     } else if (snapshot.status !== "ready") {
         publish({ ...snapshot, status: "error" });
