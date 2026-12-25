@@ -250,6 +250,13 @@ describe("PrivacyPage", () => {
         expect(en).toMatch(/AI-app call log:[^]*?which tool was called[^]*?which app made\s+it/);
         expect(en).toMatch(/no arguments, no search text,\s+no results/);
         expect(en).toMatch(/Only you can see your records; a team owner sees only counts/);
+        // MIP-3102: a read with an API key leaves the same record.
+        expect(en).toMatch(
+            /same record when one of your API keys reads data\s+through the public API/
+        );
+        expect(ja).toMatch(
+            /API キーで公開 API からデータを読み取った場合も、同じように記録します/
+        );
         // MIP-3466: a teammate sees for a while that your app changed a task; its reads do not show.
         expect(en).toMatch(
             /teammates who can open the task see for 30 minutes that it\s+was yours\. What it only read stays private\./

@@ -20,7 +20,7 @@ import { authApi } from "../../services/api";
 import { trackProductEvent } from "../../services/productEvents";
 import { UserProps } from "../../types/admin";
 import { buildSourcesById, markdownToBlocks, type CompletedTurn } from "../agentQA";
-import { readableAiError } from "../agentQA/readableAiError";
+import { readableAgentError } from "../agentQA/readableAiError";
 import { SpotlightResult } from "../spotlight/types";
 
 const HEADING_PROPS = {
@@ -105,10 +105,7 @@ export const saveThreadAskAsNote = async (args: SaveThreadAskArgs): Promise<numb
             // Q: heading.
             body.push(heading(`${args.qLabel}: ${turn.askedQuery}`));
             if (turn.askError) {
-                const reason = readableAiError(
-                    turn.askError,
-                    getMessages().spotlight.states.notAnswered
-                );
+                const reason = readableAgentError(turn.askError, getMessages().spotlight.states);
                 body.push(italicPara(`${args.aLabel}: (error) ${reason}`));
             } else if (!turn.answer.trim()) {
                 body.push(italicPara(`${args.aLabel}: (no answer)`));

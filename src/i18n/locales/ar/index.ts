@@ -7411,6 +7411,11 @@ export const ar: DeepPartial<FullMessages> = {
             notDecided: "لم تتم الموافقة على هذا السؤال ولا رفضه.",
             approvalExpired: "انتهت صلاحية هذا السؤال قبل الموافقة عليه أو رفضه.",
             notAnswered: "تعذّرت الإجابة عن هذا السؤال.",
+            agentCrashed:
+                "حدث خطأ أثناء إجابة Genos. يُرجى طرح السؤال مرة أخرى. الرمز المرجعي: {ref}",
+            emptyResponse: "أعاد Genos إجابة فارغة. يُرجى طرح السؤال مرة أخرى.",
+            stepLimit:
+                "لم يتمكن Genos من إكمال الإجابة ضمن الحد الأقصى للخطوات. جرّب سؤالاً أضيق نطاقًا.",
         },
         dropped: {
             message: "لم يتمكن Genos من استخدام الرسالة التي حددتها، فأجاب من دونها.",
@@ -7707,6 +7712,12 @@ export const ar: DeepPartial<FullMessages> = {
                 idle: "التطبيق لا يعمل الآن، لذلك يعرض هذا المتصفح إشعاراتك.",
                 retry: "لم ينجح ذلك. حاول مرة أخرى.",
                 undo: "تراجع",
+                openLinks: "فتح روابط Genos في التطبيق",
+                openLinksHelp: "الروابط التي تنقرها في برامج أخرى، أثناء تشغيل التطبيق.",
+                asked: "طُلب من تطبيق Genos فتح هذا",
+                openHere: "الفتح هنا بدلاً من ذلك",
+                openInApp: "الفتح في التطبيق",
+                notRunning: "تطبيق Genos لا يعمل الآن",
                 titleInApp: "متصفحك على هذا الكمبيوتر",
                 onInApp: "لا يعرض إشعارات أثناء تشغيل هذا التطبيق.",
                 linked: {
@@ -8889,6 +8900,10 @@ export const ar: DeepPartial<FullMessages> = {
         projectNameDiffers: "هذا ليس اسم المشروع. لا يُحذف المشروع إلا إذا تطابق الاسم تمامًا.",
         newNoteFolder: "إنشاء المجلد {name}",
         renameNoteFolder: "إعادة تسمية المجلد {folder} إلى {name}",
+        moveNoteFolder: "نقل المجلد {folder} إلى داخل {destination}",
+        moveNoteFolderTop: "نقل المجلد {folder} إلى المستوى الأعلى",
+        moveNoteFolderAccess:
+            "في ملاحظات الفريق قد يغيّر هذا مَن يمكنه فتح المجلد والملاحظات التي فيه.",
         insideNoteFolder: "داخل {folder}",
         noteSpaceMine: "ملاحظاتي",
         noteSpaceTeam: "ملاحظات الفريق",
@@ -9135,6 +9150,13 @@ export const ar: DeepPartial<FullMessages> = {
             list_note_access: "فحص من يمكنه فتح ملاحظة",
             fetch_note_history: "قراءة سجل ملاحظة",
             restore_note_version: "استعادة إصدار سابق من ملاحظة",
+            comment_on_note: "التعليق على ملاحظة",
+            edit_note_block: "تعديل جزء من ملاحظة",
+            get_genos_help: "الاطلاع على دليل Genos",
+            get_timeline: "قراءة الخط الزمني",
+            list_my_waiting_comments: "فحص التعليقات التي تنتظر ردك",
+            list_project_tags: "الاطلاع على علامات المشروع وحقوله",
+            remove_task_delivery: "إزالة ربط طلب دمج (PR) بمهمة",
         },
     },
     calendar: {
@@ -9613,69 +9635,6 @@ export const ar: DeepPartial<FullMessages> = {
             updated: "{repo} #{number} · تم التحديث {date}",
             draft: "مسودة",
             openOnGithub: "فتح على GitHub",
-            webhook: {
-                title: "إغلاق المهام تلقائيًا عند دمج PR",
-                noSetupTitle: "لا حاجة للإعداد",
-                noSetupBody:
-                    "الصق أي GitHub PR URL في روابط المهمة، وسيسجّل Genos خطاف الويب تلقائيًا في المستودع باستخدام حساب GitHub المرتبط. عند دمج PR، تنتقل المهمة تلقائيًا إلى الحالة «مغلقة».",
-                showManual: "عرض الإعداد اليدوي",
-                showManualHint: " (يلزم فقط إذا لم تكن مسؤولًا عن المستودع)",
-                hideManual: "إخفاء الإعداد اليدوي",
-                manualIntro:
-                    "إذا لم ينجح التسجيل التلقائي (عادةً لأن حساب GitHub لا يملك صلاحية إدارة المستودع)، فيمكن لمسؤول المستودع لصق URL أدناه يدويًا في إعدادات خطافات الويب.",
-                urlLabel: "URL لخطاف الويب",
-                copied: "تم النسخ",
-                copyUrl: "نسخ URL لخطاف الويب",
-                stepsTitle: "الخطوات اليدوية (مرة واحدة لكل مستودع)",
-                stepSettings: "في مستودع GitHub:",
-                settingsPath: "الإعدادات ← خطافات الويب ← إضافة خطاف ويب",
-                stepPayload: "Payload URL: الصق URL أعلاه. نوع المحتوى:",
-                contentTypeLabel: "application/json",
-                stepSecret:
-                    "Secret: أدخل أي قيمة (يشترطها GitHub). لا يفعل الـ webhook شيئًا إلى أن يربط عضو متصل بـ GitHub طلب سحب (PR) أو فرعًا من هذا المستودع؛ وعندئذٍ يمنحه Genos سرًّا خاصًا به.",
-                stepEventsPrefix: "الأحداث: اختر",
-                eventSelectionLabel: '"Let me select individual events"',
-                stepEventsList:
-                    "← فعّل Pull requests وIssue comments وPull request review comments (الثلاثة جميعًا).",
-                saveSuffix: "حفظ.",
-                stepRegister:
-                    "ثم سجّل المستودع بالزر أعلاه (أو اربط أي PR منه بمهمة). إلى أن تفعل ذلك لن يكون الخطاف مرتبطًا بأي فريق، ولذلك لن يربط شيئًا.",
-            },
-            register: {
-                title: "تسجيل مستودع",
-                intro: "ثبّت خطاف الويب على مستودع، أو تولَّ خطافًا أضافه مسؤول المستودع يدويًا. تحتاج إلى صلاحية المسؤول على المستودع في GitHub.",
-                placeholder: "owner/repo أو رابط GitHub",
-                button: "تسجيل",
-                invalid: "أدخل المستودع بصيغة owner/repo، أو الصق رابطه على GitHub.",
-                success: {
-                    created:
-                        "تم تسجيل {repo}. ستتم مزامنة طلبات الدمج (PR) والفروع المرتبطة بالمهام من الآن فصاعدًا.",
-                    adopted:
-                        "تم تولي خطاف الويب الموجود على {repo} وإصلاح أحداثه. ستتم مزامنة طلبات الدمج (PR) والفروع من الآن فصاعدًا.",
-                    already_registered: "{repo} مسجَّل بالفعل.",
-                },
-                reasons: {
-                    no_admin:
-                        "حساب GitHub الخاص بك ليس مسؤولًا عن هذا المستودع، لذا لا يمكنه إضافة خطاف الويب. اطلب من مسؤول المستودع تسجيله هنا.",
-                    repo_not_found:
-                        "لا يرى GitHub هذا المستودع بحسابك. تحقق من الاسم ومن أن مؤسسته منحت Genos حق الوصول (انظر الوصول إلى المستودعات).",
-                    not_connected: "اربط GitHub أولًا.",
-                    token_unavailable: "انتهت صلاحية اتصالك بـ GitHub. أعد تفويض GitHub أدناه.",
-                    adopt_failed:
-                        "يحتوي هذا المستودع بالفعل على خطاف ويب لم يسمح لنا GitHub باستبداله، ولا يشير أي من خطافاته إلى Genos. احذف خطاف الويب القديم على GitHub ثم سجّل مرة أخرى.",
-                    encryption_unavailable: "لا يستطيع Genos تخزين سر خطاف الويب الآن.",
-                    github_unreachable: "تعذّر الوصول إلى GitHub. حاول مرة أخرى بعد قليل.",
-                    github_error: "رفض GitHub الطلب. حاول مرة أخرى بعد قليل.",
-                    invalid_repo: "لا يبدو هذا مستودعًا على GitHub.",
-                    request_failed: "حدث خطأ ما. حاول مرة أخرى.",
-                },
-                unknownTitle: "مستودعات ترسل أحداثًا لا يستطيع Genos استخدامها بعد",
-                unknownIntro:
-                    "لهذه المستودعات خطاف ويب يشير إلى Genos، لكن لم يُسجَّل أي منها في فريق، ولذلك لا ترتبط طلبات الدمج (PR) الخاصة بها بأي شيء. سجّلها لتبدأ المزامنة.",
-                events: "{count, plural, one {# حدث} other {# أحداث}}",
-                lastEvent: "الأخير: {event}",
-                needsAdmin: "يتطلب صلاحية المسؤول على المستودع",
-            },
             repoAccess: {
                 loadFailed: "تعذّر تحميل مستودعاتك",
                 title: "الوصول إلى المستودعات",

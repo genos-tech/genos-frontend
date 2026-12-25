@@ -131,9 +131,11 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
     // A screen of the phone app (MIP-3500), which has the way back and its own screen for a task.
     const webPart = inWebPart() ? webPartView() : null;
     const showBoard = webPart === "board" && hasProject;
-    const showDashboard = useTM.isTaskDashboardVisible === true && !showBoard;
-    const showList = !showDashboard && !showBoard && hasProject;
-    const showSidebar = !showDashboard && !showBoard && !showList;
+    // The description alone: the task opens over an empty screen, not over its project's list.
+    const alone = webPart === "description";
+    const showDashboard = !alone && useTM.isTaskDashboardVisible === true && !showBoard;
+    const showList = !alone && !showDashboard && !showBoard && hasProject;
+    const showSidebar = !alone && !showDashboard && !showBoard && !showList;
 
     const openSearchedTask = useOpenSearchedTask(usePM, useTM);
     const tasksInApp = webPart !== null && webPart !== "screen" && webPart !== "description";
@@ -310,7 +312,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                 AND for the project task list. The bare sidebar (no
                 project, no dashboard) has its own search/header inside
                 TaskSidebar so we don't add a second one above it. */}
-            {(hasProject || showDashboard) && !showBoard && webPart !== "dashboard" && (
+            {(hasProject || showDashboard) && !alone && !showBoard && webPart !== "dashboard" && (
                 <Stack
                     direction="row"
                     sx={{

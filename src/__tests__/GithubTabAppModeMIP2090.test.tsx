@@ -1,8 +1,7 @@
 /**
- * MIP-2090: for a team whose GitHub connection is the App, the GitHub tab drops "Register a
- * repository" and the manual webhook steps (they exist only because the OAuth integration needs
- * a hook per repository), and the repo-access card says the selection is made on GitHub. For
- * every other team the tab is what it was.
+ * MIP-2090: the GitHub tab is the person's open pull requests and the repo-access card, which says
+ * the selection is made on GitHub when the person's connection is the GitHub App. The tab offers no
+ * per-repository setup: the App delivers the events.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -13,7 +12,6 @@ import { GithubTab } from "../features/integrations/IntegrationsHome";
 import {
     hasGithubAppConnection,
     isGithubConnected,
-    teamUsesGithubApp,
     type ConnectionsResponse,
 } from "../features/integrations/services/connections";
 
@@ -32,20 +30,12 @@ vi.mock("../features/integrations/services/github", async () => {
         }),
     };
 });
-vi.mock("../features/integrations/components/GithubRepoRegistration", () => ({
-    GithubRepoRegistration: () => <div data-testid="register-repo" />,
-}));
 
-const renderTab = (appMode: boolean, appCredential = appMode) =>
+const renderTab = (appCredential: boolean) =>
     render(
         <CssVarsProvider>
             <MemoryRouter>
-                <GithubTab
-                    accessToken="tok"
-                    appCredential={appCredential}
-                    appMode={appMode}
-                    githubConnected
-                />
+                <GithubTab accessToken="tok" appCredential={appCredential} githubConnected />
             </MemoryRouter>
         </CssVarsProvider>
     );
@@ -54,29 +44,22 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
 describe("GitHub tab", () => {
-    it("OAuth team: register-a-repository, manual webhook and the re-authorize button show", async () => {
-        renderTab(false);
-        expect(await screen.findByTestId("register-repo")).toBeTruthy();
-        expect(screen.getByText("Auto-close tasks when their PR is merged")).toBeTruthy();
+    it("a person on the OAuth connection: the access card with its re-authorize button is the last thing on the tab", async () => {
+        const { container } = renderTab(false);
         expect(await screen.findByRole("button", { name: "Re-authorize GitHub" })).toBeTruthy();
         expect(screen.getByText(/reaches GitHub with your account's permissions/)).toBeTruthy();
+        expect(screen.queryByText(/webhook/i)).toBeNull();
+        expect(screen.queryByRole("textbox")).toBeNull();
+        // The tab's title, its empty list and the card: no empty card or divider follows them.
+        const stack = container.querySelector(".MuiStack-root")!;
+        expect(stack.children).toHaveLength(3);
+        expect(stack.lastElementChild!.textContent).toMatch(/Re-authorize GitHub/);
     });
 
-    it("team on the App but this person still on the legacy token: panels hidden, the card keeps the OAuth wording and its re-authorize", async () => {
-        renderTab(true, false);
-        expect(
-            await screen.findByText(/reaches GitHub with your account's permissions/)
-        ).toBeTruthy();
-        expect(screen.queryByTestId("register-repo")).toBeNull();
-        expect(screen.queryByText("Auto-close tasks when their PR is merged")).toBeNull();
-        expect(await screen.findByRole("button", { name: "Re-authorize GitHub" })).toBeTruthy();
-    });
-
-    it("App team: neither panel shows; the access card points at the installation", async () => {
-        renderTab(true, true);
+    it("a person on the App: the access card points at the installation", async () => {
+        renderTab(true);
         expect(await screen.findByText(/through the GitHub App/)).toBeTruthy();
-        expect(screen.queryByTestId("register-repo")).toBeNull();
-        expect(screen.queryByText("Auto-close tasks when their PR is merged")).toBeNull();
+        expect(screen.queryByText(/webhook/i)).toBeNull();
         expect(screen.queryByRole("button", { name: "Re-authorize GitHub" })).toBeNull();
         expect(
             await screen.findByRole("button", { name: "Install on another account" })
@@ -104,14 +87,6 @@ describe("what counts as the App", () => {
         can_link: true,
         installations: [inst],
         ...over,
-    });
-
-    it("needs the block, enabled, and at least one installation", () => {
-        expect(teamUsesGithubApp(null)).toBe(false);
-        expect(teamUsesGithubApp(data({}))).toBe(false);
-        expect(teamUsesGithubApp(data({ github_app: app({ enabled: false }) }))).toBe(false);
-        expect(teamUsesGithubApp(data({ github_app: app({ installations: [] }) }))).toBe(false);
-        expect(teamUsesGithubApp(data({ github_app: app() }))).toBe(true);
     });
 
     const row = (provider: "github" | "github_app") => ({

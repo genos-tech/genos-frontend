@@ -7581,6 +7581,11 @@ export const es: DeepPartial<FullMessages> = {
             notDecided: "Esta pregunta no se aprobó ni se rechazó.",
             approvalExpired: "Esta pregunta caducó antes de aprobarse o rechazarse.",
             notAnswered: "No se pudo responder a esta pregunta.",
+            agentCrashed:
+                "Algo salió mal mientras Genos respondía. Vuelve a preguntar. Referencia: {ref}",
+            emptyResponse: "Genos devolvió una respuesta vacía. Vuelve a preguntar.",
+            stepLimit:
+                "Genos no pudo terminar dentro de su límite de pasos. Pregunta por una parte más pequeña.",
         },
         dropped: {
             message: "Genos no pudo usar el mensaje que indicaste, así que respondió sin él.",
@@ -7881,6 +7886,13 @@ export const es: DeepPartial<FullMessages> = {
                 idle: "La app no está abierta, así que este navegador muestra tus notificaciones.",
                 retry: "No ha funcionado. Inténtalo de nuevo.",
                 undo: "Deshacer",
+                openLinks: "Abrir los enlaces de Genos en la app",
+                openLinksHelp:
+                    "Los enlaces pulsados en otros programas, mientras la app está abierta.",
+                asked: "Se ha pedido a la app de Genos que abra esto",
+                openHere: "Abrir aquí",
+                openInApp: "Abrir en la app",
+                notRunning: "La app de Genos no está abierta",
                 titleInApp: "Tu navegador en este ordenador",
                 onInApp: "No avisa mientras esta app está abierta.",
                 linked: {
@@ -8803,72 +8815,6 @@ export const es: DeepPartial<FullMessages> = {
             updated: "{repo} #{number} · actualizado {date}",
             draft: "Borrador",
             openOnGithub: "Abrir en GitHub",
-            webhook: {
-                title: "Cerrar tareas al fusionar su PR",
-                noSetupTitle: "No se necesita configuración",
-                noSetupBody:
-                    "Pega la URL de cualquier PR de GitHub en los enlaces de una tarea. Genos registrará el webhook en ese repo con tu cuenta de GitHub conectada y, al fusionarse la PR, cerrará la tarea automáticamente.",
-                showManual: "Mostrar configuración manual",
-                showManualHint: " (solo si no administras el repo)",
-                hideManual: "Ocultar configuración manual",
-                manualIntro:
-                    "Si el registro automático no funcionó, normalmente porque no administras ese repo, un administrador puede pegar manualmente la siguiente URL en la configuración de webhooks.",
-                urlLabel: "URL del webhook",
-                copied: "Copiado",
-                copyUrl: "Copiar URL del webhook",
-                stepsTitle: "Pasos manuales (una vez por repo)",
-                stepSettings: "En el repo de GitHub:",
-                settingsPath: "Settings → Webhooks → Add webhook",
-                stepPayload: "Payload URL: pega la URL anterior. Content type:",
-                contentTypeLabel: "application/json",
-                stepSecret:
-                    "Secret: introduce cualquier valor (GitHub exige uno). El webhook no hace nada hasta que alguien con GitHub conectado vincule un PR o una rama de este repositorio; entonces Genos le asigna un secreto propio.",
-                stepEventsPrefix: "Events: selecciona",
-                eventSelectionLabel: '"Déjame seleccionar eventos individuales"',
-                stepEventsList:
-                    "→ marca Pull requests, Issue comments y Pull request review comments (las tres).",
-                saveSuffix: "Guarda.",
-                stepRegister:
-                    "Después registra el repositorio con el botón de arriba (o vincula a una tarea cualquier PR de él). Hasta entonces, el hook no está asociado a ningún equipo, así que no vincula nada.",
-            },
-            register: {
-                title: "Registrar un repositorio",
-                intro: "Instala el webhook en un repositorio o toma el control de uno que un administrador del repositorio añadió a mano. Necesitas acceso de administrador al repositorio en GitHub.",
-                placeholder: "propietario/repo o una URL de GitHub",
-                button: "Registrar",
-                invalid: "Escribe un repositorio como propietario/repo o pega su URL de GitHub.",
-                success: {
-                    created:
-                        "{repo} registrado. Los PR y las ramas vinculados a tareas se sincronizarán a partir de ahora.",
-                    adopted:
-                        "Se tomó el control del webhook existente en {repo} y se corrigieron sus eventos. Los PR y las ramas se sincronizarán a partir de ahora.",
-                    already_registered: "{repo} ya está registrado.",
-                },
-                reasons: {
-                    no_admin:
-                        "Tu cuenta de GitHub no es administradora de ese repositorio, así que no puede añadir el webhook. Pide a un administrador del repositorio que lo registre aquí.",
-                    repo_not_found:
-                        "GitHub no ve ese repositorio con tu cuenta. Revisa el nombre y que su organización haya concedido acceso a Genos (consulta Acceso a repos).",
-                    not_connected: "Conecta GitHub primero.",
-                    token_unavailable:
-                        "Tu conexión con GitHub ha caducado. Vuelve a autorizar GitHub más abajo.",
-                    adopt_failed:
-                        "Ese repositorio ya tiene un webhook que GitHub no nos dejó reemplazar, y ninguno de sus hooks apunta a Genos. Elimina el webhook antiguo en GitHub y vuelve a registrarlo.",
-                    encryption_unavailable:
-                        "Genos no puede guardar el secreto del webhook en este momento.",
-                    github_unreachable:
-                        "No se pudo conectar con GitHub. Inténtalo de nuevo en un momento.",
-                    github_error: "GitHub rechazó la solicitud. Inténtalo de nuevo en un momento.",
-                    invalid_repo: "Eso no parece un repositorio de GitHub.",
-                    request_failed: "Algo salió mal. Inténtalo de nuevo.",
-                },
-                unknownTitle: "Repos que envían eventos que Genos aún no puede usar",
-                unknownIntro:
-                    "Estos repos tienen un webhook que apunta a Genos, pero ninguno está registrado en un equipo, así que sus PR no se vinculan a nada. Regístralos para empezar a sincronizar.",
-                events: "{count, plural, one {# evento} other {# eventos}}",
-                lastEvent: "último: {event}",
-                needsAdmin: "Requiere ser administrador del repositorio",
-            },
             repoAccess: {
                 loadFailed: "No se pudieron cargar tus repositorios",
                 title: "Acceso a repos",
@@ -9416,6 +9362,10 @@ export const es: DeepPartial<FullMessages> = {
             "Ese no es el nombre del proyecto. El proyecto solo se elimina si el nombre coincide exactamente.",
         newNoteFolder: "Crear la carpeta {name}",
         renameNoteFolder: "Renombrar la carpeta {folder} a {name}",
+        moveNoteFolder: "Mover la carpeta {folder} a {destination}",
+        moveNoteFolderTop: "Mover la carpeta {folder} al nivel superior",
+        moveNoteFolderAccess:
+            "En las notas del equipo, esto puede cambiar quién puede abrir la carpeta y sus notas.",
         insideNoteFolder: "Dentro de {folder}",
         noteSpaceMine: "Mis notas",
         noteSpaceTeam: "Notas del equipo",
@@ -9667,6 +9617,13 @@ export const es: DeepPartial<FullMessages> = {
             list_note_access: "Comprobando quién puede abrir una nota",
             fetch_note_history: "Leyendo el historial de una nota",
             restore_note_version: "Restaurando una versión anterior de una nota",
+            comment_on_note: "Comentando una nota",
+            edit_note_block: "Editando parte de una nota",
+            get_genos_help: "Consultando el manual de Genos",
+            get_timeline: "Leyendo una cronología",
+            list_my_waiting_comments: "Revisando los comentarios que te esperan",
+            list_project_tags: "Consultando las etiquetas y campos del proyecto",
+            remove_task_delivery: "Desvinculando un pull request de una tarea",
         },
     },
     calendar: {

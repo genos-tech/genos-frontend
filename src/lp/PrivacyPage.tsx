@@ -186,7 +186,9 @@ const JA_SECTIONS: Section[] = [
                     ：接続した AI アプリがあなたに代わって Genos を使うと、Genos は 1
                     回の呼び出しごとに 1
                     件の非公開の記録を保存します。記録するのは、呼び出されたツールの名前、対象となった項目の
-                    ID、結果（成功または拒否）、日時、呼び出したアプリです。アプリが送った内容や受け取った内容（引数、検索のキーワード、結果）は保存しません。この記録を見られるのはご本人のみで、チームのオーナーが見られるのはメンバーごと・アプリごとの件数だけです。AI
+                    ID、結果（成功または拒否）、日時、呼び出したアプリです。アプリが送った内容や受け取った内容（引数、検索のキーワード、結果）は保存しません。あなたの
+                    API キーで公開 API
+                    からデータを読み取った場合も、同じように記録します。この記録を見られるのはご本人のみで、チームのオーナーが見られるのはメンバーごと・アプリごとの件数だけです。AI
                     アプリがタスクを変更すると、そのタスクを開けるチームのメンバーには、あなたの AI
                     アプリによる変更であることが 30
                     分間表示されます。読み取っただけの内容は、ほかの人には表示されません。記録は 90
@@ -332,11 +334,12 @@ const EN_SECTIONS: Section[] = [
                     one private record per call: which tool was called, the ids of the items it
                     touched, whether the call succeeded or was refused, when, and which app made
                     it. It never keeps what the app sent or received (no arguments, no search text,
-                    no results). Only you can see your records; a team owner sees only counts per
-                    member per app. When your AI app changes a task, teammates who can open the
-                    task see for 30 minutes that it was yours. What it only read stays private.
-                    Records are kept for 90 days and then deleted, are included if you export your
-                    data, and are deleted if you delete your account.
+                    no results). It keeps the same record when one of your API keys reads data
+                    through the public API. Only you can see your records; a team owner sees only
+                    counts per member per app. When your AI app changes a task, teammates who can
+                    open the task see for 30 minutes that it was yours. What it only read stays
+                    private. Records are kept for 90 days and then deleted, are included if you
+                    export your data, and are deleted if you delete your account.
                 </p>
                 <p>
                     <b>Published skills and reports:</b> when you publish a skill, everyone signed
