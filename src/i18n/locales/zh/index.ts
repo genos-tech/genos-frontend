@@ -9647,6 +9647,7 @@ export const zh: DeepPartial<FullMessages> = {
             reportComment: "举报评论…",
             reportNote: "举报笔记…",
             reportPerson: "举报此人…",
+            reportAnswer: "举报此回答…",
             block: "屏蔽…",
         },
         report: {
@@ -9654,6 +9655,7 @@ export const zh: DeepPartial<FullMessages> = {
             titleComment: "举报评论",
             titleNote: "举报笔记",
             titlePerson: "举报此人",
+            titleAnswer: "举报此回答",
             reasonLabel: "原因",
             reasons: {
                 harassment: "骚扰或欺凌",
@@ -9671,6 +9673,9 @@ export const zh: DeepPartial<FullMessages> = {
             alwaysSupport: "此类举报由 Genos 客服处理。",
             whoSees: "处理人会看到你的名字和内容副本。",
             whoSeesPerson: "处理人会看到你的名字和内容副本。{name} 不会收到通知。",
+            answerSupportOnly: "你的团队看不到此举报。Genos 客服会看到你的名字和回答副本。",
+            includeQuestion: "附上问题",
+            includeQuestionHint: "未开启时只发送回答。",
             alsoBlock: "同时屏蔽 {name}",
             alsoBlockHint: "不再收到对方的私信、通话和通知。",
             send: "提交举报",
@@ -9710,6 +9715,7 @@ export const zh: DeepPartial<FullMessages> = {
                 answer: "{name} 举报了 Genos 的一条回答",
             },
             somebody: "有人",
+            question: "问题",
             loading: "举报",
             answerBy: "请在 {when} 前处理",
             supportToo: "Genos 客服也会查看",
