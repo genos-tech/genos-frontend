@@ -253,6 +253,10 @@ export const agentApproval = {
         "That is not the project's name. The project is only deleted if the name matches exactly.",
     newNoteFolder: "Create folder {name}",
     renameNoteFolder: "Rename folder {folder} to {name}",
+    moveNoteFolder: "Move folder {folder} into {destination}",
+    moveNoteFolderTop: "Move folder {folder} to the top level",
+    moveNoteFolderAccess:
+        "In Team Notes this can change who can open the folder and the notes in it.",
     insideNoteFolder: "Inside {folder}",
     noteSpaceMine: "My Notes",
     noteSpaceTeam: "Team Notes",

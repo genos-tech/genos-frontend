@@ -8900,6 +8900,10 @@ export const ar: DeepPartial<FullMessages> = {
         projectNameDiffers: "هذا ليس اسم المشروع. لا يُحذف المشروع إلا إذا تطابق الاسم تمامًا.",
         newNoteFolder: "إنشاء المجلد {name}",
         renameNoteFolder: "إعادة تسمية المجلد {folder} إلى {name}",
+        moveNoteFolder: "نقل المجلد {folder} إلى داخل {destination}",
+        moveNoteFolderTop: "نقل المجلد {folder} إلى المستوى الأعلى",
+        moveNoteFolderAccess:
+            "في ملاحظات الفريق قد يغيّر هذا مَن يمكنه فتح المجلد والملاحظات التي فيه.",
         insideNoteFolder: "داخل {folder}",
         noteSpaceMine: "ملاحظاتي",
         noteSpaceTeam: "ملاحظات الفريق",
