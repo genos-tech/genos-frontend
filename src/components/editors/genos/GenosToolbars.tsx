@@ -28,6 +28,7 @@ import {
     getBlockTypeSelectItemsWithCodeBlock,
 } from "../sub/codeBlockExtras";
 import { WrapToggleToolbarButtons } from "../sub/WrapToggleToolbarButtons";
+import { GenosFileDownloadButton } from "./GenosFileDownloadButton";
 
 type EditorForItems = Parameters<typeof getBlockTypeSelectItemsWithCodeBlock>[0];
 
@@ -104,7 +105,7 @@ export const GenosDocumentToolbar = ({
             {isEditable && (
                 <>
                     <FileDeleteButton key={"fileDeleteButton"} />
-                    <FileDownloadButton key={"fileDownloadButton"} />
+                    <GenosFileDownloadButton key={"fileDownloadButton"} />
                     <FilePreviewButton key={"filePreviewButton"} />
                     <FileRenameButton key={"fileRenameButton"} />
                     <TableCellMergeButton key={"tableCellMergeButton"} />

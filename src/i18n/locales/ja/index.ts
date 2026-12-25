@@ -10065,6 +10065,7 @@ export const ja: DeepPartial<FullMessages> = {
             reportComment: "コメントを報告…",
             reportNote: "ノートを報告…",
             reportPerson: "この人を報告…",
+            reportAnswer: "この回答を報告…",
             block: "ブロック…",
         },
         report: {
@@ -10072,6 +10073,7 @@ export const ja: DeepPartial<FullMessages> = {
             titleComment: "コメントを報告",
             titleNote: "ノートを報告",
             titlePerson: "この人を報告",
+            titleAnswer: "この回答を報告",
             reasonLabel: "理由",
             reasons: {
                 harassment: "嫌がらせ・いじめ",
@@ -10090,6 +10092,10 @@ export const ja: DeepPartial<FullMessages> = {
             whoSees: "対応する人には、あなたの名前と内容のコピーが表示されます。",
             whoSeesPerson:
                 "対応する人には、あなたの名前と内容のコピーが表示されます。{name} さんには伝わりません。",
+            answerSupportOnly:
+                "チームには表示されません。Genos サポートには、あなたの名前と回答のコピーが表示されます。",
+            includeQuestion: "質問も送る",
+            includeQuestionHint: "オンにしないかぎり、送るのは回答だけです。",
             alsoBlock: "{name} さんをブロックする",
             alsoBlockHint: "ダイレクトメッセージ、通話、通知が届かなくなります。",
             send: "報告を送信",
@@ -10130,6 +10136,7 @@ export const ja: DeepPartial<FullMessages> = {
                 answer: "{name} さんが Genos の回答を報告しました",
             },
             somebody: "誰か",
+            question: "質問",
             loading: "報告",
             answerBy: "{when} までに回答",
             supportToo: "Genos サポートも確認します",
@@ -10166,6 +10173,18 @@ export const ja: DeepPartial<FullMessages> = {
             word: "使用できない言葉",
             cropped: "処理できないトリミングされた写真（先にJPEGで書き出してください）",
             quoted: "「{found}」",
+        },
+        words: {
+            title: "許可する単語",
+            hint: "このチームでは、これらの語は単語フィルターを通ります。",
+            input: "単語またはフレーズ",
+            add: "許可",
+            remove: "{word} を削除",
+            none: "許可している単語はまだありません。",
+            loadFailed: "許可する単語の一覧を読み込めませんでした。",
+            addFailed: "追加できませんでした。もう一度お試しください。",
+            removeFailed: "「{word}」は許可されたままです。もう一度お試しください。",
+            full: "一覧がいっぱいです。先にいずれかを削除してください。",
         },
         fold: {
             messageOne: "{name} さんのメッセージ 1 件",
