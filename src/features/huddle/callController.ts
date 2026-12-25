@@ -343,6 +343,8 @@ const open = async (answer: JoinAnswer, wants: Wants) => {
 export const join = async (channelId: string, chatName: string): Promise<void> => {
     const { preview, joinMicrophone, joinCamera } = huddlePrefs();
     if (preview) {
+        // A join still on its way gives way to this one, as it does without the check.
+        clicks += 1;
         setCallState({ joining: null, full: null, preview: { channelId, chatName } });
         return;
     }

@@ -1943,16 +1943,18 @@ export const SettingsModal = ({
     // app-wide preferences (appearance, language, privacy).
     const [tab, setTab] = useState<SettingsTabKey>(firstTab);
     const huddlesOn = useHuddlesOn();
+    // Huddles can be switched off while its tab is chosen: then the first tab shows, not nothing.
+    const shownTab = tab === "huddles" && !huddlesOn ? firstTab() : tab;
     // A requested tab (`initialTab`) is applied each time the modal opens.
     useEffect(() => {
         if (!open || !initialTab) return;
         // A key that is not an enabled tab (a stale link) opens General, never a blank panel.
         setTab(
-            SETTINGS_TABS.some((def) => isOffered(def, huddlesOn) && def.key === initialTab)
+            SETTINGS_TABS.some((def) => isThere(def) && def.key === initialTab)
                 ? initialTab
                 : firstTab()
         );
-    }, [open, initialTab, huddlesOn]);
+    }, [open, initialTab]);
     // Browser Back / Forward (MIP-2376): opening Settings and each tab switch is one history
     // entry, so Back returns to the previous tab and from the first one closes Settings.
     const pushedTab = useRef<SettingsTabKey | null>(null);
@@ -1985,8 +1987,7 @@ export const SettingsModal = ({
         // A requested tab is applied by the effect above in this same commit; wait for it, so
         // opening on Developer is one entry, not General and then Developer.
         const requested =
-            initialTab &&
-            SETTINGS_TABS.some((def) => isOffered(def, huddlesOn) && def.key === initialTab)
+            initialTab && SETTINGS_TABS.some((def) => isThere(def) && def.key === initialTab)
                 ? initialTab
                 : initialTab
                   ? firstTab()
@@ -2082,7 +2083,7 @@ export const SettingsModal = ({
             >
                 <Tabs
                     orientation={isMobile ? "horizontal" : "vertical"}
-                    value={tab}
+                    value={shownTab}
                     sx={{
                         // Sidebar tab list on the left, panel on the
                         // right. The Tabs component flexes children

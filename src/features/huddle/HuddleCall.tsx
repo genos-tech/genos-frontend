@@ -14,7 +14,8 @@ export const HuddleCall = () => {
     const preview = useCallState((s) => s.preview);
     return (
         <>
-            {preview && <HuddlePreview {...preview} />}
+            {/* One per chat: what was chosen for one is not carried to the next. */}
+            {preview && <HuddlePreview key={preview.channelId} {...preview} />}
             <RunningCall />
         </>
     );

@@ -50,9 +50,9 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
     const toggle = (isOn: boolean, label: string, icon: ReactNode, flip: () => void) => (
         <IconButton
             aria-label={label}
-            aria-pressed={isOn}
             color={isOn ? "primary" : "neutral"}
-            size="lg"
+            size="md"
+            sx={{ flexShrink: 0 }}
             title={label}
             variant={isOn ? "soft" : "outlined"}
             onClick={flip}
@@ -111,38 +111,41 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
                 <Box aria-live="polite" sx={{ ...type("body-sm"), color: g.danger.text }}>
                     {trouble}
                 </Box>
-                <Box sx={{ display: "flex", justifyContent: "center", gap: 1.5 }}>
+                {/* Each device beside its own on and off, so the two lists are told apart. */}
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                     {toggle(
                         microphone,
                         microphone ? words.controls.mute : words.controls.unmute,
                         microphone ? <MicRoundedIcon /> : <MicOffRoundedIcon />,
                         () => setMicrophone(!microphone)
                     )}
+                    <DeviceSelect
+                        devices={devices}
+                        kind="audioinput"
+                        label={words.settings.microphone}
+                        listZIndex={Z_INDEX + 1}
+                        systemDefault={words.settings.systemDefault}
+                        value={prefs.microphone}
+                        onChange={(id) => saveHuddlePrefs({ microphone: id })}
+                    />
+                </Box>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                     {toggle(
                         camera,
                         camera ? words.controls.cameraOff : words.controls.cameraOn,
                         camera ? <VideocamRoundedIcon /> : <VideocamOffRoundedIcon />,
                         () => setCamera(!camera)
                     )}
+                    <DeviceSelect
+                        devices={devices}
+                        kind="videoinput"
+                        label={words.settings.camera}
+                        listZIndex={Z_INDEX + 1}
+                        systemDefault={words.settings.systemDefault}
+                        value={prefs.camera}
+                        onChange={(id) => saveHuddlePrefs({ camera: id })}
+                    />
                 </Box>
-                <DeviceSelect
-                    devices={devices}
-                    kind="audioinput"
-                    label={words.settings.microphone}
-                    listZIndex={Z_INDEX + 1}
-                    systemDefault={words.settings.systemDefault}
-                    value={prefs.microphone}
-                    onChange={(id) => saveHuddlePrefs({ microphone: id })}
-                />
-                <DeviceSelect
-                    devices={devices}
-                    kind="videoinput"
-                    label={words.settings.camera}
-                    listZIndex={Z_INDEX + 1}
-                    systemDefault={words.settings.systemDefault}
-                    value={prefs.camera}
-                    onChange={(id) => saveHuddlePrefs({ camera: id })}
-                />
             </Box>
         </ModalFrame>
     );

@@ -266,7 +266,9 @@ export const HuddleSettingsSection = () => {
                             <Typography level="body-xs">{text.noSpeakerChoice}</Typography>
                         )
                     }
-                />
+                >
+                    <Typography level="body-xs">{text.speakerHelp}</Typography>
+                </DeviceRow>
             </Card>
 
             <Card

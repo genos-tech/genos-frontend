@@ -149,6 +149,18 @@ describe("joining", () => {
         expect(call()?.phase).toBe("connected");
     });
 
+    it("the check for another chat stops a join that is still on its way", async () => {
+        let answered: (value: JoinAnswer) => void = () => undefined;
+        ask.mockReturnValueOnce(new Promise((resolve) => (answered = resolve)));
+        const first = enter("c1", "general", { microphone: true, camera: false });
+        saveHuddlePrefs({ preview: true });
+        await join("c2", "design");
+        answered(answer("c1"));
+        await first;
+        expect(call()).toBeNull();
+        expect(callState().preview).toEqual({ channelId: "c2", chatName: "design" });
+    });
+
     it("a full huddle is said in the chat, not in a toast", async () => {
         ask.mockRejectedValue(new HuddleRefused("huddle_full", 25));
         await join("c1", "general");

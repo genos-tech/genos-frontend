@@ -7272,7 +7272,9 @@ export const es: DeepPartial<FullMessages> = {
             previewHelp: "Mira tu imagen y elige los dispositivos antes de entrar.",
             noiseRemoval: "Quitar el ruido de fondo",
             devices: "Micrófono, cámara y altavoz",
-            devicesHelp: "Se guardan en este ordenador.",
+            devicesHelp: "Se guardan en este ordenador. Un cambio vale desde tu próximo huddle.",
+            speakerHelp:
+                "Se usa en las llamadas. El tono suena en el altavoz predeterminado del ordenador.",
             microphone: "Micrófono",
             camera: "Cámara",
             speaker: "Altavoz",

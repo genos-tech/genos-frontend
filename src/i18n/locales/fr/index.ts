@@ -3297,7 +3297,10 @@ export const fr: DeepPartial<FullMessages> = {
             previewHelp: "Voyez votre image et choisissez les appareils avant d'entrer.",
             noiseRemoval: "Supprimer le bruit de fond",
             devices: "Micro, caméra et haut-parleur",
-            devicesHelp: "Conservés sur cet ordinateur.",
+            devicesHelp:
+                "Conservés sur cet ordinateur. Un changement vaut dès votre prochain huddle.",
+            speakerHelp:
+                "Utilisé pendant les appels. La sonnerie passe par le haut-parleur par défaut de l'ordinateur.",
             microphone: "Micro",
             camera: "Caméra",
             speaker: "Haut-parleur",
