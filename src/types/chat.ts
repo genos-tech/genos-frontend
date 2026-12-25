@@ -476,6 +476,8 @@ export type FlaggedMessageProps = {
     messageId: number;
     contentText: string;
     sender: UserProps;
+    // The reader blocked the sender: the row shows who wrote, not what (MIP-3861).
+    fromBlocked?: true;
     dmPartnerUser: UserProps;
     project?: ProjectProps;
     taskId: number;
