@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react-swc";
 import { visualizer } from "rollup-plugin-visualizer";
 import { defineConfig } from "vitest/config";
 
+import { buildFiles } from "./scripts/buildFiles";
 import { bundleGuard } from "./scripts/bundleGuard";
 import { lpSeo } from "./scripts/lpSeo";
 import { resourceHints } from "./scripts/resourceHints";
@@ -142,7 +143,7 @@ export default defineConfig({
     // if a chunk that must stay lazy becomes statically reachable from the
     // entry. See scripts/bundleGuard.ts for why that check earns a hard
     // failure while the size budget is only a warning.
-    plugins: [react(), tailwindcss(), bundleGuard(), resourceHints(), lpSeo()],
+    plugins: [react(), tailwindcss(), bundleGuard(), resourceHints(), buildFiles(), lpSeo()],
     server: {
         port: 3000,
         strictPort: true,

@@ -26,6 +26,7 @@
  *     error page.
  *   • /assets/** → CACHE-FIRST. Vite content-hashes these, so a given
  *     URL's bytes never change; a new deploy requests new filenames.
+ *     What no build in use names is dropped (`dropUnusedCode` below).
  *   • Everything else → passthrough, deliberately. The API, media and
  *     sockets are all cross-origin, so the same-origin guard already
  *     excludes them, and caching API responses is explicitly out of
@@ -111,6 +112,87 @@ const cacheFirstAsset = async (request) => {
     if (response && response.ok) putInCache(ASSET_CACHE, request, response);
     return response;
 };
+
+// Stored code that nothing uses is dropped. The build publishes its files with an id
+// (scripts/buildFiles.ts) and writes the id into its page. Files go only when the offline page,
+// that list and every open window name the same build, and the files of the build known before
+// it stay as well (a page restored from the back/forward cache). Any doubt keeps everything.
+const BUILD_FILES_URL = "/build-files.json";
+// Kept in the shell cache: the file lists of the last two builds seen here.
+const KNOWN_BUILDS_URL = "/__known-builds";
+const BUILD_ANSWER_TIMEOUT_MS = 3000;
+
+const buildNamedIn = (html) => {
+    const match = /<meta name="genos-build" content="([a-zA-Z0-9]+)"/.exec(html);
+    return match ? match[1] : null;
+};
+
+const isFileList = (files) =>
+    Array.isArray(files) &&
+    files.length > 0 &&
+    files.every((file) => typeof file === "string" && file.startsWith("/assets/"));
+
+const rememberBuild = async (shellCache, current) => {
+    const stored = await shellCache.match(KNOWN_BUILDS_URL);
+    let known = stored ? await stored.json() : [];
+    if (!known[0] || known[0].build !== current.build) {
+        known = [current, ...known.filter((entry) => entry.build !== current.build)].slice(0, 2);
+        await shellCache.put(KNOWN_BUILDS_URL, new Response(JSON.stringify(known)));
+    }
+    return known;
+};
+
+const buildOfClient = (client) =>
+    new Promise((resolve) => {
+        const channel = new MessageChannel();
+        const done = (build) => {
+            clearTimeout(timer);
+            channel.port1.close();
+            resolve(build);
+        };
+        const timer = setTimeout(() => done(null), BUILD_ANSWER_TIMEOUT_MS);
+        channel.port1.onmessage = (event) => done((event.data && event.data.build) || null);
+        if (!postToClient(client, { type: "which-build" }, channel.port2)) done(null);
+    });
+
+const dropUnusedCode = async (build) => {
+    const shellCache = await caches.open(SHELL_CACHE);
+    const shell = await shellCache.match(SHELL_URL);
+    if (!shell) return;
+    const html = await shell.text();
+    if (buildNamedIn(html) !== build) return;
+
+    const response = await fetch(BUILD_FILES_URL, { cache: "no-store" });
+    if (!response.ok) return;
+    const list = await response.json();
+    if (list.build !== build || !isFileList(list.files)) return;
+    const listed = new Set(list.files);
+    const referenced = html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g);
+    if ([...referenced].some(([, file]) => !listed.has(file))) return;
+
+    const known = await rememberBuild(shellCache, { build, files: list.files });
+    if (known.length < 2) return;
+
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (windows.length === 0) return;
+    const builds = await Promise.all(windows.map(buildOfClient));
+    if (builds.some((other) => other !== build)) return;
+
+    const keep = new Set(known.flatMap((entry) => entry.files));
+    const assetCache = await caches.open(ASSET_CACHE);
+    const stored = await assetCache.keys();
+    await Promise.all(
+        stored
+            .filter((request) => !keep.has(new URL(request.url).pathname))
+            .map((request) => assetCache.delete(request))
+    );
+};
+
+self.addEventListener("message", (event) => {
+    const data = event.data;
+    if (!data || data.type !== "drop-unused-code" || typeof data.build !== "string") return;
+    event.waitUntil(dropUnusedCode(data.build).catch(() => {}));
+});
 
 self.addEventListener("fetch", (event) => {
     const request = event.request;
