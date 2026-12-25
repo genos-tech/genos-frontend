@@ -45,7 +45,7 @@ export const BlockedChatNotice = ({ person }: Props) => {
                 py: 1,
             }}
         >
-            <BlockRoundedIcon aria-hidden sx={{ color: g.text.secondary, fontSize: 18 }} />
+            <BlockRoundedIcon sx={{ color: g.text.secondary, fontSize: 18 }} aria-hidden />
             <Typography
                 id={lineId}
                 sx={{
