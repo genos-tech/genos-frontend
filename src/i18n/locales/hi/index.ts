@@ -121,6 +121,7 @@ export const hi: DeepPartial<FullMessages> = {
             chatBannerBody:
                 "यह केवल-पढ़ने योग्य है: संग्रह हटाने तक नए संदेश नहीं भेजे जा सकते। कुछ भी हटाया नहीं गया है।",
             archiveProjectTitle: "यह प्रोजेक्ट संग्रहित करें?",
+            archiveGroupTitle: "यह समूह संग्रहित करें?",
             archiveAction: "संग्रहित करें",
             unarchiveAction: "संग्रह हटाएँ",
             showArchived: "संग्रहित दिखाएँ ({count})",
