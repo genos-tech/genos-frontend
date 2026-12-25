@@ -10253,6 +10253,7 @@ export const fr: DeepPartial<FullMessages> = {
             reportComment: "Signaler le commentaire…",
             reportNote: "Signaler la note…",
             reportPerson: "Signaler cette personne…",
+            reportAnswer: "Signaler cette réponse…",
             block: "Bloquer…",
         },
         report: {
@@ -10260,6 +10261,7 @@ export const fr: DeepPartial<FullMessages> = {
             titleComment: "Signaler le commentaire",
             titleNote: "Signaler la note",
             titlePerson: "Signaler cette personne",
+            titleAnswer: "Signaler cette réponse",
             reasonLabel: "Motif",
             reasons: {
                 harassment: "Harcèlement ou intimidation",
@@ -10278,6 +10280,10 @@ export const fr: DeepPartial<FullMessages> = {
             whoSees: "Votre nom et une copie de ce contenu leur seront visibles.",
             whoSeesPerson:
                 "Votre nom et une copie de ce contenu leur seront visibles. Aucun avis n'est envoyé à {name}.",
+            answerSupportOnly:
+                "Votre équipe ne le voit pas. Le support Genos voit votre nom et une copie de la réponse.",
+            includeQuestion: "Joindre la question",
+            includeQuestionHint: "Sans cette option, seule la réponse est envoyée.",
             alsoBlock: "Bloquer aussi {name}",
             alsoBlockHint: "Plus de messages directs, d'appels ni de notifications de sa part.",
             send: "Envoyer le signalement",
@@ -10317,6 +10323,7 @@ export const fr: DeepPartial<FullMessages> = {
                 answer: "{name} a signalé une réponse de Genos",
             },
             somebody: "Quelqu'un",
+            question: "Question",
             loading: "Signalement",
             answerBy: "À traiter avant : {when}",
             supportToo: "Le support Genos l'examine aussi",
@@ -10353,6 +10360,18 @@ export const fr: DeepPartial<FullMessages> = {
             word: "un mot non autorisé",
             cropped: "une photo recadrée impossible à traiter (enregistrez-la d’abord en JPEG)",
             quoted: "« {found} »",
+        },
+        words: {
+            title: "Mots autorisés",
+            hint: "Le filtre de mots les laisse passer dans cette équipe.",
+            input: "Mot ou expression",
+            add: "Autoriser",
+            remove: "Retirer {word}",
+            none: "Aucun mot autorisé pour l’instant.",
+            loadFailed: "Les mots autorisés n’ont pas été chargés.",
+            addFailed: "Le mot n’a pas été ajouté. Réessayez.",
+            removeFailed: "« {word} » est toujours autorisé. Réessayez.",
+            full: "La liste est pleine. Retirez d’abord un mot.",
         },
         fold: {
             messageOne: "1 message de {name}",
