@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { RouteLoadingFallback } from "../components/ui/misc/RouteLoadingFallback";
 import { TodaySkeleton } from "../features/today/TodaySkeleton";
+import { tellWhenDrawn } from "../features/webPart/tellWhenDrawn";
 import {
     appShape,
     keepTime,
@@ -14,8 +15,7 @@ import {
     SETTLED_MS,
     startOver,
     waitsLikeApp,
-} from "../features/webPart/appWaiting";
-import { tellWhenDrawn } from "../features/webPart/tellWhenDrawn";
+} from "../features/webPart/waitingShape";
 import { enterWebPart, type WebPartView } from "../features/webPart/webPart";
 import { I18nProvider } from "../i18n";
 

@@ -2,7 +2,7 @@ import { keyframes } from "@emotion/react";
 import { Box } from "@mui/joy";
 
 import { AppWaiting } from "../../../features/webPart/AppWaiting";
-import { waitsLikeApp } from "../../../features/webPart/appWaiting";
+import { waitsLikeApp } from "../../../features/webPart/waitingShape";
 
 // Minimal fallback shown while a lazy-loaded feature chunk is downloading.
 // Sized to match the workspace pane so the layout doesn't reflow when the

@@ -8,7 +8,7 @@ import {
 } from "../../../../components/ui/misc/LoadingIndicator";
 import { useTranslation } from "../../../../i18n";
 import { AppWaiting } from "../../../webPart/AppWaiting";
-import { waitsLikeApp } from "../../../webPart/appWaiting";
+import { waitsLikeApp } from "../../../webPart/waitingShape";
 import { NoteGoneState } from "./NoteGoneState";
 
 /**

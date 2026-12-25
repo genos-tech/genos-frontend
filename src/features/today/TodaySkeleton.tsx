@@ -5,7 +5,7 @@ import { SkeletonLines, SkeletonRows } from "../../components/ui/feedback/Skelet
 import { LoadingDots } from "../../components/ui/misc/LoadingIndicator";
 import { g } from "../../theme/tokens";
 import { AppWaiting } from "../webPart/AppWaiting";
-import { waitsLikeApp } from "../webPart/appWaiting";
+import { waitsLikeApp } from "../webPart/waitingShape";
 import { ROW_MIN_HEIGHT } from "./rowDivider";
 import {
     SECTION_BADGE_PX,

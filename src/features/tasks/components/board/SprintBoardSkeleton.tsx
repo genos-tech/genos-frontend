@@ -2,7 +2,7 @@ import { Box, Skeleton } from "@mui/joy";
 
 import { g } from "../../../../theme/tokens";
 import { AppWaiting } from "../../../webPart/AppWaiting";
-import { waitsLikeApp } from "../../../webPart/appWaiting";
+import { waitsLikeApp } from "../../../webPart/waitingShape";
 
 type Props = {
     /** One entry per status column, in board order. */

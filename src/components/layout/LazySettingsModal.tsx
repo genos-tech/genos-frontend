@@ -3,7 +3,7 @@ import { useTheme } from "@mui/joy/styles";
 
 import { DialogLoadFailed } from "../../components/ui/modal/DialogLoadFailed";
 import { AppWaiting } from "../../features/webPart/AppWaiting";
-import { waitsLikeApp } from "../../features/webPart/appWaiting";
+import { waitsLikeApp } from "../../features/webPart/waitingShape";
 import { lazyScreen } from "../../utils/preloadableLazy";
 import { ModalLoadingFallback } from "../ui/modal/ModalLoadingFallback";
 import type { SettingsModal as SettingsModalComponent } from "./SettingsModal";
