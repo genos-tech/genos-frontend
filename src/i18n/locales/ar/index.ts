@@ -7411,6 +7411,11 @@ export const ar: DeepPartial<FullMessages> = {
             notDecided: "لم تتم الموافقة على هذا السؤال ولا رفضه.",
             approvalExpired: "انتهت صلاحية هذا السؤال قبل الموافقة عليه أو رفضه.",
             notAnswered: "تعذّرت الإجابة عن هذا السؤال.",
+            agentCrashed:
+                "حدث خطأ أثناء إجابة Genos. يُرجى طرح السؤال مرة أخرى. الرمز المرجعي: {ref}",
+            emptyResponse: "أعاد Genos إجابة فارغة. يُرجى طرح السؤال مرة أخرى.",
+            stepLimit:
+                "لم يتمكن Genos من إكمال الإجابة ضمن الحد الأقصى للخطوات. جرّب سؤالاً أضيق نطاقًا.",
         },
         dropped: {
             message: "لم يتمكن Genos من استخدام الرسالة التي حددتها، فأجاب من دونها.",
@@ -8895,6 +8900,10 @@ export const ar: DeepPartial<FullMessages> = {
         projectNameDiffers: "هذا ليس اسم المشروع. لا يُحذف المشروع إلا إذا تطابق الاسم تمامًا.",
         newNoteFolder: "إنشاء المجلد {name}",
         renameNoteFolder: "إعادة تسمية المجلد {folder} إلى {name}",
+        moveNoteFolder: "نقل المجلد {folder} إلى داخل {destination}",
+        moveNoteFolderTop: "نقل المجلد {folder} إلى المستوى الأعلى",
+        moveNoteFolderAccess:
+            "في ملاحظات الفريق قد يغيّر هذا مَن يمكنه فتح المجلد والملاحظات التي فيه.",
         insideNoteFolder: "داخل {folder}",
         noteSpaceMine: "ملاحظاتي",
         noteSpaceTeam: "ملاحظات الفريق",

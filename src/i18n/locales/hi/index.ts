@@ -7691,6 +7691,11 @@ export const hi: DeepPartial<FullMessages> = {
             notDecided: "इस सवाल को न मंज़ूरी दी गई, न अस्वीकार किया गया।",
             approvalExpired: "मंज़ूरी या अस्वीकृति से पहले ही इस सवाल की समय-सीमा खत्म हो गई।",
             notAnswered: "इस सवाल का जवाब नहीं दिया जा सका।",
+            agentCrashed:
+                "Genos के जवाब देते समय कुछ गड़बड़ हो गई। कृपया दोबारा पूछें। संदर्भ कोड: {ref}",
+            emptyResponse: "Genos का जवाब खाली आया। कृपया दोबारा पूछें।",
+            stepLimit:
+                "Genos चरणों की सीमा के भीतर जवाब पूरा नहीं कर सका। सवाल का दायरा छोटा करके पूछें।",
         },
         dropped: {
             message:
@@ -9236,6 +9241,10 @@ export const hi: DeepPartial<FullMessages> = {
             "यह प्रोजेक्ट का नाम नहीं है। प्रोजेक्ट तभी हटाया जाता है जब नाम बिल्कुल मेल खाए।",
         newNoteFolder: "फ़ोल्डर {name} बनाएँ",
         renameNoteFolder: "फ़ोल्डर {folder} का नाम बदलकर {name} करें",
+        moveNoteFolder: "फ़ोल्डर {folder} को {destination} में ले जाएँ",
+        moveNoteFolderTop: "फ़ोल्डर {folder} को सबसे ऊपरी स्तर पर ले जाएँ",
+        moveNoteFolderAccess:
+            "टीम नोट्स में इससे यह बदल सकता है कि फ़ोल्डर और उसके नोट्स कौन खोल सकता है।",
         insideNoteFolder: "{folder} के अंदर",
         noteSpaceMine: "मेरे नोट",
         noteSpaceTeam: "टीम नोट्स",

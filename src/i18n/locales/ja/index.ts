@@ -915,6 +915,10 @@ export const ja: DeepPartial<FullMessages> = {
             "プロジェクトの名前と一致しません。名前が完全に一致する場合にのみ削除されます。",
         newNoteFolder: "フォルダを作成: {name}",
         renameNoteFolder: "フォルダ名を変更: {folder} → {name}",
+        moveNoteFolder: "フォルダ {folder} を {destination} の中へ移動",
+        moveNoteFolderTop: "フォルダ {folder} を最上位へ移動",
+        moveNoteFolderAccess:
+            "チームノートでは、このフォルダと中のノートを開ける人が変わることがあります。",
         insideNoteFolder: "{folder} 内",
         noteSpaceMine: "マイノート",
         noteSpaceTeam: "チームノート",
@@ -6978,6 +6982,11 @@ export const ja: DeepPartial<FullMessages> = {
             notDecided: "この質問は承認も却下もされていません。",
             approvalExpired: "この質問は承認も却下もされないまま期限が切れました。",
             notAnswered: "この質問には回答できませんでした。",
+            agentCrashed:
+                "回答中に問題が発生しました。もう一度質問してください。参照コード：{ref}",
+            emptyResponse: "Genos の回答が空でした。もう一度質問してください。",
+            stepLimit:
+                "Genos はステップ数の上限内に回答を終えられませんでした。内容を絞って質問してください。",
         },
         dropped: {
             message:
