@@ -19,6 +19,7 @@ import { askContentFirst, askProjectRowsFirst } from "./askContentFirst";
 import { tellCodeFiles } from "./keptCode";
 import { preloadWebPartScreens } from "./preloadScreen";
 import { putStoredNote, takeStoredNoteAway } from "./storedNote";
+import { restoreViewChoices } from "./viewChoices";
 import {
     enterWebPart,
     keptVisit,
@@ -163,6 +164,7 @@ const Entry = () => {
                 if (!isCurrent()) return;
                 enterWebPart(target.view, target.appBar);
                 openProjectFirst(target.address);
+                restoreViewChoices();
                 navigate(target.address, { replace: true });
             } catch (error) {
                 console.error("[webPart] could not open:", error);

@@ -1,3 +1,4 @@
+import { keepViewChoice } from "../../webPart/viewChoices";
 import { FilterProps } from "../types/TaskTableTypes";
 
 /**
@@ -95,6 +96,7 @@ export const readStoredFilters = (key: string): Partial<StoredTaskFilters> | nul
 export const writeStoredFilters = (key: string, value: StoredTaskFilters): void => {
     try {
         localStorage.setItem(key, JSON.stringify(value));
+        keepViewChoice(key);
     } catch {
         // Quota / private-mode failures are not worth breaking filtering
         // over — the selection just doesn't outlive this mount.
@@ -104,6 +106,7 @@ export const writeStoredFilters = (key: string, value: StoredTaskFilters): void 
 export const clearStoredFilters = (key: string): void => {
     try {
         localStorage.removeItem(key);
+        keepViewChoice(key);
     } catch {
         // See above.
     }
