@@ -565,6 +565,8 @@ export const common = {
         emoji: "Emoji",
         attachFile: "Attach image or file",
         gif: "GIF",
+        meetSlashTitle: "Google Meet link",
+        meetSlashDescription: "Make a link and put it in the message",
         gifSlashDescription: "Search GIPHY and insert a GIF",
         gifSlashGroup: "Media",
         gifSearchPlaceholder: "Search GIFs…",

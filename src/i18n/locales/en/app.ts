@@ -62,7 +62,7 @@ export const app = {
         idleReload: "Refreshing after inactivity…",
     },
     // Global "generate Meet link → clipboard" feature, triggered by
-    // Ctrl+⌘+M / Ctrl+Alt+M. Distinct from the chat-header Quick Meet:
+    // Ctrl+⌘+M / Ctrl+Alt+M. Distinct from the chat's "/" menu and the phone header's entry:
     // this one never posts to chat and the underlying calendar event
     // is deleted right after the link is extracted, so the user
     // doesn't accumulate phantom events on their Google Calendar.

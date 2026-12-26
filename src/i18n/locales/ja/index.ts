@@ -2697,6 +2697,8 @@ export const ja: DeepPartial<FullMessages> = {
             emoji: "絵文字",
             attachFile: "画像またはファイルを添付",
             gif: "GIF",
+            meetSlashTitle: "Google Meet のリンク",
+            meetSlashDescription: "リンクを作成してメッセージに入れます",
             gifSlashDescription: "GIPHY を検索して GIF を挿入します",
             gifSlashGroup: "メディア",
             gifSearchPlaceholder: "GIFを検索…",
@@ -3682,10 +3684,10 @@ export const ja: DeepPartial<FullMessages> = {
             connectPrompt: "ここで Google と連携してカレンダー イベントを読み取り、管理します。",
             connectButton: "Google と連携する",
             grantPrompt:
-                "カレンダーへのアクセスはまだ許可されていません。ここでイベントの読み取りと管理を許可します。チャット ヘッダーのクイック ミーティング、タスクの自動同期、および 「カレンダー」 タブはすべて、この権限が必要です。",
+                "カレンダーへのアクセスはまだ許可されていません。ここでイベントの読み取りと管理を許可します。チャットの Google Meet のリンク作成、タスクの自動同期、および 「カレンダー」 タブはすべて、この権限が必要です。",
             grantButton: "カレンダーへのアクセスを許可する",
             reconnectPrompt:
-                "Google カレンダーとの連携が期限切れになりました。保存された承認が取り消されたか、タイムアウトになりました。再連携すると、Quick Meet、タスクの自動同期、および 「カレンダー」 タブが復元されます。",
+                "Google カレンダーとの連携が期限切れになりました。保存された承認が取り消されたか、タイムアウトになりました。再連携すると、Google Meet のリンク作成、タスクの自動同期、および 「カレンダー」 タブが復元されます。",
             upcoming: "今後のイベント",
             newEvent: "新しいイベント",
             empty: "今後 30 日間にイベントはありません。 「新しいイベント」をクリックしてイベントを作成します。",

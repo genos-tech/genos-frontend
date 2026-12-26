@@ -28,6 +28,7 @@ import { useBlockNoteDictionary } from "../blockNoteI18n";
 import { GenosSchema } from "../genos/genosSchema";
 import { useGenosEditor } from "../genos/useGenosEditor";
 import { replaceBlocksSafely } from "../safeBlocks";
+import { insertAtCursor } from "../utils/insertAtCursor";
 import { hasSendableContent } from "../utils/messageBlocks";
 import {
     boxShowing,
@@ -306,6 +307,23 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
         }
     };
 
+    /** For what is ready only after a wait (a made link). Called when it is asked for; the answer
+     *  puts it at the cursor while the box still shows that draft, and into that draft once the
+     *  box shows another one. */
+    const holdPlace = () => {
+        const askedIn = draftKeyRef.current;
+        const clearings = draftClearings();
+        return (content: any[]) => {
+            if (draftClearings() !== clearings) return;
+            if (mountedRef.current && draftKeyRef.current === askedIn) {
+                insertAtCursor(editor, content);
+                if (askedIn) writeDraft(askedIn, editor.document);
+            } else {
+                putFile({ type: "paragraph", content }, askedIn);
+            }
+        };
+    };
+
     // Upload files in series and insert each as an image/file block at the end of the doc.
     const insertFiles = async (files: File[], upload: (file: File) => Promise<string>) => {
         const addedIn = draftKeyRef.current;
@@ -561,6 +579,7 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
 
     return {
         editor,
+        holdPlace,
         send,
         trigger,
         clear: clearComposer,

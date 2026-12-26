@@ -329,6 +329,8 @@ export const ar: DeepPartial<FullMessages> = {
             showComments: "عرض التعليقات",
             hideComments: "إخفاء التعليقات",
             gif: "GIF",
+            meetSlashTitle: "رابط Google Meet",
+            meetSlashDescription: "أنشئ رابطًا وضعه في الرسالة",
             gifSlashDescription: "ابحث عن GIPHY وأدخل GIF",
             gifSlashGroup: "وسائط",
             gifSearchPlaceholder: "البحث في ملفات GIF...",
@@ -9743,10 +9745,10 @@ export const ar: DeepPartial<FullMessages> = {
             connectPrompt: "اربط Google لقراءة أحداث تقويمك وإدارتها من هنا.",
             connectButton: "ربط Google",
             grantPrompt:
-                "لم يُمنح إذن الوصول إلى التقويم بعد. امنحه لقراءة الأحداث وإدارتها هنا. يتطلب كل من Quick Meet في رأس المحادثة والمزامنة التلقائية للمهام وعلامة تبويب التقويم هذا الإذن.",
+                "لم يُمنح إذن الوصول إلى التقويم بعد. امنحه لقراءة الأحداث وإدارتها هنا. يتطلب كل من روابط Google Meet في المحادثات والمزامنة التلقائية للمهام وعلامة تبويب التقويم هذا الإذن.",
             grantButton: "منح الوصول إلى التقويم",
             reconnectPrompt:
-                "انتهت صلاحية اتصال Google Calendar — إما أُلغي التفويض المحفوظ أو انتهت مهلته. أعد الربط لاستعادة Quick Meet والمزامنة التلقائية للمهام وعلامة تبويب التقويم.",
+                "انتهت صلاحية اتصال Google Calendar — إما أُلغي التفويض المحفوظ أو انتهت مهلته. أعد الربط لاستعادة روابط Google Meet والمزامنة التلقائية للمهام وعلامة تبويب التقويم.",
             upcoming: "الأحداث القادمة",
             newEvent: "حدث جديد",
             empty: 'لا توجد أحداث في الأيام الثلاثين القادمة. انقر على "حدث جديد" لإنشاء حدث.',

@@ -333,6 +333,8 @@ export const es: DeepPartial<FullMessages> = {
             showComments: "Mostrar comentarios",
             hideComments: "Ocultar comentarios",
             gif: "GIF",
+            meetSlashTitle: "Enlace de Google Meet",
+            meetSlashDescription: "Crea un enlace y ponlo en el mensaje",
             gifSlashDescription: "Busca GIPHY e inserta un GIF",
             gifSlashGroup: "Medios de comunicación",
             gifSearchPlaceholder: "Buscar GIF…",
@@ -8929,10 +8931,10 @@ export const es: DeepPartial<FullMessages> = {
             connectPrompt: "Conecta Google para consultar y gestionar aquí tus eventos.",
             connectButton: "Conectar Google",
             grantPrompt:
-                "Aún no has concedido acceso al calendario. Concédelo para consultar y gestionar eventos aquí. Quick Meet, la sincronización automática de tareas y la pestaña Calendario necesitan este permiso.",
+                "Aún no has concedido acceso al calendario. Concédelo para consultar y gestionar eventos aquí. Los enlaces de Google Meet, la sincronización automática de tareas y la pestaña Calendario necesitan este permiso.",
             grantButton: "Conceder acceso al calendario",
             reconnectPrompt:
-                "Tu conexión con Google Calendar ha caducado: la autorización guardada se revocó o venció. Vuelve a conectarla para recuperar Quick Meet, la sincronización automática de tareas y la pestaña Calendario.",
+                "Tu conexión con Google Calendar ha caducado: la autorización guardada se revocó o venció. Vuelve a conectarla para recuperar los enlaces de Google Meet, la sincronización automática de tareas y la pestaña Calendario.",
             upcoming: "Próximos eventos",
             newEvent: "Nuevo evento",
             empty: 'No hay eventos en los próximos 30 días. Haz clic en "Nuevo evento" para crear uno.',
