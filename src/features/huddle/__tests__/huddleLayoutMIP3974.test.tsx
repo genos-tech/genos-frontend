@@ -244,6 +244,8 @@ describe("a button's tooltip", () => {
     const tooltip = (coarse: boolean) => {
         vi.stubGlobal("matchMedia", (query: string) => ({
             matches: coarse && query.includes("coarse"),
+            addListener() {},
+            removeListener() {},
             addEventListener() {},
             removeEventListener() {},
         }));
