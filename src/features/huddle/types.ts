@@ -24,6 +24,8 @@ export type LiveList = {
     missed: MissedHuddle[];
     /** Of `huddles`: the ones I declined. */
     dismissed: string[];
+    /** Of `huddles`: the ones that show without ringing. */
+    quiet: string[];
 };
 
 export type JoinAnswer = {

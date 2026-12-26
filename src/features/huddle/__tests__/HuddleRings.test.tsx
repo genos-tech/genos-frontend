@@ -10,7 +10,7 @@ import { resetCallState } from "../callStore";
 import { joinHuddle } from "../huddle";
 import { requestDismiss } from "../huddleApi";
 import { HuddleRings } from "../HuddleRings";
-import { offerHuddle, resetRings, RING_MS } from "../ringing";
+import { noteQuiet, offerHuddle, resetRings, RING_MS } from "../ringing";
 import { startRinging } from "../ringSound";
 
 vi.mock("../huddle", () => ({ joinHuddle: vi.fn() }));
@@ -70,6 +70,21 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     vi.useRealTimers();
+});
+
+describe("a quiet call from somebody who called again and again", () => {
+    it("shows with Join, with no sound and no notification", () => {
+        vi.mocked(isWindowInUse).mockReturnValue(false);
+        show();
+        act(() => noteQuiet(["h1"]));
+        ring();
+        expect(screen.queryByRole("alert")).toBeNull();
+        expect(screen.getByRole("status").textContent).toBe("Annis calling you");
+        expect(startRinging).not.toHaveBeenCalled();
+        expect(manager.notify).not.toHaveBeenCalled();
+        click("Join");
+        expect(joinHuddle).toHaveBeenCalledWith("c1", "Ann");
+    });
 });
 
 describe("a ringing direct message", () => {
