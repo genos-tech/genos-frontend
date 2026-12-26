@@ -6,6 +6,7 @@ import { callState, patchCall, useCallState } from "./callStore";
 import { HuddleAllowDialog } from "./HuddleAllowDialog";
 import { HuddleBar } from "./HuddleBar";
 import { HuddleFullView } from "./HuddleFullView";
+import { HuddleMiniWindow } from "./HuddleMiniWindow";
 import { HuddlePreview } from "./HuddlePreview";
 import { HandAnnouncer } from "./SignalMarks";
 import type { Call, DeviceName } from "./types";
@@ -56,6 +57,14 @@ const Screens = ({ call }: { call: Call }) => {
             />
             {call.fullView && (
                 <HuddleFullView call={call} onToggle={(device) => void onToggle(device)} />
+            )}
+            {/* A call that moved to another device has nothing to show here. */}
+            {call.phase !== "moved" && (
+                <HuddleMiniWindow
+                    call={call}
+                    mutedSpeech={mutedSpeech}
+                    onToggle={(device) => void onToggle(device)}
+                />
             )}
             <HuddleAllowDialog
                 open={allow !== null}

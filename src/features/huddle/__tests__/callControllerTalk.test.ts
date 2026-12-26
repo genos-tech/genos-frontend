@@ -75,6 +75,7 @@ describe("hold to talk (MIP-3963)", () => {
             huddles: [{ huddleId: "h1", channelId: "c1", participants: [] }],
             missed: [],
             dismissed: [],
+            quiet: [],
         });
         startTalking();
         events.onClosed("lost");

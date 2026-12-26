@@ -37,7 +37,9 @@ describe("LiveKit stays off the first download", () => {
             "features/huddle/HuddleBar.tsx",
             "features/huddle/HuddleCall.tsx",
             "features/huddle/HuddleFullView.tsx",
+            "features/huddle/HuddleMiniWindow.tsx",
             "features/huddle/HuddlePreview.tsx",
+            "features/huddle/MiniWindowControl.tsx",
             "features/huddle/SignalControls.tsx",
         ]);
         expect(importers(/import\("\.\/callController"\)/)).toEqual(["features/huddle/huddle.ts"]);

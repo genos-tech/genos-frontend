@@ -28,6 +28,9 @@ A huddle is a call inside a chat: voice, and your camera or your screen if you w
 ## While you are in a huddle
 
 - A line at the top of every page keeps the call at hand: **Mute**, **Turn camera on**, **Share screen**, **Open full view** and **Leave**. On a phone the line has **Mute**, **Open full view** and **Leave**; the camera is in the full view.
+- **Mini window** (Chrome and Edge on a computer): **Open mini window** on the line opens a small window with the faces, mute, camera and **Leave** that stays on top of other tabs and apps. Closing it keeps the call. Other browsers and the Genos desktop app have no such button.
+- **Full view and mini window:** hold Space to talk while you are muted (not while you type or are on a button), or press Alt+Shift+M to mute and unmute and Alt+Shift+V for the camera. If you speak while muted, Genos says so.
+- **In the full view:** the arrow beside the microphone or camera button changes the device at once. **React** shows an emoji on your picture for a few seconds, and **Raise hand** stays up until you lower it. Both reach the people in the call only and are not stored.
 - You can move around Genos, also to another team, and the call goes on. Closing or reloading the tab takes you out. In the Genos desktop app, closing the window does not end the call.
 - **Share screen** sends the picture only, not your computer's sound. Phones and tablets cannot share their screen.
 - You are in one huddle at a time: joining another takes you out of the first. If you join on a second tab or device, the call moves there, and **Move it here** brings it back.

@@ -17,6 +17,7 @@ import { patchCall } from "./callStore";
 import { Control, DeviceControls, LeaveControl } from "./HuddleControls";
 import { HuddleFace } from "./HuddleFace";
 import { useLineHost } from "./lineBesideDialogs";
+import { MiniWindowControl } from "./MiniWindowControl";
 import { SignalMarks } from "./SignalMarks";
 import type { Call, DeviceName } from "./types";
 
@@ -190,6 +191,7 @@ export const HuddleBar = ({
     const controls = isMoved ? null : (
         <>
             {!call.fullView && <DeviceControls call={call} short={isMobile} onToggle={onToggle} />}
+            <MiniWindowControl />
             <Control
                 icon={call.fullView ? <CloseFullscreenRoundedIcon /> : <OpenInFullRoundedIcon />}
                 label={call.fullView ? words.controls.closeFull : words.controls.openFull}

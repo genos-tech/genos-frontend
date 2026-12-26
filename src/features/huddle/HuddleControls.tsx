@@ -95,10 +95,12 @@ type Props = {
     round?: boolean;
     /** A phone's line keeps the microphone and "Leave"; the rest is in the full view. */
     short?: boolean;
+    /** The mini window: a screen is shared from the page itself. */
+    noShare?: boolean;
     onToggle: (device: DeviceName) => void;
 };
 
-export const DeviceControls = ({ call, round, short, onToggle }: Props) => {
+export const DeviceControls = ({ call, round, short, noShare, onToggle }: Props) => {
     const { controls: words, live } = useTranslation(withHuddle).t.huddle;
     const me = call.people.find((person) => person.isMe);
     // Nothing to switch before the others can hear me, nor while the connection is gone. While it is
@@ -137,7 +139,7 @@ export const DeviceControls = ({ call, round, short, onToggle }: Props) => {
                     {round && <DeviceMenu device="camera" />}
                 </Box>
             )}
-            {!short && canShareScreen() && (
+            {!short && !noShare && canShareScreen() && (
                 <Control
                     disabled={isLocked(screen)}
                     icon={<PresentToAllRoundedIcon />}

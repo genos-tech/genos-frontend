@@ -51,8 +51,11 @@ const USES_SPACE = [
     "[role='tree']",
 ].join(",");
 
-export const usesSpace = (target: EventTarget | null): boolean =>
-    target instanceof Element && target.closest(USES_SPACE) !== null;
+export const usesSpace = (target: EventTarget | null): boolean => {
+    // Asked of the element itself: one in the mini window is no `Element` of this window.
+    const element = target as Element | null;
+    return typeof element?.closest === "function" && element.closest(USES_SPACE) !== null;
+};
 
 const toggle = (device: "microphone" | "camera", onToggle: (device: DeviceName) => void) => {
     const { call } = callState();
@@ -63,10 +66,15 @@ const toggle = (device: "microphone" | "camera", onToggle: (device: DeviceName) 
     if (call.phase === "connected" || (call.phase === "reconnecting" && isOn)) onToggle(device);
 };
 
-export const useCallKeys = (onToggle: (device: DeviceName) => void): void => {
+/** `host`: the window whose keys are heard; null while there is none, as for a closed mini window. */
+export const useCallKeys = (
+    onToggle: (device: DeviceName) => void,
+    host: Window | null = window
+): void => {
     const latest = useRef(onToggle);
     latest.current = onToggle;
     useEffect(() => {
+        if (!host) return undefined;
         let held = false;
         const release = () => {
             if (!held) return;
@@ -95,17 +103,17 @@ export const useCallKeys = (onToggle: (device: DeviceName) => void): void => {
             event.preventDefault();
             release();
         };
-        window.addEventListener("keydown", onDown);
-        window.addEventListener("keyup", onUp, true);
+        host.addEventListener("keydown", onDown);
+        host.addEventListener("keyup", onUp, true);
         // The key may come up where this window does not hear it.
-        window.addEventListener("blur", release);
-        document.addEventListener("visibilitychange", release);
+        host.addEventListener("blur", release);
+        host.document.addEventListener("visibilitychange", release);
         return () => {
-            window.removeEventListener("keydown", onDown);
-            window.removeEventListener("keyup", onUp, true);
-            window.removeEventListener("blur", release);
-            document.removeEventListener("visibilitychange", release);
+            host.removeEventListener("keydown", onDown);
+            host.removeEventListener("keyup", onUp, true);
+            host.removeEventListener("blur", release);
+            host.document.removeEventListener("visibilitychange", release);
             release();
         };
-    }, []);
+    }, [host]);
 };
