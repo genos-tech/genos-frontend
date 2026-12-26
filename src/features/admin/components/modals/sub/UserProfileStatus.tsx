@@ -46,20 +46,21 @@ import { g } from "../../../../../theme/tokens";
 import { UserProps } from "../../../../../types/admin";
 import { updateUserProfile } from "../../../services/updateUserProfile";
 
+/** Saved as one text in the language it was chosen in, so everybody reads what was chosen. */
 const PRESET_STATUSES = [
-    "🧠 In the Zone",
-    "💨 AFK",
-    "☕ Coffee Break",
-    "🥪 Enjoying Lunch",
-    "🌴 On Holiday",
-    "🚋 Commuting",
-    "🤒 Off Sick",
-    "✈️ Traveling",
-    "🏢 WFO",
-    "🏡 WFH",
-    "⛔ OOO",
-    "🚫 Do Not Disturb",
-];
+    ["🧠", "zone"],
+    ["💨", "afk"],
+    ["☕", "coffee"],
+    ["🥪", "lunch"],
+    ["🌴", "holiday"],
+    ["🚋", "commuting"],
+    ["🤒", "sick"],
+    ["✈️", "traveling"],
+    ["🏢", "office"],
+    ["🏡", "home"],
+    ["⛔", "away"],
+    ["🚫", "quiet"],
+] as const;
 
 type Props = {
     myself: UserProps;
@@ -536,14 +537,17 @@ export const UserProfileStatus = ({
                                         <ArrowDropDown />
                                     </MenuButton>
                                     <MenuSurface zIndex={10010}>
-                                        {PRESET_STATUSES.map((template) => (
-                                            <MenuRow
-                                                key={template}
-                                                onClick={() => setNewStatus(template)}
-                                            >
-                                                {template}
-                                            </MenuRow>
-                                        ))}
+                                        {PRESET_STATUSES.map(([emoji, name]) => {
+                                            const status = `${emoji} ${t.admin.status.presets[name]}`;
+                                            return (
+                                                <MenuRow
+                                                    key={name}
+                                                    onClick={() => setNewStatus(status)}
+                                                >
+                                                    {status}
+                                                </MenuRow>
+                                            );
+                                        })}
                                     </MenuSurface>
                                 </Dropdown>
                                 <Input
