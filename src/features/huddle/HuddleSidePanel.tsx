@@ -70,12 +70,12 @@ export const HuddleSidePanel = ({
                 {tabs.map((tab) => (
                     <Tab
                         key={tab}
+                        value={tab}
                         aria-label={
                             dotted[tab] ? fmt(words.withNew, { name: names[tab] }) : undefined
                         }
-                        value={tab}
                     >
-                        <NewDot beside on={dotted[tab]}>
+                        <NewDot on={dotted[tab]} beside>
                             <Box component="span" sx={{ px: 0.5 }}>
                                 {names[tab]}
                                 {counts[tab] > 0 && (

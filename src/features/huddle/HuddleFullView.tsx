@@ -415,10 +415,10 @@ export const HuddleFullView = ({
                         <HuddleSidePanel
                             app={app}
                             call={call}
+                            newThing={panel.newThing}
                             open={panel.control.open}
                             shared={panel.shared}
                             tabs={panel.control.tabs}
-                            newThing={panel.newThing}
                             unread={panel.unread}
                             onTab={panel.control.show}
                         />
