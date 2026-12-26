@@ -62,7 +62,10 @@ import { useDocumentMeta } from "./useDocumentMeta";
  *   at account deletion (2026-11-02, MIP-874).
  *
  * Ken approved on 2026-12-24: the sentence on when a chat draft left by a connected app is
- * deleted (MIP-3522). Ken approved on 2026-12-27: the Sign in with Apple entry (MIP-3968).
+ * deleted (MIP-3522). Ken approved on 2026-12-27: the Sign in with Apple entry (MIP-3968). The
+ * same day: the paragraph on the iPhone app's question before AI, Apple in the sign-in and
+ * account-deletion lines, the AI-use count in the English "What we collect", and the app in the
+ * GIPHY line.
  */
 
 const LAST_UPDATED_JA = "最終更新日：2026年12月27日";
@@ -102,9 +105,7 @@ const JA_SECTIONS: Section[] = [
         body: (
             <ul>
                 <li>
-                    <b>アカウント情報</b>：メールアドレス、ユーザー名、チーム情報。Google または
-                    GitHub
-                    でのサインインや連携を行った場合は、各社から提供される基本プロフィールと、お客様が許可した範囲の情報（例：カレンダー、リポジトリ）。
+                    <b>アカウント情報</b>：メールアドレス、ユーザー名、チーム情報。Google、GitHub、Apple でのサインイン、または Google や GitHub との連携を行った場合は、各社から提供される基本プロフィールと、お客様が許可した範囲の情報（例：カレンダー、リポジトリ）。
                 </li>
                 <li>
                     <b>コンテンツ</b>
@@ -152,6 +153,7 @@ const JA_SECTIONS: Section[] = [
                         </li>
                     ))}
                 </ul>
+                <p>iPhone アプリでは、アプリで AI 機能を初めて使う前に許可を確認します。許可すると、質問と、回答に必要な範囲のワークスペースの内容が Google（Gemini）に送信され、ウェブ検索では検索語が Tavily に送信されます。許可しない場合、アプリの AI 機能は使えませんが、ほかの機能はそのまま使えます。選択は「アカウント」の「設定」でいつでも変更でき、そこで AI をオフにすると定期レポートの AI もオフになります。この確認は、AI への依頼についてのものです。検索用の索引は、回答にかかわらず、すべてのコンテンツについて Google の AI で作成します。</p>
                 <p>
                     利用する事業者は、設定や提供状況により変更されることがあります。変更する場合は、本ページを更新します。事業者の一覧は
                     <Link to="/subprocessors">サブプロセッサー一覧</Link>にもあります。
@@ -202,8 +204,7 @@ const JA_SECTIONS: Section[] = [
                     <b>アカウントの削除</b>
                     ：アプリ内の「設定 → アカウント →
                     アカウントを削除」から、ご自身で実行できます。実行すると、すべての端末から直ちにサインアウトされ、氏名・メールアドレス・プロフィールが匿名化されます。非公開のノート・To-Do・AI
-                    の利用履歴は削除され、API キーは無効化されます。Google・GitHub
-                    との連携情報は当サービスから削除され、各サービス側の許可の取り消しも行います。有料プランは直ちに終了し、利用中の期間の料金は返金されません。お支払いの記録は
+                    の利用履歴は削除され、API キーは無効化されます。Google・GitHub との連携情報と、Apple でサインインのトークンは当サービスから削除され、各サービス側の許可の取り消しも行います。有料プランは直ちに終了し、利用中の期間の料金は返金されません。お支払いの記録は
                     Stripe
                     が保持します。チームのメンバーと共同で作成した内容（チームのノートを含む）はそのチームに残り、「削除されたユーザー」の名義になります。あなたが最後のメンバーであるチームは閉鎖され、そのチームのデータ（メッセージ、タスク、ノート、ファイルなど）はすべて完全に削除されます。他のメンバーがいるチームのオーナーである場合は、先にオーナー権限を譲渡する必要があります。
                 </p>
@@ -276,7 +277,7 @@ const JA_SECTIONS: Section[] = [
 const EN_SECTIONS: Section[] = [
     {
         heading: "What we collect",
-        body: "Account details (email, username, team; if you sign in with or connect Google or GitHub, the basic profile and whatever access you grant, such as calendar or repositories), the content you create (messages, tasks, notes, files), Stripe customer/plan references (card numbers never touch our servers), product analytics (PostHog — sent only with your consent, and you can change it in Settings → General → Privacy & analytics), and cookies/browser storage: a sign-in cookie that JavaScript cannot read, and, only with consent, the analytics identifier. No advertising cookies. When a page is opened through one of our tagged links, our server also notes the page, the link's tag and whether the visitor looks like a bot, with no cookie, IP address or account.",
+        body: "Account details (email, username, team; if you sign in with Google, GitHub or Apple, or connect Google or GitHub, the basic profile and whatever access you grant, such as calendar or repositories), the content you create (messages, tasks, notes, files), Stripe customer/plan references (card numbers never touch our servers), product analytics (PostHog — sent only with your consent, and you can change it in Settings → General → Privacy & analytics), and cookies/browser storage: a sign-in cookie that JavaScript cannot read, and, only with consent, the analytics identifier. No advertising cookies. We also keep the data that plan limits are measured by, such as the number of AI uses. When a page is opened through one of our tagged links, our server also notes the page, the link's tag and whether the visitor looks like a bot, with no cookie, IP address or account.",
     },
     {
         heading: "How we use it",
@@ -297,6 +298,7 @@ const EN_SECTIONS: Section[] = [
                         </li>
                     ))}
                 </ul>
+                <p>The iPhone app asks for your permission before you first use an AI feature in it. If you allow it, your question and the workspace content needed to answer it are sent to Google (Gemini), and a web search sends the search words to Tavily. If you do not, the app's AI features stay off and everything else works. You can change your choice at any time under Account, then Settings; turning AI off there also turns it off in your scheduled reports. The question is about what you ask AI to do: the search index is built with Google's AI for all content, whatever you answer.</p>
                 <p>
                     The providers we use can change with configuration and availability; we will
                     update this page when they do. The list is also on the{" "}
@@ -359,9 +361,7 @@ const EN_SECTIONS: Section[] = [
                     <b>Deleting your account:</b> you can do it yourself in the app under Settings
                     → Account → Delete account. Your name, email and profile are anonymized and you
                     are signed out on every device immediately. Your private notes, to-dos and AI
-                    history are deleted, your API keys are revoked, and the Google and GitHub
-                    connection details we store are removed; we also revoke the access at Google
-                    and GitHub. Your paid plan ends immediately, and the current period is not
+                    history are deleted, your API keys are revoked, and the Google and GitHub connection details and the Apple sign-in token we store are removed; we also revoke the access at Google, GitHub and Apple. Your paid plan ends immediately, and the current period is not
                     refunded. Stripe keeps its record of your payments. Work you did with
                     teammates, including team notes, stays in their workspace, attributed to
                     "Deleted user". A team where you were the last member is closed and all of its
