@@ -9,6 +9,7 @@ import {
     followHuddles,
     noteDismissed,
     noteMissed,
+    noteQuiet,
     offerHuddle,
     resetRings,
     RING_MS,
@@ -81,6 +82,16 @@ describe("a direct message", () => {
         vi.advanceTimersByTime(RING_MS);
         offerHuddle(huddle(), "me", 0, false);
         expect(rings()).toEqual([]);
+    });
+
+    it("a call the server calls quiet is offered as quiet", () => {
+        noteQuiet(["h1"]);
+        offerHuddle(huddle(), "me", 0, true);
+        offerHuddle(huddle({ huddleId: "h2", channelId: "c2" }), "me", 0, true);
+        expect(ringState().rings.map((r) => [r.huddleId, r.quiet])).toEqual([
+            ["h2", false],
+            ["h1", true],
+        ]);
     });
 
     it("declined on another device: gone here too", () => {

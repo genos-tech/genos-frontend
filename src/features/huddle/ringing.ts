@@ -32,6 +32,8 @@ export type Ring = {
     until: number;
     /** The call still runs, so it can still be joined. */
     live: boolean;
+    /** Shows without sound or notification: the same person called again and again (MIP-3953). */
+    quiet: boolean;
 };
 
 /** A tap on "Join" in a notification: join this chat's huddle. */
@@ -44,6 +46,8 @@ const EMPTY: Snapshot = { rings: [], join: null };
 let snapshot: Snapshot = EMPTY;
 /** Huddles that never ring here (again): answered, declined, closed. */
 const done = new Set<string>();
+/** Huddles the server calls quiet for me. */
+const quiet = new Set<string>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const listeners = new Set<() => void>();
 
@@ -117,7 +121,8 @@ export const offerHuddle = (
     const state =
         channelKind !== DIRECT ? "started" : until > Date.now() ? "ringing" : ("missed" as const);
     if (state === "started" && !isNews) return;
-    add({ huddleId, channelId, channelKind, callerId, state, until, live: true });
+    const isQuiet = quiet.has(huddleId);
+    add({ huddleId, channelId, channelKind, callerId, state, until, live: true, quiet: isQuiet });
 };
 
 /** The huddles running now changed. Answered anywhere: over. Everybody gone: missed. */
@@ -156,8 +161,14 @@ export const noteMissed = (missed: readonly MissedHuddle[]): void => {
             state: "missed",
             until: 0,
             live: false,
+            quiet: false,
         });
     }
+};
+
+/** Said by the live list, before its huddles are offered. */
+export const noteQuiet = (huddleIds: readonly string[]): void => {
+    for (const huddleId of huddleIds) quiet.add(huddleId);
 };
 
 /** Declined or closed on another tab or device. */
@@ -190,6 +201,7 @@ export const resetRings = (): void => {
     for (const timer of timers.values()) clearTimeout(timer);
     timers.clear();
     done.clear();
+    quiet.clear();
     if (snapshot !== EMPTY) publish(EMPTY);
 };
 
