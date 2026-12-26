@@ -32,6 +32,7 @@ import CookiesPage from "../lp/CookiesPage";
 import DemoPage from "../lp/DemoPage";
 import DevelopersPage from "../lp/DevelopersPage";
 import DocsPage from "../lp/DocsPage";
+import DownloadPage from "../lp/DownloadPage";
 import FeaturesPage from "../lp/FeaturesPage";
 import IntegrationsPage from "../lp/IntegrationsPage";
 import LandingPage from "../lp/LandingPage";
@@ -75,6 +76,7 @@ const PAGES: [string, ReactElement][] = [
     ["/compare", <ComparePage key="p" />],
     ["/docs", <DocsPage key="p" />],
     ["/docs/quick-start", <QuickStartPage key="p" />],
+    ["/download", <DownloadPage key="p" />],
     ["/security", <SecurityPage key="p" />],
     ["/accessibility", <AccessibilityPage key="p" />],
     ["/changelog", <ChangelogPage key="p" />],

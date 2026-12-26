@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 
 import articlesManifest from "../lp/blog/articles.json";
 import { LINKEDIN_URL, X_URL } from "../lp/kit/links";
+import { DESKTOP_DOWNLOAD_ON } from "../lp/seo/desktopDownload";
 import { buildHeadTags, pageUrl } from "../lp/seo/head";
 import { LP_ROUTES, ROBOTS_DISALLOW, routeFor, SITE_ORIGIN } from "../lp/seo/routes";
 import { buildSitemapXml } from "../lp/seo/sitemap";
@@ -25,7 +26,8 @@ const publicPathsInRouter = (): string[] => {
         /element=\{publicPage\(\w+\)\}\s+path="([^"]+)"|element=\{publicSegmentPage\("\w+"\)\}\s+path="([^"]+)"|element=\{<RootGate>\{publicPage\(\w+\)\}<\/RootGate>\}\s+path="([^"]+)"/g;
     const out: string[] = [];
     for (const m of src.matchAll(re)) out.push(m[1] ?? m[2] ?? m[3]);
-    return out;
+    // `/download` is registered only when its switch is on (MIP-3503).
+    return out.filter((p) => DESKTOP_DOWNLOAD_ON || p !== "/download");
 };
 
 const articles = articlesManifest as Array<{

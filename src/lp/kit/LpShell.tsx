@@ -9,6 +9,7 @@ import { chooseConsent, useMarketingConsent } from "../../services/marketingCons
 import { trackCtaClicked, trackMarketingPageview } from "../../services/marketingFunnel";
 import { armDemoLink } from "../../utils/demoIntent";
 import { useLpLang, type Lang } from "../lpLang";
+import { DESKTOP_DOWNLOAD_ON } from "../seo/desktopDownload";
 import { ConsentBanner } from "./ConsentBanner";
 import { APP_URL, CONTACT_EMAIL, DEMO_URL, LINKEDIN_URL, SIGNUP_URL, X_URL } from "./links";
 import { useLpMode } from "./lpTheme";
@@ -44,6 +45,7 @@ const SHELL = {
             features: "機能",
             demo: "デモの見方",
             plans: "料金",
+            download: "Mac版アプリ",
             developers: "MCP・開発者",
             integrations: "連携",
             compare: "Slack・Notion・Jira と並べて",
@@ -99,6 +101,7 @@ const SHELL = {
             features: "Features",
             demo: "Demo guide",
             plans: "Pricing",
+            download: "Mac app",
             developers: "MCP & developers",
             integrations: "Integrations",
             compare: "Next to Slack, Notion, Jira",
@@ -422,6 +425,11 @@ export function LpShell({
                                 <li>
                                     <Link to="/plans">{t.links.plans}</Link>
                                 </li>
+                                {DESKTOP_DOWNLOAD_ON && (
+                                    <li>
+                                        <Link to="/download">{t.links.download}</Link>
+                                    </li>
+                                )}
                                 <li>
                                     <Link to="/developers">{t.links.developers}</Link>
                                 </li>
