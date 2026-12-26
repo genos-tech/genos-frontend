@@ -130,6 +130,7 @@ export const DOCS_GROUPS: ReadonlyArray<{ id: DocsGroupId; topics: readonly stri
         topics: [
             "basics",
             "chat",
+            "huddles",
             "tasks",
             "task-graph",
             "notes",
