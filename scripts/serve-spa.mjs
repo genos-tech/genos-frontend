@@ -97,6 +97,9 @@ export const isKnownRoute = (pathname, manifestPages) => {
 
 const COMPRESSIBLE = /^(text\/|application\/(json|xml|manifest\+json|rss\+xml)|image\/svg)/;
 
+/** Which links open the phone app. Apple wants JSON, and the file has no extension. */
+const APP_LINKS_FILE = "/.well-known/apple-app-site-association";
+
 /** Header rules from serve.json. Only the two patterns the build writes are understood; anything else fails loudly. */
 const loadHeaderRules = (dist) => {
     const file = join(dist, "serve.json");
@@ -376,7 +379,10 @@ export const createSpaServer = (distDir, { log = console.log } = {}) => {
         // A real file in dist (never a directory, never outside it).
         const abs = resolve(join(dist, decoded));
         if (abs.startsWith(dist + sep) && existsSync(abs) && statSync(abs).isFile()) {
-            const type = TYPES[extname(abs).toLowerCase()] ?? "application/octet-stream";
+            const type =
+                decoded === APP_LINKS_FILE
+                    ? TYPES[".json"]
+                    : (TYPES[extname(abs).toLowerCase()] ?? "application/octet-stream");
             const packed = `${abs}.br`;
             const brotli =
                 /\bbr\b/.test(String(req.headers["accept-encoding"] ?? "")) && existsSync(packed);
