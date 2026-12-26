@@ -149,19 +149,24 @@ const SharedScreen = ({ person, onStop }: { person: CallPerson; onStop: () => vo
     );
 };
 
-const columnsFor = (count: number, isMobile: boolean): number => {
-    // On a phone the chat is under the faces, so two stand side by side.
-    if (isMobile) return count <= 1 ? 1 : 2;
+const columnsFor = (count: number, isMobile: boolean, isRoomy: boolean): number => {
+    // On a phone two stand side by side only while the panel is under them.
+    if (isMobile) return count <= (isRoomy ? 2 : 1) ? 1 : 2;
     if (count <= 1) return 1;
     if (count <= 4) return 2;
     if (count <= 9) return 3;
     return count <= 16 ? 4 : 5;
 };
 
-type StageProps = { call: Call; onToggle: (device: DeviceName) => void };
+type StageProps = {
+    call: Call;
+    /** No panel takes a part of the window. */
+    isRoomy: boolean;
+    onToggle: (device: DeviceName) => void;
+};
 
 /** Everybody's picture, and a shared screen large. */
-const Stage = ({ call, onToggle }: StageProps) => {
+const Stage = ({ call, isRoomy, onToggle }: StageProps) => {
     const isMobile = useIsMobile();
     // Others first, me last, in the order they came: a grid that moved with every word would be
     // unreadable.
@@ -169,7 +174,7 @@ const Stage = ({ call, onToggle }: StageProps) => {
     // Somebody else's screen before my own, which I see anyway.
     const sharing = people.find((person) => person.screen);
     const count = people.length;
-    const columns = columnsFor(count, isMobile);
+    const columns = columnsFor(count, isMobile, isRoomy);
 
     return (
         <>
@@ -193,6 +198,14 @@ const Stage = ({ call, onToggle }: StageProps) => {
                               flex: 1,
                               gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
                               gridAutoRows: "minmax(120px, 1fr)",
+                              // The shape of a camera's picture, so that a tall place does not
+                              // cut the sides off a face.
+                              "& > li": {
+                                  aspectRatio: "4 / 3",
+                                  alignSelf: "center",
+                                  width: "100%",
+                                  maxHeight: "100%",
+                              },
                           }),
                 }}
             >
@@ -376,7 +389,7 @@ export const HuddleFullView = ({
                     {isCalling ? (
                         <Calling call={call} now={now} />
                     ) : (
-                        <Stage call={call} onToggle={onToggle} />
+                        <Stage call={call} isRoomy={!panel.control.open} onToggle={onToggle} />
                     )}
                 </Box>
                 {panel.control.open && (

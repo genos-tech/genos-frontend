@@ -47,7 +47,7 @@ export const HuddleSidePanel = ({ call, app, open, tabs, shared, unread, onTab }
             <TabList sx={{ flexShrink: 0, "& button": { flex: 1, minHeight: 36, px: 0.5 } }}>
                 {tabs.map((tab) => (
                     <Tab key={tab} value={tab}>
-                        <NewDot on={tab === "chat" && open !== "chat" && unread}>
+                        <NewDot beside on={tab === "chat" && open !== "chat" && unread}>
                             <Box component="span" sx={{ px: 0.5 }}>
                                 {names[tab]}
                                 {counts[tab] > 0 && (

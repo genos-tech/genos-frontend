@@ -52,8 +52,16 @@ const Captioned = ({ word, children }: { word: string; children: ReactNode }) =>
     </Box>
 );
 
-/** A dot on a button or a tab: something new is behind it. */
-export const NewDot = ({ children, on }: { children: ReactNode; on: boolean }) => (
+/** A dot on a button or a tab: something new is behind it. On a tab it stands beside the word. */
+export const NewDot = ({
+    children,
+    on,
+    beside,
+}: {
+    children: ReactNode;
+    on: boolean;
+    beside?: boolean;
+}) => (
     <Box component="span" sx={{ position: "relative", display: "inline-flex" }}>
         {children}
         {on && (
@@ -61,8 +69,8 @@ export const NewDot = ({ children, on }: { children: ReactNode; on: boolean }) =
                 data-testid="huddle-new"
                 sx={{
                     position: "absolute",
-                    top: 4,
-                    insetInlineEnd: 4,
+                    top: beside ? 0 : 4,
+                    insetInlineEnd: beside ? -6 : 4,
                     width: 8,
                     height: 8,
                     borderRadius: g.radius.full,
