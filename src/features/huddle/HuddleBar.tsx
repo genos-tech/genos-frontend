@@ -1,9 +1,6 @@
-import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from "react";
-import CloseFullscreenRoundedIcon from "@mui/icons-material/CloseFullscreenRounded";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
-import HeadsetMicRoundedIcon from "@mui/icons-material/HeadsetMicRounded";
+import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
 import OpenInFullRoundedIcon from "@mui/icons-material/OpenInFullRounded";
-import { Box, Button } from "@mui/joy";
+import { Box } from "@mui/joy";
 import { createPortal } from "react-dom";
 
 import { useIsMobile } from "../../hooks/common/useIsMobile";
@@ -11,87 +8,23 @@ import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { g, type } from "../../theme/tokens";
 import { callTime, useNow } from "./callClock";
-import { ALONE_ENDS_MS, leave, rejoin, startSound, stayAlone } from "./callController";
+import { useCallMessage, type CallActions } from "./callMessage";
 import { patchCall } from "./callStore";
 import { Control, DeviceControls, LeaveControl } from "./HuddleControls";
 import { HuddleFace } from "./HuddleFace";
+import { HuddleMessage } from "./HuddleMessage";
 import { useLineHost } from "./lineBesideDialogs";
+import { takeLineFocus } from "./lineFocus";
 import { MiniWindowControl } from "./MiniWindowControl";
-import type { Call, DeviceName } from "./types";
+import { usePublishedHeight } from "./publishedHeight";
+import type { Call } from "./types";
 
 /** Over every page and dialog, so nobody is in a call they cannot leave; under toasts (13500). */
 export const HUDDLE_BAR_Z_INDEX = 13400;
 /** Added to `--app-top-inset` in index.css: every page and dialog starts below the line. */
 export const HUDDLE_BAR_HEIGHT_VAR = "--huddle-bar-h";
 
-const ALONE_SAID_AFTER_MS = 60_000;
-const REJOIN_AFTER_MS = 30_000;
 const MAX_FACES = 3;
-
-type Message = {
-    text: string;
-    warn?: boolean;
-    action?: { label: string; onClick: () => void };
-    onClose?: () => void;
-};
-
-const useMessage = (
-    call: Call,
-    now: number,
-    onAllow: () => void,
-    onToggle: (device: DeviceName) => void
-): Message | null => {
-    const { messages, problems } = useTranslation(withHuddle).t.huddle;
-    if (call.phase === "moved") {
-        return {
-            text: messages.moved,
-            action: { label: messages.moveHere, onClick: rejoin },
-            onClose: leave,
-        };
-    }
-    if (call.phase === "reconnecting" || call.phase === "lost") {
-        const isLong = call.brokenAt !== null && now - call.brokenAt >= REJOIN_AFTER_MS;
-        return {
-            text: call.retriesStopped ? messages.lostStopped : messages.lost,
-            warn: true,
-            action: isLong ? { label: messages.rejoin, onClick: rejoin } : undefined,
-        };
-    }
-    if (call.phase === "connecting") return { text: messages.connecting };
-    if (call.soundBlocked) {
-        return {
-            text: messages.soundBlocked,
-            warn: true,
-            action: { label: messages.soundOn, onClick: () => void startSound() },
-        };
-    }
-    if (call.problem) {
-        const { device, trouble } = call.problem;
-        return {
-            text: problems[device][trouble],
-            warn: true,
-            action:
-                trouble === "blocked"
-                    ? { label: messages.howToAllow, onClick: onAllow }
-                    : { label: messages.tryAgain, onClick: () => onToggle(device) },
-            onClose: () => patchCall({ problem: null }),
-        };
-    }
-    // I started it in a direct message, and nobody came yet (MIP-3895).
-    const isAlone = call.aloneSince !== null && now - call.aloneSince < ALONE_SAID_AFTER_MS;
-    if (call.ringingUntil && isAlone) {
-        const text = now < call.ringingUntil ? messages.ringing : messages.noAnswer;
-        return { text: fmt(text, { name: call.chatName }) };
-    }
-    if (call.aloneSince !== null && now - call.aloneSince >= ALONE_SAID_AFTER_MS) {
-        const left = call.aloneSince + ALONE_ENDS_MS - now;
-        return {
-            text: fmt(messages.alone, { minutes: Math.max(1, Math.ceil(left / 60_000)) }),
-            action: { label: messages.stay, onClick: () => void stayAlone() },
-        };
-    }
-    return null;
-};
 
 const Row = ({ children }: { children: ReactNode }) => (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0, minHeight: 48 }}>
@@ -99,84 +32,50 @@ const Row = ({ children }: { children: ReactNode }) => (
     </Box>
 );
 
-const MessageRow = ({ message }: { message: Message }) => {
-    const { t } = useTranslation(withHuddle);
-    return (
-        <Row>
-            <HeadsetMicRoundedIcon sx={{ fontSize: 18, flexShrink: 0, color: g.text.secondary }} />
-            <Box sx={{ ...type("body-sm"), flex: 1, minWidth: 0, color: g.text.primary }}>
-                {message.text}
-            </Box>
-            {message.action && (
-                <Button
-                    size="sm"
-                    variant="outlined"
-                    sx={{
-                        flexShrink: 0,
-                        "@media (pointer: coarse)": { minHeight: 44 },
-                    }}
-                    onClick={message.action.onClick}
-                >
-                    {message.action.label}
-                </Button>
-            )}
-            {message.onClose && (
-                <Control
-                    icon={<CloseRoundedIcon />}
-                    label={t.huddle.messages.close}
-                    onClick={message.onClose}
-                />
-            )}
-        </Row>
-    );
+type Props = CallActions & {
+    call: Call;
+    /** Drawn over a dialog that covers the call window: mute and leave stay in reach. */
+    overDialog?: boolean;
 };
 
-type Props = { call: Call; onAllow: () => void; onToggle: (device: DeviceName) => void };
-
 /**
- * The line at the top of every page while I am in a huddle (MIP-3532). It is fixed there and
+ * The line at the top of every page while my call is minimized (MIP-3532). It is fixed there and
  * measured: `--app-top-inset` grows by its height, so pages, sheets and dialogs move below it.
  */
-export const HuddleBar = ({ call, onAllow, onToggle }: Props): ReactElement => {
+export const HuddleBar = ({ call, overDialog, onAllow, onToggle }: Props): ReactElement => {
     const { t } = useTranslation(withHuddle);
     const words = t.huddle;
     const isMobile = useIsMobile();
     const now = useNow(true);
-    const message = useMessage(call, now, onAllow, onToggle);
+    const message = useCallMessage(call, now, { onAllow, onToggle });
     const line = useRef<HTMLDivElement>(null);
+    const openButton = useRef<HTMLButtonElement>(null);
     // Before the measuring below: the line has to be in the page to have a height.
     const host = useLineHost();
 
-    useLayoutEffect(() => {
-        const element = line.current;
-        if (!element) return undefined;
-        const root = document.documentElement;
-        const publish = () =>
-            root.style.setProperty(HUDDLE_BAR_HEIGHT_VAR, `${element.offsetHeight}px`);
-        publish();
-        const observer = new ResizeObserver(publish);
-        observer.observe(element);
-        return () => {
-            observer.disconnect();
-            root.style.removeProperty(HUDDLE_BAR_HEIGHT_VAR);
-        };
-    }, []);
+    usePublishedHeight(line, HUDDLE_BAR_HEIGHT_VAR);
+
+    useEffect(() => takeLineFocus(openButton.current), []);
 
     const isMoved = call.phase === "moved";
     const faces = [...call.people].sort((a, b) => Number(a.isMe) - Number(b.isMe));
     const more = faces.length - MAX_FACES;
 
-    // One button opens and closes the full view, so that the focus can come back to it.
     const controls = isMoved ? null : (
         <>
-            {!call.fullView && <DeviceControls call={call} short={isMobile} onToggle={onToggle} />}
-            <MiniWindowControl />
-            <Control
-                icon={call.fullView ? <CloseFullscreenRoundedIcon /> : <OpenInFullRoundedIcon />}
-                label={call.fullView ? words.controls.closeFull : words.controls.openFull}
-                onClick={() => patchCall({ fullView: !call.fullView })}
-            />
-            {!call.fullView && <LeaveControl />}
+            <DeviceControls call={call} short={isMobile} onToggle={onToggle} />
+            {!overDialog && (
+                <>
+                    <MiniWindowControl />
+                    <Control
+                        ref={openButton}
+                        icon={<OpenInFullRoundedIcon />}
+                        label={words.controls.openCall}
+                        onClick={() => patchCall({ window: "call" })}
+                    />
+                </>
+            )}
+            <LeaveControl />
         </>
     );
 
@@ -249,7 +148,7 @@ export const HuddleBar = ({ call, onAllow, onToggle }: Props): ReactElement => {
             role="status"
             sx={message ? { flex: 1, minWidth: 0 } : { position: "absolute" }}
         >
-            {message && <MessageRow message={message} />}
+            {message && <HuddleMessage message={message} />}
         </Box>
     );
 

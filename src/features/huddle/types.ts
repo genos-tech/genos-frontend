@@ -84,6 +84,9 @@ export type CallPerson = {
  */
 export type CallPhase = "connecting" | "connected" | "reconnecting" | "lost" | "moved";
 
+/** The one window a call has: the call window, the line at the top, or the mini window. */
+export type CallWindow = "call" | "bar" | "mini";
+
 export type Call = {
     channelId: string;
     chatName: string;
@@ -101,7 +104,7 @@ export type Call = {
     problem: DeviceProblem | null;
     /** The browser wants a click before it plays sound. */
     soundBlocked: boolean;
-    fullView: boolean;
+    window: CallWindow;
     /** I started a direct-message huddle: the other person's device rings until this time. */
     ringingUntil?: number | null;
 };

@@ -13,7 +13,7 @@ type Controller = typeof import("./callController");
 let controller: Controller | null = null;
 let screens: ComponentType | null = null;
 
-/** The line and the full view, once a call has fetched them. A call never runs without them. */
+/** The call's windows, once a call has fetched them. A call never runs without them. */
 export const callScreens = (): ComponentType | null => screens;
 
 const load = async (): Promise<Controller> => {
@@ -23,12 +23,12 @@ const load = async (): Promise<Controller> => {
     return loaded;
 };
 
-/** Starts the chat's huddle or joins the one that runs. In it already: opens the full view. */
+/** Starts the chat's huddle or joins the one that runs. In it already: opens the call window. */
 export const joinHuddle = async (channelId: string, chatName: string): Promise<void> => {
     const { call, joining } = callState();
     if (joining === channelId) return;
     if (call?.channelId === channelId && call.phase !== "moved") {
-        patchCall({ fullView: true });
+        patchCall({ window: "call" });
         return;
     }
     setCallState({ joining: channelId, full: null });

@@ -1,19 +1,25 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import MicOffRoundedIcon from "@mui/icons-material/MicOffRounded";
 import PresentToAllRoundedIcon from "@mui/icons-material/PresentToAllRounded";
 import { Box, Button } from "@mui/joy";
 import { createPortal } from "react-dom";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigationType } from "react-router-dom";
 
 import { useResolvedUserName } from "../../components/ui/avatars/AvatarContext";
 import { useIsMobile } from "../../hooks/common/useIsMobile";
 import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
+import { channelService } from "../../services/channel/channelService";
 import { focusRing, g, type } from "../../theme/tokens";
+import { useNow } from "./callClock";
+import { useCallMessage, useRingingText, type CallActions } from "./callMessage";
 import { patchCall } from "./callStore";
+import { HuddleCallHeader } from "./HuddleCallHeader";
 import { DeviceControls, LeaveControl } from "./HuddleControls";
 import { HuddleFace } from "./HuddleFace";
 import { Video } from "./HuddleVideo";
+import { giveLineTheFocus } from "./lineFocus";
+import { huddleSession } from "./liveHuddles";
 import type { Call, CallPerson, DeviceName } from "./types";
 
 /** Over the page and a phone's tab bar, under dialogs and menus (1300). */
@@ -144,24 +150,155 @@ const columnsFor = (count: number, isMobile: boolean): number => {
     return count <= 16 ? 4 : 5;
 };
 
-type Props = { call: Call; onToggle: (device: DeviceName) => void };
+type StageProps = { call: Call; onToggle: (device: DeviceName) => void };
 
-/** Everybody's picture, a shared screen large, and the controls (MIP-3532). */
-export const HuddleFullView = ({ call, onToggle }: Props) => {
+/** Everybody's picture, and a shared screen large. */
+const Stage = ({ call, onToggle }: StageProps) => {
+    const isMobile = useIsMobile();
+    // Others first, me last, in the order they came: a grid that moved with every word would be
+    // unreadable.
+    const people = [...call.people].sort((a, b) => Number(a.isMe) - Number(b.isMe));
+    // Somebody else's screen before my own, which I see anyway.
+    const sharing = people.find((person) => person.screen);
+    const count = people.length;
+    const columns = columnsFor(count, isMobile);
+
+    return (
+        <>
+            {sharing && <SharedScreen person={sharing} onStop={() => onToggle("screen")} />}
+            <Box
+                component="ul"
+                sx={{
+                    listStyle: "none",
+                    m: 0,
+                    p: 0,
+                    display: "grid",
+                    gap: 1.25,
+                    minHeight: 0,
+                    overflow: "auto",
+                    overscrollBehavior: "contain",
+                    ...(sharing
+                        ? isMobile
+                            ? { gridAutoFlow: "column", gridAutoColumns: "110px", height: 110 }
+                            : { width: 200, gridAutoRows: "132px", flexShrink: 0 }
+                        : {
+                              flex: 1,
+                              gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+                              gridAutoRows: "minmax(120px, 1fr)",
+                          }),
+                }}
+            >
+                {people.map((person) => (
+                    <Tile key={person.id} person={person} small={Boolean(sharing) || count > 9} />
+                ))}
+            </Box>
+        </>
+    );
+};
+
+/** The person I ring, in a direct message: its other member. */
+const personCalled = (channelId: string): string | null => {
+    const members = channelService.getSnapshot().membersByChannel.get(channelId);
+    const me = huddleSession()?.userId;
+    return members?.find((member) => member.userId !== me)?.userId ?? null;
+};
+
+/** Alone in a call that rings: who is called in the middle, my own picture small. */
+const Calling = ({ call, now }: { call: Call; now: number }) => {
+    const isMobile = useIsMobile();
+    const text = useRingingText(call, now);
+    const me = call.people.find((person) => person.isMe);
+    return (
+        <Box data-testid="huddle-calling" sx={{ ...tile, flex: 1, background: g.bg.subtle }}>
+            {/* The header's live region says it to a screen reader. */}
+            <Box sx={{ display: "grid", justifyItems: "center", gap: 2, p: 2 }} aria-hidden>
+                <HuddleFace
+                    size="xxl"
+                    speaking={now < (call.ringingUntil ?? 0)}
+                    userId={personCalled(call.channelId)}
+                />
+                <Box sx={{ ...type("title-md"), color: g.text.primary, textAlign: "center" }}>
+                    <bdi>{text}</bdi>
+                </Box>
+            </Box>
+            {me && (
+                <Box
+                    component="ul"
+                    sx={{
+                        listStyle: "none",
+                        m: 0,
+                        p: 0,
+                        position: "absolute",
+                        insetInlineEnd: 12,
+                        bottom: 12,
+                        width: isMobile ? 112 : 192,
+                        height: isMobile ? 84 : 112,
+                        display: "grid",
+                    }}
+                >
+                    <Tile person={me} small />
+                </Box>
+            )}
+        </Box>
+    );
+};
+
+/** The one row of the call's controls. */
+const ControlRow = ({ call, onToggle }: StageProps) => (
+    <Box
+        sx={{
+            display: "flex",
+            justifyContent: "center",
+            gap: 1.25,
+            pt: 1.25,
+            pb: "calc(10px + env(safe-area-inset-bottom, 0px))",
+            borderTop: `1px solid ${g.border.default}`,
+            background: g.surface.default,
+        }}
+    >
+        <DeviceControls call={call} round onToggle={onToggle} />
+        <LeaveControl round />
+    </Box>
+);
+
+type Props = CallActions & {
+    call: Call;
+    /** A dialog is open: the line above it stands in for the header. */
+    covered?: boolean;
+    /** What stands beside the pictures. */
+    side?: ReactNode;
+};
+
+/** The call window: a header, everybody's picture and the controls (MIP-3532). */
+export const HuddleFullView = ({ call, covered = false, side, onAllow, onToggle }: Props) => {
     const words = useTranslation(withHuddle).t.huddle;
     const isMobile = useIsMobile();
+    const now = useNow(true);
+    const message = useCallMessage(call, now, { onAllow, onToggle });
     const view = useRef<HTMLDivElement>(null);
+    // What had the keyboard when this opened, read before the line that held it is gone.
+    const [before] = useState(() => document.activeElement as HTMLElement | null);
     const { pathname } = useLocation();
-    const openedAt = useRef(pathname);
+    const navigation = useNavigationType();
+    const drawn = useRef(pathname);
+    // The address can be ahead of what is drawn: a join that goes to its chat at the same moment is
+    // on its way there already.
+    const arriving = useRef(window.location.pathname);
 
-    // A link followed from a toast or a shortcut: the person wants to see that page.
+    // A link followed from a toast or a shortcut: the person wants to see that page. A redirect,
+    // which takes the place of a page, is not one.
     useEffect(() => {
-        if (pathname !== openedAt.current) patchCall({ fullView: false });
-    }, [pathname]);
+        if (pathname === drawn.current) return;
+        drawn.current = pathname;
+        const expected = arriving.current;
+        arriving.current = "";
+        if (pathname !== expected && navigation !== "REPLACE") {
+            patchCall({ window: "bar" });
+        }
+    }, [pathname, navigation]);
 
     useEffect(() => {
         const page = document.querySelector<HTMLElement>(".main-container");
-        const before = document.activeElement as HTMLElement | null;
         page?.setAttribute("inert", "");
         view.current?.focus({ preventScroll: true });
         const onKey = (event: KeyboardEvent) => {
@@ -171,52 +308,22 @@ export const HuddleFullView = ({ call, onToggle }: Props) => {
             if (event.key !== "Escape" || event.defaultPrevented || !isMine) return;
             event.preventDefault();
             event.stopPropagation();
-            patchCall({ fullView: false });
+            patchCall({ window: "bar" });
         };
         window.addEventListener("keydown", onKey, true);
         return () => {
             window.removeEventListener("keydown", onKey, true);
             page?.removeAttribute("inert");
             before?.focus?.({ preventScroll: true });
+            giveLineTheFocus();
         };
-    }, []);
+    }, [before]);
 
-    // Others first, me last, in the order they came: a grid that moved with every word would be
-    // unreadable.
-    const people = [...call.people].sort((a, b) => Number(a.isMe) - Number(b.isMe));
-    // Somebody else's screen before my own, which I see anyway.
-    const sharing = people.find((person) => person.screen);
-    const count = people.length;
-    const columns = columnsFor(count, isMobile);
-
-    const tiles = (
-        <Box
-            component="ul"
-            sx={{
-                listStyle: "none",
-                m: 0,
-                p: 0,
-                display: "grid",
-                gap: 1.25,
-                minHeight: 0,
-                overflow: "auto",
-                overscrollBehavior: "contain",
-                ...(sharing
-                    ? isMobile
-                        ? { gridAutoFlow: "column", gridAutoColumns: "110px", height: 110 }
-                        : { width: 200, gridAutoRows: "132px", flexShrink: 0 }
-                    : {
-                          flex: 1,
-                          gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-                          gridAutoRows: "minmax(120px, 1fr)",
-                      }),
-            }}
-        >
-            {people.map((person) => (
-                <Tile key={person.id} person={person} small={Boolean(sharing) || count > 9} />
-            ))}
-        </Box>
-    );
+    const isCalling =
+        !!call.ringingUntil &&
+        (call.phase === "connecting" || call.phase === "connected") &&
+        // A screen I share has its own note, with the button that stops it.
+        call.people.every((person) => person.isMe && !person.screen);
 
     return createPortal(
         <Box
@@ -238,6 +345,13 @@ export const HuddleFullView = ({ call, onToggle }: Props) => {
                 "& button:focus-visible": focusRing,
             }}
         >
+            <HuddleCallHeader
+                call={call}
+                covered={covered}
+                isSaidBelow={isCalling}
+                message={message}
+                now={now}
+            />
             <Box
                 sx={{
                     flex: 1,
@@ -248,23 +362,14 @@ export const HuddleFullView = ({ call, onToggle }: Props) => {
                     p: 1.5,
                 }}
             >
-                {sharing && <SharedScreen person={sharing} onStop={() => onToggle("screen")} />}
-                {tiles}
+                {isCalling ? (
+                    <Calling call={call} now={now} />
+                ) : (
+                    <Stage call={call} onToggle={onToggle} />
+                )}
+                {side}
             </Box>
-            <Box
-                sx={{
-                    display: "flex",
-                    justifyContent: "center",
-                    gap: 1.25,
-                    pt: 1.25,
-                    pb: "calc(10px + env(safe-area-inset-bottom, 0px))",
-                    borderTop: `1px solid ${g.border.default}`,
-                    background: g.surface.default,
-                }}
-            >
-                <DeviceControls call={call} round onToggle={onToggle} />
-                <LeaveControl round />
-            </Box>
+            <ControlRow call={call} onToggle={onToggle} />
         </Box>,
         document.body
     );

@@ -1,6 +1,6 @@
 /**
- * The one call this tab is in (MIP-3532). A module store: the headset in a chat header, the line at
- * the top and the full view all read it, and it lives on while pages and teams change.
+ * The one call this tab is in (MIP-3532). A module store: the headset in a chat header and the
+ * call's windows all read it, and it lives on while pages and teams change.
  *
  * This file is on the app's first download. LiveKit and the call screens are not: `huddle.ts`
  * fetches them when somebody opens a huddle.

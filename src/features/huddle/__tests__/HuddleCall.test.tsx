@@ -43,7 +43,7 @@ const show = (patch: Partial<Call> = {}) => {
             people: [person("ann"), person("me")],
             problem: null,
             soundBlocked: false,
-            fullView: false,
+            window: "bar",
             ...patch,
         },
     });
@@ -194,41 +194,41 @@ describe("the keyboard", () => {
         expect(focused()).toBe("Mute");
     });
 
-    it("the full view gives the focus back to the button that opened it", () => {
+    it("the call window gives the focus back to the button that opened it", () => {
         show();
-        screen.getByRole("button", { name: "Open full view" }).focus();
-        click("Open full view");
+        screen.getByRole("button", { name: "Open call window" }).focus();
+        click("Open call window");
         expect(focused()).toBe("Huddle in general");
         fireEvent.keyDown(document.activeElement!, { key: "Escape" });
-        expect(focused()).toBe("Open full view");
+        expect(focused()).toBe("Open call window");
     });
 });
 
-describe("the full view", () => {
+describe("the call window", () => {
     it("shows everybody, me last as You, and goes back", () => {
-        show({ fullView: true, people: [person("me"), person("ann", { micOn: false })] });
+        show({ window: "call", people: [person("me"), person("ann", { micOn: false })] });
         const names = screen
             .getAllByRole("listitem")
             .map((tile) => tile.getAttribute("aria-label"));
         expect(names).toEqual(["Ann, microphone off", "You"]);
-        click("Back to Genos");
-        expect(callState().call?.fullView).toBe(false);
+        click("Minimize");
+        expect(callState().call?.window).toBe("bar");
     });
 
     it("Escape goes back", () => {
-        show({ fullView: true });
+        show({ window: "call" });
         fireEvent.keyDown(screen.getByTestId("huddle-full-view"), { key: "Escape" });
-        expect(callState().call?.fullView).toBe(false);
+        expect(callState().call?.window).toBe("bar");
     });
 
     it("another person's screen is large; my own is a note with a way to stop", () => {
         const screenTrack = { attach: vi.fn(), detach: vi.fn() };
-        show({ fullView: true, people: [person("ann", { screen: screenTrack }), person("me")] });
+        show({ window: "call", people: [person("ann", { screen: screenTrack }), person("me")] });
         expect(screen.getByText("Ann's screen")).toBeTruthy();
         expect(screenTrack.attach).toHaveBeenCalledTimes(1);
         cleanup();
         expect(screenTrack.detach).toHaveBeenCalledTimes(1);
-        show({ fullView: true, people: [person("ann"), person("me", { screen: screenTrack })] });
+        show({ window: "call", people: [person("ann"), person("me", { screen: screenTrack })] });
         expect(screen.getByText("You are sharing your screen")).toBeTruthy();
         expect(screenTrack.attach).toHaveBeenCalledTimes(1);
     });

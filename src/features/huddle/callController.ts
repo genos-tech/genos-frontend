@@ -203,7 +203,7 @@ const isElsewhere = () => {
     patchCall({
         phase: "moved",
         people: [],
-        fullView: false,
+        window: "bar",
         problem: null,
         aloneSince: null,
         soundBlocked: false,
@@ -396,7 +396,7 @@ export const enter = async (
                 people: [],
                 problem: null,
                 soundBlocked: false,
-                fullView: false,
+                window: "call",
                 ringingUntil: rings ? Date.now() + RING_MS : null,
             },
         });
@@ -433,7 +433,8 @@ const tryAgain = () => {
     watchSleep();
     if (call.phase === "moved") {
         trustUntil = 0;
-        patchCall({ phase: "connecting", brokenAt: Date.now() });
+        // "Move it here" is a way in, like "Join".
+        patchCall({ phase: "connecting", brokenAt: Date.now(), window: "call" });
     } else patchCall({ phase: "lost", retriesStopped: false });
     void comeBack(turn);
 };

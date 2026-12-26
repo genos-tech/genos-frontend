@@ -27,7 +27,7 @@ type Props = {
 
 /**
  * The headset in a chat's header (MIP-3532): start a huddle, join the one that runs, or open the
- * full view of the one I am in. Everybody in the chat gets it, people with a View only share too.
+ * call window of the one I am in. Everybody in the chat gets it, people with a View only share too.
  * Nothing at all while huddles are off, and for a demo visitor.
  */
 export const HuddleButton = (props: Props) => {

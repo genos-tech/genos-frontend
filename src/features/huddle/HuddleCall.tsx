@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { toggleDevice } from "./callController";
 import { callState, patchCall, useCallState } from "./callStore";
@@ -7,10 +7,12 @@ import { HuddleBar } from "./HuddleBar";
 import { HuddleFullView } from "./HuddleFullView";
 import { HuddleMiniWindow } from "./HuddleMiniWindow";
 import { HuddlePreview } from "./HuddlePreview";
+import { useDialogOpen } from "./lineBesideDialogs";
+import { closeMiniWindow } from "./miniWindow";
 import type { DeviceName } from "./types";
 
-/** The check before joining, and the call that runs: the line at the top, the full view, and the
- *  steps to allow a microphone. */
+/** The check before joining, and the call that runs: its one window, and the steps to allow a
+ *  microphone. */
 export const HuddleCall = () => {
     const preview = useCallState((s) => s.preview);
     return (
@@ -26,32 +28,48 @@ const RunningCall = () => {
     const call = useCallState((s) => s.call);
     // The device the steps are about; null while they are closed.
     const [allow, setAllow] = useState<DeviceName | null>(null);
+    const dialogOpen = useDialogOpen();
+    // The app's screens go: so does the window drawn from them.
+    useEffect(() => closeMiniWindow, []);
     if (!call) return null;
 
     const onToggle = async (device: DeviceName) => {
         const wasBlocked = call.problem?.device === device && call.problem.trouble === "blocked";
         const problem = await toggleDevice(device);
         // Clicked again and still blocked: the message alone did not help.
-        if (problem?.trouble === "blocked" && wasBlocked) setAllow(device);
-        // Sharing opens the full view, so it is clear that a screen is shared, and how to stop.
+        if (problem?.trouble === "blocked" && wasBlocked) openAllow(device);
+        // Sharing opens the call window, so it is clear that a screen is shared, and how to stop.
         const me = callState().call?.people.find((person) => person.isMe);
-        if (device === "screen" && me?.screen) patchCall({ fullView: true });
+        if (device === "screen" && me?.screen && callState().call?.window === "bar") {
+            patchCall({ window: "call" });
+        }
     };
+
+    /** The steps are a dialog of the page: from the mini window, the call window comes first. */
+    const openAllow = (device: DeviceName) => {
+        if (callState().call?.window === "mini") {
+            patchCall({ window: "call" });
+            window.focus();
+        }
+        setAllow(device);
+    };
+
+    const actions = {
+        onAllow: () => openAllow(call.problem?.device ?? "microphone"),
+        onToggle: (device: DeviceName) => void onToggle(device),
+    };
+    // A dialog covers the call window: meanwhile the line, which is over dialogs, is what shows.
+    const overDialog = call.window === "call" && dialogOpen;
 
     return (
         <>
-            <HuddleBar
-                call={call}
-                onAllow={() => setAllow(call.problem?.device ?? "microphone")}
-                onToggle={(device) => void onToggle(device)}
-            />
-            {call.fullView && (
-                <HuddleFullView call={call} onToggle={(device) => void onToggle(device)} />
+            {(call.window === "bar" || overDialog) && (
+                <HuddleBar call={call} overDialog={overDialog} {...actions} />
             )}
-            {/* A call that moved to another device has nothing to show here. */}
-            {call.phase !== "moved" && (
-                <HuddleMiniWindow call={call} onToggle={(device) => void onToggle(device)} />
+            {call.window === "call" && (
+                <HuddleFullView call={call} covered={overDialog} {...actions} />
             )}
+            {call.window === "mini" && <HuddleMiniWindow call={call} {...actions} />}
             <HuddleAllowDialog
                 open={allow !== null}
                 onClose={() => setAllow(null)}
