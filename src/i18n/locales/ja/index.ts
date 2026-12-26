@@ -5357,6 +5357,10 @@ export const ja: DeepPartial<FullMessages> = {
         // Before a person's data first goes to an AI, on the phone app's pages (MIP-3489).
         // DRAFT wording until the owner and the lawyer approve it; it changes together with
         // AI_CONSENT_VERSION.
+        legal: {
+            privacy: "プライバシーポリシー",
+            terms: "利用規約",
+        },
         aiConsent: {
             title: "Genos で AI を使いますか？",
             body: "回答するために、質問と、必要な範囲のワークスペースの内容（メッセージ、タスク、ノート、カレンダーの予定）を Google（Gemini）に送信します。ウェブ検索では検索語を Tavily に送信します。",

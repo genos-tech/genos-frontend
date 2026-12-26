@@ -905,6 +905,10 @@ export const ar: DeepPartial<FullMessages> = {
         // Before a person's data first goes to an AI, on the phone app's pages (MIP-3489).
         // DRAFT wording until the owner and the lawyer approve it; it changes together with
         // AI_CONSENT_VERSION.
+        legal: {
+            privacy: "سياسة الخصوصية",
+            terms: "شروط الخدمة",
+        },
         aiConsent: {
             title: "هل تسمح باستخدام الذكاء الاصطناعي في Genos؟",
             body: "للإجابة، يرسل Genos سؤالك وأجزاء مساحة العمل التي يحتاجها (الرسائل والمهام والملاحظات وأحداث التقويم) إلى Google (Gemini). ويرسل البحث على الويب كلمات البحث إلى Tavily.",

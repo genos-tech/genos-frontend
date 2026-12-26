@@ -663,6 +663,10 @@ export const settings = {
     // Before a person's data first goes to an AI, on the phone app's pages (MIP-3489).
     // DRAFT wording until the owner and the lawyer approve it; it changes together with
     // AI_CONSENT_VERSION.
+    legal: {
+        privacy: "Privacy Policy",
+        terms: "Terms of Service",
+    },
     aiConsent: {
         title: "Allow AI in Genos?",
         body: "To answer, Genos sends your question and the parts of your workspace it needs (messages, tasks, notes, calendar events) to Google (Gemini). A web search sends the search words to Tavily.",

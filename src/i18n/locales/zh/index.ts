@@ -5148,6 +5148,10 @@ export const zh: DeepPartial<FullMessages> = {
         // Before a person's data first goes to an AI, on the phone app's pages (MIP-3489).
         // DRAFT wording until the owner and the lawyer approve it; it changes together with
         // AI_CONSENT_VERSION.
+        legal: {
+            privacy: "隐私政策",
+            terms: "服务条款",
+        },
         aiConsent: {
             title: "允许 Genos 使用 AI 吗？",
             body: "为了回答，Genos 会把你的问题以及所需的工作区内容（消息、任务、笔记、日历事件）发送给 Google（Gemini）。网页搜索会把搜索词发送给 Tavily。",

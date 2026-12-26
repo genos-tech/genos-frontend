@@ -10,6 +10,7 @@ import {
 } from "../features/webPart/aiConsent";
 import { AiConsentHost } from "../features/webPart/AiConsentHost";
 import { AiConsentSetting } from "../features/webPart/AiConsentSetting";
+import { AppLegalLinks } from "../features/webPart/AppLegalLinks";
 
 const get = vi.fn();
 const put = vi.fn();
@@ -121,5 +122,24 @@ describe("Settings → Account", () => {
             { agreed: false, version: AI_CONSENT_VERSION },
             expect.anything()
         );
+    });
+});
+
+describe("the privacy policy and the terms inside the app", () => {
+    it("asks the app to open each page", () => {
+        const heard: { type: string; url?: string }[] = [];
+        window.ReactNativeWebView = {
+            postMessage: (message) => heard.push(JSON.parse(message)),
+        };
+        render(<AppLegalLinks />);
+
+        fireEvent.click(screen.getByRole("link", { name: "Privacy Policy" }));
+        fireEvent.click(screen.getByRole("link", { name: "Terms of Service" }));
+
+        expect(heard.map((m) => [m.type, new URL(m.url!).pathname])).toEqual([
+            ["open-link", "/privacy"],
+            ["open-link", "/terms"],
+        ]);
+        delete window.ReactNativeWebView;
     });
 });
