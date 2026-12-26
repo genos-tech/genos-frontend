@@ -11,8 +11,15 @@ import { withHuddle } from "../../i18n/sections/huddle";
 import type { SettingGuideId } from "../../manual/settingsMap";
 import { useNotificationsContext } from "../../services/notifications/notificationsContextState";
 import { g } from "../../theme/tokens";
+import { PICTURE_URLS } from "./backgrounds";
 import { canBlur } from "./browserKind";
-import { CameraPicture, DeviceSelect, MicLevel, VideoQualitySelect } from "./deviceParts";
+import {
+    BackgroundSelect,
+    CameraPicture,
+    DeviceSelect,
+    MicLevel,
+    VideoQualitySelect,
+} from "./deviceParts";
 import { RING_SOUNDS, saveHuddlePrefs, useHuddlePrefs, type RingSound } from "./prefs";
 import { playRing } from "./ringSound";
 import type { DeviceTrouble } from "./types";
@@ -130,14 +137,8 @@ export const HuddleSettingsSection = () => {
         prefs.noiseRemoval,
         refresh
     );
-    const picture = useStream(
-        "video",
-        testCamera,
-        prefs.camera,
-        false,
-        refresh,
-        prefs.blur && canBlur()
-    );
+    const background = canBlur() ? prefs.background : "none";
+    const picture = useStream("video", testCamera, prefs.camera, false, refresh, background);
 
     const play = async (what: "ring" | "speaker", sound: RingSound, speaker = "") => {
         setPlaying(what);
@@ -256,20 +257,42 @@ export const HuddleSettingsSection = () => {
                     )}
                     {trouble(
                         !!picture.trouble &&
-                            (picture.trouble === "blur"
-                                ? words.problems.blurFailed
+                            (picture.trouble === "background"
+                                ? words.problems.backgroundFailed
                                 : words.problems.camera[picture.trouble])
                     )}
                 </DeviceRow>
-                {canBlur() && (
-                    <SwitchRow
-                        checked={prefs.blur}
-                        guideId="huddles.blur"
-                        help={text.blurHelp}
-                        title={text.blur}
-                        onChange={(blur) => saveHuddlePrefs({ blur })}
-                    />
-                )}
+                <DeviceRow
+                    guideId="huddles.background"
+                    title={text.background}
+                    select={
+                        <BackgroundSelect
+                            disabled={!canBlur()}
+                            label={text.background}
+                            names={text.backgrounds}
+                            value={background}
+                            onChange={(background) => saveHuddlePrefs({ background })}
+                        />
+                    }
+                >
+                    <Typography level="body-xs">
+                        {canBlur() ? text.backgroundHelp : text.backgroundCannot}
+                    </Typography>
+                    {/* The chosen picture, while the camera test does not show it. */}
+                    {background !== "none" && background !== "blur" && !testCamera && (
+                        <Box
+                            alt={text.backgrounds[background]}
+                            component="img"
+                            src={PICTURE_URLS[background]}
+                            sx={{
+                                width: "100%",
+                                maxWidth: 160,
+                                aspectRatio: "16 / 9",
+                                borderRadius: g.radius.sm,
+                            }}
+                        />
+                    )}
+                </DeviceRow>
                 <DeviceRow
                     guideId="huddles.videoQuality"
                     title={text.videoQuality}

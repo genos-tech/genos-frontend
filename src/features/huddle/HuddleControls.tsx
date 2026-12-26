@@ -97,7 +97,8 @@ type Props = {
 export const DeviceControls = ({ call, round, short, noShare, onToggle }: Props) => {
     const words = useTranslation(withHuddle).t.huddle.controls;
     const me = call.people.find((person) => person.isMe);
-    const { blur } = useHuddlePrefs();
+    const { background } = useHuddlePrefs();
+    const blur = background === "blur";
     // Nothing to switch before the others can hear me, nor while the connection is gone. While it is
     // mended they may still hear and see me: what is on can be turned off.
     const isLocked = (isOn: boolean) =>
@@ -129,10 +130,10 @@ export const DeviceControls = ({ call, round, short, noShare, onToggle }: Props)
                 <Control
                     icon={blur ? <BlurOnRoundedIcon /> : <BlurOffRoundedIcon />}
                     label={blur ? words.blurOff : words.blurOn}
-                    loading={blur && call.blurStarting}
+                    loading={background !== "none" && call.backgroundStarting}
                     look={blur ? "on" : "plain"}
                     round={round}
-                    onClick={() => saveHuddlePrefs({ blur: !blur })}
+                    onClick={() => saveHuddlePrefs({ background: blur ? "none" : "blur" })}
                 />
             )}
             {!short && !noShare && canShareScreen() && (

@@ -29,7 +29,7 @@ describe("the blur's files", () => {
     });
 
     it("are never asked of another host", () => {
-        const source = read("src/features/huddle/blur.ts").toString();
+        const source = read("src/features/huddle/background.ts").toString();
         expect(source).toContain("tasksVisionFileSet");
         expect(source).toContain("modelAssetPath");
         expect(source).not.toMatch(/https?:\/\//);

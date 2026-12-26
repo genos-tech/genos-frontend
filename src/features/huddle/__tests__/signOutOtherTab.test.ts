@@ -65,7 +65,7 @@ beforeEach(() => {
         setMicrophone: vi.fn(async () => undefined),
         setCamera: vi.fn(async () => undefined),
         setScreen: vi.fn(async () => undefined),
-        matchBlur: vi.fn(async () => undefined),
+        matchBackground: vi.fn(async () => undefined),
         startSound: vi.fn(async () => undefined),
         people: () => [],
         leave: dropped,

@@ -71,8 +71,8 @@ const useStatus = (call: Call): string => {
     if (call.phase === "lost") return call.retriesStopped ? messages.lostStopped : messages.lost;
     if (call.soundBlocked) return messages.soundBlocked;
     if (call.problem) {
-        return call.problem.trouble === "blur"
-            ? problems.blurFailed
+        return call.problem.trouble === "background"
+            ? problems.backgroundFailed
             : problems[call.problem.device][call.problem.trouble];
     }
     return "";

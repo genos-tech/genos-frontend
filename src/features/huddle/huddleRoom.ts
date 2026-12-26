@@ -16,7 +16,7 @@ import {
 } from "livekit-client";
 
 import { canBlur } from "./browserKind";
-import { huddlePrefs, type VideoQuality } from "./prefs";
+import { huddlePrefs, type Background, type Effect, type VideoQuality } from "./prefs";
 import type { CallPerson, CameraTrouble, DeviceTrouble } from "./types";
 
 setLogLevel("warn");
@@ -65,11 +65,47 @@ const troubleOf = (error: unknown): DeviceTrouble => {
     }
 };
 
-const wantsBlur = (): boolean => huddlePrefs().blur && canBlur();
+const wantedBackground = (): Background => (canBlur() ? huddlePrefs().background : "none");
 
-const blurTrack = async (track: LocalVideoTrack) => {
-    const { createBlur } = await import("./blur");
-    await track.setProcessor(createBlur());
+/** What each processor shows. One whose change did not start is not in it. */
+const worn = new WeakMap<object, Effect>();
+
+/** `undefined`: a processor that shows nothing we can count on. */
+const shownOn = (track: LocalVideoTrack): Background | undefined => {
+    const processor = track.getProcessor?.();
+    return processor ? worn.get(processor) : "none";
+};
+
+const putOn = async (track: LocalVideoTrack, effect: Effect) => {
+    const { createBackground } = await import("./background");
+    const processor = createBackground(effect);
+    await track.setProcessor(processor);
+    worn.set(processor, effect);
+};
+
+const changeTo = async (processor: object, effect: Effect) => {
+    const { switchBackground } = await import("./background");
+    worn.delete(processor);
+    await switchBackground(processor, effect);
+    worn.set(processor, effect);
+};
+
+/** Before a new camera is sent: the background chosen by the time one is ready. */
+const dress = async (track: LocalVideoTrack, isLeft: () => boolean) => {
+    for (;;) {
+        const effect = wantedBackground();
+        if (isLeft() || effect === "none") return;
+        try {
+            return await putOn(track, effect);
+        } catch (error) {
+            // Leaving stops the track under it.
+            if (isLeft()) return;
+            // Another was chosen meanwhile: that one is asked for now.
+            if (wantedBackground() !== effect) continue;
+            console.warn("[huddle] the background did not start", error);
+            throw new DeviceFailed("background");
+        }
+    }
 };
 
 export type RoomPerson = Omit<CallPerson, "userId">;
@@ -92,10 +128,10 @@ export type HuddleRoom = {
     setCamera: (on: boolean) => Promise<void>;
     setScreen: (on: boolean) => Promise<void>;
     /**
-     * Puts the blur on the running camera, or takes it off, as the setting says now. A blur that
-     * does not start turns the camera off and throws `DeviceFailed`.
+     * Puts the background on the running camera, changes it or takes it off, as the setting says
+     * now. One that does not start turns the camera off and throws `DeviceFailed`.
      */
-    matchBlur: () => Promise<void>;
+    matchBackground: () => Promise<void>;
     /** Call it from a click: some browsers play nothing before one. */
     startSound: () => Promise<void>;
     leave: () => void;
@@ -171,32 +207,29 @@ export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
         const running = starting.get(source);
         if (running) return running;
         const work = async () => {
-            // A blur on its way to this camera is there before the camera is looked at.
+            // A background on its way to this camera is there before the camera is looked at.
             if (source === Track.Source.Camera && fitting) await fitting.catch(() => undefined);
             const publication = room.localParticipant.getTrackPublication(source);
             if (publication) {
                 const isCamera = source === Track.Source.Camera;
-                const isBlurred = Boolean(publication.videoTrack?.getProcessor?.());
-                if (!isCamera || isBlurred === wantsBlur()) {
+                const video = publication.videoTrack as LocalVideoTrack | undefined;
+                // One still holding its picture for a background would send nothing.
+                const isAsChosen =
+                    video && shownOn(video) === wantedBackground() && !video.isUpstreamPaused;
+                if (!isCamera || isAsChosen) {
                     await again();
                     return;
                 }
-                // Switched back on it would send a frame before the blur changed: opened anew.
+                // Switched back on it would send a frame before the background changed: opened anew.
                 await room.localParticipant.unpublishTrack(publication.track as LocalTrack);
             }
             const tracks = await ask();
             try {
                 for (const track of tracks) {
                     waiting.add(track);
-                    // Before it is sent, so that no frame goes out unblurred.
-                    if (source === Track.Source.Camera && !left && wantsBlur()) {
-                        await blurTrack(track as LocalVideoTrack).catch((error) => {
-                            // Leaving stops the track under the blur, and a blur that was
-                            // switched off meanwhile is no longer asked for.
-                            if (left || !wantsBlur()) return;
-                            console.warn("[huddle] the background blur did not start", error);
-                            throw new DeviceFailed("blur");
-                        });
+                    // Before it is sent, so that no frame goes out with the room in it.
+                    if (source === Track.Source.Camera) {
+                        await dress(track as LocalVideoTrack, () => left);
                     }
                     if (!left) await room.localParticipant.publishTrack(track);
                 }
@@ -212,43 +245,53 @@ export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
         starting.set(source, started);
         return started;
     };
-    const fitBlur = async () => {
+    /** Nothing is sent: a first background is loading. */
+    let held = false;
+    const release = async (track: LocalVideoTrack) => {
+        if (!held) return;
+        held = false;
+        await track.resumeUpstream();
+    };
+    const fitBackground = async () => {
         await starting.get(Track.Source.Camera)?.catch(() => undefined);
         const me = room.localParticipant;
         const publication = me.getTrackPublication(Track.Source.Camera);
         const track = publication?.videoTrack as LocalVideoTrack | undefined;
         // A camera that is off gets it when it is switched on again.
         if (left || !track || publication?.isMuted) return;
-        const wanted = wantsBlur();
-        if (Boolean(track.getProcessor()) === wanted) return;
-        if (!wanted) {
-            await track.stopProcessor();
-            return;
+        const wanted = wantedBackground();
+        if (wanted === "none") {
+            if (track.getProcessor()) await track.stopProcessor();
+            return release(track);
         }
-        // Nothing is sent while the blur loads, which can take a while.
-        await track.pauseUpstream();
+        if (shownOn(track) === wanted) return release(track);
+        const processor = track.getProcessor();
+        // Nothing is sent while the first one loads, which can take a while.
+        if (!processor) {
+            held = true;
+            await track.pauseUpstream();
+        }
         try {
-            fitting = blurTrack(track);
+            fitting = processor ? changeTo(processor, wanted) : putOn(track, wanted);
             await fitting;
         } catch (error) {
             // Left, or the camera was turned off meanwhile: switching it on again starts over.
             if (left || publication?.isMuted) return;
-            if (!wantsBlur()) {
-                await track.resumeUpstream();
-                return;
-            }
-            console.warn("[huddle] the background blur did not start", error);
+            const now = wantedBackground();
+            // Another was chosen meanwhile: it has its own turn next.
+            if (now !== wanted) return now === "none" ? release(track) : undefined;
+            console.warn("[huddle] the background did not start", error);
             await me.setCameraEnabled(false);
-            throw new DeviceFailed("blur");
+            throw new DeviceFailed("background");
         } finally {
             fitting = null;
         }
-        await track.resumeUpstream();
+        await release(track);
     };
-    /** The blur being put on the camera that is sent. */
+    /** The background being put on the camera that is sent. */
     let fitting: Promise<unknown> | null = null;
-    /** One change of the blur at a time, so that the last choice is the one that stands. */
-    let blurring: Promise<void> = Promise.resolve();
+    /** One change of the background at a time, so that the last choice is the one that stands. */
+    let changing: Promise<void> = Promise.resolve();
     /** Turns it off, also when it is only starting. */
     const stop = async (source: Track.Source, off: () => Promise<unknown>) => {
         await starting.get(source)?.catch(() => undefined);
@@ -327,9 +370,9 @@ export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
                     : stop(Track.Source.ScreenShare, set)
             );
         },
-        matchBlur: () => {
-            blurring = blurring.catch(() => undefined).then(fitBlur);
-            return device(blurring);
+        matchBackground: () => {
+            changing = changing.catch(() => undefined).then(fitBackground);
+            return device(changing);
         },
         startSound: () => room.startAudio(),
         leave: () => {

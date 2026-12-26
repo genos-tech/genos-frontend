@@ -7284,11 +7284,18 @@ export const es: DeepPartial<FullMessages> = {
             previewHelp:
                 "Muestra la ventana con tu imagen y tus dispositivos al unirte. Al iniciar siempre se muestra.",
             noiseRemoval: "Quitar el ruido de fondo",
-            blur: "Desenfocar mi fondo",
-            blurHelp:
-                "Se hace en este ordenador: ninguna imagen va a otro servicio. El cambio se aplica al momento.",
             background: "Fondo",
-            backgrounds: { none: "Sin efecto", blur: "Fondo desenfocado" },
+            backgrounds: {
+                none: "Sin efecto",
+                blur: "Fondo desenfocado",
+                shelves: "Estanterías",
+                window: "Ventana",
+                hills: "Colinas al atardecer",
+                shapes: "Colores suaves",
+            },
+            backgroundHelp:
+                "Se procesa en este equipo: ninguna imagen va a otro servicio. Se aplica al instante.",
+            backgroundCannot: "Este navegador no puede cambiar tu fondo.",
             devices: "Micrófono, cámara y altavoz",
             devicesHelp: "Se guardan en este ordenador. Un cambio vale desde tu próximo huddle.",
             videoQuality: "Calidad de vídeo",
@@ -7352,8 +7359,8 @@ export const es: DeepPartial<FullMessages> = {
             close: "Cerrar el mensaje",
         },
         problems: {
-            blurFailed:
-                "El desenfoque de fondo no se pudo iniciar, así que tu imagen no se muestra. Desactívalo para usar la cámara.",
+            backgroundFailed:
+                "El fondo no se pudo iniciar, así que tu imagen no se muestra. Elige «Sin efecto» para usar la cámara.",
             microphone: {
                 blocked: "Genos no puede usar tu micrófono",
                 missing: "No se encontró ningún micrófono",

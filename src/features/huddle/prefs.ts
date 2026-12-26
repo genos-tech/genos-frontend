@@ -12,6 +12,15 @@ export type RingSound = (typeof RING_SOUNDS)[number];
 export const VIDEO_QUALITIES = ["low", "standard", "high"] as const;
 export type VideoQuality = (typeof VIDEO_QUALITIES)[number];
 
+/** Our own drawings, in `backgrounds/`. */
+export const PICTURES = ["shelves", "window", "hills", "shapes"] as const;
+export type Picture = (typeof PICTURES)[number];
+/** What the others see behind me: the room as it is, the room blurred, or a picture. */
+export const BACKGROUNDS = ["none", "blur", ...PICTURES] as const;
+export type Background = (typeof BACKGROUNDS)[number];
+/** Every background but the room as it is. */
+export type Effect = Exclude<Background, "none">;
+
 export type HuddlePrefs = {
     joinMicrophone: boolean;
     joinCamera: boolean;
@@ -19,8 +28,8 @@ export type HuddlePrefs = {
     checkOnJoin: boolean;
     videoQuality: VideoQuality;
     noiseRemoval: boolean;
-    /** Blur what is behind me in the camera's picture. */
-    blur: boolean;
+    /** Behind me in the camera's picture. */
+    background: Background;
     ringSound: RingSound;
     /** Device ids; empty: the computer's default. */
     microphone: string;
@@ -34,7 +43,7 @@ export const DEFAULT_PREFS: HuddlePrefs = {
     checkOnJoin: true,
     videoQuality: "standard",
     noiseRemoval: true,
-    blur: false,
+    background: "none",
     ringSound: "chime",
     microphone: "",
     camera: "",
@@ -51,10 +60,13 @@ const parse = (text: string | null): HuddlePrefs => {
         for (const [name, value] of Object.entries(DEFAULT_PREFS)) {
             if (typeof kept[name] === typeof value) prefs[name] = kept[name];
         }
+        // Blur was once a switch of its own: the room stays hidden.
+        if (kept.background === undefined && kept.blur === true) prefs.background = "blur";
     } catch {
         // Not ours to read: the defaults.
     }
     if (!RING_SOUNDS.includes(prefs.ringSound as RingSound)) prefs.ringSound = "chime";
+    if (!BACKGROUNDS.includes(prefs.background as Background)) prefs.background = "none";
     if (!VIDEO_QUALITIES.includes(prefs.videoQuality as VideoQuality)) {
         prefs.videoQuality = "standard";
     }

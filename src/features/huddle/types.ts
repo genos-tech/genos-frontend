@@ -55,11 +55,11 @@ export type RefusalCode =
 
 export type DeviceName = "microphone" | "camera" | "screen";
 export type DeviceTrouble = "blocked" | "missing" | "busy" | "other";
-/** The camera, with the background blur it was asked for, may also fail at the blur. */
-export type CameraTrouble = DeviceTrouble | "blur";
+/** The camera may also fail at the background it was asked for. */
+export type CameraTrouble = DeviceTrouble | "background";
 export type DeviceProblem =
     | { device: DeviceName; trouble: DeviceTrouble }
-    | { device: "camera"; trouble: "blur" };
+    | { device: "camera"; trouble: "background" };
 
 /** A picture that can be shown in a <video>. LiveKit's tracks fit; so does a test double. */
 export type Picture = {
@@ -103,8 +103,8 @@ export type Call = {
     aloneSince: number | null;
     people: readonly CallPerson[];
     problem: DeviceProblem | null;
-    /** The blur is being put on: it takes a moment the first time. */
-    blurStarting?: boolean;
+    /** The background is being put on: it takes a moment the first time. */
+    backgroundStarting?: boolean;
     /** The browser wants a click before it plays sound. */
     soundBlocked: boolean;
     fullView: boolean;
