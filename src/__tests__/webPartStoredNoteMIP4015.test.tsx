@@ -1,0 +1,168 @@
+/** The phone app's copy of a note, drawn over its page while that loads (MIP-4015). */
+import { act, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { StoredNote } from "../features/webPart/StoredNote";
+import { putStoredNote, takeStoredNoteAway } from "../features/webPart/storedNote";
+import { withoutProtectedFiles } from "../features/webPart/storedNoteBlocks";
+import { tellWhenDrawn } from "../features/webPart/tellWhenDrawn";
+import { FROM_APP_EVENT, startVisit } from "../features/webPart/webPart";
+import { I18nProvider } from "../i18n";
+import { ColorThemeProvider } from "../theme/ColorThemeProvider";
+
+const said: { type: string; visit?: number }[] = [];
+const types = () => said.map((message) => message.type);
+const say = (message: object) =>
+    window.dispatchEvent(new MessageEvent(FROM_APP_EVENT, { data: JSON.stringify(message) }));
+const text = (value: string) => [{ type: "text", text: value, styles: {} }];
+const body = [
+    { type: "paragraph", content: text("Buy milk") },
+    {
+        type: "paragraph",
+        content: [{ type: "mention", props: { userId: "u1", userName: "Ana" } }],
+    },
+];
+const copy = { title: "Shopping", body };
+const inCopy = () => document.querySelector("[data-stored-note]");
+
+beforeEach(() => {
+    said.length = 0;
+    document.body.innerHTML = "";
+    sessionStorage.clear();
+    localStorage.clear();
+    window.ReactNativeWebView = { postMessage: (message) => said.push(JSON.parse(message)) };
+});
+afterEach(() => {
+    act(() => takeStoredNoteAway());
+    delete window.ReactNativeWebView;
+});
+
+describe("asking the app for its copy", () => {
+    it("asks nothing outside a view that the app keeps", () => {
+        putStoredNote();
+        expect(said).toEqual([]);
+    });
+
+    it("draws what the app answers for this page, and takes it away with the page", async () => {
+        startVisit(3);
+        putStoredNote();
+        expect(said).toEqual([{ type: "copy-wanted", visit: 3 }]);
+        await act(async () => say({ type: "copy", visit: 3, ...copy }));
+        await waitFor(() => expect(inCopy()?.textContent).toContain("Buy milk"), {
+            timeout: 20000,
+        });
+        expect(inCopy()?.textContent).toContain("@Ana");
+        await act(async () => takeStoredNoteAway());
+        expect(inCopy()).toBeNull();
+    });
+
+    it("does not put the copy over a note that is already drawn", async () => {
+        startVisit(5);
+        putStoredNote();
+        document.body.innerHTML = '<div class="bn-editor">Buy milk and eggs</div>';
+        await act(async () => say({ type: "copy", visit: 5, ...copy }));
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        expect(inCopy()).toBeNull();
+    });
+
+    it("draws nothing for a late answer to the page before, or an empty one", async () => {
+        startVisit(4);
+        putStoredNote();
+        await act(async () => {
+            say({ type: "copy", visit: 3, ...copy });
+            say({ type: "copy", visit: 4, title: "Empty", body: [] });
+        });
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(inCopy()).toBeNull();
+    });
+});
+
+const Shown = ({ onDone }: { onDone: () => void }) => (
+    <div data-stored-note="">
+        <ColorThemeProvider>
+            <I18nProvider>
+                <StoredNote copy={copy} onDone={onDone} />
+            </I18nProvider>
+        </ColorThemeProvider>
+    </div>
+);
+
+describe("the copy on the page", () => {
+    it("tells the app it is there, cannot be typed in, and goes when the note has its text", async () => {
+        const done = vi.fn();
+        render(<Shown onDone={done} />);
+        await waitFor(() => expect(types()).toContain("copy-shown"));
+        expect(screen.getByDisplayValue("Shopping").closest("[inert]")).not.toBeNull();
+        expect(document.querySelector('.bn-editor[contenteditable="true"]')).toBeNull();
+        expect(done).not.toHaveBeenCalled();
+
+        const page = document.createElement("div");
+        page.className = "bn-editor";
+        page.textContent = "Buy milk and eggs";
+        document.body.append(page);
+        await waitFor(() => expect(done).toHaveBeenCalled());
+    });
+
+    it("shows a video that needs a sign-in as its file card", () => {
+        const [video] = withoutProtectedFiles([
+            { type: "video", props: { url: "/media/note_attachments/v.mp4", name: "v.mp4" } },
+        ]) as { type: string; props: { name: string } }[];
+        expect(video!.type).toBe("file");
+        expect(video!.props.name).toBe("v.mp4");
+    });
+
+    it("keeps the place of a picture that needs a sign-in", () => {
+        const picture = (url: string) => ({ type: "image", props: { url } });
+        const [mine, theirs, nested] = withoutProtectedFiles([
+            picture("https://api.example/media/note_attachments/a.png"),
+            picture("https://media.example.com/b.gif"),
+            { type: "bulletListItem", children: [picture("/media/note_attachments/c.png")] },
+        ]) as { props?: { url: string }; children?: { props: { url: string } }[] }[];
+        expect(mine!.props!.url).toMatch(/^data:image\/svg/);
+        expect(theirs!.props!.url).toBe("https://media.example.com/b.gif");
+        expect(nested!.children![0]!.props.url).toMatch(/^data:image\/svg/);
+    });
+});
+
+describe("what the page says of the note itself", () => {
+    const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    it("does not take the copy for the note", async () => {
+        document.body.innerHTML = '<div data-stored-note><div class="bn-editor">Old</div></div>';
+        const stop = tellWhenDrawn();
+        await settled();
+        expect(said).toEqual([]);
+        const page = document.createElement("div");
+        page.className = "bn-editor";
+        page.textContent = "New";
+        document.body.append(page);
+        await settled();
+        expect(types()).toEqual(["drawn"]);
+        stop();
+    });
+
+    it("says that it could not be fetched", async () => {
+        const stop = tellWhenDrawn();
+        document.body.innerHTML = '<div data-load-failed="true"></div>';
+        await settled();
+        expect(types()).toEqual(["load-failed"]);
+        stop();
+    });
+
+    it("counts a loaded note with nothing in it as shown", async () => {
+        const stop = tellWhenDrawn();
+        document.body.innerHTML =
+            '<div data-note-body-loaded="true"><div class="bn-editor" contenteditable="false"></div></div>';
+        await settled();
+        expect(types()).toEqual(["drawn"]);
+        stop();
+    });
+
+    it("counts a note that is gone or not shared as shown", async () => {
+        const stop = tellWhenDrawn();
+        document.body.innerHTML = '<div data-note-refused="true"></div>';
+        await settled();
+        expect(types()).toEqual(["drawn"]);
+        stop();
+    });
+});

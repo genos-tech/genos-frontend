@@ -124,14 +124,19 @@ describe("link host caption in every editable editor", () => {
         expect(readOnly).toEqual([
             "components/editors/bnChatPreview.tsx",
             "features/notes/templates/NoteTemplatePreview.tsx",
+            // The phone's stored copy of a note, shown while its page loads (MIP-4015).
+            "features/webPart/StoredNote.tsx",
         ]);
 
-        // ...and the only surface without editing rules is the one that preview uses.
+        // ...and the only surface without editing rules is the one those previews use.
         const hooks = readFileSync(join(SRC, GENOS_HOOKS), "utf8");
         expect(surfacesWithoutEditingRules(hooks)).toEqual(["preview"]);
         const users = editorFiles
             .filter(({ text }) => /surface:\s*"preview"/.test(text))
             .map(({ file }) => file);
-        expect(users).toEqual(["components/editors/bnChatPreview.tsx"]);
+        expect(users).toEqual([
+            "components/editors/bnChatPreview.tsx",
+            "features/webPart/StoredNote.tsx",
+        ]);
     });
 });

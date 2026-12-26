@@ -483,6 +483,8 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
             <Box
                 ref={editorBoxRef}
                 className={bnBoxClassName}
+                // For the phone app's view (`tellWhenDrawn.ts`).
+                data-note-body-loaded={bodyLoaded || undefined}
                 sx={{ position: "relative" }}
                 // A checkbox, a drag handle, a toolbar or the GIF picker changes the body
                 // with no key pressed (MIP-2819).

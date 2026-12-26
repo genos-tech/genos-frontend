@@ -29,6 +29,12 @@ export type ToApp =
     | { type: "need-token" }
     /** What the screen was opened for is on it. */
     | { type: "drawn" }
+    /** A note page: does the phone keep a copy of the note (`storedNote.ts`)? */
+    | { type: "copy-wanted" }
+    /** That copy is on the screen, over the note page that loads. */
+    | { type: "copy-shown" }
+    /** What the page was opened for could not be fetched. */
+    | { type: "load-failed" }
     /** Something this part does not show itself: the app decides where it opens. */
     | { type: "open-link"; url: string }
     /** Done here: the app goes back. */

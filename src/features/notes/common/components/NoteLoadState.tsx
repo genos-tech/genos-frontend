@@ -93,6 +93,9 @@ export const NoteLoadState = ({
     if (!error) return null;
     return (
         <Box
+            // For the phone app's view (`tellWhenDrawn.ts`).
+            data-load-failed={!notFound || undefined}
+            data-note-refused={notFound || undefined}
             sx={{
                 display: isActive ? "flex" : "none",
                 flexDirection: "column",
