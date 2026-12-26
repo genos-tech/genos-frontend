@@ -9,7 +9,14 @@ import { useSyncExternalStore } from "react";
 import { getMyProfile } from "../admin/services/getMyProfile";
 import { inWebPart } from "../webPart/webPart";
 import { fetchLiveHuddles } from "./huddleApi";
-import { followHuddles, noteDismissed, noteMissed, offerHuddle, resetRings } from "./ringing";
+import {
+    followHuddles,
+    noteDismissed,
+    noteMissed,
+    noteQuiet,
+    offerHuddle,
+    resetRings,
+} from "./ringing";
 import type { LiveHuddle } from "./types";
 
 type Snapshot = {
@@ -21,6 +28,7 @@ type Snapshot = {
 export type HuddleSession = { accessToken: string; userId: string };
 
 const EMPTY: Snapshot = { on: false, byChannel: new Map() };
+const DIRECT = 1;
 /** A server with huddles off is not asked again on every reconnect. */
 const OFF_FOR_MS = 10 * 60_000;
 
@@ -96,6 +104,7 @@ const read = async (): Promise<void> => {
             else next.delete(channelId);
         }
         noteDismissed(list.dismissed);
+        noteQuiet(list.quiet);
         publish({ on: true, byChannel: next });
         for (const huddle of next.values()) {
             if (huddle.ageSeconds === undefined) continue;
@@ -154,9 +163,20 @@ export const noteHuddle = (huddle: LiveHuddle): void => {
 /** `huddle.started`: news, so it rings. */
 export const noteHuddleStarted = (huddle: LiveHuddle): void => {
     noteHuddle(huddle);
-    if (snapshot.on && session && !over.has(huddle?.huddleId)) {
-        offerHuddle(huddle, session.userId, 0, true);
-    }
+    const asked = session;
+    if (!snapshot.on || !asked) return;
+    const offer = () => {
+        // Over, or another person signed in, while the server was asked.
+        if (session?.userId !== asked.userId || !snapshot.on || over.has(huddle.huddleId)) return;
+        if (snapshot.byChannel.get(huddle.channelId)?.huddleId !== huddle.huddleId) return;
+        offerHuddle(huddle, asked.userId, 0, true);
+    };
+    // Only the server knows whether a call of a direct message is quiet for me (MIP-3953).
+    const forMe =
+        huddle?.channelKind === DIRECT &&
+        !huddle.participants.some((person) => person.userId === asked.userId);
+    if (forMe) void refreshLiveHuddles().then(offer);
+    else offer();
 };
 
 /** `huddle.ended`. */

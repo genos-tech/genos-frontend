@@ -109,6 +109,30 @@ export const GUIDES: Record<string, GuideStep[]> = {
             },
         },
     ],
+    huddles: [
+        {
+            en: {
+                title: "A call inside a chat",
+                line: "Click the headset in the chat's header, check yourself, then start.",
+                flow: [
+                    "Click the headset",
+                    "Check camera and microphone, then Start",
+                    "Camera or screen if you want",
+                    "Leave",
+                ],
+            },
+            ja: {
+                title: "チャットの中で通話",
+                line: "チャットのヘッダーのヘッドセットをクリックし、確認してから始めます。",
+                flow: [
+                    "ヘッドセットをクリック",
+                    "カメラとマイクを確認して開始",
+                    "必要ならカメラや画面共有",
+                    "退出",
+                ],
+            },
+        },
+    ],
     tasks: [
         {
             shot: "tasks",

@@ -14,10 +14,10 @@ import { callState, resetCallState } from "../callStore";
 import { fetchLiveHuddles, HuddleRefused, requestJoin, requestStay } from "../huddleApi";
 import { createHuddleRoom, DeviceFailed, type RoomEvents, type RoomPerson } from "../huddleRoom";
 import { noteHuddle, noteHuddleEnded, resetLiveHuddles, setHuddleSession } from "../liveHuddles";
-import { saveHuddlePrefs } from "../prefs";
+import { huddlePrefs, saveHuddlePrefs } from "../prefs";
 import type { JoinAnswer, LiveHuddle } from "../types";
 
-const listed = (huddles: LiveHuddle[]) => ({ huddles, missed: [], dismissed: [] });
+const listed = (huddles: LiveHuddle[]) => ({ huddles, missed: [], dismissed: [], quiet: [] });
 
 vi.mock("../huddleRoom", () => ({
     createHuddleRoom: vi.fn(),
@@ -40,6 +40,9 @@ vi.mock("../../admin/services/getMyProfile", () => ({
 const ask = vi.mocked(requestJoin);
 const list = vi.mocked(fetchLiveHuddles);
 const stay = vi.mocked(requestStay);
+
+const MICROPHONE = { microphone: true, camera: false };
+const CAMERA = { microphone: false, camera: true };
 
 type FakeRoom = {
     events: RoomEvents;
@@ -78,6 +81,9 @@ const answer = (channelId = "c1", huddleId = "h1"): JoinAnswer => ({
     token: "secret",
 });
 const call = () => callState().call;
+/** Straight in, as the window's button does. */
+const goIn = (channelId: string, chatName: string) =>
+    enter(channelId, chatName, huddlePrefs().joinCamera ? CAMERA : MICROPHONE);
 const settle = () => vi.advanceTimersByTimeAsync(0);
 const others = (...ids: string[]) => {
     room().inRoom = [...ids.map((id) => place(id)), place("p-me", true)];
@@ -127,8 +133,8 @@ afterEach(() => {
 });
 
 describe("joining", () => {
-    it("one click: in, microphone on, camera off, and everybody has a name", async () => {
-        await join("c1", "general");
+    it("in, microphone on, camera off, and everybody has a name", async () => {
+        await goIn("c1", "general");
         expect(room().connect).toHaveBeenCalledWith("wss://media", "secret");
         expect(room().setMicrophone).toHaveBeenCalledWith(true);
         expect(room().setCamera).not.toHaveBeenCalled();
@@ -136,28 +142,60 @@ describe("joining", () => {
         expect(call()?.people.map((p) => p.userId)).toEqual(["ann", "me"]);
     });
 
-    it("joins as this computer's settings say (MIP-3896)", async () => {
-        saveHuddlePrefs({ joinMicrophone: false, joinCamera: true });
+    it.each([true, false])(
+        "starting opens the window first, also with the check on joining %s",
+        async (checkOnJoin) => {
+            saveHuddlePrefs({ checkOnJoin });
+            await join("c1", "general");
+            expect(ask).not.toHaveBeenCalled();
+            expect(callState()).toMatchObject({
+                joining: null,
+                preview: { channelId: "c1", chatName: "general" },
+            });
+            await enter("c1", "general", MICROPHONE);
+            expect(callState().preview).toBeNull();
+            expect(call()?.phase).toBe("connected");
+        }
+    );
+
+    it("a huddle listed with nobody in it counts as starting one", async () => {
+        saveHuddlePrefs({ checkOnJoin: false });
+        noteHuddle({ ...answer().huddle, participants: [] });
         await join("c1", "general");
+        expect(ask).not.toHaveBeenCalled();
+        expect(callState().preview).not.toBeNull();
+    });
+
+    it("joining one that runs opens the window too", async () => {
+        noteHuddle(answer().huddle);
+        await join("c1", "general");
+        expect(ask).not.toHaveBeenCalled();
+        expect(callState().preview).toEqual({ channelId: "c1", chatName: "general" });
+    });
+
+    it("with the check off for joining: in, as this computer's settings say", async () => {
+        saveHuddlePrefs({ checkOnJoin: false, joinMicrophone: false, joinCamera: true });
+        noteHuddle(answer().huddle);
+        await join("c1", "general");
+        expect(callState().preview).toBeNull();
         expect(room().setMicrophone).not.toHaveBeenCalledWith(true);
         expect(room().setCamera).toHaveBeenCalledWith(true);
     });
 
-    it("with a check first, nothing is asked of the server until I say so", async () => {
-        saveHuddlePrefs({ preview: true });
+    it("with the check off, one that just ended is not started again", async () => {
+        saveHuddlePrefs({ checkOnJoin: false });
+        noteHuddle(answer().huddle);
+        ask.mockRejectedValueOnce(new HuddleRefused("huddle_ended"));
         await join("c1", "general");
-        expect(ask).not.toHaveBeenCalled();
-        expect(callState().preview).toEqual({ channelId: "c1", chatName: "general" });
-        await enter("c1", "general", { microphone: true, camera: false });
-        expect(callState().preview).toBeNull();
-        expect(call()?.phase).toBe("connected");
+        expect(ask).toHaveBeenCalledTimes(1);
+        expect(callState()).toMatchObject({ call: null, joining: null });
+        expect(toast.neutral).toHaveBeenCalledWith("The huddle ended.", { id: "huddle" });
     });
 
-    it("the check for another chat stops a join that is still on its way", async () => {
+    it("the window for another chat stops a join that is still on its way", async () => {
         let answered: (value: JoinAnswer) => void = () => undefined;
         ask.mockReturnValueOnce(new Promise((resolve) => (answered = resolve)));
-        const first = enter("c1", "general", { microphone: true, camera: false });
-        saveHuddlePrefs({ preview: true });
+        const first = enter("c1", "general", MICROPHONE);
         await join("c2", "design");
         answered(answer("c1"));
         await first;
@@ -167,7 +205,7 @@ describe("joining", () => {
 
     it("a full huddle is said in the chat, not in a toast", async () => {
         ask.mockRejectedValue(new HuddleRefused("huddle_full", 25));
-        await join("c1", "general");
+        await goIn("c1", "general");
         expect(callState()).toMatchObject({
             call: null,
             joining: null,
@@ -178,7 +216,7 @@ describe("joining", () => {
 
     it("any other refusal says what to do", async () => {
         ask.mockRejectedValue(new HuddleRefused("huddle_minutes_used"));
-        await join("c1", "general");
+        await goIn("c1", "general");
         expect(callState()).toMatchObject({ call: null, joining: null });
         expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("1st"), { id: "huddle" });
     });
@@ -191,28 +229,28 @@ describe("joining", () => {
         ["huddle_not_in_plan", "Your team's plan does not include huddles."],
     ] as const)("says %s in its own words", async (code, sentence) => {
         ask.mockRejectedValue(new HuddleRefused(code));
-        await join("c1", "general");
+        await goIn("c1", "general");
         expect(toast.error).toHaveBeenCalledWith(sentence, { id: "huddle" });
     });
 
     it("a huddle that ended between the click and the answer: asked once more", async () => {
         ask.mockRejectedValueOnce(new HuddleRefused("huddle_ended"));
-        await join("c1", "general");
+        await goIn("c1", "general");
         expect(ask).toHaveBeenCalledTimes(2);
         expect(call()?.phase).toBe("connected");
     });
 
     it("a refused second chat leaves the running call alone; an accepted one ends it", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         const first = room();
         ask.mockRejectedValueOnce(new HuddleRefused("huddle_full", 25));
-        await join("c2", "design");
+        await goIn("c2", "design");
         expect(call()?.channelId).toBe("c1");
         expect(first.leave).not.toHaveBeenCalled();
         first.events.onPeople();
         expect(call()?.people).toHaveLength(2);
 
-        await join("c2", "design");
+        await goIn("c2", "design");
         expect(first.leave).toHaveBeenCalled();
         expect(call()).toMatchObject({ channelId: "c2", phase: "connected" });
     });
@@ -220,7 +258,7 @@ describe("joining", () => {
     it("left while the server was still answering: nobody joins", async () => {
         let say: (value: JoinAnswer) => void = () => undefined;
         ask.mockReturnValueOnce(new Promise((resolve) => (say = resolve)));
-        const joining = join("c1", "general");
+        const joining = goIn("c1", "general");
         leave();
         say(answer());
         await joining;
@@ -230,7 +268,7 @@ describe("joining", () => {
 });
 
 describe("when the connection closes", () => {
-    beforeEach(() => join("c1", "general"));
+    beforeEach(() => goIn("c1", "general"));
 
     it("moved to another device: says so and never joins again by itself", async () => {
         room().events.onClosed("moved");
@@ -336,7 +374,7 @@ describe("when the connection closes", () => {
 
 describe("alone", () => {
     beforeEach(async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         others();
     });
 
@@ -467,7 +505,7 @@ describe("devices", () => {
             rooms.push(fake as never);
             return fake as never;
         });
-        await join("c1", "general");
+        await goIn("c1", "general");
         expect(call()).toMatchObject({
             phase: "connected",
             problem: { device: "microphone", trouble: "blocked" },
@@ -479,14 +517,14 @@ describe("devices", () => {
     });
 
     it("closing the browser's 'choose a screen' window is not a problem", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         room().setScreen.mockRejectedValue(new DeviceFailed("blocked"));
         await expect(toggleDevice("screen")).resolves.toBeNull();
         expect(call()?.problem).toBeNull();
     });
 
     it("a problem goes when the device works", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         room().setCamera.mockRejectedValueOnce(new DeviceFailed("busy"));
         await toggleDevice("camera");
         expect(call()?.problem).toEqual({ device: "camera", trouble: "busy" });
@@ -497,7 +535,7 @@ describe("devices", () => {
 
 describe("whose place is it", () => {
     it("a newcomer is named by the event, or by reading the list when no event came", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         others("p-ann", "p-bob");
         expect(call()?.people[1].userId).toBeNull();
         noteHuddle({
@@ -517,9 +555,9 @@ describe("two chats at once", () => {
     };
 
     it("a refused second chat: the running call still follows its room", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         ask.mockRejectedValueOnce(new HuddleRefused("huddle_full", 25));
-        await join("c2", "design");
+        await goIn("c2", "design");
         await toggleDevice("microphone");
         expect(call()?.people.find((p) => p.isMe)?.micOn).toBe(false);
         others("p-ann", "p-bob");
@@ -529,9 +567,9 @@ describe("two chats at once", () => {
     });
 
     it("the first call ends while the second is asked for: the second opens", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         const say = later();
-        const joining = join("c2", "design");
+        const joining = goIn("c2", "design");
         room().events.onClosed("ended");
         say(answer("c2", "h2"));
         await joining;
@@ -539,21 +577,21 @@ describe("two chats at once", () => {
     });
 
     it("a lost first call goes on trying when the second chat refuses", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         list.mockRejectedValue(new Error("Network Error"));
         room().events.onClosed("lost");
         await settle();
         ask.mockRejectedValueOnce(new HuddleRefused("unreachable"));
-        await join("c2", "design");
+        await goIn("c2", "design");
         list.mockResolvedValue(listed([answer().huddle]));
         await vi.advanceTimersByTimeAsync(15_000);
         expect(call()).toMatchObject({ channelId: "c1", phase: "connected" });
     });
 
     it("'Leave' ends both: the call, and the one that was asked for", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         const say = later();
-        const joining = join("c2", "design");
+        const joining = goIn("c2", "design");
         leave();
         say(answer("c2", "h2"));
         await joining;
@@ -568,7 +606,7 @@ describe("trying again", () => {
         list.mockResolvedValue(
             listed([{ ...answer().huddle, participants: [{ id: "p-ann", userId: "ann" }] }])
         );
-        const joining = join("c1", "general");
+        const joining = goIn("c1", "general");
         await vi.advanceTimersByTimeAsync(60_000);
         await joining;
         expect(ask.mock.calls.length).toBeLessThan(9);
@@ -580,7 +618,7 @@ describe("trying again", () => {
     });
 
     it("'Rejoin' after it stopped: tries for a while again", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         list.mockRejectedValue(new Error("Network Error"));
         room().events.onClosed("lost");
         await vi.advanceTimersByTimeAsync(6 * 60_000);
@@ -592,7 +630,7 @@ describe("trying again", () => {
     });
 
     it("'Move it here' without a connection: says so, and offers 'Rejoin'", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         room().events.onClosed("moved");
         list.mockRejectedValue(new Error("Network Error"));
         rejoin();
@@ -601,7 +639,7 @@ describe("trying again", () => {
     });
 
     it("joined on another device while this one was away: stays there", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         list.mockRejectedValue(new Error("Network Error"));
         room().events.onClosed("lost");
         await vi.advanceTimersByTimeAsync(90_000);
@@ -615,7 +653,7 @@ describe("trying again", () => {
     });
 
     it("a camera turned off again while the microphone starts stays off", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         room().inRoom = [place("p-ann"), { ...place("p-me", true), micOn: true }];
         room().events.onPeople();
         await toggleDevice("camera");
@@ -652,11 +690,11 @@ describe("trying again", () => {
     });
 
     it("a device refused in the call before says nothing about this one", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         let refuse: (error: Error) => void = () => undefined;
         room().setMicrophone.mockReturnValueOnce(new Promise((_, reject) => (refuse = reject)));
         void toggleDevice("microphone");
-        await join("c2", "design");
+        await goIn("c2", "design");
         refuse(new DeviceFailed("blocked"));
         await settle();
         list.mockResolvedValue(listed([answer("c2").huddle]));
@@ -667,7 +705,7 @@ describe("trying again", () => {
     });
 
     it("moved and back: the message about the sound does not stay", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         room().events.onSoundBlocked(true);
         room().events.onClosed("moved");
         rejoin();
@@ -685,7 +723,7 @@ describe("what it says when the huddle is over", () => {
     it("never got connected: the call could not connect", async () => {
         cannotConnect();
         list.mockResolvedValue(listed([]));
-        const joining = join("c1", "general");
+        const joining = goIn("c1", "general");
         await vi.advanceTimersByTimeAsync(2 * 60_000);
         await joining;
         expect(call()).toBeNull();
@@ -694,14 +732,14 @@ describe("what it says when the huddle is over", () => {
 
     it("never got connected, and the others ended it: the same", async () => {
         cannotConnect();
-        await join("c1", "general");
+        await goIn("c1", "general");
         noteHuddleEnded({ channelId: "c1", huddleId: "h1" });
         await vi.advanceTimersByTimeAsync(2_000);
         expect(said()).toEqual(["Couldn't connect to the call. Try another network."]);
     });
 
     it("was connected, lost the line, and it ended meanwhile: the huddle ended", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         list.mockRejectedValue(new Error("Network Error"));
         room().events.onClosed("lost");
         await vi.advanceTimersByTimeAsync(70_000);
@@ -713,7 +751,7 @@ describe("what it says when the huddle is over", () => {
 
 describe("once it stops trying", () => {
     const stopped = async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         list.mockRejectedValue(new Error("Network Error"));
         room().events.onClosed("lost");
         await vi.advanceTimersByTimeAsync(4 * 60_000);
@@ -735,7 +773,7 @@ describe("once it stops trying", () => {
     });
 
     it("after hours asleep it waits for a click from the start", async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         vi.setSystemTime(Date.now() + 60 * 60_000);
         await vi.advanceTimersByTimeAsync(2_000);
         expect(call()).toMatchObject({ phase: "lost", retriesStopped: true });
@@ -746,7 +784,7 @@ describe("a computer that slept", () => {
     const HOUR = 60 * 60_000;
     const sleep = (ms: number) => vi.setSystemTime(Date.now() + ms);
     beforeEach(async () => {
-        await join("c1", "general");
+        await goIn("c1", "general");
         await vi.advanceTimersByTimeAsync(5_000);
     });
 

@@ -7,15 +7,22 @@ import {
     liveHuddleIn,
     noteHuddle,
     noteHuddleEnded,
+    noteHuddleStarted,
     noteILeft,
     refreshLiveHuddles,
     resetLiveHuddles,
     setHuddleSession,
     subscribeLiveHuddles,
 } from "../liveHuddles";
+import { ringState } from "../ringing";
 import type { LiveHuddle } from "../types";
 
-const listed = (huddles: LiveHuddle[]) => ({ huddles, missed: [], dismissed: [] });
+const listed = (huddles: LiveHuddle[], quiet: string[] = []) => ({
+    huddles,
+    missed: [],
+    dismissed: [],
+    quiet,
+});
 
 vi.mock("../huddleApi", () => ({ fetchLiveHuddles: vi.fn() }));
 vi.mock("../../admin/services/getMyProfile", () => ({ getMyProfile: vi.fn() }));
@@ -168,5 +175,53 @@ describe("the live markers", () => {
         noteILeft("nowhere");
         expect(told).not.toHaveBeenCalled();
         stop();
+    });
+});
+
+describe("a huddle that starts", () => {
+    const direct = { ...huddle("c1", "h1", "ann"), channelKind: 1 };
+    const rings = () => ringState().rings.map((r) => [r.huddleId, r.state, r.quiet]);
+
+    beforeEach(async () => {
+        await refreshLiveHuddles();
+        list.mockClear();
+    });
+
+    it("in a direct message: asks the server whether it rings, and keeps it quiet", async () => {
+        list.mockResolvedValue(listed([{ ...direct, ageSeconds: 0 }], ["h1"]));
+        noteHuddleStarted(direct);
+        expect(rings()).toEqual([]);
+        await vi.waitFor(() => expect(rings()).toEqual([["h1", "ringing", true]]));
+    });
+
+    it("rings when the server does not call it quiet", async () => {
+        list.mockResolvedValue(listed([{ ...direct, ageSeconds: 0 }]));
+        noteHuddleStarted(direct);
+        await vi.waitFor(() => expect(rings()).toEqual([["h1", "ringing", false]]));
+    });
+
+    it("rings when the server cannot be asked", async () => {
+        list.mockRejectedValue(new Error("503"));
+        noteHuddleStarted(direct);
+        await vi.waitFor(() => expect(rings()).toEqual([["h1", "ringing", false]]));
+    });
+
+    it("does not ring when it ended while the server was asked", async () => {
+        noteHuddleStarted(direct);
+        noteHuddleEnded(direct);
+        await refreshLiveHuddles();
+        expect(rings()).toEqual([]);
+    });
+
+    it("the one I started: nothing to ask", () => {
+        noteHuddleStarted({ ...direct, participants: [{ id: "p-me", userId: "me" }] });
+        expect(rings()).toEqual([]);
+        expect(list).not.toHaveBeenCalled();
+    });
+
+    it("elsewhere: told at once, with nothing to ask", () => {
+        noteHuddleStarted({ ...direct, channelKind: 2 });
+        expect(rings()).toEqual([["h1", "started", false]]);
+        expect(list).not.toHaveBeenCalled();
     });
 });
