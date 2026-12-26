@@ -902,6 +902,25 @@ export const ar: DeepPartial<FullMessages> = {
             integrations: "التكامل",
             developer: "المطور",
         },
+        // Before a person's data first goes to an AI, on the phone app's pages (MIP-3489).
+        // DRAFT wording until the owner and the lawyer approve it; it changes together with
+        // AI_CONSENT_VERSION.
+        legal: {
+            privacy: "سياسة الخصوصية",
+            terms: "شروط الخدمة",
+        },
+        aiConsent: {
+            title: "هل تسمح باستخدام الذكاء الاصطناعي في Genos؟",
+            body: "للإجابة، يرسل Genos سؤالك وأجزاء مساحة العمل التي يحتاجها (الرسائل والمهام والملاحظات وأحداث التقويم) إلى Google (Gemini). ويرسل البحث على الويب كلمات البحث إلى Tavily.",
+            allow: "سماح",
+            notNow: "ليس الآن",
+            privacy: "سياسة الخصوصية",
+            failed: "لم يُحفظ اختيارك. حاول مرة أخرى.",
+            outdated: "حدّث Genos للسماح بالذكاء الاصطناعي.",
+            setting: "الذكاء الاصطناعي في Genos",
+            settingHelp:
+                "يرسل «اسأل Genos» والملخصات وتقارير الذكاء الاصطناعي المحتوى الذي تحتاجه إلى Google (Gemini)، وكلمات البحث على الويب إلى Tavily. ويؤدي إيقافه أيضًا إلى إيقاف الذكاء الاصطناعي في تقاريرك المجدولة.",
+        },
         account: {
             exportHeading: "تصدير بياناتك",
             exportDescription:
@@ -7670,6 +7689,7 @@ export const ar: DeepPartial<FullMessages> = {
     services: {
         agent: {
             notSignedIn: "لم يتم تسجيل الدخول.",
+            aiNotAllowed: "لم يُرسل أي شيء إلى الذكاء الاصطناعي. اسمح به للحصول على إجابة.",
             streamNoBody: "استجابة البث لا تحتوي على جسم.",
             streamEndedUnexpectedly: "انتهى بث الإجابة بشكل غير متوقع. يُرجى المحاولة مرة أخرى.",
             unknownError: "خطأ غير معروف",

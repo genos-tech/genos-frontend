@@ -4457,6 +4457,7 @@ export const ja: DeepPartial<FullMessages> = {
     services: {
         agent: {
             notSignedIn: "サインインされていません。",
+            aiNotAllowed: "AI には何も送信されていません。回答を得るには AI を許可してください。",
             streamNoBody: "ストリーミング応答に本文がありません。",
             streamEndedUnexpectedly:
                 "回答ストリームが予期せず終了しました。もう一度お試しください。",
@@ -5352,6 +5353,25 @@ export const ja: DeepPartial<FullMessages> = {
                 thingSecret: "署名シークレット",
                 thingUrl: "Webhook URL",
             },
+        },
+        // Before a person's data first goes to an AI, on the phone app's pages (MIP-3489).
+        // DRAFT wording until the owner and the lawyer approve it; it changes together with
+        // AI_CONSENT_VERSION.
+        legal: {
+            privacy: "プライバシーポリシー",
+            terms: "利用規約",
+        },
+        aiConsent: {
+            title: "Genos で AI を使いますか？",
+            body: "回答するために、質問と、必要な範囲のワークスペースの内容（メッセージ、タスク、ノート、カレンダーの予定）を Google（Gemini）に送信します。ウェブ検索では検索語を Tavily に送信します。",
+            allow: "許可する",
+            notNow: "今はしない",
+            privacy: "プライバシーポリシー",
+            failed: "保存できませんでした。もう一度お試しください。",
+            outdated: "AI を許可するには、Genos をアップデートしてください。",
+            setting: "Genos の AI",
+            settingHelp:
+                "Genos に質問、要約、AI レポートでは、必要なワークスペースの内容を Google（Gemini）に、ウェブ検索の検索語を Tavily に送信します。オフにすると、定期レポートの AI もオフになります。",
         },
         account: {
             exportHeading: "データをエクスポート",

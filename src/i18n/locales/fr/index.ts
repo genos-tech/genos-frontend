@@ -4540,6 +4540,7 @@ export const fr: DeepPartial<FullMessages> = {
     services: {
         agent: {
             notSignedIn: "Non connecté.",
+            aiNotAllowed: "Rien n’a été envoyé à une IA. Autorisez l’IA pour obtenir une réponse.",
             streamNoBody: "La réponse en streaming est sans corps.",
             streamEndedUnexpectedly:
                 "Le flux de réponse s'est terminé de manière inattendue. Veuillez réessayer.",
@@ -5465,6 +5466,25 @@ export const fr: DeepPartial<FullMessages> = {
                 thingSecret: "secret de signature",
                 thingUrl: "URL du webhook",
             },
+        },
+        // Before a person's data first goes to an AI, on the phone app's pages (MIP-3489).
+        // DRAFT wording until the owner and the lawyer approve it; it changes together with
+        // AI_CONSENT_VERSION.
+        legal: {
+            privacy: "Politique de confidentialité",
+            terms: "Conditions d'utilisation",
+        },
+        aiConsent: {
+            title: "Autoriser l’IA dans Genos ?",
+            body: "Pour répondre, Genos envoie votre question et les parties de votre espace de travail nécessaires (messages, tâches, notes, événements d’agenda) à Google (Gemini). Une recherche web envoie les mots recherchés à Tavily.",
+            allow: "Autoriser",
+            notNow: "Plus tard",
+            privacy: "Politique de confidentialité",
+            failed: "Votre choix n’a pas été enregistré. Réessayez.",
+            outdated: "Mettez Genos à jour pour autoriser l’IA.",
+            setting: "IA dans Genos",
+            settingHelp:
+                "Demander à Genos, les résumés et les rapports IA envoient le contenu nécessaire à Google (Gemini), et les recherches web à Tavily. Le désactiver désactive aussi l’IA de vos rapports programmés.",
         },
         account: {
             exportHeading: "Exporter vos données",
