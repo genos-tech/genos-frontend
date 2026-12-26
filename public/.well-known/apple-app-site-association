@@ -13,7 +13,8 @@
                     { "/": "/workspace/notes/shared/*", "comment": "a shared note" },
                     { "/": "/workspace/notes/team/*", "comment": "a team note" },
                     { "/": "/workspace/notes/task/project/*/note/*", "comment": "a task note" },
-                    { "/": "/workspace/notes/chat/*/note/*", "comment": "a chat note" }
+                    { "/": "/workspace/notes/chat/*/note/*", "comment": "a chat note" },
+                    { "/": "/accept-invite", "comment": "an invitation to a team, from its email" }
                 ]
             },
             {
