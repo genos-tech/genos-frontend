@@ -3206,6 +3206,10 @@ export const zh: DeepPartial<FullMessages> = {
                 open: "打开电脑的隐私设置中的麦克风和摄像头。",
                 allow: "开启 Genos，然后重试。列表中没有？请更新 Genos 应用。",
             },
+            desktopAsks: {
+                open: "在 Genos 应用中打开“Settings”，将“Microphone and camera”设为“Allow”。",
+                allow: "然后重试。仍然无法使用？请检查电脑隐私设置中的麦克风和摄像头。",
+            },
             system: "仍然无法使用？电脑或手机的隐私设置也可能会屏蔽浏览器。",
         },
         over: {
