@@ -15,6 +15,7 @@ import { UNSAVED_NOTE_BODY_PREFIX } from "../notes/common/services/unsavedNoteBo
 import { UNSAVED_TASK_BODY_PREFIX } from "../tasks/services/unsavedTaskBody";
 import { AppWaiting } from "./AppWaiting";
 import { askContentFirst, askProjectRowsFirst } from "./askContentFirst";
+import { tellCodeFiles } from "./keptCode";
 import { preloadWebPartScreens } from "./preloadScreen";
 import {
     enterWebPart,
@@ -126,7 +127,7 @@ const Entry = () => {
                 // A kept view with no screen: ready for the next one, and showing nothing.
                 if (pathname === WEB_PART_IDLE) {
                     await signIn(new URLSearchParams(search).get("team"));
-                    preloadWebPartScreens();
+                    void Promise.resolve(preloadWebPartScreens()).then(tellCodeFiles);
                     return;
                 }
                 if (!target) throw new Error("Not a page for the app");
