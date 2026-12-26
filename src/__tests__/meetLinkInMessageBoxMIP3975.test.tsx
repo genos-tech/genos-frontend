@@ -203,6 +203,20 @@ describe("choosing it", () => {
         expect(lastEditor().insertInlineContent).not.toHaveBeenCalled();
     });
 
+    it("stores the box as it is when chosen, for a chat left at once", async () => {
+        const made = deferred<any>();
+        vi.mocked(createEvent).mockReturnValue(made.promise);
+        const view = render(<BnChatEditor {...props()} />);
+        typeInto("typed just before");
+        await choose();
+        view.rerender(<BnChatEditor {...props({ chat: chat("chat-b") })} />);
+        await act(async () => made.resolve({ id: "e1", hangoutLink: LINK }));
+        await flush();
+
+        expect(stored("chat:1:chat-a")).toContain("typed just before");
+        expect(stored("chat:1:chat-a")).toContain(LINK);
+    });
+
     it("waits for a link Google has not made yet", async () => {
         vi.useFakeTimers();
         vi.mocked(createEvent).mockResolvedValue({ id: "e1" } as any);

@@ -19,7 +19,12 @@ import { channelService } from "../../../services/channel/channelService";
 import { emitRequestError } from "../../../services/requestErrorNotifier";
 import { matchesShortcut, type KeyLike } from "../../../shortcuts";
 import { isPictureType } from "../../../utils/drawableImage";
-import { draftClearings, readDraft, writeDraft } from "../../../utils/editorDraftStorage";
+import {
+    draftClearings,
+    readDraft,
+    removeDraft,
+    writeDraft,
+} from "../../../utils/editorDraftStorage";
 import { readImageFileSize, withImageSize } from "../../../utils/imageSize";
 import { jpegNameOf } from "../../../utils/storedPhoto";
 import { useFileSizeGuard } from "../../ui/feedback/useFileSizeGuard";
@@ -313,6 +318,11 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
     const holdPlace = () => {
         const askedIn = draftKeyRef.current;
         const clearings = draftClearings();
+        // Stored at once: the writer may move on inside the draft's wait.
+        if (askedIn) {
+            if (hasSendableContent(editor.document)) writeDraft(askedIn, editor.document);
+            else removeDraft(askedIn);
+        }
         return (content: any[]) => {
             if (draftClearings() !== clearings) return;
             if (mountedRef.current && draftKeyRef.current === askedIn) {
