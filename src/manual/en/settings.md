@@ -80,6 +80,7 @@ Two-step verification. When it is on, Genos asks for a 6-digit code from an auth
 - **Export your data:** download what you created as a JSON file.
 - **Your security activity:** your recent sign-ins, sign-outs, data exports, connected accounts and API keys, plus failed attempts to sign in to your account.
 - **Your teams:** leave a team. If you own the team, transfer ownership from its profile first.
+- **AI in Genos** (only in the Genos app on a phone, and only where the app asks first): whether what you ask AI to do may be sent to the AI providers. Turn it off and the app's AI features stop until you allow them again, and AI in your scheduled reports is turned off; everything else works.
 - **Delete your account:** type DELETE (and your password, if your account has one). Genos will not delete your account while you own a team that has other members.
 
 ## Integrations

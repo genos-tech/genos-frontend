@@ -927,6 +927,21 @@ export const es: DeepPartial<FullMessages> = {
             integrations: "Integraciones",
             developer: "Desarrolladores",
         },
+        // Before a person's data first goes to an AI, on the phone app's pages (MIP-3489).
+        // DRAFT wording until the owner and the lawyer approve it; it changes together with
+        // AI_CONSENT_VERSION.
+        aiConsent: {
+            title: "¿Permitir la IA en Genos?",
+            body: "Para responder, Genos envía tu pregunta y las partes de tu espacio de trabajo que necesita (mensajes, tareas, notas, eventos del calendario) a Google (Gemini). Una búsqueda web envía los términos a Tavily.",
+            allow: "Permitir",
+            notNow: "Ahora no",
+            privacy: "Política de privacidad",
+            failed: "No se guardó tu elección. Inténtalo de nuevo.",
+            outdated: "Actualiza Genos para permitir la IA.",
+            setting: "IA en Genos",
+            settingHelp:
+                "Preguntar a Genos, los resúmenes y los informes de IA envían el contenido necesario a Google (Gemini), y las búsquedas web a Tavily. Si lo desactivas, también se desactiva la IA de tus informes programados.",
+        },
         account: {
             exportHeading: "Exporta tus datos",
             exportDescription:
@@ -7845,6 +7860,7 @@ export const es: DeepPartial<FullMessages> = {
     services: {
         agent: {
             notSignedIn: "No has iniciado sesión.",
+            aiNotAllowed: "No se envió nada a una IA. Permite la IA para obtener una respuesta.",
             streamNoBody: "La respuesta en streaming no tiene cuerpo.",
             streamEndedUnexpectedly:
                 "La transmisión de la respuesta terminó de forma inesperada. Inténtalo de nuevo.",

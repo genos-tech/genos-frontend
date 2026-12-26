@@ -18,6 +18,7 @@ import { Box, Sheet } from "@mui/joy";
 import { useCoveredOverlay } from "../../components/ui/modal/overlayStack";
 import { g } from "../../theme/tokens";
 import { SpotlightContent, type SpotlightContentProps } from "./SpotlightContent";
+import { SPOTLIGHT_Z_INDEX } from "./zIndex";
 
 interface Props extends SpotlightContentProps {
     isOpen: boolean;
@@ -25,7 +26,6 @@ interface Props extends SpotlightContentProps {
 }
 
 // Above ServiceSwitcherOverlay (13000).
-const SPOTLIGHT_Z_INDEX = 13100;
 
 export const SpotlightOverlay = ({ isOpen, onClose, ...contentProps }: Props) => {
     // A preview opened from a result covers this overlay: it stops blurring under it (MIP-2556).

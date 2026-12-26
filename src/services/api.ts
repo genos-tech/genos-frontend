@@ -1,5 +1,7 @@
 import axios, { AxiosError, AxiosInstance } from "axios";
 
+import { askForAiConsent, isAiConsentRefusal } from "../features/webPart/aiConsent";
+import { getMessages } from "../i18n/getMessages";
 import { notifyNonMemberMentions } from "./nonMemberMentionBus";
 import { emitRequestError } from "./requestErrorNotifier";
 
@@ -93,6 +95,21 @@ export const attachArchivedToast = (instance: AxiosInstance): AxiosInstance => {
     return instance;
 };
 
+/**
+ * A request refused because the person has not allowed AI yet (the phone app's pages, MIP-3489):
+ * ask them, and send it again on a yes. The toasts leave this refusal alone, which they would
+ * call a permission problem.
+ */
+const attachAiConsent = (instance: AxiosInstance) =>
+    instance.interceptors?.response?.use(undefined, async (error) => {
+        if (!isAiConsentRefusal(error?.response?.status, error?.response?.data)) throw error;
+        if (error.config && !error.config.askedAiConsent && (await askForAiConsent())) {
+            return instance.request({ ...error.config, askedAiConsent: true });
+        }
+        error.response.data.error = getMessages().services.agent.aiNotAllowed;
+        throw error;
+    });
+
 const attachInterceptors = (instance: AxiosInstance): AxiosInstance => {
     instance.interceptors.response.use(
         (response) => {
@@ -130,6 +147,8 @@ const attachInterceptors = (instance: AxiosInstance): AxiosInstance => {
             // (AuthContext retries / signs out), so toasting it would fire on
             // every normal token expiry.
             const status = error.response.status;
+            // Answered by the question about AI, which is its own explanation.
+            if (isAiConsentRefusal(status, error.response.data)) return Promise.reject(error);
             const quiet =
                 error.config?.suppressErrorToast || error.config?.quietStatuses?.includes(status);
             if (!quiet && status !== 401) {
@@ -153,6 +172,8 @@ const attachInterceptors = (instance: AxiosInstance): AxiosInstance => {
             return Promise.reject(error);
         }
     );
+    // Last: a request it sends again has been through everything above.
+    attachAiConsent(instance);
     return instance;
 };
 

@@ -1331,6 +1331,21 @@ export const hi: DeepPartial<FullMessages> = {
                 thingUrl: "वेबहुक URL",
             },
         },
+        // Before a person's data first goes to an AI, on the phone app's pages (MIP-3489).
+        // DRAFT wording until the owner and the lawyer approve it; it changes together with
+        // AI_CONSENT_VERSION.
+        aiConsent: {
+            title: "Genos में AI की अनुमति दें?",
+            body: "जवाब देने के लिए Genos आपका सवाल और वर्कस्पेस के ज़रूरी हिस्से (संदेश, टास्क, नोट, कैलेंडर इवेंट) Google (Gemini) को भेजता है। वेब खोज के शब्द Tavily को भेजे जाते हैं।",
+            allow: "अनुमति दें",
+            notNow: "अभी नहीं",
+            privacy: "गोपनीयता नीति",
+            failed: "आपका चुनाव सेव नहीं हुआ। फिर कोशिश करें।",
+            outdated: "AI की अनुमति देने के लिए Genos अपडेट करें।",
+            setting: "Genos में AI",
+            settingHelp:
+                "Genos से पूछना, सारांश और AI रिपोर्ट ज़रूरी वर्कस्पेस सामग्री Google (Gemini) को, और वेब खोज के शब्द Tavily को भेजते हैं। इसे बंद करने पर आपकी निर्धारित रिपोर्ट में भी AI बंद हो जाता है।",
+        },
         account: {
             exportHeading: "अपना डेटा एक्सपोर्ट करें",
             exportDescription:
@@ -8161,6 +8176,7 @@ export const hi: DeepPartial<FullMessages> = {
     services: {
         agent: {
             notSignedIn: "साइन इन नहीं हैं।",
+            aiNotAllowed: "AI को कुछ नहीं भेजा गया। जवाब पाने के लिए AI की अनुमति दें।",
             streamNoBody: "स्ट्रीमिंग रिस्पॉन्स में कोई बॉडी नहीं है।",
             streamEndedUnexpectedly:
                 "जवाब स्ट्रीम अप्रत्याशित रूप से समाप्त हो गई। कृपया फिर से कोशिश करें।",

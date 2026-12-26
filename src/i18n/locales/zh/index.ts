@@ -4276,6 +4276,7 @@ export const zh: DeepPartial<FullMessages> = {
     services: {
         agent: {
             notSignedIn: "未登录。",
+            aiNotAllowed: "没有向 AI 发送任何内容。允许 AI 后即可获得回答。",
             streamNoBody: "流式响应没有内容。",
             streamEndedUnexpectedly: "答案流意外中断，请重试。",
             unknownError: "未知错误",
@@ -5143,6 +5144,21 @@ export const zh: DeepPartial<FullMessages> = {
                 thingSecret: "签名密钥",
                 thingUrl: "Webhook URL",
             },
+        },
+        // Before a person's data first goes to an AI, on the phone app's pages (MIP-3489).
+        // DRAFT wording until the owner and the lawyer approve it; it changes together with
+        // AI_CONSENT_VERSION.
+        aiConsent: {
+            title: "允许 Genos 使用 AI 吗？",
+            body: "为了回答，Genos 会把你的问题以及所需的工作区内容（消息、任务、笔记、日历事件）发送给 Google（Gemini）。网页搜索会把搜索词发送给 Tavily。",
+            allow: "允许",
+            notNow: "暂不",
+            privacy: "隐私政策",
+            failed: "你的选择未能保存，请重试。",
+            outdated: "请更新 Genos 后再允许 AI。",
+            setting: "Genos 中的 AI",
+            settingHelp:
+                "“询问 Genos”、摘要和 AI 报告会把所需的工作区内容发送给 Google（Gemini），网页搜索词发送给 Tavily。关闭后，定时报告中的 AI 也会关闭。",
         },
         account: {
             exportHeading: "导出你的数据",

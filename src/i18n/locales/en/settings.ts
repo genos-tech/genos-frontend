@@ -660,6 +660,21 @@ export const settings = {
             thingUrl: "webhook URL",
         },
     },
+    // Before a person's data first goes to an AI, on the phone app's pages (MIP-3489).
+    // DRAFT wording until the owner and the lawyer approve it; it changes together with
+    // AI_CONSENT_VERSION.
+    aiConsent: {
+        title: "Allow AI in Genos?",
+        body: "To answer, Genos sends your question and the parts of your workspace it needs (messages, tasks, notes, calendar events) to Google (Gemini). A web search sends the search words to Tavily.",
+        allow: "Allow",
+        notNow: "Not now",
+        privacy: "Privacy Policy",
+        failed: "Your choice wasn’t saved. Try again.",
+        outdated: "Update Genos to allow AI.",
+        setting: "AI in Genos",
+        settingHelp:
+            "Ask Genos, summaries and AI reports send the workspace content they need to Google (Gemini), and web searches to Tavily. Turning this off also turns AI off in your scheduled reports.",
+    },
     // Settings → Account: GDPR export + erasure.
     account: {
         exportHeading: "Export your data",

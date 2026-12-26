@@ -1,6 +1,7 @@
 export const services = {
     agent: {
         notSignedIn: "Not signed in.",
+        aiNotAllowed: "Nothing was sent to an AI. Allow AI to get an answer.",
         streamNoBody: "Streaming response has no body.",
         streamEndedUnexpectedly: "The answer stream ended unexpectedly. Please try again.",
         unknownError: "Unknown error",
