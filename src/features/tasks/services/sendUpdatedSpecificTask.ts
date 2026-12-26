@@ -8,6 +8,7 @@ import { authApi } from "../../../services/api";
 import { emitRequestError } from "../../../services/requestErrorNotifier";
 import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
+import { wasRefusedFile } from "../../safety/filterLine/uploadRefusals";
 import { collaboratorRefusalText, refusedCollaboratorId } from "../utils/collaboratorRefusal";
 import { toServerTimestamp } from "../utils/serverTimestamp";
 import { addTask } from "./addTask";
@@ -471,7 +472,12 @@ export const sendUpdatedSpecificTask = async (
                 // reopening the task would render File-backed previews
                 // for already-saved rows and a subsequent save would
                 // try to re-upload them.
-                if (uploadAttachments.length > 0) {
+                // Also when the content filter refused a file: the cached copy must not keep
+                // its row (MIP-3694).
+                if (
+                    uploadAttachments.length > 0 ||
+                    updatedTask.attachments.some((a) => wasRefusedFile(a.file))
+                ) {
                     await invalidateCachedFullTask(updatedTask.id);
                     forgetInFlightTask(updatedTask.id);
                 }

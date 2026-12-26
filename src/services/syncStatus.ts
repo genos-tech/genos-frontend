@@ -38,6 +38,8 @@ export type NoteListScope = "favorites" | "recents" | "teamFolders";
  *   - `notes:<list>`: the notes sidebar's Favorites, Recents and Team folders
  *     (`/note/*` reads that are not part of `refreshAllData`).
  *   - `flags`: the completed ("past") flags read.
+ *   - `session`: no access token could be got (the API is unreachable at page load), so no
+ *     loader can ask for anything: every surface's scope counts as failed with it (MIP-3680).
  */
 export type SyncScope =
     | "channels"
@@ -46,6 +48,7 @@ export type SyncScope =
     | "members"
     | "projects"
     | "flags"
+    | "session"
     | `tasks:${number}`
     | `notes:${NoteListScope}`;
 
@@ -83,6 +86,7 @@ let snapshot: SyncStatusSnapshot = {
 };
 let runs = 0;
 let retryFn: (() => void | Promise<void>) | null = null;
+let sessionRetryFn: (() => void | Promise<void>) | null = null;
 const listeners = new Set<() => void>();
 
 const set = (next: SyncStatusSnapshot) => {
@@ -103,7 +107,8 @@ const dropRetryTimer = () => {
 };
 
 const planRetry = () => {
-    if (!snapshot.failed.some(isBootScope)) {
+    // The session's renewal keeps its own schedule (`AuthProvider`).
+    if (!snapshot.failed.some(isBootScope) || snapshot.failed.includes("session")) {
         dropRetryTimer();
         retryWait = FIRST_RETRY_MS;
         return;
@@ -286,13 +291,27 @@ export const syncStatus = {
         else dropRetryTimer();
     },
 
+    /** Registered by `AuthProvider`: ask for the session again now. */
+    setSessionRetry: (fn: (() => void | Promise<void>) | null) => {
+        sessionRetryFn = fn;
+    },
+
     /** Re-run the sync. A no-op while one is already running (the banner and the
      *  empty states show that run as "syncing") or nothing is registered. */
     retry: () => {
-        if (snapshot.syncing || !retryFn) return;
+        // Without a session no loader can ask for anything: renew it instead.
+        const noSession = snapshot.failed.includes("session");
+        const fn = noSession ? sessionRetryFn : retryFn;
+        if (snapshot.syncing || !fn) return;
+        // `refreshAllData` brackets its own run; the session renewal does not.
+        if (noSession) syncStatus.begin();
         // The loaders report their own failures; a rejection here must not become
         // an unhandled one.
-        Promise.resolve(retryFn()).catch((e) => console.error("[syncStatus] retry failed", e));
+        Promise.resolve(fn())
+            .catch((e) => console.error("[syncStatus] retry failed", e))
+            .finally(() => {
+                if (noSession) syncStatus.end();
+            });
     },
 
     /** Forget what failed: the cache it was about was wiped (team switch). */
@@ -316,6 +335,7 @@ export const syncStatus = {
         loads.clear();
         runs = 0;
         retryFn = null;
+        sessionRetryFn = null;
         dropRetryTimer();
         retryWait = FIRST_RETRY_MS;
         snapshot = { syncing: false, failed: EMPTY, episode: 0, inFlight: EMPTY, answered: EMPTY };
@@ -365,9 +385,10 @@ const answersFor = (snap: SyncStatusSnapshot, scopes: readonly SyncScope[]): str
     let inFlight = false;
     let unanswered = false;
     let answered = false;
+    const noSession = snap.failed.includes("session");
     for (const scope of scopes) {
         if (snap.answered.includes(scope)) answered = true;
-        if (snap.failed.includes(scope)) failed = true;
+        if (noSession || snap.failed.includes(scope)) failed = true;
         if (snap.inFlight.includes(scope)) {
             inFlight = true;
             if (!snap.answered.includes(scope)) unanswered = true;
@@ -375,6 +396,12 @@ const answersFor = (snap: SyncStatusSnapshot, scopes: readonly SyncScope[]): str
     }
     return `${failed ? 1 : 0}${unanswered ? 1 : 0}${failed && (snap.syncing || inFlight) ? 1 : 0}${answered ? 1 : 0}`;
 };
+
+/** True while no access token can be got (see the `session` scope). */
+export const useSessionUnreachable = (): boolean =>
+    useSyncExternalStore(subscribe, isSessionUnreachable, isSessionUnreachable);
+
+const isSessionUnreachable = (): boolean => snapshot.failed.includes("session");
 
 /**
  * The open project's task load. Per project (MIP-1323): another project's

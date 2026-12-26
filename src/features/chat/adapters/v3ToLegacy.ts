@@ -288,6 +288,7 @@ function v3MessageToLegacyPreview(m: Message): MessageProps {
         messageId: m.seq ?? 0,
         content: normalizeBodyForLegacy(m.body),
         contentText: m.bodyText ?? "",
+        ...(m.fromBlocked ? { fromBlocked: true as const } : {}),
         sender: {
             userId: m.sender?.userId ?? "",
             userName: m.sender?.userName ?? "",
@@ -417,8 +418,11 @@ export function channelToLegacyChat(args: {
     // no longer self-sent and the clamp stops applying.
     const latestIsSelfSent =
         !!currentUserId && channel.latestMessage?.sender?.userId === currentUserId;
+    // A mark the reader made by hand wins over both.
     const lastReadForLegacy =
-        channel.unreadCount === 0 || latestIsSelfSent ? String(latestSeq) : "0";
+        !channel.markedUnread && (channel.unreadCount === 0 || latestIsSelfSent)
+            ? String(latestSeq)
+            : "0";
     return {
         chatType: KIND_TO_CHAT_TYPE[channel.kind] ?? 0,
         chatId: channel.id,
@@ -607,6 +611,7 @@ export function v3MessageToLegacy(args: {
         messageId: m.seq,
         content: normalizeBodyForLegacy(m.body),
         contentText: m.bodyText ?? "",
+        ...(m.fromBlocked ? { fromBlocked: true as const } : {}),
         sender: {
             userId: m.sender?.userId ?? "",
             userName: m.sender?.userName ?? "",
@@ -667,6 +672,8 @@ function alsoSentFromField(
             threadRootId: m.threadRootId,
             rootSeq: root?.seq ?? null,
             rootPreview: preview || null,
+            ...(preview && root?.sender ? { rootSender: root.sender } : {}),
+            ...(root?.fromBlocked ? { rootFromBlocked: true as const } : {}),
         },
     };
 }
@@ -852,6 +859,7 @@ export function v3ThreadMessageToLegacy(args: {
         messageId: m.seq,
         content: normalizeBodyForLegacy(m.body),
         contentText: m.bodyText ?? "",
+        ...(m.fromBlocked ? { fromBlocked: true as const } : {}),
         sender: {
             userId: m.sender?.userId ?? "",
             userName: m.sender?.userName ?? "",
@@ -1128,6 +1136,7 @@ export function v3FlagsToLegacy(args: {
                 tsJoined: "",
                 isSystemUser: message.sender?.isSystemUser ?? false,
             },
+            ...(message.fromBlocked ? { fromBlocked: true as const } : {}),
             dmPartnerUser: dmPartner,
             project: pmChannelProject(channel),
             taskId,

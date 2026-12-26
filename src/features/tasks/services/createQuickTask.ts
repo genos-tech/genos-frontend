@@ -5,6 +5,7 @@ import { LimitReachedError, parseLimitReached } from "../../../services/limitErr
 import { trackProductEvent } from "../../../services/productEvents";
 import { UserProps } from "../../../types/admin";
 import { TagListProps } from "../../../types/tasks";
+import { canBuyHere } from "../../webPart/webPart";
 import { getTaskContentTemplate } from "../utils/taskTemplates";
 
 const base_url = import.meta.env.VITE_API_BASE_URL;
@@ -120,12 +121,14 @@ export const createQuickTask = async (
         if (limitErr) {
             const errMsgs = withTasks(getMessages()).tasks.errors;
             throw new LimitReachedError(
-                limitErr.limit != null
-                    ? fmt(errMsgs.taskLimitReached, {
-                          used: String(limitErr.used ?? limitErr.limit),
-                          limit: String(limitErr.limit),
-                      })
-                    : limitErr.message || errMsgs.createTaskFailed,
+                !canBuyHere()
+                    ? getMessages().app.snackbar.limitReachedInApp
+                    : limitErr.limit != null
+                      ? fmt(errMsgs.taskLimitReached, {
+                            used: String(limitErr.used ?? limitErr.limit),
+                            limit: String(limitErr.limit),
+                        })
+                      : limitErr.message || errMsgs.createTaskFailed,
                 limitErr
             );
         }

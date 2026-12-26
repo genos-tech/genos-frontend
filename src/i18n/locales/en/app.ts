@@ -48,6 +48,8 @@ export const app = {
         requestFailed: "That request couldn't be completed. Please try again.",
         // Archived project or group chat (MIP-1693): a write was refused. TODO(copy): MIP-1693.
         archived: "This is archived and read-only. Unarchive it to make changes.",
+        limitReachedInApp: "You've reached a limit of your team's plan.",
+        notInPlanInApp: "Not included in your team's plan.",
         limitReached: "You've reached a plan limit. See Settings → Plan & Usage for details.",
         actionFailed: "Couldn't complete that action. Please try again.",
         messageSendFailed: "Couldn't send your message. Please try again.",

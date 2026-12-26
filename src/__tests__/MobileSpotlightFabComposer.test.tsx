@@ -157,6 +157,9 @@ describe("composers carry the marker", () => {
         "components/editors/bnChatEditor.tsx",
         "components/editors/bnThreadEditor.tsx",
         "components/editors/bnTaskCommentEditor.tsx",
+        "components/editors/bnUpdateEditor.tsx",
+        "components/editors/bnUpdateThreadEditor.tsx",
+        "components/editors/bnUpdateTaskCommentEditor.tsx",
         "features/channel/components/MessageComposerV3.tsx",
     ])("%s marks its composer box", (file) => {
         expect(src(file)).toContain('data-fab-avoid="composer"');

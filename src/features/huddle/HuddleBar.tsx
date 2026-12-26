@@ -76,11 +76,17 @@ const useMessage = (
             onClose: () => patchCall({ problem: null }),
         };
     }
+    // I started it in a direct message, and nobody came yet (MIP-3895).
+    const isAlone = call.aloneSince !== null && now - call.aloneSince < ALONE_SAID_AFTER_MS;
+    if (call.ringingUntil && isAlone) {
+        const text = now < call.ringingUntil ? messages.ringing : messages.noAnswer;
+        return { text: fmt(text, { name: call.chatName }) };
+    }
     if (call.aloneSince !== null && now - call.aloneSince >= ALONE_SAID_AFTER_MS) {
         const left = call.aloneSince + ALONE_ENDS_MS - now;
         return {
             text: fmt(messages.alone, { minutes: Math.max(1, Math.ceil(left / 60_000)) }),
-            action: { label: messages.stay, onClick: stayAlone },
+            action: { label: messages.stay, onClick: () => void stayAlone() },
         };
     }
     return null;
@@ -253,7 +259,8 @@ export const HuddleBar = ({ call, onAllow, onToggle }: Props): ReactElement => {
             sx={{
                 position: "fixed",
                 insetInline: 0,
-                top: 0,
+                // Below the window strip of the Mac app (index.css); 0 everywhere else.
+                top: "var(--window-strip-h, 0px)",
                 zIndex: HUDDLE_BAR_Z_INDEX,
                 pt: "env(safe-area-inset-top, 0px)",
                 background: g.surface.default,

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BlockNoteSchema, PartialBlock, type User } from "@blocknote/core";
-import { CommentsExtension, DefaultThreadStoreAuth } from "@blocknote/core/comments";
+import { CommentsExtension } from "@blocknote/core/comments";
 import { blocksToYXmlFragment, withCollaboration, YjsThreadStore } from "@blocknote/core/yjs";
 import { useCreateBlockNote } from "@blocknote/react";
 import { HocuspocusProvider } from "@hocuspocus/provider";
@@ -21,15 +21,18 @@ import { seedingEditors } from "../../components/editors/sub/remoteChange";
 import { TAB_INDENT_OPTIONS, tabStaysInEditor } from "../../components/editors/sub/tabIndent";
 import { createYjsPersistence, destroyYjsPersistence } from "../../db/utils/yjsPersistence";
 import { destroyCollabProvider } from "../../features/notes/common/services/destroyCollabProvider";
+import { guardThreadStore } from "../../features/safety/filterLine/commentFilter";
+import { cameFrom, inWebPart } from "../../features/webPart/webPart";
 import { getMessages } from "../../i18n";
 import { isDueForRefresh } from "../../services/accessTokenExpiry";
 import { UserProps } from "../../types/admin";
-import { resolveInsecureFileUrl } from "../../utils/downloadUtils";
+import { resolveInsecureFileUrl, upgradeInsecureUrl } from "../../utils/downloadUtils";
 import {
     ACCESS_CHECK_UNAVAILABLE,
     createCollabReconnect,
     type CollabReconnect,
 } from "./collabReconnect";
+import { NoteCommentAuth } from "./noteCommentAuth";
 
 const COLLAB_URL = import.meta.env.VITE_COLLAB_URL;
 const MEDIA_URL = import.meta.env.VITE_MEDIA_ROOT_DJANGO;
@@ -64,7 +67,7 @@ type UseCollaborativeBlockNoteOptions = {
      */
     commentSchema?: BlockNoteSchema<any, any, any>;
     dictionary: any;
-    uploadFile?: (file: File) => Promise<string>;
+    uploadFile?: (file: File) => Promise<string | Record<string, unknown>>;
     initialBody?: PartialBlock[] | any[];
     enableComments?: boolean;
     teamMemberProfiles?: Record<string, UserProps>;
@@ -118,6 +121,21 @@ function isBlankBody(body: PartialBlock[]): boolean {
         !only.children?.length
     );
 }
+
+/** The files fetched with the token in a browser: raster pictures. */
+const PICTURE_PATH = /\.(?:png|jpe?g|gif|webp|avif|bmp|heic)(?:[?#]|$)/i;
+
+/** A file's address, fetched with the session's token. `cameFrom` keeps the real one, which
+ *  zooming, downloading and the phone app use. */
+const resolveWithToken = async (url: string) => cameFrom(await resolveInsecureFileUrl(url), url);
+
+/**
+ * What the live editor shows a file from. The cookie is not there in a browser that blocks it,
+ * nor in a screen of the phone app (MIP-3500), so pictures are fetched with the token (MIP-3744).
+ * A browser streams video and audio from their own address; the phone app fetches those too.
+ */
+const resolveLiveFileUrl = async (url: string) =>
+    inWebPart() || PICTURE_PATH.test(url) ? resolveWithToken(url) : upgradeInsecureUrl(url);
 
 function buildAvatarUrl(path: string | undefined): string {
     if (!path) return "";
@@ -184,6 +202,8 @@ export function useCollaborativeBlockNote({
     // provider and the Y.Doc under someone who is typing.
     const accessTokenRef = useRef(accessToken);
     accessTokenRef.current = accessToken;
+    const teamIdRef = useRef(myself.teamId);
+    teamIdRef.current = myself.teamId;
     const hasAccessToken = !!accessToken;
 
     const syncedRef = useRef(false);
@@ -209,7 +229,9 @@ export function useCollaborativeBlockNote({
     const safeSetConnectionStatus = useCallback((s: ConnectionStatus) => {
         if (mountedRef.current) setConnectionStatus(s);
     }, []);
+    const collabScopeRef = useRef<string | undefined>(undefined);
     const safeSetCollabScope = useCallback((scope: string | undefined) => {
+        collabScopeRef.current = scope;
         if (mountedRef.current) setCollabScope(scope);
     }, []);
 
@@ -608,10 +630,14 @@ export function useCollaborativeBlockNote({
 
     const threadStore = useMemo(() => {
         if (!enableComments || !editorProvider) return null;
-        return new YjsThreadStore(
-            userId,
-            doc.getMap("threads"),
-            new DefaultThreadStoreAuth(userId, "editor")
+        // A comment's text goes past the API, so the content filter is asked first (MIP-3694).
+        return guardThreadStore(
+            new YjsThreadStore(
+                userId,
+                doc.getMap("threads"),
+                new NoteCommentAuth(userId, () => collabScopeRef.current === "readonly")
+            ),
+            () => ({ accessToken: accessTokenRef.current, teamId: teamIdRef.current })
         );
     }, [doc, editorProvider, userId, enableComments]);
 
@@ -742,7 +768,7 @@ export function useCollaborativeBlockNote({
                 ...TAB_INDENT_OPTIONS,
                 tables: genosTableOptions,
                 schema,
-                resolveFileUrl: resolveInsecureFileUrl,
+                resolveFileUrl: resolveWithToken,
                 dictionary,
                 uploadFile,
                 // No collab server: the body goes in as `initialContent`, where one block the
@@ -774,6 +800,7 @@ export function useCollaborativeBlockNote({
             schema,
             dictionary,
             uploadFile,
+            resolveFileUrl: resolveLiveFileUrl,
             ...(allExtensions.length > 0 ? { extensions: allExtensions } : {}),
             collaboration: {
                 // Hocuspocus types `awareness` as `Awareness | null`; BlockNote's

@@ -300,7 +300,7 @@ export const chat = {
         previewAudio: "Audio",
         previewFile: "File",
         previewTable: "Table",
-        unreadCount: "{count, plural, one {# unread message} other {# unread messages}}",
+        unreadCount: "{count, plural, one {# unread chat} other {# unread chats}}",
         allCaughtUp: "All caught up",
         unreadFilter: "Unread",
         // Short on purpose — it sits inline next to the chat name, and
@@ -397,6 +397,8 @@ export const chat = {
         addMembersMenu: "Add members",
         manageTagsMenu: "Tags",
         openInSplitView: "Open in split view",
+        markUnread: "Mark as unread",
+        markUnreadFailed: "Couldn't mark this chat as unread. Try again.",
         threadChip: "Thread",
     },
     // Personal GM tags (private per-user labels) — the assign +
@@ -709,6 +711,7 @@ export const chat = {
             addMembers: "Add Members",
         },
         gmProfile: {
+            title: "Group Message Profile - {name}",
             editProfileImageTooltip: "Edit Profile Image",
             searchMembersPlaceholder: "Search members...",
             yes: "Yes",

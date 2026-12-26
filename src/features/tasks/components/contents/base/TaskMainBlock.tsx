@@ -31,6 +31,7 @@ import {
 import { getCachedOrFetchPrStatus } from "../../../../integrations/services/prStatusCache";
 import { extractPrUrlsFromBlocks } from "../../../../integrations/utils/extractPrUrls";
 import { parsePrUrl } from "../../../../integrations/utils/parsePrUrl";
+import { wasTypedHere } from "../../../../integrations/utils/typedPrUrls";
 import { joinOpenLanding, useTaskOpenLanding } from "../../../hooks/TaskOpenLandingContext";
 import { useIsOutsideProject } from "../../../hooks/useIsOutsideProject";
 import { useTaskDeliveries } from "../../../hooks/useTaskDeliveries";
@@ -560,15 +561,18 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
 
             // Resolve the real PR title via `prStatusCache` so the Link
             // entry shows the PR's subject instead of the synthetic
-            // `owner/repo#number` placeholder. Fetches are parallel and
-            // cached (60s module-scope TTL) — re-pasting the same URL
-            // doesn't hit the network. Falls back to the placeholder on
-            // any failure (no auth, PR not accessible, etc.).
+            // `owner/repo#number` placeholder, but only for an address this
+            // person wrote: GitHub answers with their access, and the title
+            // is stored where every reader of the task sees it. Fetches are
+            // parallel and cached (60s module-scope TTL) — re-pasting the
+            // same URL doesn't hit the network. Falls back to the placeholder
+            // on any failure (no auth, PR not accessible, etc.).
+            const typedHere = (url: string) => wasTypedHere(taskContent.id, url);
             const titles = await Promise.all(
                 newUrls.map(async (url): Promise<string> => {
                     const ref = parsePrUrl(url);
                     const fallback = ref ? `${ref.owner}/${ref.repo}#${ref.number}` : url;
-                    if (!ref || !accessToken) return fallback;
+                    if (!ref || !accessToken || !typedHere(url)) return fallback;
                     const r = await getCachedOrFetchPrStatus(accessToken, url);
                     return r.kind === "ok" ? r.payload.pull.title || fallback : fallback;
                 })
@@ -580,6 +584,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                 url,
                 title: titles[i],
                 isGitHub: true,
+                ...(!typedHere(url) && { foundInText: true }),
             }));
             await addMirroredLinks(taskContent.id, (links, stored) => {
                 // An old copy's description may hold an address that is gone since.
@@ -630,6 +635,8 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
     const outside =
         useIsOutsideProject(taskContent.project?.projectId, usePM.teamProjects) &&
         isPreviewMode === true;
+    // A task's holder edits it from outside the project; a milestone's only reads it (MIP-3621).
+    const readOnly = outside && isMilestone === true;
     const holderIds = collaboratorHolderIds({
         isMilestone,
         assigneeId: taskContent.assignee?.userId ?? assignee?.userId,
@@ -729,6 +736,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                                         }
                                     />
                                     <ACTeamUsers
+                                        disabled={readOnly}
                                         initialUser={taskContent.assignee}
                                         isAssignee={true}
                                         isOpenTeamMembersList={isOpenTeamMembersList}
@@ -778,6 +786,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                                         }
                                     />
                                     <ACTeamUsers
+                                        disabled={readOnly}
                                         initialUser={taskContent.reporter}
                                         isAssignee={false}
                                         isOpenTeamMembersList={isOpenTeamMembersList}
@@ -877,7 +886,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                                         wrapper that still receives them. */}
                                         <Box sx={{ minWidth: 0 }}>
                                             <ACTeamProjects
-                                                disabled={projectLocked}
+                                                disabled={projectLocked || readOnly}
                                                 isOpenProjectList={isOpenProjectList}
                                                 // Create mounts only (see the prop doc). Sub-task
                                                 // creation is excluded: its parentTaskId comes from
@@ -932,7 +941,9 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                     - Sub-tasks hide this row entirely: they always
                       inherit sprint/milestone from the parent chain,
                       so there's nothing for the user to pick. */}
-                {useSM && !isSubTask && (
+                {/* Read-only, a sprint or folder that cannot be named is left out rather
+                    than shown as none. */}
+                {useSM && !isSubTask && !(readOnly && taskContent?.sprintId != null) && (
                     <ListItem sx={{ display: "flex", alignItems: "center", p: 0 }}>
                         <FieldLabel isDark={isDark}>
                             {isMilestone ? t.tasks.fields.sprint : t.tasks.fields.milestone}
@@ -992,7 +1003,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
 
                 {/* Folder row (MIP-847): milestones only. Folders group milestones
                     within the project; independent of the sprint above. */}
-                {useSM && isMilestone === true && (
+                {useSM && isMilestone === true && !(readOnly && taskContent?.folderId != null) && (
                     <ListItem sx={{ display: "flex", alignItems: "center", p: 0 }}>
                         <FieldLabel isDark={isDark}>{t.tasks.fields.folder}</FieldLabel>
                         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -1034,6 +1045,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                                 <FieldLabel isDark={isDark}>{t.tasks.fields.status}</FieldLabel>
                                 <Box sx={{ flex: 1, minWidth: 0 }}>
                                     <ACTaskStatus
+                                        disabled={readOnly}
                                         setTaskContent={setTaskContent}
                                         setTaskStatusUpdated={setTaskStatusUpdated}
                                         setTaskUpdated={setTaskUpdated}
@@ -1050,6 +1062,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                             </FieldLabel>
                             <Box sx={{ flex: 1, minWidth: 0 }}>
                                 <ACTaskPriority
+                                    disabled={readOnly}
                                     setTaskContent={setTaskContent}
                                     setTaskUpdated={setTaskUpdated}
                                     taskContent={taskContent}
@@ -1062,6 +1075,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                             </FieldLabel>
                             <Box sx={{ flex: 1, minWidth: 0 }}>
                                 <ACTaskEffortLevel
+                                    disabled={readOnly}
                                     setTaskContent={setTaskContent}
                                     setTaskUpdated={setTaskUpdated}
                                     taskContent={taskContent}
@@ -1094,6 +1108,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                         {showStartDate && (
                             <>
                                 <TaskStartDateInput
+                                    disabled={readOnly}
                                     setTaskContent={setTaskContent}
                                     setTaskUpdated={setTaskUpdated}
                                     taskContent={taskContent}
@@ -1104,11 +1119,12 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                             </>
                         )}
                         <TaskDueDateInput
+                            disabled={readOnly}
                             setTaskContent={setTaskContent}
                             setTaskUpdated={setTaskUpdated}
                             taskContent={taskContent}
                         />
-                        {!showStartDate && (
+                        {!showStartDate && !readOnly && (
                             <AppTooltip title={t.tasks.tooltips.addStartDate}>
                                 <IconButton
                                     size="sm"
@@ -1123,55 +1139,58 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                     </Stack>
                 </ListItem>
 
-                {/* Links */}
-                <ListItem sx={{ display: "flex", alignItems: "flex-start" }}>
-                    <Stack
-                        alignItems="center"
-                        direction="row"
-                        spacing={0.25}
-                        sx={{ minWidth: `${FIELD_LABEL_MIN_WIDTH}px` }}
-                    >
-                        <FieldLabel isDark={isDark}>{t.tasks.fields.links}</FieldLabel>
-                        {/* {(taskContent.links?.length ?? 0) > 0 && (
-                            <AppTooltip title={t.tasks.tooltips.refreshPullRequests}>
-                                <IconButton
-                                    size="sm"
-                                    variant="plain"
-                                    color="neutral"
-                                    disabled={pullsRefreshing}
-                                    onClick={() => {
-                                        void fetchLinkedPullsRef.current({ bypassCache: true });
-                                    }}
-                                    sx={subtleIconButtonSx(isDark)}
-                                >
-                                    <RefreshRoundedIcon
-                                        sx={{
-                                            fontSize: "1rem",
-                                            animation: pullsRefreshing
-                                                ? "spin 0.9s linear infinite"
-                                                : "none",
-                                            "@keyframes spin": {
-                                                "0%": { transform: "rotate(0deg)" },
-                                                "100%": { transform: "rotate(360deg)" },
-                                            },
+                {/* Links. Read-only, a milestone with none has no row to show. */}
+                {!(readOnly && !taskContent.links?.length) && (
+                    <ListItem sx={{ display: "flex", alignItems: "flex-start" }}>
+                        <Stack
+                            alignItems="center"
+                            direction="row"
+                            spacing={0.25}
+                            sx={{ minWidth: `${FIELD_LABEL_MIN_WIDTH}px` }}
+                        >
+                            <FieldLabel isDark={isDark}>{t.tasks.fields.links}</FieldLabel>
+                            {/* {(taskContent.links?.length ?? 0) > 0 && (
+                                <AppTooltip title={t.tasks.tooltips.refreshPullRequests}>
+                                    <IconButton
+                                        size="sm"
+                                        variant="plain"
+                                        color="neutral"
+                                        disabled={pullsRefreshing}
+                                        onClick={() => {
+                                            void fetchLinkedPullsRef.current({ bypassCache: true });
                                         }}
-                                    />
-                                </IconButton>
-                            </AppTooltip>
-                        )} */}
-                    </Stack>
-                    {/* minWidth: 0 so long link titles/URLs truncate
-                        inside the block instead of pushing the row (and
-                        the edit/delete icons) past the pane edge. */}
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <DynamicURLManager
-                            hiddenAutoLinkUrls={deliveryPrUrls(deliveries)}
-                            setTaskContent={setTaskContent}
-                            setTaskUpdated={setTaskUpdated}
-                            taskContent={taskContent}
-                        />
-                    </Box>
-                </ListItem>
+                                        sx={subtleIconButtonSx(isDark)}
+                                    >
+                                        <RefreshRoundedIcon
+                                            sx={{
+                                                fontSize: "1rem",
+                                                animation: pullsRefreshing
+                                                    ? "spin 0.9s linear infinite"
+                                                    : "none",
+                                                "@keyframes spin": {
+                                                    "0%": { transform: "rotate(0deg)" },
+                                                    "100%": { transform: "rotate(360deg)" },
+                                                },
+                                            }}
+                                        />
+                                    </IconButton>
+                                </AppTooltip>
+                            )} */}
+                        </Stack>
+                        {/* minWidth: 0 so long link titles/URLs truncate
+                            inside the block instead of pushing the row (and
+                            the edit/delete icons) past the pane edge. */}
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                            <DynamicURLManager
+                                hiddenAutoLinkUrls={deliveryPrUrls(deliveries)}
+                                readOnly={readOnly}
+                                setTaskContent={setTaskContent}
+                                setTaskUpdated={setTaskUpdated}
+                                taskContent={taskContent}
+                            />
+                        </Box>
+                    </ListItem>
+                )}
 
                 {/* Delivery — stored branch / PR links with their state,
                     kept current by the GitHub webhook. Hidden when the

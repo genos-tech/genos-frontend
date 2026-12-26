@@ -40,6 +40,8 @@ describe("the build guard", () => {
         "src/components/layout/HistoryShell.tsx",
         "src/components/layout/MentionGroupModal.tsx",
         "src/features/calendar/components/CalendarEventLinkHost.tsx",
+        "src/components/layout/sidebar.tsx",
+        "src/components/ui/avatars/UserAvatar.tsx",
     ])("%s does not import one of them statically", (file) => {
         const source = readFileSync(resolve(root, file), "utf8");
         for (const dialog of DIALOGS_OFF_PATH) {

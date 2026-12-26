@@ -11,6 +11,7 @@ import {
     scopeChoiceOf,
 } from "../../features/admin/consent/connectionEdit";
 import { clientAddress } from "../../features/admin/consent/consentLogic";
+import { canBuyHere } from "../../features/webPart/webPart";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
@@ -224,7 +225,7 @@ export const ConnectedAppsSection = () => {
                             </Typography>
                             {c.paused && (
                                 <Typography level="body-xs" sx={{ opacity: 0.85 }}>
-                                    {a.pausedNote}
+                                    {canBuyHere() ? a.pausedNote : t.app.snackbar.notInPlanInApp}
                                 </Typography>
                             )}
                             <Typography level="body-xs" sx={{ opacity: 0.6 }}>

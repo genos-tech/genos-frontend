@@ -24,6 +24,12 @@ export interface ToolEvent {
     arguments: Record<string, unknown>;
     summary?: string;
     error?: string;
+    // Set from the error event of a chat write whose approval was refused: the reason as a
+    // code, which the strip writes in the person's language. `error` is the server's English.
+    error_code?: string;
+    // Why a step ended with no refused card: `rejected` (by the person), or a reason the card
+    // could not be prepared (MIP-3758).
+    refusal_code?: string;
     status: ToolEventStatus;
     // Server-measured execution time, copied from the result/error
     // stream event. Absent while pending, on session-cache hits, and
@@ -86,6 +92,8 @@ export interface AskState {
     // turn can attach 👍/👎 feedback (F1). Null/absent until the turn
     // finishes.
     runId?: string | null;
+    // As `CompletedTurn.reportRunId`.
+    reportRunId?: string;
     // Total server-side wall time of the stream that finished this turn,
     // from the `done` event's `elapsed_ms`. Null/absent until then (and
     // against older backends). Powers the "Answered in Xs" line.
@@ -123,6 +131,9 @@ export interface CompletedTurn {
     // AgentRun id for this turn (F1 feedback target). Absent for turns
     // restored from older snapshots / cancelled before `done`.
     runId?: string | null;
+    // For a collected past answer shown from search: the run it came from. Only a report takes
+    // it; `runId` also opens the thumbs, which are for one's own asks.
+    reportRunId?: string;
     // The structured mentions this turn was asked with — Retry re-sends
     // them verbatim (labels are advisory; the server re-resolves + ACL-
     // checks on every ask, so a stale ref degrades to a silent drop).
@@ -224,6 +235,7 @@ export interface StaticAnswer {
     askedQuery: string;
     answer: string;
     answerSources: SpotlightResult[];
+    reportRunId?: string;
 }
 
 export interface UseAgentQAArgs {

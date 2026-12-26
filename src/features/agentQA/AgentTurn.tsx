@@ -81,6 +81,7 @@ import remarkGfm from "remark-gfm";
 import { AppTooltip } from "../../components/ui/AppTooltip";
 import { Bubble, BubbleMeta, type BubbleLayout } from "../../components/ui/bubble";
 import { Spinner } from "../../components/ui/feedback/Skeleton";
+import { answerActionsTouchSx } from "../../components/ui/touchTargets";
 import { fmt } from "../../i18n";
 import {
     isOutOfCreditsError,
@@ -91,8 +92,10 @@ import { requestAppNavigate } from "../../services/appNavigate";
 import { g } from "../../theme/tokens";
 import { CREDIT_PACKS_PATH, PLANS_PATH } from "../billing/billingPaths";
 import { openSkillsList } from "../genos/skills/openSkillsList";
+import { ReportAnswerButton } from "../safety/ReportAnswerButton";
 import { entitySubtitle } from "../spotlight/spotlightResultHelpers";
 import type { SpotlightResult } from "../spotlight/types";
+import { canBuyHere } from "../webPart/webPart";
 import { agentMarkdownComponents } from "./agentMarkdownComponents";
 import type { AgentTurnLabels } from "./agentTurnLabels";
 import { SourceChipRow } from "./AgentTurnSources";
@@ -109,6 +112,7 @@ import { droppedReferenceNotices } from "./droppedReferences";
 import { FeedbackThumbs } from "./FeedbackThumbs";
 import { markdownAnswerSx } from "./markdownAnswerSx";
 import type { AgentMentionRef } from "./mentions/types";
+import { isCreditsStop, readableAgentError, readableAnswer } from "./readableAiError";
 import { SelectedTextQuote } from "./SelectedTextQuote";
 import { formatDurationMs } from "./toolProgressHelpers";
 import { ToolProgressList } from "./ToolProgressList";
@@ -191,6 +195,8 @@ export interface AgentTurnProps {
     droppedReferences?: DroppedReference[];
     // AgentRun id keying the 👍/👎 feedback. Absent: no thumbs.
     runId?: string | null;
+    // The run to report when there is no `runId` (a collected past answer): see `CompletedTurn`.
+    reportRunId?: string;
     // Lets a cited note read "Team note" rather than "My note".
     noteScopes?: ReadonlyMap<number, "shared" | "team">;
     // The host will not take another ask right now: Retry is disabled.
@@ -254,7 +260,7 @@ AnswerMarkdown.displayName = "AnswerMarkdown";
 
 const AgentTurnInner = ({
     askedQuery,
-    answer,
+    answer: rawAnswer,
     answerSources,
     sourcesById: sourcesByIdOverride,
     toolEvents,
@@ -274,6 +280,7 @@ const AgentTurnInner = ({
     selection,
     droppedReferences,
     runId,
+    reportRunId,
     noteScopes,
     askDisabled,
     onPreview,
@@ -285,6 +292,11 @@ const AgentTurnInner = ({
     renderExtraActions,
     renderAnswerStatus,
 }: AgentTurnProps) => {
+    // What is shown, copied and saved: the server's closing notice in the person's language.
+    const answer = useMemo(
+        () => readableAnswer(rawAnswer, labels.states),
+        [rawAnswer, labels.states]
+    );
     const [copied, setCopied] = useState(false);
     const copiedTimerRef = useRef<number | null>(null);
     useEffect(
@@ -379,6 +391,8 @@ const AgentTurnInner = ({
     // it errored.
     const showCopy = Boolean(answer);
     const showRetry = Boolean(askedQuery) && Boolean(onRetry) && (!isCurrent || Boolean(askError));
+    // The run a report of this answer names.
+    const reportId = runId ?? reportRunId;
     // Thumbs need a run id to key the POST, and only make sense on a
     // finished, non-error answer.
     const showFeedback =
@@ -434,7 +448,10 @@ const AgentTurnInner = ({
             tail={false}
             actions={
                 showActions ? (
-                    <Box className="turn-actions" sx={{ display: "flex", gap: 0.25 }}>
+                    <Box
+                        className="turn-actions"
+                        sx={{ display: "flex", gap: 0.25, ...answerActionsTouchSx }}
+                    >
                         {extraActions}
                         {showFeedback && (
                             <FeedbackThumbs
@@ -445,6 +462,9 @@ const AgentTurnInner = ({
                                 }}
                                 onFeedback={onFeedback}
                             />
+                        )}
+                        {reportId && answer && !isStreaming && (
+                            <ReportAnswerButton answer={rawAnswer} runId={reportId} />
                         )}
                         {showCopy && (
                             <AppTooltip
@@ -571,7 +591,7 @@ const AgentTurnInner = ({
 
                         {askError && (
                             <Typography level="body-md" sx={{ color: g.danger.text, mb: 0.5 }}>
-                                {askError}
+                                {readableAgentError(askError, labels.states)}
                             </Typography>
                         )}
 
@@ -587,31 +607,32 @@ const AgentTurnInner = ({
                             </Box>
                         )}
 
-                        {isOutOfCreditsError(askError) && (
-                            <Box
-                                sx={{
-                                    display: "flex",
-                                    flexWrap: "wrap",
-                                    gap: 1,
-                                    mb: 0.75,
-                                }}
-                            >
-                                <Button
-                                    size="sm"
-                                    variant="solid"
-                                    onClick={() => requestAppNavigate(CREDIT_PACKS_PATH)}
+                        {(isOutOfCreditsError(askError) || isCreditsStop(askError)) &&
+                            canBuyHere() && (
+                                <Box
+                                    sx={{
+                                        display: "flex",
+                                        flexWrap: "wrap",
+                                        gap: 1,
+                                        mb: 0.75,
+                                    }}
                                 >
-                                    {labels.outOfCredits.buy}
-                                </Button>
-                                <Button
-                                    size="sm"
-                                    variant="outlined"
-                                    onClick={() => requestAppNavigate(PLANS_PATH)}
-                                >
-                                    {labels.outOfCredits.upgrade}
-                                </Button>
-                            </Box>
-                        )}
+                                    <Button
+                                        size="sm"
+                                        variant="solid"
+                                        onClick={() => requestAppNavigate(CREDIT_PACKS_PATH)}
+                                    >
+                                        {labels.outOfCredits.buy}
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        variant="outlined"
+                                        onClick={() => requestAppNavigate(PLANS_PATH)}
+                                    >
+                                        {labels.outOfCredits.upgrade}
+                                    </Button>
+                                </Box>
+                            )}
 
                         {answer && (
                             <Box

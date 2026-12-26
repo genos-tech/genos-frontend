@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withSettings } from "../../../../i18n/sections/settings";
 import { channelService } from "../../../../services/channel/channelService";
+import { canBuyHere } from "../../../webPart/webPart";
 
 /**
  * Slim strip under the chat header when the viewer's plan hides part
@@ -54,14 +55,16 @@ export const RetentionBanner = ({
                 sx={{ color: "warning.softColor", fontWeight: 500 }}
             >
                 {fmt(t.chat.retentionBanner, { days: String(retention.days) })}{" "}
-                <Link
-                    component="button"
-                    level="body-xs"
-                    sx={{ color: "warning.softColor", textDecoration: "underline" }}
-                    onClick={() => navigate("/workspace/plans")}
-                >
-                    {t.settings.planUsage.seePlans}
-                </Link>
+                {canBuyHere() && (
+                    <Link
+                        component="button"
+                        level="body-xs"
+                        sx={{ color: "warning.softColor", textDecoration: "underline" }}
+                        onClick={() => navigate("/workspace/plans")}
+                    >
+                        {t.settings.planUsage.seePlans}
+                    </Link>
+                )}
             </Typography>
         </Box>
     );

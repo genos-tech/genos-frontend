@@ -48,6 +48,7 @@ import {
 import { ProjectProps } from "../../../../types/tasks";
 import { extractYYYYMMDDHHMM, getLocalCurrentTimestamp } from "../../../../utils/dateUtils";
 import { toggleMessagesPane } from "../../../../utils/sidebarUtils";
+import { useFoldedPreview } from "../../../safety/fold/useFoldedPreview";
 import { formatTaskDisplayId } from "../../../tasks/utils/taskDisplayId";
 import { useMessageReminder } from "../../hooks/useMessageReminder";
 import { loadV3SpecificMessages } from "../../services/loadV3SpecificMessages";
@@ -55,6 +56,7 @@ import { loadV3SpecificThreadMessages } from "../../services/loadV3SpecificThrea
 import { buildChatPath } from "../../utils/chatPaths";
 import { formatReminderTime } from "../../utils/reminderPresets";
 import { reportFlagFailure } from "../../utils/reportFlagFailure";
+import { threadTaskMessage } from "../../utils/threadTask";
 
 // chat_type=4 carries two semantics in the wider codebase: legacy task
 // comments (live in the PM store, chat_id = project_id) and the newer MDM
@@ -176,6 +178,7 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
     } = props;
     const { mode } = useColorScheme();
     const { t, locale } = useTranslation();
+    const foldedPreview = useFoldedPreview();
     const navigate = useNavigate();
     const isDark = mode === "dark";
     // Same legacy-slot cast as every other read of this field below: the
@@ -375,8 +378,8 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
                 setCurrentProject(flaggedMessage.project);
             }
 
-            if (newThread.taskExist && threadMessages[0].taskId) {
-                useTM.setCurrentPreviewTaskId(threadMessages[0].taskId);
+            if (newThread.taskExist && newThread.taskId) {
+                useTM.setCurrentPreviewTaskId(newThread.taskId);
             }
 
             await handleThreadNavigation();
@@ -387,6 +390,9 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
 
     // Keys sorted alphabetically per `sort-keys`.
     const createThreadFromMessages = (threadMessages: ThreadMessageProps[]): ThreadProps => {
+        // In a DM or group chat the thread's task is on its card reply, not on the first
+        // message (MIP-3677).
+        const taskSource = threadTaskMessage(threadMessages);
         return {
             chatId: flaggedMessage.chatId,
             chatName: flaggedMessage.chatName,
@@ -408,8 +414,8 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
             // sets to the message's v3 UUID.
             moveToSpecificIndex: flaggedMessage.messageId as unknown as string,
             project: flaggedMessage.project,
-            taskExist: threadMessages[0].taskExist,
-            taskId: flaggedMessage.taskId,
+            taskExist: taskSource?.taskExist ?? false,
+            taskId: taskSource?.taskId ?? flaggedMessage.taskId,
             threadId: flaggedMessage.threadId,
             TSLastMessage: getLocalCurrentTimestamp(),
         };
@@ -956,7 +962,15 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
                                 WebkitLineClamp: 2,
                             }}
                         >
-                            <EmojiText text={flaggedMessage.contentText} />
+                            <EmojiText
+                                text={
+                                    foldedPreview(
+                                        flaggedMessage.chatType,
+                                        flaggedMessage.sender,
+                                        flaggedMessage.fromBlocked
+                                    ) ?? flaggedMessage.contentText
+                                }
+                            />
                         </Typography>
                     </Box>
                 </Stack>

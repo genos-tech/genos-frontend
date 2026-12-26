@@ -33,6 +33,7 @@ import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { archiveProject, unarchiveProject } from "../../../archive/archiveApi";
 import { ArchivedBanner } from "../../../archive/ArchivedBanner";
+import { ArchiveProjectDialog } from "../../../archive/ArchiveProjectDialog";
 import { useArchiveState } from "../../../archive/archiveState";
 import { canCustomizeTaskFields, isOwnerOfProject } from "../../../archive/projectOwner";
 import { useIsOutsideProject } from "../../hooks/useIsOutsideProject";
@@ -112,6 +113,11 @@ export const TaskHeader = ({
             : archiveState.archivedProjects.find((p) => p.projectId === openProjectId);
     const archived = archivedRecord !== undefined;
     const [archiveBusy, setArchiveBusy] = useState(false);
+    // The project the confirmation is asking about. Dropped if another project opens under it.
+    const [archiveAskId, setArchiveAskId] = useState<number | null>(null);
+    if (archiveAskId !== null && (archiveAskId !== openProjectId || archived)) {
+        setArchiveAskId(null);
+    }
 
     // Archive the open project, or put an archived one back. The list moves at once; a refusal
     // says so in one line, and the project stays as it was.
@@ -237,7 +243,7 @@ export const TaskHeader = ({
                 <ArchiveOutlinedIcon sx={{ fontSize: 18 }} />
             ),
             visible: isProjectOwner,
-            onClick: toggleArchive,
+            onClick: archived ? toggleArchive : () => setArchiveAskId(openProjectId ?? null),
         },
         {
             id: "deleteProject",
@@ -245,6 +251,8 @@ export const TaskHeader = ({
             label: t.tasks.header.deleteProjectMenuItem,
             icon: <DeleteIcon sx={{ fontSize: 18 }} />,
             danger: true,
+            // Only the owner may delete (MIP-3669).
+            visible: isProjectOwner,
             // An archive is read-only: unarchive first, then delete (MIP-1693).
             disabled: archived,
             hint: archived ? t.common.archive.deleteDisabled : undefined,
@@ -372,6 +380,16 @@ export const TaskHeader = ({
                     busy={archiveBusy}
                     kind="project"
                     onRestore={isProjectOwner ? toggleArchive : undefined}
+                />
+            )}
+            {archiveAskId !== null && (
+                <ArchiveProjectDialog
+                    projectName={usePM.currentProject?.projectName ?? ""}
+                    onClose={() => setArchiveAskId(null)}
+                    onConfirm={() => {
+                        setArchiveAskId(null);
+                        void toggleArchive();
+                    }}
                 />
             )}
             {currentProjectId != null && openImportCsv && (

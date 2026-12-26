@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 
 import { GenosReportCard } from "../../../features/inbox/components/GenosReportCard";
 import { parseGenosReportV2 } from "../../../features/inbox/utils/genosReportV2";
+import { canBuyHere } from "../../../features/webPart/webPart";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import { focusRing, g, type } from "../../../theme/tokens";
@@ -127,7 +128,7 @@ export const SchedulesUpgradePrompt = memo(({ hasKept, onNavigateAway }: Props) 
                     {s.upgradeTitle}
                 </Typography>
                 <Chip color="primary" size="sm" variant="soft">
-                    {s.upgradeChip}
+                    {canBuyHere() ? s.upgradeChip : t.app.snackbar.notInPlanInApp}
                 </Chip>
             </Box>
             <Typography sx={{ ...type("body-sm"), color: g.text.secondary }}>
@@ -212,26 +213,28 @@ export const SchedulesUpgradePrompt = memo(({ hasKept, onNavigateAway }: Props) 
                 </Box>
             )}
 
-            <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1.5 }}>
-                <Button
-                    size="md"
-                    startDecorator={<EventRepeatRoundedIcon />}
-                    sx={{ "&:focus-visible": focusRing }}
-                    onClick={() => {
-                        // The dialog would otherwise stay open on top of the plans page.
-                        onNavigateAway?.();
-                        navigate("/workspace/plans");
-                    }}
-                >
-                    {s.upgradeCta}
-                </Button>
-                <Typography
-                    sx={{ ...type("body-xs"), color: g.text.secondary, flex: "1 1 12rem" }}
-                >
-                    {s.upgradeHint}
-                </Typography>
-            </Box>
-            {hasKept && (
+            {canBuyHere() && (
+                <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1.5 }}>
+                    <Button
+                        size="md"
+                        startDecorator={<EventRepeatRoundedIcon />}
+                        sx={{ "&:focus-visible": focusRing }}
+                        onClick={() => {
+                            // The dialog would otherwise stay open on top of the plans page.
+                            onNavigateAway?.();
+                            navigate("/workspace/plans");
+                        }}
+                    >
+                        {s.upgradeCta}
+                    </Button>
+                    <Typography
+                        sx={{ ...type("body-xs"), color: g.text.secondary, flex: "1 1 12rem" }}
+                    >
+                        {s.upgradeHint}
+                    </Typography>
+                </Box>
+            )}
+            {hasKept && canBuyHere() && (
                 <Typography
                     data-testid="schedules-upgrade-kept"
                     sx={{ ...type("body-xs"), color: g.text.secondary }}

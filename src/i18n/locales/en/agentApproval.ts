@@ -80,6 +80,9 @@ export const agentApproval = {
     changesTitle: "Title",
     changesBody: "Body",
     changesFolder: "Folder move",
+    textTakenOut: "Text taken out",
+    textPutIn: "Text put in",
+    hiddenCharacters: "This text holds characters you can't see. Look closely before you approve.",
     showDetails: "Show details",
     hideDetails: "Hide details",
     planFooter: "{tasks} task(s) · {deps} dependency(ies)",
@@ -154,6 +157,8 @@ export const agentApproval = {
         links: "Links",
         template: "Template",
         tags: "Tags",
+        assignee_id: "Assignee",
+        reason: "Reason",
         assignee_ids: "Assignees",
         milestone_folder_id: "Folder",
         sprint_id: "Sprint",
@@ -217,6 +222,8 @@ export const agentApproval = {
     projectPeopleAdded: "Adding {count, plural, one {# person} other {# people}}: {people}",
     projectCodeHint: "The code is the prefix of the project's task ids.",
     addProjectMember: "Add {person} to {project}",
+    removeProjectMember: "Remove {person} from {project}",
+    alsoUnassigns: "Their open tasks there lose their assignee.",
     projectMemberGetsChat: "They also get the project's chat.",
     makeProjectEditor: "Make {person} an editor of {project}",
     makeProjectViewer: "Make {person} a viewer of {project}",
@@ -246,6 +253,10 @@ export const agentApproval = {
         "That is not the project's name. The project is only deleted if the name matches exactly.",
     newNoteFolder: "Create folder {name}",
     renameNoteFolder: "Rename folder {folder} to {name}",
+    moveNoteFolder: "Move folder {folder} into {destination}",
+    moveNoteFolderTop: "Move folder {folder} to the top level",
+    moveNoteFolderAccess:
+        "In Team Notes this can change who can open the folder and the notes in it.",
     insideNoteFolder: "Inside {folder}",
     noteSpaceMine: "My Notes",
     noteSpaceTeam: "Team Notes",
@@ -421,6 +432,10 @@ export const agentApproval = {
             unknown: "Couldn't undo this change.",
         },
     },
+    // A step in the step list that ended without its change (MIP-3758).
+    stepRejected: "Rejected",
+    stepFailed: "Couldn't complete that action",
+    notPrepared: "This couldn't be prepared, so nothing was changed.",
     // Friendly, non-technical labels for every agent tool, keyed by the
     // backend `tool_name`. Used for the in-flight tool-progress strip
     // ("Searching your workspace") and the approval-card title
@@ -540,5 +555,12 @@ export const agentApproval = {
         list_note_access: "Checking who can open a note",
         fetch_note_history: "Reading a note's history",
         restore_note_version: "Restoring an earlier version of a note",
+        comment_on_note: "Commenting on a note",
+        edit_note_block: "Editing part of a note",
+        get_genos_help: "Looking up the Genos manual",
+        get_timeline: "Reading a timeline",
+        list_my_waiting_comments: "Checking comments that wait for you",
+        list_project_tags: "Looking up project tags and fields",
+        remove_task_delivery: "Unlinking a pull request from a task",
     },
 } as const;

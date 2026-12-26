@@ -42,6 +42,8 @@
  * make a broken image work; it cannot make a working one break.
  */
 
+import { blobToDataUrl, isSvg } from "./pageTypes";
+
 /** Mirrors `PUBLIC_MEDIA_PREFIXES` in genos-api `media_views.py`. */
 const PUBLIC_MEDIA_PREFIXES = [
     "user_profiles/",
@@ -165,10 +167,12 @@ export const isProtectedMediaUrl = (url: string): boolean => {
     return !PUBLIC_MEDIA_PREFIXES.some((prefix) => rest.startsWith(prefix));
 };
 
-const evictToBudget = (): void => {
+/** `keep` is the file being handed out now: it stays, however large it is. */
+const evictToBudget = (keep: string): void => {
     // Map iterates in insertion order, so this drops least-recently-added.
     for (const [key, entry] of cache) {
         if (cachedBytes <= CACHE_BUDGET_BYTES) return;
+        if (key === keep) continue;
         if (entry.objectUrl?.startsWith("blob:")) URL.revokeObjectURL(entry.objectUrl);
         cache.delete(key);
         cachedBytes -= entry.bytes;
@@ -176,8 +180,9 @@ const evictToBudget = (): void => {
 };
 
 /**
- * The URL to actually render for `url` — an object URL when we can fetch
- * it as the signed-in user, otherwise `url` unchanged.
+ * The URL to actually render for `url` — an object URL (a `data:` one for an SVG, see
+ * `utils/pageTypes`) when we can fetch it as the signed-in user, otherwise `url`
+ * unchanged.
  */
 export const resolveProtectedMediaUrl = async (url: string): Promise<string> => {
     const token = accessToken;
@@ -199,11 +204,13 @@ export const resolveProtectedMediaUrl = async (url: string): Promise<string> => 
             });
             if (!res.ok) return url;
             const blob = await res.blob();
-            const objectUrl = URL.createObjectURL(blob);
+            const objectUrl = isSvg(blob.type)
+                ? await blobToDataUrl(blob)
+                : URL.createObjectURL(blob);
             entry.objectUrl = objectUrl;
             entry.bytes = blob.size;
             cachedBytes += blob.size;
-            evictToBudget();
+            evictToBudget(url);
             return objectUrl;
         } catch {
             // Offline, CORS, anything: render what we were given.
@@ -214,7 +221,12 @@ export const resolveProtectedMediaUrl = async (url: string): Promise<string> => 
     return entry.url;
 };
 
-/** Authorization header for the current session, or `{}`. Used by the
- *  download path, which fetches the same protected trees. */
-export const mediaAuthHeaders = (): Record<string, string> =>
-    accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+/** How to fetch a file: with this session's credentials when it is one of our protected files,
+ *  as anybody would otherwise. */
+export const mediaRequestInit = (url: string): RequestInit | undefined =>
+    isProtectedMediaUrl(url)
+        ? {
+              credentials: "include",
+              headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+          }
+        : undefined;

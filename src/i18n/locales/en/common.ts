@@ -89,7 +89,7 @@ export const common = {
         genericError: "Couldn't leave. Please try again.",
         teamTitle: "Leave team?",
         teamDescription:
-            "You'll lose access to this team's chats and projects. You can re-join later.",
+            "You'll lose access to this team's chats and projects. Direct chats with people you still share a team with stay. You can re-join later.",
         projectTitle: "Leave project?",
         projectDescription:
             "You'll no longer see this project's messages. You can re-join later if it's public.",
@@ -113,6 +113,9 @@ export const common = {
             "It is read-only: no new tasks, edits or comments until it is unarchived. Nothing has been removed.",
         chatBannerBody:
             "It is read-only: no new messages until it is unarchived. Nothing has been removed.",
+        archiveProjectTitle: "Archive this project?",
+        archiveGroupTitle: "Archive this group?",
+        archiveAction: "Archive",
         unarchiveAction: "Unarchive",
         showArchived: "Show archived ({count})",
         hideArchived: "Hide archived",
@@ -373,7 +376,7 @@ export const common = {
         // What the person loses. Each says what STAYS true as well, so the manager can see
         // the cost before confirming.
         bodyTeam:
-            "{name} loses access to {scope} and to every project and chat in it. Their team API keys stop working and their connected AI apps lose this team. Their past messages and work stay. You can invite them again later.",
+            "{name} loses access to {scope} and to every project and chat in it. Direct chats with people they still share a team with stay. Their team API keys stop working and their connected AI apps lose this team. Their past messages and work stay. You can invite them again later.",
         bodyProject:
             "{name} loses access to {scope} and its chat. They stay in the team and keep their other projects. You can add them back later.",
         bodyChat:

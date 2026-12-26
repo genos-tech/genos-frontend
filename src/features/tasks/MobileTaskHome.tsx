@@ -13,6 +13,7 @@ import { useColorScheme } from "@mui/joy/styles";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Socket } from "socket.io-client";
 
+import { SprintBoard } from "./components/board";
 import { CreateTaskForm } from "./components/contents/CreateTaskForm";
 import { TaskPreview } from "./components/contents/TaskPreview";
 import { TaskDashboard } from "./components/dashboard/TaskDashboard";
@@ -46,12 +47,16 @@ import { UserProps } from "../../types/admin";
 import { ProjectProfileDialogs } from "../admin/components/modals/ProjectProfileDialogs";
 import { archiveProject, unarchiveProject } from "../archive/archiveApi";
 import { ArchivedBanner } from "../archive/ArchivedBanner";
+import { ArchiveProjectDialog } from "../archive/ArchiveProjectDialog";
 import { useArchiveState, useIsProjectArchived } from "../archive/archiveState";
 import { useCreateTaskBlockedByArchive } from "../archive/createTaskGuard";
 import { canCustomizeTaskFields, isOwnerOfProject } from "../archive/projectOwner";
 import { ChatNoteMain } from "../notes/chat-notes/components/ChatNoteMain";
 import { MyNoteMain } from "../notes/my-notes/components/MyNoteMain";
 import { TaskNoteMain } from "../notes/task-notes/components/TaskNoteMain";
+import { hasAppBar, useAppBar, type BarAction } from "../webPart/appBar";
+import { useOpenTasksInApp } from "../webPart/useOpenTasksInApp";
+import { inWebPart, webPartView } from "../webPart/webPart";
 import { LazyTaskDiagram } from "./diagram/components/LazyTaskDiagram";
 import { NO_ROOT_TASK_ID } from "./diagram/types";
 import { MobileTaskList } from "./MobileTaskList";
@@ -125,11 +130,18 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
     // sidebar's Home button even when no project is selected. The
     // TaskDashboard internals tolerate an undefined project (sprint
     // dialogs are gated on currentProject inside the component).
-    const showDashboard = useTM.isTaskDashboardVisible === true;
-    const showList = !showDashboard && hasProject;
-    const showSidebar = !showDashboard && !showList;
+    // A screen of the phone app (MIP-3500), which has the way back and its own screen for a task.
+    const webPart = inWebPart() ? webPartView() : null;
+    const showBoard = webPart === "board" && hasProject;
+    // The description alone: the task opens over an empty screen, not over its project's list.
+    const alone = webPart === "description";
+    const showDashboard = !alone && useTM.isTaskDashboardVisible === true && !showBoard;
+    const showList = !alone && !showDashboard && !showBoard && hasProject;
+    const showSidebar = !alone && !showDashboard && !showBoard && !showList;
 
     const openSearchedTask = useOpenSearchedTask(usePM, useTM);
+    const tasksInApp = webPart !== null && webPart !== "screen" && webPart !== "description";
+    useOpenTasksInApp(useTM, useSM.projectMilestones, tasksInApp);
 
     const handleCloseTaskPreview = () => {
         // Mirror TaskHomeLayout's behavior: clear preview state so the URL
@@ -243,6 +255,12 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
         setProfileProjectId(null);
     }
 
+    // The project the confirmation is asking about, held like the profile above.
+    const [archiveAskId, setArchiveAskId] = useState<number | null>(null);
+    if (archiveAskId !== null && (!isActiveRoute || archiveAskId !== openProjectId || archived)) {
+        setArchiveAskId(null);
+    }
+
     // Archive the open project, or put an archived one back. The list moves at once; a refusal
     // says so in one line, and the project stays as it was.
     const toggleArchive = async () => {
@@ -272,6 +290,130 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
         }
     };
 
+    // In the phone app there is one bar, the app's: what this header holds is in it (MIP-3842).
+    const appBar = hasAppBar();
+    const headerShown =
+        (hasProject || showDashboard) && !alone && !showBoard && webPart !== "dashboard";
+    const canCreateHere = hasProject && !archived && !outside;
+    const projectViews: BarAction[] = [
+        {
+            id: "list",
+            label: t.tasks.mobile.listView,
+            icon: "list",
+            on: showList,
+            onPress: () => useTM.setIsTaskDashboardVisible(false),
+        },
+        {
+            id: "dashboard",
+            label: t.tasks.mobile.dashboard,
+            icon: "dashboard",
+            on: showDashboard,
+            onPress: () => useTM.setIsTaskDashboardVisible(true),
+        },
+    ];
+    const projectLooks: BarAction[] = [];
+    if (pmChat) {
+        projectLooks.push({
+            id: "profile",
+            label: fmt(t.chat.avatarButtons.projectProfile, { name: projectName }),
+            icon: "info",
+            onPress: () => setProfileProjectId(pmChat.project!.projectId),
+        });
+    }
+    if (graphProject) {
+        projectLooks.push({
+            id: "graph",
+            label: t.tasks.tooltips.openMilestoneGraph,
+            icon: "graph",
+            onPress: () => setGraphProjectId(graphProject.projectId),
+        });
+    }
+    projectLooks.push({
+        id: "refresh",
+        label: t.tasks.mobile.refreshTasks,
+        icon: "reload",
+        onPress: () => {
+            if (openProjectId) void usePM.refreshProjectTasks(openProjectId);
+        },
+    });
+    const projectSetup: BarAction[] = [];
+    if (!outside) {
+        projectSetup.push({
+            id: "tags",
+            label: t.tasks.mobile.manageTags,
+            icon: "tag",
+            onPress: () => useTM.setOpenManageTags(true),
+        });
+    }
+    if (canCustomizeFields) {
+        projectSetup.push({
+            id: "fields",
+            label: t.tasks.header.customizeFieldsMenuItem,
+            icon: "fields",
+            onPress: () => setOpenCustomizeFields(true),
+        });
+    }
+    if (canManageStatuses) {
+        projectSetup.push({
+            id: "statuses",
+            label: t.tasks.projectStatuses.menuItem,
+            icon: "statuses",
+            onPress: () => setOpenStatuses(true),
+        });
+    }
+    if (importProjectId != null && !importArchived && !outside) {
+        projectSetup.push({
+            id: "csv",
+            label: t.tasks.importCsv.menuItem,
+            icon: "import",
+            onPress: () => setOpenImportCsv(true),
+        });
+    }
+    projectSetup.push({
+        id: "newProject",
+        label: t.tasks.mobile.newProject,
+        icon: "new-project",
+        onPress: () => usePM.setOpenCreateProject(true),
+    });
+    const projectKeeping: BarAction[] =
+        hasProject && isProjectOwner
+            ? [
+                  {
+                      id: "archive",
+                      label: archived
+                          ? t.common.archive.unarchiveMenuProject
+                          : t.common.archive.archiveMenuProject,
+                      icon: "archive",
+                      onPress: () => void toggleArchive(),
+                  },
+              ]
+            : [];
+    useAppBar(
+        10,
+        // Only the project's own screen: a description alone has its own actions.
+        appBar && headerShown && webPart === "project"
+            ? {
+                  title: showDashboard && !hasProject ? t.tasks.mobile.home : projectName,
+                  buttons: canCreateHere
+                      ? [
+                            {
+                                id: "create",
+                                label: t.tasks.mobile.createTask,
+                                icon: "add",
+                                onPress: handleCreateTaskClick,
+                            },
+                        ]
+                      : [],
+                  menu: [
+                      hasProject ? projectViews : [],
+                      projectLooks,
+                      projectSetup,
+                      projectKeeping,
+                  ].filter((section) => section.length > 0),
+              }
+            : null
+    );
+
     return (
         <Box
             sx={{
@@ -283,6 +425,16 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                 flexDirection: "column",
             }}
         >
+            {archiveAskId !== null && (
+                <ArchiveProjectDialog
+                    projectName={usePM.currentProject?.projectName ?? ""}
+                    onClose={() => setArchiveAskId(null)}
+                    onConfirm={() => {
+                        setArchiveAskId(null);
+                        void toggleArchive();
+                    }}
+                />
+            )}
             {openStatuses && openProjectId != null && (
                 <ModalProjectStatuses
                     projectId={openProjectId}
@@ -302,7 +454,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                 AND for the project task list. The bare sidebar (no
                 project, no dashboard) has its own search/header inside
                 TaskSidebar so we don't add a second one above it. */}
-            {(hasProject || showDashboard) && (
+            {headerShown && !appBar && (
                 <Stack
                     direction="row"
                     sx={{
@@ -323,15 +475,19 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                         ...headerTouchTargetsSx,
                     }}
                 >
-                    <IconButton
-                        aria-label={t.tasks.mobile.back}
-                        size="sm"
-                        sx={{ flexShrink: 0 }}
-                        variant="plain"
-                        onClick={showDashboard ? handleBackFromDashboard : handleBackToProjects}
-                    >
-                        <ArrowBackIosNewRoundedIcon sx={{ fontSize: 18 }} />
-                    </IconButton>
+                    {!webPart && (
+                        <IconButton
+                            aria-label={t.tasks.mobile.back}
+                            size="sm"
+                            sx={{ flexShrink: 0 }}
+                            variant="plain"
+                            onClick={
+                                showDashboard ? handleBackFromDashboard : handleBackToProjects
+                            }
+                        >
+                            <ArrowBackIosNewRoundedIcon sx={{ fontSize: 18 }} />
+                        </IconButton>
+                    )}
                     <Box sx={{ flex: 1, minWidth: 0, display: "flex" }}>
                         {pmChat ? (
                             // The way into the project profile on a phone (MIP-3194).
@@ -490,7 +646,11 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                                             <ArchiveOutlinedIcon sx={{ fontSize: 18 }} />
                                         )
                                     }
-                                    onClick={toggleArchive}
+                                    onClick={
+                                        archived
+                                            ? toggleArchive
+                                            : () => setArchiveAskId(openProjectId ?? null)
+                                    }
                                 >
                                     {archived
                                         ? t.common.archive.unarchiveMenuProject
@@ -539,6 +699,22 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                     </Box>
                 )}
 
+                {showBoard && (
+                    // As on the desktop, a flex column: it keeps the board as high as the screen,
+                    // so each of its columns scrolls.
+                    <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
+                        <SprintBoard
+                            myself={myself}
+                            setTeamMembers={useTEM.setTeamMembers}
+                            socket={socket}
+                            teamMemberProfiles={useTEM.teamMemberProfiles}
+                            teamMembers={useTEM.teamMembers}
+                            usePM={usePM}
+                            useSM={useSM}
+                            useTM={useTM}
+                        />
+                    </Box>
+                )}
                 {showDashboard && (
                     <Box sx={{ height: "100%", width: "100%", overflow: "auto" }}>
                         <TaskDashboard
@@ -581,7 +757,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
             </Box>
 
             {/* Flag-driven full-screen overlays */}
-            {(soloCreate || previewOverlayShown) && (
+            {(soloCreate || (previewOverlayShown && !tasksInApp)) && (
                 <MobileOverlay
                     onClose={
                         soloCreate

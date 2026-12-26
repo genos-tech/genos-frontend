@@ -31,6 +31,7 @@ const EXPECTED_PROCESSORS = [
     "Google（サインイン・カレンダー）",
     "GitHub",
     "ブラウザ提供元のプッシュ通知サービス（Apple・Google・Mozilla）",
+    "Apple（iPhone アプリの通知）",
     "Cloudflare",
     "LiveKit",
 ];
@@ -61,6 +62,32 @@ describe("PrivacyPage", () => {
         expect(
             within(screen.getByRole("main")).getAllByText("genos.support@genosai.dev").length
         ).toBe(2);
+    });
+
+    it("says when it was last updated, in both languages, under the title", () => {
+        renderPage();
+        const ja = screen.getByText("最終更新日：2026年12月26日");
+        const en = screen.getByText("Last updated: December 26, 2026");
+        const header = screen.getByRole("heading", { level: 1 }).closest("header");
+        expect(header).toContainElement(ja);
+        expect(header).toContainElement(en);
+        expect(ja).toHaveAttribute("lang", "ja");
+        expect(en).toHaveAttribute("lang", "en");
+    });
+
+    // MIP-3663: the approved paragraph, word for word, after the AI-app call log one.
+    it("says what publishing and reporting a skill keeps, after the AI-app call log", () => {
+        renderPage();
+        const approved = {
+            "AI アプリの呼び出しログ":
+                "公開スキルと報告：スキルを公開すると、Genos にサインインしているすべての方が、公開した版のタイトル、説明、タグ、本文を閲覧・実行・コピーできるようになり、作成者として公開ハンドルと表示名（設定した場合）が表示されます。メールアドレスとチーム名は表示されません。公開はいつでも中止できます。ほかの方がすでに作成したコピーは、その方の手元に残ります。アカウントを削除すると、公開していたスキルは削除されます。スキル（公開されたもの、またはチームで共有されたもの）を報告すると、報告した方、対象のスキルと版、理由、記入したコメント（1,000 文字まで）を保存します。Genos の運営者が、報告と対象のスキルの本文を読んで判断します。作成者には、誰が報告したかを伝えません。コメントは対応を終えてから 90 日後に、報告のそのほかの記録は 1 年後に削除します。対応を待っている報告は、対応が終わるまで保存します。",
+            "AI-app call log:":
+                "Published skills and reports: when you publish a skill, everyone signed in to Genos can read, run and copy the version you published (its title, description, tags and text), with your public handle and, if you set one, your display name as the author. Your email address and team name are not shown. You can stop sharing it at any time; copies people already made stay theirs. If you delete your account, your published skills are deleted. When you report a skill (a published one or one shared in your team), we store who reported it, the skill and its version, the reason and your note (up to 1,000 characters). The people who run Genos read the report and the skill's text to decide. The author is not told who reported. The note is deleted 90 days after the report is decided and the rest one year after; a report waiting for a decision is kept until then.",
+        };
+        for (const [before, paragraph] of Object.entries(approved)) {
+            const log = screen.getByText(before, { selector: "b" }).closest("p");
+            expect(log?.nextElementSibling?.textContent).toBe(paragraph);
+        }
     });
 
     it("lists exactly the expected processors, in both languages", () => {
@@ -235,6 +262,13 @@ describe("PrivacyPage", () => {
         expect(en).toMatch(/AI-app call log:[^]*?which tool was called[^]*?which app made\s+it/);
         expect(en).toMatch(/no arguments, no search text,\s+no results/);
         expect(en).toMatch(/Only you can see your records; a team owner sees only counts/);
+        // MIP-3102: a read with an API key leaves the same record.
+        expect(en).toMatch(
+            /same record when one of your API keys reads data\s+through the public API/
+        );
+        expect(ja).toMatch(
+            /API キーで公開 API からデータを読み取った場合も、同じように記録します/
+        );
         // MIP-3466: a teammate sees for a while that your app changed a task; its reads do not show.
         expect(en).toMatch(
             /teammates who can open the task see for 30 minutes that it\s+was yours\. What it only read stays private\./

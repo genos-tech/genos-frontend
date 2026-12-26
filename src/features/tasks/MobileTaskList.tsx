@@ -1,9 +1,10 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type RefObject } from "react";
 import AssignmentRoundedIcon from "@mui/icons-material/AssignmentRounded";
 import { Box, Stack, Typography } from "@mui/joy";
 
 import { TaskCard } from "./components/card";
 import { effectiveStatusOf, selectAncestorVerdicts } from "./utils/closedByAncestor";
+import { useRenderOnScroll } from "./utils/renderOnScroll";
 
 import { FAB_CLEARANCE_VAR } from "../../components/layout/spotlightFabPosition";
 import { DataState } from "../../components/ui/feedback/DataState";
@@ -14,6 +15,8 @@ import { useTranslation } from "../../i18n";
 import { withTasks } from "../../i18n/sections/tasks";
 import { useSyncFailure, useTasksSyncFailure } from "../../services/syncStatus";
 import { TaskTableProps } from "../../types/tasks";
+import { AppWaiting } from "../webPart/AppWaiting";
+import { waitsLikeApp } from "../webPart/waitingState";
 import { isFinishedStatus } from "./meta/taskStatuses";
 
 type MobileTaskListProps = {
@@ -31,6 +34,8 @@ export const MobileTaskList = ({ usePM, useTM }: MobileTaskListProps) => {
     const projectId = usePM.currentProject?.projectId;
     const sync = useTasksSyncFailure(projectId);
     const projectsSync = useSyncFailure("projects");
+    // In the phone app, the first wait of the project's screen looks as the app's own.
+    const waiting = waitsLikeApp() ? <AppWaiting /> : <SkeletonRows count={5} />;
 
     // Project-scoped, top-level rows. Closed and Deleted are hidden —
     // an "active work" view by default; reopening or re-listing is a
@@ -78,6 +83,10 @@ export const MobileTaskList = ({ usePM, useTM }: MobileTaskListProps) => {
         );
     }, [useTM.allTasks, projectId, scopeId, backing, finishedScope]);
 
+    // A project can have hundreds of cards, and drawing them all at once holds a phone for
+    // seconds: draw the first ones and add more as the list is scrolled (MIP-3743).
+    const { limit, onScroll, scroller } = useRenderOnScroll(tasks.length);
+
     const openTask = (taskId: string | null) => {
         if (!taskId) return;
         const idNum = Number(taskId);
@@ -93,7 +102,7 @@ export const MobileTaskList = ({ usePM, useTM }: MobileTaskListProps) => {
                 <DataState
                     hasData={false}
                     loading={projectsSync.retrying}
-                    skeleton={<SkeletonRows count={5} />}
+                    skeleton={waiting}
                     errorState={{
                         "data-error": "mobile-no-project",
                         onRetry: projectsSync.retry,
@@ -119,7 +128,7 @@ export const MobileTaskList = ({ usePM, useTM }: MobileTaskListProps) => {
                 error={sync.failed}
                 hasData={false}
                 loading={sync.retrying || (sync.loading && useTM.allTasks.length === 0)}
-                skeleton={<SkeletonRows count={5} />}
+                skeleton={waiting}
                 empty={{
                     "data-empty": "mobile-tasks",
                     icon: <AssignmentRoundedIcon />,
@@ -136,6 +145,7 @@ export const MobileTaskList = ({ usePM, useTM }: MobileTaskListProps) => {
 
     return (
         <Stack
+            ref={scroller as RefObject<HTMLDivElement>}
             spacing={1}
             sx={{
                 p: 1,
@@ -146,8 +156,9 @@ export const MobileTaskList = ({ usePM, useTM }: MobileTaskListProps) => {
                 flex: 1,
                 minHeight: 0,
             }}
+            onScroll={onScroll}
         >
-            {tasks.map((task) => (
+            {tasks.slice(0, limit).map((task) => (
                 <TaskCard
                     key={task.id ?? task.title}
                     dueWhenEmpty={false}

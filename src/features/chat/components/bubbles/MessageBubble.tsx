@@ -14,6 +14,7 @@ import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useBubbleStylePreference } from "../../../../hooks/common/bubbleStylePreferenceState";
 import { useDoubleClickTodoPreference } from "../../../../hooks/common/doubleClickTodoPreferenceState";
+import { useIsTouch } from "../../../../hooks/common/useIsTouch";
 import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
@@ -29,6 +30,7 @@ import { ChatProps, MessageProps, ThreadMessageProps, ThreadProps } from "../../
 import { ReactionProps } from "../../../../types/common";
 import { TaskCommentProps } from "../../../../types/tasks";
 import { extractYYYYMMDDHHMM, getLocalCurrentTimestamp } from "../../../../utils/dateUtils";
+import { useFoldedPreview } from "../../../safety/fold/useFoldedPreview";
 import { isRealTaskId } from "../../../tasks/utils/taskPreviewPaneVisibility";
 import { useHostingDialog } from "../../hooks/useHostingDialog";
 import { loadV3SpecificThreadMessages } from "../../services/loadV3SpecificThreadMessages";
@@ -102,6 +104,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
     const dtSent = extractYYYYMMDDHHMM(message.tsSent);
     const { accessToken } = useAuth();
     const navigate = useNavigate();
+    const foldedPreview = useFoldedPreview();
     const { style } = useBubbleStylePreference();
     const isCompact = style === "compact";
     const { enabled: doubleClickTodoEnabled } = useDoubleClickTodoPreference();
@@ -167,10 +170,12 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
         const typePath = CHAT_TYPE_PATH[chat.chatType];
         // In the dialog there is no message URL to go to: the page stays.
         if (typePath && !hostingDialog) {
-            // For PM (chatType 3), use taskId instead of messageId to match the indexMap key format
-            // The indexMap for PM uses messageIdWithChatId = `${chatId}-${taskId}`
+            // In a project chat a number in the address is a task's: a card is named by its
+            // task's number, any other message by its id.
             const messageIdentifier =
-                chat.chatType === 3 && message.taskId ? message.taskId : message.messageId;
+                chat.chatType === 3
+                    ? message.taskId || message.messageIdWithChatId
+                    : message.messageId;
             navigate(`/workspace/chat/${typePath}/${chat.chatId}/message/${messageIdentifier}`);
         }
 
@@ -300,6 +305,9 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
     const bubbleRef = useRef<HTMLDivElement>(null);
     const { showUnderBarOption, isMoreMenuOpen, setIsMoreMenuOpen, consumedTap, rowHandlers } =
         useBubbleToolbar(bubbleRef);
+    // The "⌘+Click" hints are for a mouse: a long press would leave one on screen (MIP-3707).
+    const isTouch = useIsTouch();
+    const isHintSuppressed = isMoreMenuOpen || isTouch;
     const [reactions, setReactions] = useState<ReactionProps[]>(message.reactions ?? NO_REACTIONS);
     const [showEmojiPicker, setShowEmojiPicker] = useState<boolean>(false);
     const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
@@ -571,7 +579,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
         <AppTooltip
             enterDelay={1000}
             placement="right"
-            suppressed={isMoreMenuOpen}
+            suppressed={isHintSuppressed}
             title={
                 <>
                     {chat.chatType === 3 ? t.chat.bubble.clickToOpenTask : null}
@@ -628,7 +636,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
         <AppTooltip
             enterDelay={1000}
             placement="right"
-            suppressed={isMoreMenuOpen}
+            suppressed={isHintSuppressed}
             title={
                 <>
                     {t.chat.bubble.clickToOpenTask}
@@ -758,7 +766,13 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
             {message.alsoSentFrom ? (
                 <>
                     <RepliedToThreadLine
-                        preview={message.alsoSentFrom.rootPreview}
+                        preview={
+                            foldedPreview(
+                                chat.chatType,
+                                message.alsoSentFrom.rootSender,
+                                message.alsoSentFrom.rootFromBlocked
+                            ) ?? message.alsoSentFrom.rootPreview
+                        }
                         onOpen={(e) => {
                             // The click that ends a long-press only meant "show the toolbar".
                             if (consumedTap()) return;

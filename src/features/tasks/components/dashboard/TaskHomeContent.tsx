@@ -8,7 +8,9 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { DataState } from "../../../../components/ui/feedback/DataState";
 import { SkeletonRows } from "../../../../components/ui/feedback/Skeleton";
 import { PageHeader } from "../../../../components/ui/page/PageHeader";
+import { hasAppBar, useAppBar } from "../../../webPart/appBar";
 import { LazyTaskDiagram } from "../../diagram/components/LazyTaskDiagram";
+import { useIsOutsideProject } from "../../hooks/useIsOutsideProject";
 import { SprintConfigDialog } from "../../sprint-milestone/components/SprintConfigDialog";
 import { SprintManagerDialog } from "../../sprint-milestone/components/SprintManagerDialog";
 import { ProjectMilestoneGraphButton } from "../header/ProjectMilestoneGraphButton";
@@ -107,6 +109,13 @@ export const TaskHomeContent = (props: TaskHomeContentProps) => {
         textMuted,
         sectionHeaderColor,
     } = useTaskHomeData(props);
+    // A person outside the project creates nothing in it, sets up no sprint and has no milestone
+    // graph (MIP-3620).
+    const outside = useIsOutsideProject(usePM.currentProject?.projectId, usePM.teamProjects);
+    // In the phone app the title is in the app's bar (MIP-3842). The header's buttons are not
+    // drawn on a phone, so nothing else goes with it. A project's own name comes first.
+    const titleInAppBar = hasAppBar();
+    useAppBar(20, titleInAppBar ? { title: t.tasks.dashboard.taskStats } : null);
     return (
         <>
             {usePM.currentProject?.projectId && (
@@ -139,88 +148,94 @@ export const TaskHomeContent = (props: TaskHomeContentProps) => {
                 {/* The title is the shared PageHeader (MIP-1220), the frame every other page wears, not a
                     heading inside the content. It bleeds over the container's padding and stays at the
                     top while the cards scroll under it. */}
-                <Box
-                    sx={{
-                        position: "sticky",
-                        top: { xs: -16, md: -32 },
-                        zIndex: 2,
-                        mx: { xs: -2, md: -4 },
-                        mt: { xs: -2, md: -4 },
-                        mb: 3,
-                    }}
-                >
-                    <PageHeader
-                        data-testid="task-dashboard-header"
-                        title={t.tasks.dashboard.taskStats}
-                        actions={
-                            <>
-                                {/* The quick actions: one primary New task, two icon buttons. They used to
+                {!titleInAppBar && (
+                    <Box
+                        sx={{
+                            position: "sticky",
+                            top: { xs: -16, md: -32 },
+                            zIndex: 2,
+                            mx: { xs: -2, md: -4 },
+                            mt: { xs: -2, md: -4 },
+                            mb: 3,
+                        }}
+                    >
+                        <PageHeader
+                            data-testid="task-dashboard-header"
+                            title={t.tasks.dashboard.taskStats}
+                            actions={
+                                <>
+                                    {/* The quick actions: one primary New task, two icon buttons. They used to
                                     be three tinted buttons in their own row under the tabs. */}
-                                {usePM.currentProject && (
-                                    // The phone's own top bar already has table, board and "+": below
-                                    // sm these would show twice.
-                                    <Stack
-                                        alignItems="center"
-                                        direction="row"
-                                        spacing={0.5}
-                                        sx={{ display: { xs: "none", sm: "flex" } }}
-                                    >
-                                        <Button
-                                            size="sm"
-                                            startDecorator={<AddRoundedIcon />}
-                                            onClick={handleCreateTask}
+                                    {usePM.currentProject && (
+                                        // The phone's own top bar already has table, board and "+": below
+                                        // sm these would show twice.
+                                        <Stack
+                                            alignItems="center"
+                                            direction="row"
+                                            spacing={0.5}
+                                            sx={{ display: { xs: "none", sm: "flex" } }}
                                         >
-                                            {t.tasks.dashboard.newTask}
-                                        </Button>
-                                        <AppTooltip title={t.tasks.sidebar.taskTable}>
+                                            {!outside && (
+                                                <Button
+                                                    size="sm"
+                                                    startDecorator={<AddRoundedIcon />}
+                                                    onClick={handleCreateTask}
+                                                >
+                                                    {t.tasks.dashboard.newTask}
+                                                </Button>
+                                            )}
+                                            <AppTooltip title={t.tasks.sidebar.taskTable}>
+                                                <IconButton
+                                                    aria-label={t.tasks.sidebar.taskTable}
+                                                    size="sm"
+                                                    variant="plain"
+                                                    onClick={handleGoToTable}
+                                                >
+                                                    <FolderOpenRoundedIcon />
+                                                </IconButton>
+                                            </AppTooltip>
+                                            <AppTooltip title={t.tasks.sidebar.sprintBoard}>
+                                                <IconButton
+                                                    aria-label={t.tasks.sidebar.sprintBoard}
+                                                    size="sm"
+                                                    variant="plain"
+                                                    onClick={handleGoToBoard}
+                                                >
+                                                    <ViewKanbanRoundedIcon />
+                                                </IconButton>
+                                            </AppTooltip>
+                                            {/* The project's milestones and what blocks what (MIP-3035). */}
+                                            {!outside && (
+                                                <ProjectMilestoneGraphButton
+                                                    myself={myself}
+                                                    projectId={usePM.currentProject.projectId}
+                                                    projectName={usePM.currentProject.projectName}
+                                                    usePM={usePM}
+                                                    useSM={useSM}
+                                                    useTM={useTM}
+                                                />
+                                            )}
+                                        </Stack>
+                                    )}
+                                    {(useTM.isTaskPreviewVisible === true ||
+                                        useTM.isCreatingTask.flag === true) && (
+                                        <AppTooltip title={t.tasks.dashboard.closePanel}>
                                             <IconButton
-                                                aria-label={t.tasks.sidebar.taskTable}
+                                                aria-label={t.tasks.dashboard.closePanel}
+                                                color="danger"
                                                 size="sm"
                                                 variant="plain"
-                                                onClick={handleGoToTable}
+                                                onClick={onCloseTaskHome}
                                             >
-                                                <FolderOpenRoundedIcon />
+                                                <CancelIcon sx={{ fontSize: 20 }} />
                                             </IconButton>
                                         </AppTooltip>
-                                        <AppTooltip title={t.tasks.sidebar.sprintBoard}>
-                                            <IconButton
-                                                aria-label={t.tasks.sidebar.sprintBoard}
-                                                size="sm"
-                                                variant="plain"
-                                                onClick={handleGoToBoard}
-                                            >
-                                                <ViewKanbanRoundedIcon />
-                                            </IconButton>
-                                        </AppTooltip>
-                                        {/* The project's milestones and what blocks what (MIP-3035). */}
-                                        <ProjectMilestoneGraphButton
-                                            myself={myself}
-                                            projectId={usePM.currentProject.projectId}
-                                            projectName={usePM.currentProject.projectName}
-                                            usePM={usePM}
-                                            useSM={useSM}
-                                            useTM={useTM}
-                                        />
-                                    </Stack>
-                                )}
-                                {(useTM.isTaskPreviewVisible === true ||
-                                    useTM.isCreatingTask.flag === true) && (
-                                    <AppTooltip title={t.tasks.dashboard.closePanel}>
-                                        <IconButton
-                                            aria-label={t.tasks.dashboard.closePanel}
-                                            color="danger"
-                                            size="sm"
-                                            variant="plain"
-                                            onClick={onCloseTaskHome}
-                                        >
-                                            <CancelIcon sx={{ fontSize: 20 }} />
-                                        </IconButton>
-                                    </AppTooltip>
-                                )}
-                            </>
-                        }
-                    />
-                </Box>
+                                    )}
+                                </>
+                            }
+                        />
+                    </Box>
+                )}
                 <Stack spacing={3} sx={{ maxWidth: 1200, mx: "auto" }}>
                     {usePM.currentProject && (
                         <TaskHomeTabBar activeTab={activeTab} setActiveTab={setActiveTab} />
@@ -232,6 +247,7 @@ export const TaskHomeContent = (props: TaskHomeContentProps) => {
                         handleProjectChange={handleProjectChange}
                         joinedProjects={joinedProjects}
                         myself={myself}
+                        outside={outside}
                         projectSprints={projectSprints}
                         projectsSync={projectsSync}
                         selectedSprint={selectedSprint}
@@ -375,7 +391,7 @@ export const TaskHomeContent = (props: TaskHomeContentProps) => {
                                     cardBorder={cardBorder}
                                     effectiveTasks={effectiveTasks}
                                     effortBreakdown={effortBreakdown}
-                                    handleCreateTask={handleCreateTask}
+                                    handleCreateTask={outside ? undefined : handleCreateTask}
                                     handleTaskClick={handleTaskClick}
                                     isDark={isDark}
                                     moreAnalyticsOpen={moreAnalyticsOpen}

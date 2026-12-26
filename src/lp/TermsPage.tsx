@@ -6,7 +6,11 @@ import { LpShell } from "./kit/LpShell";
 import {
     ENACTED_ON_EN,
     ENACTED_ON_JA,
+    LAST_CHANGED_ON_EN,
+    LAST_CHANGED_ON_JA,
     TERMS_ARTICLES,
+    TERMS_CHANGED_LABEL_EN,
+    TERMS_CHANGED_LABEL_JA,
     TERMS_CONTACT_HEADING_EN,
     TERMS_CONTACT_HEADING_JA,
     TERMS_CONTACT_JA,
@@ -114,6 +118,8 @@ export default function TermsPage() {
                                 </p>
                                 <p lang="ja">
                                     {TERMS_ENACTED_LABEL_JA}：{ENACTED_ON_JA}
+                                    <br />
+                                    {TERMS_CHANGED_LABEL_JA}：{LAST_CHANGED_ON_JA}
                                 </p>
                                 <h2 lang="en">{TERMS_CONTACT_HEADING_EN}</h2>
                                 <p lang="en">
@@ -122,6 +128,8 @@ export default function TermsPage() {
                                 </p>
                                 <p lang="en">
                                     {TERMS_ENACTED_LABEL_EN}: {ENACTED_ON_EN}
+                                    <br />
+                                    {TERMS_CHANGED_LABEL_EN}: {LAST_CHANGED_ON_EN}
                                 </p>
                             </section>
 

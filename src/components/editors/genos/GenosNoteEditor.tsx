@@ -30,6 +30,12 @@ import { useAuth } from "../../../context/authState";
 import { useMentionGroupsContext } from "../../../context/MentionGroupsContext";
 import { isNoteCommentingArchived, useArchiveState } from "../../../features/archive/archiveState";
 import { getMyNoteRoleId, isNoteEditable } from "../../../features/notes/common/utils/noteRoles";
+import {
+    dropRefusedBlock,
+    refusedUpload,
+    removeBlockIfThere,
+    type BlockHolder,
+} from "../../../features/safety/filterLine/uploadRefusals";
 import { useAskGenosAvailable } from "../../../features/spotlight/useAskGenosAvailable";
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../../hooks/common/UrlLinkModalContext";
@@ -51,8 +57,8 @@ import { GifPicker } from "../../ui/gif/GifPicker";
 import { headerTouchTargetsSx } from "../../ui/touchTargets";
 import { useBlockNoteDictionary } from "../blockNoteI18n";
 import { logSanitizeReport, sanitizeBlocksForEditor, type SanitizeReport } from "../safeBlocks";
-import { EDITOR_BODY_SYNC_DEBOUNCE_MS } from "../sub/bodySync";
-import { CommentsWithMentions } from "../sub/CommentEditorWithMentions";
+import { editorBodySyncDelayMs } from "../sub/bodySync";
+import { CommentsWithMentions, type CommentedDocument } from "../sub/CommentEditorWithMentions";
 import { CommentHostContext } from "../sub/commentMentions";
 import {
     COMMENTS_DOCK_MIN_PANE_WIDTH,
@@ -66,6 +72,7 @@ import { ReadOnlyBlockLinkButton } from "../sub/ReadOnlyBlockLinkButton";
 import { isFromElsewhere, seedingEditors } from "../sub/remoteChange";
 import { useCommentMentionEmitter } from "../sub/useCommentMentionEmitter";
 import { useNoteDeepLink, type DeepLinkEditor } from "../sub/useNoteDeepLink";
+import { useNoteViewInAppBar } from "../sub/useNoteViewInAppBar";
 import { WrapToggleButtons } from "../sub/WrapToggleButtons";
 import { GenosSuggestionMenus } from "./GenosSuggestionMenus";
 import { GenosDocumentToolbar } from "./GenosToolbars";
@@ -96,7 +103,7 @@ export type GenosNoteConfig = {
     uploadFields?: Record<string, string>;
     /** Where a comment's @-mention is routed: the surface and its host ids. */
     commentHost: Omit<CommentHostContext, "noteId" | "title">;
-    /** Name stem of a downloaded image: `${stem}-<timestamp>.png`. */
+    /** Name stem of a downloaded image: `${stem}-<timestamp>.<extension>`. */
     imageFilenameStem: string;
 };
 
@@ -235,7 +242,9 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
     // Per-file size cap. See `bnChatEditor` for the rationale.
     const { rejection, dismissRejection, guardUploadFile } = useFileSizeGuard();
 
-    const uploadFile = guardUploadFile(
+    // Set once the editor exists: a refused file takes its empty block with it (MIP-3694).
+    const uploadEditorRef = useRef<BlockHolder | null>(null);
+    const guardedUpload = guardUploadFile(
         trackUpload(async (file: File) => {
             const formData = new FormData();
             formData.append("note_attachment_file", file);
@@ -254,6 +263,8 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
             const uploadNoteAttachmentData = await uploadNoteAttachmentResponse.json();
 
             if (!uploadNoteAttachmentResponse.ok) {
+                const refused = refusedUpload(uploadNoteAttachmentData, file, file.name);
+                if (refused) throw refused;
                 throw new Error(
                     uploadNoteAttachmentData.message || t.common.editor.attachmentUploadFailed
                 );
@@ -261,6 +272,9 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
 
             return `${django_url}${uploadNoteAttachmentData.noteAttachmentUrl}`;
         })
+    );
+    const uploadFile = dropRefusedBlock(guardedUpload, (blockId) =>
+        removeBlockIfThere(uploadEditorRef.current, blockId)
     );
 
     const dictionary = useBlockNoteDictionary();
@@ -290,11 +304,27 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
         uploadFile,
         body,
     });
+    uploadEditorRef.current = editor;
     const isEditable = isNoteEditable(myRoleId, collabScope) && bodyLoaded;
     // An archived project or chat is read-only, comments included (MIP-1693): the comment button is
     // not offered and the sidebar says why. The server refuses the write either way.
     const archiveState = useArchiveState();
+    const commentedDocument = useMemo<CommentedDocument>(
+        () => ({ kind: "note", noteType: note.noteType, noteId: note.noteId }),
+        [note.noteType, note.noteId]
+    );
     const commentsArchived = isNoteCommentingArchived(archiveState, note.commentHost);
+
+    // The phone app's bar holds the comments and wrap controls (MIP-3842).
+    const controlsInAppBar = useNoteViewInAppBar({
+        threadStore: hideViewControls ? null : threadStore,
+        showComments,
+        toggleComments: () => setShowComments((prev) => !prev),
+        unwrapAll,
+        setUnwrapAll,
+        unwrapCode,
+        setUnwrapCode,
+    });
 
     // Fan @-mentions left in inline comments out to the activity system, exactly as a note
     // body mention does. `note.commentHost` is the surface (6 my note, 7 task note, 8 chat
@@ -427,7 +457,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
         } else {
             startTransition(() => setBody(doc));
         }
-    }, EDITOR_BODY_SYNC_DEBOUNCE_MS);
+    }, editorBodySyncDelayMs());
 
     useEffect(() => {
         if (!bodyReadRef || !editor) return;
@@ -467,7 +497,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
                     corner. When the sidebar is open the cluster below shifts
                     left to clear the panel; this button stays put as the
                     open/close affordance. */}
-                {threadStore && !hideViewControls && (
+                {!controlsInAppBar && threadStore && !hideViewControls && (
                     <Box
                         ref={commentsToggleRef}
                         sx={{
@@ -512,6 +542,8 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
                             minHeight: 44,
                             right: commentsDocked ? COMMENTS_SIDEBAR_WIDTH + 12 : 60,
                         },
+                        // With no button in the corner, the title has the whole width.
+                        ...(controlsInAppBar && { "&&": { right: 12 } }),
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "flex-end",
@@ -551,7 +583,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
                                 {t.notes.editor.savedChip}
                             </Chip>
                         )}
-                        {!hideViewControls && (
+                        {!controlsInAppBar && !hideViewControls && (
                             <WrapToggleButtons
                                 setUnwrapAll={setUnwrapAll}
                                 setUnwrapCode={setUnwrapCode}
@@ -708,6 +740,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
 
                                 {threadStore && (
                                     <CommentsWithMentions
+                                        host={commentedDocument}
                                         myselfUserId={myself.userId}
                                         teamMemberProfiles={useTEM.teamMemberProfiles}
                                         teamMembers={mentionableUsers}

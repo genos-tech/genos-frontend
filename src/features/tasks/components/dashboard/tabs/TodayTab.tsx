@@ -27,7 +27,7 @@ export const TodayTab = ({ todayView, useTM, myself, projects }: TodayTabProps) 
     });
     const changeStatus = useChangeStatus();
     // "Your agents today" (MIP-2004): one request, and no card at all without agent activity.
-    const agents = useAgentsToday(accessToken, myself.teamId);
+    const agents = useAgentsToday(accessToken, myself.teamId, myself.userId);
     return (
         <TodayBriefing
             extra={<TodayAgentsCard data={agents} />}

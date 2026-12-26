@@ -172,8 +172,9 @@ describe("call sites (source)", () => {
             /switchService\(navigate, "\/workspace\/notes", \(\) => \{\s*void useNM\.handleCreateNewMyNote\(null\);/
         );
         expect(app).toMatch(
-            /switchService\(navigate, "\/workspace\/tasks", \(\) => \{\s*useTM\.handleCreateTask\(\);/
+            /switchService\(navigate, "\/workspace\/tasks", \(\) => \{\s*startTaskFromShortcut\(\);/
         );
+        expect(app).toMatch(/useStartTaskFromShortcut\([^;]*useTM\.handleCreateTask\s*\)/);
     });
 
     it("notification, Spotlight and history jumps are NOT part of this change", () => {

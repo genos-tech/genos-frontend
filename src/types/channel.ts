@@ -118,6 +118,9 @@ export interface Message {
      *  elsewhere and on pre-change rows (the chip falls back to
      *  `replyCount` then). Optional so pre-change cached rows type-check. */
     taskCommentCount?: number | null;
+    /** The reader blocks the sender (MIP-3631). Only on what the reader asked for themselves,
+     *  never on a live payload: `useFoldedPeople` decides, with this as its stand-in. */
+    fromBlocked?: true;
     editedAt: string | null;
     deletedAt: string | null;
     tsSent: string;
@@ -169,6 +172,8 @@ export interface Channel {
     legacyChatId: number | null;
     latestMessage: Message | null;
     unreadCount: number;
+    /** The reader marked this chat unread by hand. Theirs alone: only chat list rows carry it. */
+    markedUnread?: boolean;
     tsCreated: string;
     tsUpdated: string;
 }
@@ -271,7 +276,8 @@ export interface MessagesDeltaData {
  */
 export type Ack<TData = unknown> =
     | { ok: true; data?: TData; correlation_id?: string }
-    | { ok: false; code: string; message: string; correlation_id?: string };
+    /** `refusal`: the server's content filter did not take the text (MIP-3694). */
+    | { ok: false; code: string; message: string; refusal?: unknown; correlation_id?: string };
 
 // Re-export the `PendingMessage` contract from the service so test
 // fixtures and other consumers can `import { PendingMessage } from

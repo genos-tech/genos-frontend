@@ -53,6 +53,9 @@ afterAll(() => {
     for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
+/** The one inline script of index.html (MIP-3879); bootLoadFailureMIP3879 checks the value. */
+const BOOT_GUARD_HASH = /^'sha256-[A-Za-z0-9+/]{43}='$/;
+
 describe("img-src", () => {
     const img = () => directives(PROD)["img-src"];
 
@@ -208,5 +211,32 @@ describe("LiveKit, the media server of huddles (MIP-3532)", () => {
         expect(added("genos-abc123.livekit.cloud")).toEqual([]);
         expect(added("localhost:7880")).toEqual([]);
         expect(added("javascript:alert(1)")).toEqual([]);
+    });
+});
+
+describe("script-src and analytics", () => {
+    const POSTHOG = {
+        VITE_POSTHOG_HOST: "https://us.i.posthog.com",
+        VITE_POSTHOG_KEY: "phc_ours",
+    };
+
+    it("names the library's files and our own project, not the host every customer shares", () => {
+        const csp = directives({ ...PROD, ...POSTHOG });
+        expect(csp["script-src"]).toEqual([
+            "'self'",
+            expect.stringMatching(BOOT_GUARD_HASH),
+            "https://us-assets.i.posthog.com/static/",
+            "https://us-assets.i.posthog.com/array/phc_ours/",
+        ]);
+        expect(csp["connect-src"]).toEqual(
+            expect.arrayContaining(["https://us.i.posthog.com", "https://us-assets.i.posthog.com"])
+        );
+    });
+
+    it("allows nothing in a build without analytics", () => {
+        expect(directives(PROD)["script-src"]).toEqual([
+            "'self'",
+            expect.stringMatching(BOOT_GUARD_HASH),
+        ]);
     });
 });

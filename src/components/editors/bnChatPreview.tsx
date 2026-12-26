@@ -148,7 +148,12 @@ export const BnChatPreview = (props: BnChatPreviewProps) => {
             const blockId = blockContainer?.getAttribute("data-id");
             if (blockId) {
                 const block = editor.document.find((b: { id: string }) => b.id === blockId);
-                if (block && block.type === "file" && block.props?.url) {
+                // A picture block is drawn as a file card when no browser draws its file.
+                if (
+                    block &&
+                    (block.type === "file" || block.type === "image") &&
+                    block.props?.url
+                ) {
                     downloadFile(block.props.url, block.props.name || undefined);
                 }
             }

@@ -22,6 +22,7 @@ import {
 } from "@mui/joy";
 
 import { useAuth } from "../../context/authState";
+import { canBuyHere } from "../../features/webPart/webPart";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
 import { withSettings } from "../../i18n/sections/settings";
@@ -57,6 +58,8 @@ import { TeamConnectedAppsSection } from "./TeamConnectedAppsSection";
 
 // Same as the server's email warning window (api_key_expiry_notice.WARN_DAYS).
 const EXPIRY_WARN_DAYS = 14;
+// Same as the server's `MAX_CONSECUTIVE_FAILURES` (webhook_models).
+const MAX_WEBHOOK_FAILURES = 10;
 
 /** What a revoke / delete is waiting on a yes for (MIP-1301). One dialog serves all three. */
 type PendingRemoval =
@@ -241,9 +244,11 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
             setHookError(res.message);
         } else if (res.status === "limit") {
             setHookError(
-                res.limit === 0
-                    ? d.webhooks.planLimitFree
-                    : fmt(d.webhooks.planLimit, { limit: res.limit, used: res.used })
+                !canBuyHere()
+                    ? t.app.snackbar.limitReachedInApp
+                    : res.limit === 0
+                      ? d.webhooks.planLimitFree
+                      : fmt(d.webhooks.planLimit, { limit: res.limit, used: res.used })
             );
         } else if (res.status === "forbidden") {
             setHookError(d.webhooks.managerOnly);
@@ -768,14 +773,22 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
                                 </Typography>
                             </Box>
                             {/* The server disables an endpoint after 10
-                                consecutive failures. Saying so is the
-                                difference between "our webhooks stopped"
-                                and a support ticket. */}
-                            {!h.isActive && (
-                                <Chip color="danger" size="sm" variant="soft">
-                                    {d.webhooks.disabled}
-                                </Chip>
-                            )}
+                                consecutive failures, and pauses one whose
+                                maker no longer manages the team. Saying so
+                                is the difference between "our webhooks
+                                stopped" and a support ticket. */}
+                            {!h.isActive &&
+                                (h.consecutiveFailures >= MAX_WEBHOOK_FAILURES ? (
+                                    <Chip color="danger" size="sm" variant="soft">
+                                        {d.webhooks.disabled}
+                                    </Chip>
+                                ) : (
+                                    <AppTooltip title={d.webhooks.pausedWhy}>
+                                        <Chip color="warning" size="sm" variant="soft">
+                                            {d.webhooks.paused}
+                                        </Chip>
+                                    </AppTooltip>
+                                ))}
                             <CopyIconButton thing={d.oneShot.thingUrl} value={h.url} />
                             <AppTooltip title={d.webhooks.delete}>
                                 <IconButton

@@ -17,15 +17,12 @@ import { MilestonesAtRiskCard } from "./MilestonesAtRiskCard";
 
 type SprintSectionProps = Pick<
     TaskHomeData,
-    | "selectedSprint"
-    | "sprintStats"
-    | "sprintMilestones"
-    | "recentTasks"
-    | "handleCreateTask"
-    | "effectiveTasks"
+    "selectedSprint" | "sprintStats" | "sprintMilestones" | "recentTasks" | "effectiveTasks"
 > &
     Pick<TaskHomeContentProps, "useTM"> & {
         onShowAllMilestones: () => void;
+        /** Absent for a person who cannot create in this project: no create button then. */
+        handleCreateTask?: TaskHomeData["handleCreateTask"];
     };
 
 /**
@@ -103,11 +100,13 @@ export const SprintSection = ({
                 <EmptyState
                     data-empty="home-no-tasks"
                     icon={<AssignmentRoundedIcon />}
-                    action={{
-                        label: t.tasks.dashboard.emptyCreateTask,
-                        icon: <AddRoundedIcon />,
-                        onClick: handleCreateTask,
-                    }}
+                    action={
+                        handleCreateTask && {
+                            label: t.tasks.dashboard.emptyCreateTask,
+                            icon: <AddRoundedIcon />,
+                            onClick: handleCreateTask,
+                        }
+                    }
                     body={
                         selectedSprint
                             ? t.tasks.dashboard.emptySprintSubtitle

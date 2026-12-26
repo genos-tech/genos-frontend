@@ -64,6 +64,7 @@ import { InitialLoad } from "./components/ui/misc/InitialLoad";
 import { RouteLoadingFallback } from "./components/ui/misc/RouteLoadingFallback";
 import { SwitchingTeamScreen } from "./components/ui/misc/SwitchingTeamScreen";
 import { ProjectProfileHost } from "./features/admin/components/modals/ProjectProfileHost";
+import { UserProfileDialog } from "./features/admin/components/modals/userProfileDialog";
 import {
     calendarEventRefFromSource,
     requestOpenCalendarEvent,
@@ -74,6 +75,7 @@ import { useIsV3ChatEnabled } from "./features/channel/chatRolloutFlags";
 import { AddToTodoHost } from "./features/chat/components/todo/AddToTodoHost";
 import { DesktopBrowserNotifyHint } from "./features/desktop/DesktopBrowserNotifyHint";
 import { DesktopCaptureBridge } from "./features/desktop/DesktopCaptureBridge";
+import { useDesktopOpenLinks } from "./features/desktop/useDesktopOpenLinks";
 import { SkillRunCardHost } from "./features/genos/skills/SkillRunCardHost";
 import { isInHuddle } from "./features/huddle/callStore";
 import { HuddleHost } from "./features/huddle/HuddleHost";
@@ -81,15 +83,22 @@ import { useHuddles } from "./features/huddle/useHuddles";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
 import { personalNoteScopes } from "./features/notes/common/utils/noteTypeAlias";
 import { refreshNoteTagsIfLoaded } from "./features/notes/tags/noteTagsStore";
+import { ReportHost } from "./features/safety/ReportHost";
 import { LazySpotlightSettingsModal } from "./features/spotlight/LazySpotlightSettingsModal";
 import { SpotlightOverlay } from "./features/spotlight/SpotlightOverlay";
 import { CHAT_TYPE_CODE, SpotlightResult } from "./features/spotlight/types";
 import { useSpotlight } from "./features/spotlight/useSpotlight";
 import { TaskAskHost } from "./features/taskAsk";
 import { LazyTaskDiagram } from "./features/tasks/diagram/components/LazyTaskDiagram";
+import { useStartTaskFromShortcut } from "./features/tasks/hooks/useStartTaskFromShortcut";
 import { loadProjectTasks } from "./features/tasks/services/loadProjectTasks";
 import { loadTeamProjects } from "./features/tasks/services/loadTeamProjects";
 import { projectAvatarSrcMap } from "./features/tasks/utils/projectAvatar";
+import { useAskWhen } from "./features/webPart/askWhen";
+import { sayReady } from "./features/webPart/firstShow";
+import { sectionScreen } from "./features/webPart/sectionScreen";
+import { SettingsScreen } from "./features/webPart/SettingsScreen";
+import { inWebPart, webPartView } from "./features/webPart/webPart";
 import { SyncedPreferencesBridge } from "./hooks/common/SyncedPreferencesBridge";
 import { UiLanguageBridge } from "./hooks/common/UiLanguageBridge";
 import { UrlLinkModalProvider } from "./hooks/common/UrlLinkModalContext";
@@ -107,6 +116,7 @@ import { useGlobalServiceShortcut } from "./hooks/common/useGlobalServiceShortcu
 import { HistoryProvider } from "./hooks/common/useHistory";
 import { resolveIdleThresholdMs, useIdleAutoReload } from "./hooks/common/useIdleAutoReload";
 import { useKeyboardInset } from "./hooks/common/useKeyboardInset";
+import { useMissedCards } from "./hooks/common/useMissedCards";
 import { useNoteListsOnDemand } from "./hooks/common/useNoteListsOnDemand";
 import { useNotifications } from "./hooks/common/useNotifications";
 import { PersonalGMTagsBootstrap } from "./hooks/common/usePersonalGMTags";
@@ -145,6 +155,7 @@ import { isTeamHydrated, markTeamHydrated } from "./services/hydrationState";
 import { intentDestination } from "./services/notifications/intentDestination";
 import { NotificationsProvider } from "./services/notifications/NotificationsContext";
 import { NotificationToastHost } from "./services/notifications/NotificationToastHost";
+import { OpenedInAppNotice } from "./services/notifications/OpenedInAppNotice";
 import { NotificationIntent } from "./services/notifications/types";
 import { startPerfRecorder, type PerfRecorder } from "./services/perf/startPerfRecorder";
 import { currentConnection, shouldPrewarm } from "./services/prewarmHomes";
@@ -154,7 +165,7 @@ import { switchService } from "./services/serviceSwitch/serviceSwitchStore";
 import { syncStatus } from "./services/syncStatus";
 import { canonicalSpotlightHref, milestoneIdFromEntityId } from "./utils/canonicalSpotlightHref";
 import { saveLastWorkspacePath } from "./utils/lastWorkspacePath";
-import { lazyScreen } from "./utils/preloadableLazy";
+import { lazyScreen, preloadWhenIdle } from "./utils/preloadableLazy";
 import { useSettingsDeepLink } from "./utils/settingsDeepLink";
 import { spotlightFolderPath, spotlightNotePath } from "./utils/spotlightNotePath";
 
@@ -178,13 +189,15 @@ const InboxHome = lazyScreen(
     () => import("./features/inbox/inboxHome").then((m) => ({ default: m.InboxHome })),
     ScreenLoadFailed
 );
-const NoteHome = lazyScreen(
-    () => import("./features/notes/NoteHome").then((m) => ({ default: m.NoteHome })),
-    ScreenLoadFailed
+const NoteHome = sectionScreen(
+    () => import("./features/notes/NoteHome").then((m) => m.NoteHome),
+    ScreenLoadFailed,
+    <RouteLoadingFallback />
 );
-const TaskHome = lazyScreen(
-    () => import("./features/tasks/taskHome").then((m) => ({ default: m.TaskHome })),
-    ScreenLoadFailed
+const TaskHome = sectionScreen(
+    () => import("./features/tasks/taskHome").then((m) => m.TaskHome),
+    ScreenLoadFailed,
+    <RouteLoadingFallback />
 );
 const IntegrationsHome = lazyScreen(
     () =>
@@ -265,9 +278,10 @@ const AppBody = () => {
     // render a stale/blank self-avatar from localStorage. See the hook for why.
     useReconcileMyselfAvatar(myself, setMyself, useTEM.teamMemberProfiles);
 
-    // WebSocket management
+    // WebSocket management. In a screen of the phone app, once it is drawn (MIP-3743).
+    const live = useAskWhen("live");
     const { socketInstance, showDisconnected: showWsDisconnected } = useWebSocket(
-        accessToken,
+        live ? accessToken : null,
         myself,
         useTEM.currentTeamId
     );
@@ -883,6 +897,12 @@ const AppBody = () => {
         else showTodoModal();
     }, [todoModalOpen, closeUrlLinkModal, showTodoModal]);
 
+    const startTaskFromShortcut = useStartTaskFromShortcut(
+        usePM.currentProject?.projectId,
+        usePM.teamProjects,
+        useTM.handleCreateTask
+    );
+
     const {
         previewIndex: serviceSwitcherPreviewIndex,
         mruOrder: serviceSwitcherMruOrder,
@@ -907,7 +927,7 @@ const AppBody = () => {
         },
         onOpenTasksAndCreate: () => {
             switchService(navigate, "/workspace/tasks", () => {
-                useTM.handleCreateTask();
+                startTaskFromShortcut();
             });
         },
         onOpenTodo: toggleTodoModal,
@@ -981,11 +1001,22 @@ const AppBody = () => {
     // which repaints the list and raises the notification the push may have
     // failed to deliver. See `features/inbox/inboxResyncEvent`.
     useInboxResync(myself, accessToken, useNotif.manager, useIM.setInboxItems);
+    // A profile is opened by a click and its code is apart from the first load: fetch it early.
+    useEffect(() => preloadWhenIdle(UserProfileDialog.preload), []);
+    // In the Mac app: the cards for what it did not hear while the computer slept or was offline.
+    useMissedCards({ myself, accessToken, manager: useNotif.manager, useCM, useTEM });
     // A toast raised outside React ("Report ready" after Run now) opens the
     // Inbox through this, so it works after the dialog that started it is gone.
     useAppNavigateRequests(navigate);
+    // In the Mac app: a link from another program opens here without a new load (MIP-3779).
+    useDesktopOpenLinks(navigate, Boolean(accessToken && myself.teamId && myself.userId));
     // `?settings=<tab>` opens Settings on that tab (MIP-2323).
     useSettingsDeepLink();
+    // A screen of the phone app (MIP-3500): the app has its own bars, notices and calls.
+    const webPart = inWebPart();
+    useEffect(() => {
+        if (webPart && !useUISM.isLoading) return sayReady(webPartView());
+    }, [webPart, useUISM.isLoading]);
 
     // Global Cmd-K / Ctrl-K Spotlight overlay. The hook owns open/close
     // state, the keyboard listener, the debounced query, and an `onAsk`
@@ -1460,7 +1491,8 @@ const AppBody = () => {
     // idle, so the first visit to a section doesn't pay the chunk download.
     // React.lazy dedupes, so this only pre-warms.
     useEffect(() => {
-        if (useUISM.isLoading) return;
+        // A screen of the phone app shows one section and is gone with it (MIP-3743).
+        if (useUISM.isLoading || inWebPart()) return;
         // Not on Save-Data or a 3g-or-slower connection: five sections share a 1.4 MB editor bundle the
         // person may never need (MIP-2721). A section loads on its first click as it always could.
         if (!shouldPrewarm(currentConnection())) return;
@@ -1582,16 +1614,25 @@ const AppBody = () => {
                                                 token into the module-level personal-GM-tags
                                                 store (fetch on token change / window focus). */}
                                                         <PersonalGMTagsBootstrap />
-                                                        <NotificationToastHost
-                                                            subscribeToasts={
-                                                                useNotif.subscribeToasts
-                                                            }
-                                                            onOpenIntent={openIntent}
-                                                        />
-                                                        <DesktopBrowserNotifyHint
-                                                            linkedApp={useNotif.linkedApp}
-                                                            userId={myself.userId}
-                                                        />
+                                                        {!webPart && (
+                                                            <NotificationToastHost
+                                                                subscribeToasts={
+                                                                    useNotif.subscribeToasts
+                                                                }
+                                                                onOpenIntent={openIntent}
+                                                            />
+                                                        )}
+                                                        {!webPart && (
+                                                            <OpenedInAppNotice
+                                                                accessToken={accessToken}
+                                                            />
+                                                        )}
+                                                        {!webPart && (
+                                                            <DesktopBrowserNotifyHint
+                                                                linkedApp={useNotif.linkedApp}
+                                                                userId={myself.userId}
+                                                            />
+                                                        )}
                                                         <ServiceSwitchLoader />
                                                         <TopProgressBar />
                                                         <ServiceSwitcherOverlay
@@ -1712,15 +1753,18 @@ const AppBody = () => {
                                                         />
                                                         <RequestErrorSnackbar />
                                                         <SyncStatusBanner hidden={showApiDown} />
-                                                        <DemoWorkspaceSetupBanner
-                                                            accessToken={accessToken}
-                                                        />
+                                                        {!webPart && (
+                                                            <DemoWorkspaceSetupBanner
+                                                                accessToken={accessToken}
+                                                            />
+                                                        )}
                                                         <NonMemberMentionSnackbar
                                                             myself={myself}
                                                             socket={socketInstance}
                                                         />
-                                                        <BillingReturnSnackbar />
+                                                        {!webPart && <BillingReturnSnackbar />}
                                                         <ToastHost />
+                                                        <ReportHost />
                                                         <SkillRunCardHost />
                                                         <AddToTodoHost
                                                             accessToken={accessToken}
@@ -1738,9 +1782,13 @@ const AppBody = () => {
                                                         <AvatarContextProvider
                                                             value={avatarContextValue}
                                                         >
-                                                            <HuddleHost
-                                                                members={useTEM.teamMemberProfiles}
-                                                            />
+                                                            {!webPart && (
+                                                                <HuddleHost
+                                                                    members={
+                                                                        useTEM.teamMemberProfiles
+                                                                    }
+                                                                />
+                                                            )}
                                                         </AvatarContextProvider>
                                                         {isSwitchingTeam ? (
                                                             <SwitchingTeamScreen
@@ -1760,18 +1808,20 @@ const AppBody = () => {
                                                                 <SkipToContent />
                                                                 {/* One prompt, and not on the first
                                                                     screen of a new account (MIP-1866). */}
-                                                                <FirstScreenPrompt
-                                                                    masterEnabled={
-                                                                        useNotif.preferences
-                                                                            .masterEnabled
-                                                                    }
-                                                                    permission={
-                                                                        useNotif.permission
-                                                                    }
-                                                                    requestPermission={
-                                                                        useNotif.requestPermission
-                                                                    }
-                                                                />
+                                                                {!webPart && (
+                                                                    <FirstScreenPrompt
+                                                                        masterEnabled={
+                                                                            useNotif.preferences
+                                                                                .masterEnabled
+                                                                        }
+                                                                        permission={
+                                                                            useNotif.permission
+                                                                        }
+                                                                        requestPermission={
+                                                                            useNotif.requestPermission
+                                                                        }
+                                                                    />
+                                                                )}
                                                                 {/* Sidebar lives here (outside <Routes>) so it
                                 is mounted once for the whole authenticated
                                 shell. Switching services only swaps the
@@ -2074,38 +2124,40 @@ const AppBody = () => {
                                                                                                         width: "100vw",
                                                                                                     }}
                                                                                                 >
-                                                                                                    <Sidebar
-                                                                                                        myself={
-                                                                                                            myself
-                                                                                                        }
-                                                                                                        setMyself={
-                                                                                                            setMyself
-                                                                                                        }
-                                                                                                        socket={
-                                                                                                            socketInstance
-                                                                                                        }
-                                                                                                        useCM={
-                                                                                                            useCM
-                                                                                                        }
-                                                                                                        useIM={
-                                                                                                            useIM
-                                                                                                        }
-                                                                                                        useTEM={
-                                                                                                            useTEM
-                                                                                                        }
-                                                                                                        useUISM={
-                                                                                                            useUISM
-                                                                                                        }
-                                                                                                        onOpenGenos={
-                                                                                                            openGenosPage
-                                                                                                        }
-                                                                                                        onOpenHistory={
-                                                                                                            openHistory
-                                                                                                        }
-                                                                                                        onOpenTodo={
-                                                                                                            showTodoModal
-                                                                                                        }
-                                                                                                    />
+                                                                                                    {!webPart && (
+                                                                                                        <Sidebar
+                                                                                                            myself={
+                                                                                                                myself
+                                                                                                            }
+                                                                                                            setMyself={
+                                                                                                                setMyself
+                                                                                                            }
+                                                                                                            socket={
+                                                                                                                socketInstance
+                                                                                                            }
+                                                                                                            useCM={
+                                                                                                                useCM
+                                                                                                            }
+                                                                                                            useIM={
+                                                                                                                useIM
+                                                                                                            }
+                                                                                                            useTEM={
+                                                                                                                useTEM
+                                                                                                            }
+                                                                                                            useUISM={
+                                                                                                                useUISM
+                                                                                                            }
+                                                                                                            onOpenGenos={
+                                                                                                                openGenosPage
+                                                                                                            }
+                                                                                                            onOpenHistory={
+                                                                                                                openHistory
+                                                                                                            }
+                                                                                                            onOpenTodo={
+                                                                                                                showTodoModal
+                                                                                                            }
+                                                                                                        />
+                                                                                                    )}
                                                                                                     {/* The one main landmark of the signed-in app (MIP-1826). `display: contents` keeps the flex row's layout exactly as it was; the skip link's target stays a focusable div at its start. */}
                                                                                                     <Box
                                                                                                         component="main"
@@ -2185,27 +2237,57 @@ const AppBody = () => {
                                                                                                                     }
                                                                                                                 />
                                                                                                             )}
-                                                                                                            <Route
-                                                                                                                path="plans"
-                                                                                                                element={
-                                                                                                                    <FeatureErrorBoundary
-                                                                                                                        feature={
-                                                                                                                            t
-                                                                                                                                .app
-                                                                                                                                .features
-                                                                                                                                .plans
-                                                                                                                        }
-                                                                                                                    >
-                                                                                                                        <Suspense
-                                                                                                                            fallback={
-                                                                                                                                <RouteLoadingFallback />
+                                                                                                            {!webPart && (
+                                                                                                                <Route
+                                                                                                                    path="plans"
+                                                                                                                    element={
+                                                                                                                        <FeatureErrorBoundary
+                                                                                                                            feature={
+                                                                                                                                t
+                                                                                                                                    .app
+                                                                                                                                    .features
+                                                                                                                                    .plans
                                                                                                                             }
                                                                                                                         >
-                                                                                                                            <PlansHome />
-                                                                                                                        </Suspense>
-                                                                                                                    </FeatureErrorBoundary>
-                                                                                                                }
-                                                                                                            />
+                                                                                                                            <Suspense
+                                                                                                                                fallback={
+                                                                                                                                    <RouteLoadingFallback />
+                                                                                                                                }
+                                                                                                                            >
+                                                                                                                                <PlansHome />
+                                                                                                                            </Suspense>
+                                                                                                                        </FeatureErrorBoundary>
+                                                                                                                    }
+                                                                                                                />
+                                                                                                            )}
+                                                                                                            {/* The settings as a screen of the phone app (MIP-3500). */}
+                                                                                                            {webPart && (
+                                                                                                                <Route
+                                                                                                                    path="settings"
+                                                                                                                    element={
+                                                                                                                        <SettingsScreen
+                                                                                                                            myself={
+                                                                                                                                myself
+                                                                                                                            }
+                                                                                                                            setMyself={
+                                                                                                                                setMyself
+                                                                                                                            }
+                                                                                                                            socket={
+                                                                                                                                socketInstance
+                                                                                                                            }
+                                                                                                                            useCM={
+                                                                                                                                useCM
+                                                                                                                            }
+                                                                                                                            useTEM={
+                                                                                                                                useTEM
+                                                                                                                            }
+                                                                                                                            useUISM={
+                                                                                                                                useUISM
+                                                                                                                            }
+                                                                                                                        />
+                                                                                                                    }
+                                                                                                                />
+                                                                                                            )}
                                                                                                             {/* Design-system review page (MIP-1106).
                                                                                         URL only, no nav entry; English only. */}
                                                                                                             <Route
@@ -2563,63 +2645,68 @@ const AppBody = () => {
                                                                                                             </div>
                                                                                                         )}
                                                                                                     </Box>
-                                                                                                    <BottomTabBar
-                                                                                                        useCM={
-                                                                                                            useCM
-                                                                                                        }
-                                                                                                        useIM={
-                                                                                                            useIM
-                                                                                                        }
-                                                                                                        onOpenMore={() =>
-                                                                                                            setAccountSheetOpen(
-                                                                                                                true
-                                                                                                            )
-                                                                                                        }
-                                                                                                        onOpenTodo={
-                                                                                                            toggleTodoModal
-                                                                                                        }
-                                                                                                    />
-                                                                                                    <MobileAccountSheet
-                                                                                                        myself={
-                                                                                                            myself
-                                                                                                        }
-                                                                                                        open={
-                                                                                                            accountSheetOpen
-                                                                                                        }
-                                                                                                        setMyself={
-                                                                                                            setMyself
-                                                                                                        }
-                                                                                                        socket={
-                                                                                                            socketInstance
-                                                                                                        }
-                                                                                                        useCM={
-                                                                                                            useCM
-                                                                                                        }
-                                                                                                        useTEM={
-                                                                                                            useTEM
-                                                                                                        }
-                                                                                                        useUISM={
-                                                                                                            useUISM
-                                                                                                        }
-                                                                                                        onClose={() =>
-                                                                                                            setAccountSheetOpen(
-                                                                                                                false
-                                                                                                            )
-                                                                                                        }
-                                                                                                        onOpenHistory={
-                                                                                                            openHistory
-                                                                                                        }
-                                                                                                    />
-                                                                                                    {/* Hidden on the Genos page itself — a
-                                                                                    "go to Genos" button there is dead
-                                                                                    weight over the conversation. */}
-                                                                                                    {!isGenosPage && (
-                                                                                                        <MobileSpotlightFab
-                                                                                                            onPress={
-                                                                                                                openGenosPage
+                                                                                                    {!webPart && (
+                                                                                                        <BottomTabBar
+                                                                                                            useCM={
+                                                                                                                useCM
+                                                                                                            }
+                                                                                                            useIM={
+                                                                                                                useIM
+                                                                                                            }
+                                                                                                            onOpenMore={() =>
+                                                                                                                setAccountSheetOpen(
+                                                                                                                    true
+                                                                                                                )
+                                                                                                            }
+                                                                                                            onOpenTodo={
+                                                                                                                toggleTodoModal
                                                                                                             }
                                                                                                         />
                                                                                                     )}
+                                                                                                    {!webPart && (
+                                                                                                        <MobileAccountSheet
+                                                                                                            myself={
+                                                                                                                myself
+                                                                                                            }
+                                                                                                            open={
+                                                                                                                accountSheetOpen
+                                                                                                            }
+                                                                                                            setMyself={
+                                                                                                                setMyself
+                                                                                                            }
+                                                                                                            socket={
+                                                                                                                socketInstance
+                                                                                                            }
+                                                                                                            useCM={
+                                                                                                                useCM
+                                                                                                            }
+                                                                                                            useTEM={
+                                                                                                                useTEM
+                                                                                                            }
+                                                                                                            useUISM={
+                                                                                                                useUISM
+                                                                                                            }
+                                                                                                            onClose={() =>
+                                                                                                                setAccountSheetOpen(
+                                                                                                                    false
+                                                                                                                )
+                                                                                                            }
+                                                                                                            onOpenHistory={
+                                                                                                                openHistory
+                                                                                                            }
+                                                                                                        />
+                                                                                                    )}
+                                                                                                    {/* Hidden on the Genos page itself — a
+                                                                                    "go to Genos" button there is dead
+                                                                                    weight over the conversation. */}
+                                                                                                    {!isGenosPage &&
+                                                                                                        !webPart && (
+                                                                                                            <MobileSpotlightFab
+                                                                                                                onPress={
+                                                                                                                    openGenosPage
+                                                                                                                }
+                                                                                                            />
+                                                                                                        )}
                                                                                                 </Box>
                                                                                             </HistoryProvider>
                                                                                         </MentionGroupModalProvider>

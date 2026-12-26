@@ -40,6 +40,8 @@ import { markChannelArchived, setArchivedChannelIds } from "../../features/archi
 import type { AppDraftRow } from "../../features/chat/appDrafts/appDraftStore";
 import { reminderSweepDelayMs } from "../../features/chat/utils/reminderSweep";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
+import { isBlockedPerson } from "../../features/safety/blockStore";
+import { refusalOf, withRefusal } from "../../features/safety/filterLine/textRefusal";
 import {
     isInMainTimeline,
     type Ack,
@@ -67,6 +69,7 @@ import { attachArchivedToast } from "../api";
 import { notifyNonMemberMentions } from "../nonMemberMentionBus";
 import { trackProductEvent } from "../productEvents";
 import { syncStatus } from "../syncStatus";
+import { retryOnBackendError } from "./backendRetry";
 
 // A page of the chat list. The server pages at the size it is asked for (capped
 // at 500); 50 pages is far past any real user, and a stop for a server that
@@ -165,7 +168,8 @@ function unwrapAxiosError(err: unknown): ChannelServiceError {
         if (status === 403) return new ChannelServiceError("FORBIDDEN", detail);
         if (status === 404) return new ChannelServiceError("NOT_FOUND", detail);
         if (status >= 500) return new ChannelServiceError("BACKEND_ERROR", detail);
-        return new ChannelServiceError("VALIDATION_FAILED", detail);
+        // A file the content filter did not take says so in `code` (MIP-3694).
+        return withRefusal(new ChannelServiceError("VALIDATION_FAILED", detail), body);
     }
     return new ChannelServiceError("INTERNAL", String((err as Error)?.message ?? err));
 }
@@ -189,7 +193,9 @@ function unwrapAxiosError(err: unknown): ChannelServiceError {
  *   3. Retry-on-failure: if the ack returns `ok=false`, the entry
  *      transitions to "failed" with `lastError` populated. A future
  *      dev panel / chat row can offer a "retry" button that calls
- *      `retryPending(correlationId)` to re-emit with the same id.
+ *      `retryPending(correlationId)` to re-emit with the same id. A
+ *      reconnect leaves a failed entry alone (its writer has the text
+ *      back), unless the caller asked for `resendIfFailed`.
  *
  * The map is keyed by `correlationId` because that's how the server
  * round-trips the identity — the broadcast on `message.created` echoes
@@ -209,6 +215,8 @@ export interface PendingMessage {
     metadata: Record<string, unknown>;
     /** A thread reply that also shows in the main chat (MIP-2486). */
     alsoInChannel: boolean;
+    /** Sent again at the next reconnect if it fails: for a card no one can send by hand. */
+    resendIfFailed: boolean;
     /**
      * - `queued`: created but not yet emitted (socket was down).
      * - `sending`: emit has gone out, waiting on ack.
@@ -654,6 +662,7 @@ export class ChannelService {
      * next signed-in render starts from a clean slate.
      */
     private _resetForUserSwitch(): void {
+        this._stopAllJoining();
         this._channels.clear();
         this._members.clear();
         this._messages.clear();
@@ -740,6 +749,7 @@ export class ChannelService {
      * up. Only the team-scoped collections are cleared.
      */
     private _resetForTeamSwitch(): void {
+        this._stopAllJoining();
         this._channels.clear();
         this._members.clear();
         this._messages.clear();
@@ -857,7 +867,7 @@ export class ChannelService {
     ): Promise<TData | undefined> {
         const ack = await this.socketEmit<TData>(event, payload);
         if (!ack.ok) {
-            throw new ChannelServiceError(ack.code, ack.message);
+            throw withRefusal(new ChannelServiceError(ack.code, ack.message), ack.refusal);
         }
         return ack.data;
     }
@@ -1066,6 +1076,7 @@ export class ChannelService {
                     /* best-effort — store already dropped it */
                 });
             }
+            this._stopJoining(channel.id);
             this._channels.delete(channel.id);
             this._messages.delete(channel.id);
             this._syncFailedByChannel.delete(channel.id);
@@ -1926,6 +1937,9 @@ export class ChannelService {
             metadata?: Record<string, unknown>;
             /** With `parentId`: also show the reply in the main chat (MIP-2486). */
             alsoInChannel?: boolean;
+            /** For a send with no message box to give the text back to (a task or
+             *  milestone card): a reconnect sends it again if it failed. */
+            resendIfFailed?: boolean;
             /**
              * Opt-in optimistic local echo: insert a synthetic Message
              * row (id = correlationId, sender = `echo.sender`) into the
@@ -1950,6 +1964,7 @@ export class ChannelService {
             parentId: opts.parentId ?? null,
             metadata: opts.metadata ?? {},
             alsoInChannel: opts.parentId != null && opts.alsoInChannel === true,
+            resendIfFailed: opts.resendIfFailed === true,
             status: "queued",
             enqueuedAt: new Date().toISOString(),
             attempts: 0,
@@ -2030,8 +2045,18 @@ export class ChannelService {
                     message: msg,
                 });
             } else {
-                const err = new ChannelServiceError(ack.code, ack.message);
-                this._markPendingFailed(correlationId, ack.code, ack.message);
+                const err = withRefusal(
+                    new ChannelServiceError(ack.code, ack.message),
+                    ack.refusal
+                );
+                if (refusalOf(err)) {
+                    // The content filter will not take it the next time either: off the
+                    // waiting list, or a reconnect would send it again (MIP-3694).
+                    this._clearEcho(correlationId);
+                    this._removePending(correlationId);
+                } else {
+                    this._markPendingFailed(correlationId, ack.code, ack.message);
+                }
                 this._settlePending(correlationId, { ok: false, error: err });
             }
         } catch (e) {
@@ -2097,8 +2122,8 @@ export class ChannelService {
     }
 
     /**
-     * Drain every queued/failed pending message via `_emitPending` in
-     * enqueuedAt order. Called by the bootstrap on socket reconnect.
+     * Drain every queued pending message (and the failed ones that asked
+     * for `resendIfFailed`) via `_emitPending` in enqueuedAt order. Called by the bootstrap on socket reconnect.
      * Sequential so the per-channel ordering matches what the user
      * typed during the disconnect.
      */
@@ -2106,11 +2131,13 @@ export class ChannelService {
         const entries = Array.from(this._pendingByCorrelationId.values()).sort((a, b) =>
             a.enqueuedAt < b.enqueuedAt ? -1 : 1
         );
-        for (const p of entries) {
-            // Only retry queued + failed entries; `sending` ones are
-            // already in flight (or the previous attempt is racing).
-            if (p.status === "sending") continue;
-            await this._emitPending(p.correlationId);
+        for (const { correlationId } of entries) {
+            // Read as it is now: it may have been sent, or have failed, while an
+            // earlier one was in flight. A `sending` one is already on its way.
+            const now = this._pendingByCorrelationId.get(correlationId);
+            if (!now || now.status === "sending") continue;
+            if (now.status === "failed" && !now.resendIfFailed) continue;
+            await this._emitPending(correlationId);
         }
     }
 
@@ -2234,6 +2261,43 @@ export class ChannelService {
             channel_id: channelId,
             kind,
         }) as Promise<void>;
+    }
+
+    /** The pending retries of `_joinRoom`, at most one per chat. */
+    private _joinRetries = new Map<string, () => void>();
+
+    /**
+     * Join the room of a chat met while connected. The server joins every room on connect, so
+     * nothing is asked again once offline. A join that works late is followed by a sync, for
+     * what was sent meanwhile (MIP-3711).
+     */
+    private _joinRoom(channelId: string): void {
+        this._stopJoining(channelId);
+        void this.subscribeChannel(channelId).catch((error: unknown) => {
+            this._stopJoining(channelId);
+            const cancel = retryOnBackendError(
+                error,
+                async () => {
+                    if (!this.socket?.connected) return;
+                    await this.subscribeChannel(channelId);
+                    void this.syncChannel(channelId).catch(() => {
+                        /* recorded as this chat's failed sync; opening it asks again */
+                    });
+                },
+                () => this._joinRetries.delete(channelId)
+            );
+            this._joinRetries.set(channelId, cancel);
+        });
+    }
+
+    private _stopJoining(channelId: string): void {
+        this._joinRetries.get(channelId)?.();
+        this._joinRetries.delete(channelId);
+    }
+
+    private _stopAllJoining(): void {
+        for (const cancel of this._joinRetries.values()) cancel();
+        this._joinRetries.clear();
     }
 
     createChannel(payload: {
@@ -2436,6 +2500,59 @@ export class ChannelService {
             throw unwrapAxiosError(e);
         }
         await this.refreshChannels();
+    }
+
+    // ---- The reader's own "unread" mark ----------------------------------
+    //
+    // The server tells this person's other apps to re-read their chat list
+    // (`channel.appeared`), which carries `markedUnread`.
+
+    /** Mark a chat unread for this person. Throws, having changed nothing, when it cannot. */
+    async markUnread(channelId: string): Promise<void> {
+        try {
+            await this.api().post(`/api/v3/channels/${channelId}/unread/`);
+        } catch (e) {
+            throw unwrapAxiosError(e);
+        }
+        this._setMarkedUnread(channelId, true);
+    }
+
+    /** Take the mark off a chat that has one. A failure keeps it, for the next open. */
+    async clearUnread(channelId: string): Promise<void> {
+        if (!this._channels.get(channelId)?.markedUnread) return;
+        try {
+            await this.api().delete(`/api/v3/channels/${channelId}/unread/`);
+        } catch (e) {
+            console.error("[ChannelService] could not take the unread mark off:", e);
+            return;
+        }
+        this._setMarkedUnread(channelId, false);
+    }
+
+    /**
+     * The person opened a chat: `clearUnread`, once the server's row for it is here (a cached row
+     * may be older than a mark made on another device). Returns a function that stops waiting.
+     */
+    clearUnreadOnOpen(channelId: string): () => void {
+        if (this._listedSeq.has(channelId)) {
+            void this.clearUnread(channelId);
+            return () => {};
+        }
+        const stop = this.subscribe(() => {
+            if (!this._listedSeq.has(channelId)) return;
+            stop();
+            void this.clearUnread(channelId);
+        });
+        return stop;
+    }
+
+    private _setMarkedUnread(channelId: string, markedUnread: boolean): void {
+        const ch = this._channels.get(channelId);
+        if (!ch) return;
+        this._channels.set(channelId, { ...ch, markedUnread });
+        this._bumpChannels();
+        this._notify();
+        void this._persistChannel(this._channels.get(channelId)!);
     }
 
     /**
@@ -3030,6 +3147,14 @@ export class ChannelService {
      * live event: notify + persist per row) and `ingestMessages` (sync/
      * resync batches: one notify + one IDB transaction for the lot).
      */
+    /** Per chat, the newest `seq` its listed row covers: the server's `unreadCount` already
+     *  counted everything up to it (MIP-3723). */
+    private _listedSeq = new Map<string, number>();
+
+    private _noteListed(channel: Channel): void {
+        this._listedSeq.set(channel.id, channel.latestMessage?.seq ?? 0);
+    }
+
     private _applyMessageCreated(message: Message): void {
         // The broadcast payload from the v3 server includes the
         // originating `correlation_id` (see `socketio_events_v3/
@@ -3047,6 +3172,11 @@ export class ChannelService {
             this._settlePending(corr, { ok: true, message });
         }
 
+        // Uncounted: newer than the listed row, and not one this store already applied.
+        const uncounted =
+            message.seq > (this._listedSeq.get(message.channelId) ?? 0) &&
+            !this._messages.get(message.channelId)?.some((m) => m.id === message.id);
+
         this._upsertMessage(message);
         // Chat-list `latestMessage` + `unreadCount` reflect the MAIN TIMELINE
         // only — the server's ChannelListView computes both with
@@ -3061,7 +3191,14 @@ export class ChannelService {
             // saw it). The server's `unreadCount` denorm on the next
             // chat-list refresh corrects any drift; in-memory we adjust
             // optimistically only when the message is from someone else.
-            if (this.currentUserId && message.sender?.userId !== this.currentUserId) {
+            // Nor do the messages of somebody the reader blocked: the server leaves them out too.
+            const senderId = message.sender?.userId;
+            if (
+                uncounted &&
+                this.currentUserId &&
+                senderId !== this.currentUserId &&
+                !(senderId && isBlockedPerson(senderId))
+            ) {
                 this._bumpUnread(message.channelId);
             }
         }
@@ -3190,10 +3327,11 @@ export class ChannelService {
      * named row the same way the server did (no text, files, reactions or mentions; tombstoned), in
      * the store, in the chat list's latest-message preview and in IndexedDB, so the text is gone
      * from this device now instead of at the next sync. Ids this device does not hold are fine.
+     * Returns true when one of them was the chat's latest message, as `handleMessageDeleted` does.
      */
-    handleMessagesDeleted(event: MessagesDeletedPayload): void {
+    handleMessagesDeleted(event: MessagesDeletedPayload): boolean {
         const ids = new Set(event.messageIds);
-        if (ids.size === 0) return;
+        if (ids.size === 0) return false;
         this._dropMessagePins(event.channelId, ids);
         const arr = this._messages.get(event.channelId);
         if (arr) {
@@ -3205,9 +3343,10 @@ export class ChannelService {
                 this._flagsVersion += 1;
             }
         }
-        this._blankChannelLatest(event.channelId, ids);
+        const wasPreview = this._blankChannelLatest(event.channelId, ids);
         this._notify();
         void this._persistBlankedByIds([...ids]);
+        return wasPreview;
     }
 
     /** Blank the chat list's latest message if it is one of `ids`, in the store and in IndexedDB. */
@@ -3293,17 +3432,14 @@ export class ChannelService {
 
     handleChannelCreated(channel: Channel): void {
         this._channels.set(channel.id, channel);
+        this._noteListed(channel);
         this._bumpChannels();
         if (!this._messages.has(channel.id)) this._messages.set(channel.id, []);
         // Auto-subscribe to the new channel room so subsequent message
         // events flow through. If the socket lost the auto-join (e.g.
         // race between channel.created broadcast and our handler), this
         // is the recovery path.
-        if (this.socket?.connected) {
-            void this.subscribeChannel(channel.id).catch(() => {
-                /* room may already be joined; silent */
-            });
-        }
+        if (this.socket?.connected) this._joinRoom(channel.id);
         this._notify();
         void this._persistChannel(channel);
     }
@@ -3328,14 +3464,11 @@ export class ChannelService {
         for (const c of channels) {
             if (!this._channels.has(c.id)) discovered.push(c);
             this._channels.set(c.id, c);
+            this._noteListed(c);
             if (!this._messages.has(c.id)) this._messages.set(c.id, []);
         }
         if (this.socket?.connected) {
-            for (const c of discovered) {
-                void this.subscribeChannel(c.id).catch(() => {
-                    /* room may already be joined; silent */
-                });
-            }
+            for (const c of discovered) this._joinRoom(c.id);
         }
         this._bumpChannels();
         this._notify();
@@ -3437,9 +3570,7 @@ export class ChannelService {
             event.member.userId === this.currentUserId &&
             this.socket?.connected
         ) {
-            void this.subscribeChannel(event.channelId).catch(() => {
-                /* room may already be joined; silent */
-            });
+            this._joinRoom(event.channelId);
         }
         this._notify();
         void this._persistMember(event.member, event.channelId);
@@ -3460,6 +3591,7 @@ export class ChannelService {
         // ghost events would just be ignored by the inbound handlers
         // (the channel id won't match any known store entry).
         if (this.currentUserId && event.userId === this.currentUserId) {
+            this._stopJoining(event.channelId);
             if (this.socket?.connected) {
                 void this.unsubscribeChannel(event.channelId, event.channelKind).catch(() => {
                     /* best-effort — store already dropped */

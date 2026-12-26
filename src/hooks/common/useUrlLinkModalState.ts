@@ -3,6 +3,7 @@ import { NavigateFunction } from "react-router-dom";
 
 import { useCloseOnLeaveForChat } from "../../features/admin/services/leaveForChat";
 import { captureNoteTargetFromHref } from "../../features/notes/common/utils/noteTarget";
+import { inWebPart, openInApp } from "../../features/webPart/webPart";
 import { closeModalPages, pushModalPage, subscribeModalHistory } from "../../utils/modalHistory";
 import { ModalTarget, parseInternalUrl } from "../../utils/parseInternalUrl";
 import { emitUrlLinkModalClosed } from "./urlLinkModalEvents";
@@ -142,6 +143,11 @@ export const useUrlLinkModalState = ({
 
     const openModalByHref = useCallback(
         (href: string, opts?: OpenModalByHrefOptions): "opened" | "navigated" | "external" => {
+            // In a screen of the phone app, the app opens what a link leads to (MIP-3500).
+            if (inWebPart()) {
+                openInApp(href);
+                return "external";
+            }
             const classified = parseInternalUrl(href);
 
             if (classified.kind === "external") {

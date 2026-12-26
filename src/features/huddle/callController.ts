@@ -7,7 +7,7 @@ import { toast } from "../../components/ui/feedback/toastStore";
 import { getMessages } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { callState, patchCall, setCallState } from "./callStore";
-import { fetchLiveHuddles, HuddleRefused, requestJoin } from "./huddleApi";
+import { fetchLiveHuddles, HuddleRefused, requestJoin, requestStay } from "./huddleApi";
 import { createHuddleRoom, DeviceFailed, type CloseReason, type HuddleRoom } from "./huddleRoom";
 import {
     huddleSession,
@@ -18,6 +18,8 @@ import {
     refreshLiveHuddles,
     subscribeLiveHuddles,
 } from "./liveHuddles";
+import { huddlePrefs } from "./prefs";
+import { RING_MS } from "./ringing";
 import type { CallPerson, DeviceName, DeviceProblem, HuddlePerson, JoinAnswer } from "./types";
 
 /** Alone this long: the call ends by itself. */
@@ -94,15 +96,40 @@ const watchAlone = (isAlone: boolean) => {
     if (!call || call.phase !== "connected") return;
     if (!isAlone) {
         clearTimeout(alone);
+        // Somebody came: the ringing is over, also when they leave again.
+        if (call.ringingUntil) patchCall({ ringingUntil: null });
         if (call.aloneSince !== null) patchCall({ aloneSince: null });
-    } else if (call.aloneSince === null) stayAlone();
+    } else if (call.aloneSince === null) countAlone();
 };
 
-/** The ten minutes start (again). */
-export const stayAlone = () => {
+/** The ten minutes as this tab counts them, from `since`. */
+const countAlone = (since = Date.now()) => {
     clearTimeout(alone);
-    patchCall({ aloneSince: Date.now() });
-    alone = setTimeout(() => finish(words().over.alone), ALONE_ENDS_MS);
+    patchCall({ aloneSince: since });
+    alone = setTimeout(() => finish(words().over.alone), since + ALONE_ENDS_MS - Date.now());
+};
+
+/**
+ * "Stay": the ten minutes start again, here and on the server, which ends the call by its own count
+ * (MIP-3704). When the server did not take it, the time that was left comes back, and it is said.
+ */
+export const stayAlone = async (): Promise<void> => {
+    const { call } = callState();
+    if (!call || call.aloneSince === null) return;
+    const before = call.aloneSince;
+    const since = Date.now();
+    countAlone(since);
+    try {
+        await requestStay(huddleSession()?.accessToken ?? null, call.huddleId);
+    } catch {
+        const now = callState().call;
+        // Nothing to say when the call is over or elsewhere, or somebody came.
+        if (now?.huddleId !== call.huddleId || now.phase === "moved") return;
+        if (now.phase === "connected" && now.aloneSince === null) return;
+        toast.error(words().messages.stayFailed, { id: "huddle" });
+        // Only while it is still this count: a newer one is left to run.
+        if (now.aloneSince === since) countAlone(before);
+    }
 };
 
 const dropLine = () => {
@@ -227,7 +254,7 @@ const whereIsIt = async (): Promise<"here" | "over" | "elsewhere"> => {
     const list = await fetchLiveHuddles(huddleSession()?.accessToken ?? null);
     if (list === "off") return "over";
     const isShort = Date.now() < trustUntil;
-    const huddle = list.find(({ huddleId }) => huddleId === call.huddleId);
+    const huddle = list.huddles.find(({ huddleId }) => huddleId === call.huddleId);
     if (!huddle) return isShort ? "here" : "over";
     // Early on, the place the server still shows as mine is the one that just broke.
     const me = huddleSession()?.userId;
@@ -273,12 +300,15 @@ const open = async (answer: JoinAnswer, wants: Wants) => {
             if (mine !== turn || noticeSleep()) return;
             clearTimeout(alone);
             const brokenAt = breakBegan(Date.now());
-            patchCall({ phase: "reconnecting", brokenAt, aloneSince: null });
+            // `aloneSince` stays: the server counts on through a break that is mended.
+            patchCall({ phase: "reconnecting", brokenAt });
         },
         onReconnected: () => {
             if (mine !== turn) return;
             patchCall({ phase: "connected", brokenAt: null });
             showPeople();
+            const since = callState().call?.aloneSince;
+            if (since) countAlone(since);
         },
         onClosed: (reason) => mine === turn && onClosed(reason),
         onSoundBlocked: (soundBlocked) => mine === turn && patchCall({ soundBlocked }),
@@ -309,15 +339,40 @@ const open = async (answer: JoinAnswer, wants: Wants) => {
     if (wanted.camera && mine === turn) await setDevice("camera", true);
 };
 
-/** One click: in, microphone on, camera off. A call in another chat ends when this one starts. */
+/**
+ * A click on a headset. Starting a huddle opens the window with camera and microphone first, and
+ * `enter` follows from its button. Joining one that runs does the same, unless switched off in
+ * Settings: then in at once, with the microphone and camera as this computer's settings say.
+ */
 export const join = async (channelId: string, chatName: string): Promise<void> => {
+    const { checkOnJoin, joinMicrophone, joinCamera } = huddlePrefs();
+    if (checkOnJoin || !liveHuddleIn(channelId)?.participants.length) {
+        // A join still on its way gives way to this one.
+        clicks += 1;
+        setCallState({ joining: null, full: null, preview: { channelId, chatName } });
+        return;
+    }
+    const wants = { microphone: joinMicrophone, camera: joinCamera };
+    await enter(channelId, chatName, wants, { onlyJoin: true });
+};
+
+/** Into the chat's huddle. A call in another chat ends when this one starts. */
+export const enter = async (
+    channelId: string,
+    chatName: string,
+    wants: Wants,
+    { onlyJoin = false } = {}
+): Promise<void> => {
     const mine = ++clicks;
-    setCallState({ joining: channelId, full: null });
+    setCallState({ joining: channelId, full: null, preview: null });
     const { accessToken } = huddleSession() ?? { accessToken: null };
     try {
         const answer = await requestJoin(accessToken, channelId).catch((error: HuddleRefused) => {
-            // It ended between the click and the answer: asked again, a new one starts.
-            if (error.code === "huddle_ended") return requestJoin(accessToken, channelId);
+            // It ended between the click and the answer: asked again, a new one starts, unless
+            // the click was only to join.
+            if (error.code === "huddle_ended" && !onlyJoin) {
+                return requestJoin(accessToken, channelId);
+            }
             throw error;
         });
         if (mine !== clicks) return;
@@ -325,6 +380,8 @@ export const join = async (channelId: string, chatName: string): Promise<void> =
         if (call && call.channelId !== channelId) finish();
         tries = 0;
         clickOnly = false;
+        // Nobody is in it, so I am calling: in a direct message the other one rings.
+        const rings = answer.huddle.channelKind === 1 && answer.huddle.participants.length === 0;
         setCallState({
             joining: null,
             call: {
@@ -340,16 +397,21 @@ export const join = async (channelId: string, chatName: string): Promise<void> =
                 problem: null,
                 soundBlocked: false,
                 fullView: false,
+                ringingUntil: rings ? Date.now() + RING_MS : null,
             },
         });
-        await open(answer, { microphone: true, camera: false });
+        await open(answer, wants);
     } catch (error) {
         if (mine !== clicks) return;
         setCallState({ joining: null });
-        sayRefused(
-            channelId,
-            error instanceof HuddleRefused ? error : new HuddleRefused("failed")
-        );
+        if (error instanceof HuddleRefused && error.code === "huddle_ended" && onlyJoin) {
+            toast.neutral(words().over.ended, { id: "huddle" });
+        } else {
+            sayRefused(
+                channelId,
+                error instanceof HuddleRefused ? error : new HuddleRefused("failed")
+            );
+        }
         void refreshLiveHuddles();
     }
 };

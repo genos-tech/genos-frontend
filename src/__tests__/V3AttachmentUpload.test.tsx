@@ -17,6 +17,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MessagesPaneV3 } from "../features/channel/components/MessagesPaneV3";
 import { useAttachmentDraft } from "../features/channel/hooks/useAttachmentDraft";
+import { clearBoxState } from "../features/channel/hooks/useBoxState";
 import { channelService } from "../services/channel/channelService";
 import { ChannelKind, type Channel, type Message, type MessageAttachment } from "../types/channel";
 
@@ -315,6 +316,8 @@ describe("channelService.handleAttachmentAdded", () => {
 
 describe("MessagesPaneV3 attach + send integration", () => {
     beforeEach(async () => {
+        // Staged files belong to their chat until the chat screens close.
+        clearBoxState();
         await resetService();
         localStorage.setItem("userId", "u-me");
     });

@@ -12,10 +12,10 @@ export type CommentApiAuth = {
 // The most ids the API takes in one request.
 const MAX_COMMENT_IDS = 200;
 // Waited after the API answers again, so that a renewed token is in place.
-const RETRY_AFTER_MS = 2_000;
+export const RETRY_AFTER_MS = 2_000;
 
 // The failures that can pass: no answer at all, a token to renew, a busy or restarting server.
-const canPass = (error: AxiosError): boolean => {
+export const canPass = (error: AxiosError): boolean => {
     const status = error.response?.status;
     return (
         status === undefined || status === 401 || status === 408 || status === 429 || status >= 500

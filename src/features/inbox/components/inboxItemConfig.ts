@@ -2,6 +2,7 @@ import type { ElementType } from "react";
 import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import ChatRoundedIcon from "@mui/icons-material/ChatRounded";
+import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import FlagRoundedIcon from "@mui/icons-material/FlagRounded";
 import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
@@ -14,6 +15,7 @@ import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
 import WorkspacePremiumRoundedIcon from "@mui/icons-material/WorkspacePremiumRounded";
 
 import type { InboxItemProps } from "../../../types/common";
+import { ReportIcon } from "../../safety/ReportIcon";
 import { GENOS_REPORT_ITEM_TYPE } from "../utils/genosReport";
 
 /** `item_type`s, by name. Server vocabulary: `origin/models/common/inbox_models.py`. */
@@ -34,6 +36,9 @@ export const MESSAGE_REMINDER = 9;
 /** A schedule's report. See `utils/genosReport.ts`. */
 export const GENOS_REPORT = GENOS_REPORT_ITEM_TYPE;
 
+/** Somebody reported something, and the reader may answer it. Drawn by `InboxReportCard`. */
+export const CONTENT_REPORT = 11;
+
 /** `item_optionals.kind` for the to-do flavour of the reminder. */
 export const TODO_REMINDER_KIND = "todo_reminder";
 
@@ -42,6 +47,11 @@ export const TASK_REMINDER_KIND = "task_reminder";
 
 /** `item_optionals.kind` of the first-month-of-Core trial notice (an activity, item type 0). */
 export const TRIAL_NOTICE_KIND = "core_trial_notice";
+
+/** Notices about a report (item type 0): how yours ended, and that something of yours was deleted.
+ *  The second one does not say that there was a report. */
+export const REPORT_RESULT_KIND = "content_report_result";
+export const CONTENT_DELETED_KIND = "content_deleted";
 
 /** The request types answered over HTTP rather than a socket event. Their rules live in a locked
  *  Django transaction, so they carry no socket events. */
@@ -59,7 +69,9 @@ export type RequestLabelKey =
     | "messageReminder"
     | "todoReminder"
     | "genosReport"
-    | "trialNotice";
+    | "trialNotice"
+    | "reportResult"
+    | "contentDeleted";
 
 /** The colour a type's mark takes. A status ROLE where the hue IS that status (blue info, green
  *  success, amber warning, red danger), the accent for what Genos or your own reminders say, and
@@ -148,6 +160,17 @@ export const TRIAL_NOTICE_CONFIG: InboxItemConfig = {
     tone: "success",
 };
 
+/** As the trial notice: picked by `kind`, for the same reason. */
+const NOTICE_CONFIG: Record<string, InboxItemConfig> = {
+    [TRIAL_NOTICE_KIND]: TRIAL_NOTICE_CONFIG,
+    [REPORT_RESULT_KIND]: { labelKey: "reportResult", Icon: ReportIcon, tone: "neutral" },
+    [CONTENT_DELETED_KIND]: {
+        labelKey: "contentDeleted",
+        Icon: DeleteOutlineRoundedIcon,
+        tone: "neutral",
+    },
+};
+
 export const TodoReminderIcon = TaskAltRoundedIcon;
 export const MilestoneReminderIcon = FlagRoundedIcon;
 export const ReminderChatIcon = ChatRoundedIcon;
@@ -159,7 +182,8 @@ export const isTrialNotice = (item: Pick<InboxItemProps, "itemType" | "itemOptio
 export const pickConfig = (
     item: Pick<InboxItemProps, "itemType" | "itemOptionals">
 ): InboxItemConfig | undefined =>
-    isTrialNotice(item) ? TRIAL_NOTICE_CONFIG : ITEM_TYPE_CONFIG[item.itemType];
+    (item.itemType === 0 ? NOTICE_CONFIG[String(item.itemOptionals?.kind)] : undefined) ??
+    ITEM_TYPE_CONFIG[item.itemType];
 
 /** Genos itself wrote these: the Genos mark is their avatar. */
 export const isGenosAuthored = (

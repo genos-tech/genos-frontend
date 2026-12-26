@@ -65,13 +65,15 @@ export const useSelfEchoReconcile = (
             const localExpiry = me.customStatusExpiry ?? "";
             const echoExpiry = detail.customStatusExpiry ?? "";
             const localPaused = manager.getIsSnoozedNow();
-            const echoPaused = detail.isNotificationsPaused === true;
 
             const presenceDiverged =
                 echoForced !== localForced ||
                 echoStatus !== localStatus ||
                 echoExpiry !== localExpiry;
-            const pauseDiverged = echoPaused !== localPaused;
+            // A status that does not mention the pause (the phone's) says nothing about it.
+            const pauseDiverged =
+                typeof detail.isNotificationsPaused === "boolean" &&
+                detail.isNotificationsPaused !== localPaused;
             if (!presenceDiverged && !pauseDiverged) return;
 
             // Debounce: coalesce a burst and let the originating PUT land first.

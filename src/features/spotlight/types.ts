@@ -35,6 +35,8 @@ export interface SpotlightResult {
     entity_id: string; // e.g. "dm:5", "pm:1:thread:3", "task:123", "note:personal:42"
     title: string | null;
     snippet: string | null;
+    /** The words of `snippet` are those of a person the reader blocks (MIP-3631). */
+    fromBlocked?: boolean;
     score: number;
     keyword_rank: number | null;
     vector_rank: number | null;

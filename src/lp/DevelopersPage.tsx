@@ -656,6 +656,10 @@ export default function DevelopersPage() {
                                     read your own chats, direct messages included, and a
                                     read-scoped key can call both. A key handed to an outside agent
                                     exposes all of them. A connected app that may read is the same.
+                                    A key or app that may write can also leave a draft in one of
+                                    your chats. No MCP tool sends, edits or deletes a chat message.
+                                    A report schedule that an app sets up or runs can still post
+                                    its report to a chat.
                                 </p>
 
                                 <h3>Naming a task</h3>

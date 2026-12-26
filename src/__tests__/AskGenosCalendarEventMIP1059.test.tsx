@@ -298,18 +298,24 @@ describe("from the calendar", { timeout: 30_000 }, () => {
         const heard: AgentMentionRef[] = [];
         const off = onAskGenosAbout((r) => heard.push(r));
         const onClose = vi.fn();
-        render(
-            <CssVarsProvider>
-                <CalendarModal open onClose={onClose} />
-            </CssVarsProvider>
-        );
+        // Each `act` returns once what it started is done (the loads, then the dialog's code),
+        // so nothing here depends on how fast the machine is.
+        await act(async () => {
+            render(
+                <CssVarsProvider>
+                    <CalendarModal open onClose={onClose} />
+                </CssVarsProvider>
+            );
+        });
         // The event is on today's grid (month view is the default): open it.
         // (a Joy Chip's button is its own action overlay, named by the label)
-        fireEvent.click(await screen.findByRole("button", { name: /Dentist appointment/ }));
-        fireEvent.click(await screen.findByRole("button", { name: ASK }));
+        fireEvent.click(screen.getByRole("button", { name: /Dentist appointment/ }));
+        await act(() => vi.dynamicImportSettled());
+        fireEvent.click(screen.getByRole("button", { name: ASK }));
         // The calendar is closed first, and the hand-off follows on the next tick.
         expect(onClose).toHaveBeenCalled();
-        await waitFor(() => expect(heard).toEqual([REF]));
+        await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+        expect(heard).toEqual([REF]);
         off();
         expect(takePendingAskRefs()).toEqual([REF]);
     });

@@ -16,9 +16,14 @@
  *  - `touch-action: manipulation` on buttons: no double-tap zoom delay.
  *  - Select / Autocomplete listboxes and Joy menus are lifted above the toast and banner
  *    regions (MIP-1393), the way `MenuSurface` is (MIP-1327).
+ *  - In dark, a loading placeholder (Skeleton) is filled with a translucent ink, so it
+ *    stands out from whatever surface it is on, through the whole pulse (MIP-3931).
  */
 
+import type { Theme } from "@mui/joy/styles";
+
 import { POPUP_Z_INDEX_CSS } from "../../components/ui/feedback/toastLayers";
+import { g } from "./index";
 
 const transition = {
     transitionProperty: "background-color, border-color, color, box-shadow, opacity",
@@ -33,6 +38,18 @@ type OwnerState = { variant?: string; color?: string };
 const ENABLED = "&:not(.Mui-disabled):not(.MuiButton-loading)";
 
 export const joyComponents = {
+    // Dark: the fill and the pulse's far end are inks over the surface, not `background.level*`
+    // steps of the page colour. Light keeps Joy's.
+    JoySkeleton: {
+        styleOverrides: {
+            root: ({ theme }: { theme: Theme }) => ({
+                [theme.getColorSchemeSelector("dark")]: {
+                    "--unstable_pulse-bg": g.hover,
+                    "&::before": { background: g.border.default },
+                },
+            }),
+        },
+    },
     JoyButton: {
         styleOverrides: {
             root: ({ ownerState }: { ownerState: OwnerState }) => ({

@@ -1,6 +1,8 @@
 import { forwardRef, ReactNode } from "react";
 import { Box, Sheet } from "@mui/joy";
 
+import { descriptionOnly } from "../../../../webPart/descriptionOnly";
+
 // Shared visual frame for the task / milestone preview panes.
 //
 // Both `TaskPreview` and `MilestonePreviewInner` rendered the same
@@ -36,6 +38,8 @@ type TaskPreviewLayoutProps = {
 // omits it.
 export const TaskPreviewLayout = forwardRef<HTMLDivElement, TaskPreviewLayoutProps>(
     function TaskPreviewLayout({ isDark, accent, header, mainContent, tabs }, ref) {
+        // The phone app's description screen draws neither the header nor the tabs.
+        const alone = descriptionOnly();
         return (
             <Sheet
                 ref={ref}
@@ -87,26 +91,32 @@ export const TaskPreviewLayout = forwardRef<HTMLDivElement, TaskPreviewLayoutPro
                     },
                 }}
             >
-                {accent}
+                {!alone && accent}
 
                 {/* Tighter gutters on a phone: 20px each side is 40px of
                     the ~342px available, and the header row inside is the
                     most width-starved part of the pane. */}
-                <Box
-                    sx={{
-                        p: { xs: 1.5, md: 2.5 },
-                        pt: { xs: 2, md: 3 },
-                        borderBottom: "1px solid",
-                        borderColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)",
-                    }}
-                >
-                    {header}
+                {!alone && (
+                    <Box
+                        data-preview-part="header"
+                        sx={{
+                            p: { xs: 1.5, md: 2.5 },
+                            pt: { xs: 2, md: 3 },
+                            borderBottom: "1px solid",
+                            borderColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)",
+                        }}
+                    >
+                        {header}
+                    </Box>
+                )}
+
+                <Box data-preview-part="main" sx={{ p: { xs: 1.5, md: 2.5 } }}>
+                    {mainContent}
                 </Box>
 
-                <Box sx={{ p: { xs: 1.5, md: 2.5 } }}>{mainContent}</Box>
-
-                {tabs != null && (
+                {!alone && tabs != null && (
                     <Box
+                        data-preview-part="tabs"
                         sx={{
                             borderTop: "1px solid",
                             borderColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)",

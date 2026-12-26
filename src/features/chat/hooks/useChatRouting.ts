@@ -326,34 +326,32 @@ export const useChatRouting = ({ useCM, useTM, myself, isActiveRoute }: UseChatR
             // Paint the chat INSTANTLY from the in-memory snapshot so the
             // pane doesn't sit blank for the ~1s `syncChannel` round-trip
             // that `loadV3SpecificMessages` awaits below (back/forward,
-            // deep links, refresh-to-chat all hit this path). This is
-            // additive: the `.then` still runs the network sync and
-            // refines `moveToSpecificIndex` for deep-link-to-message, and
+            // deep links, refresh-to-chat all hit this path). This is what
+            // opens the chat, with or without messages (MIP-3922): the
+            // `.then` below only adds to it once the sync returns rows, and
             // the `useChatManagement` live-update subscription keeps
             // messages fresh. This effect's deps are
             // `[pathname, allChats.length]` (NOT currentMainChat), so the
             // optimistic set can't re-trigger it.
             const cachedMessages = readV3CachedMessages(chatId, existingChat.chatType);
-            if (cachedMessages.length > 0) {
-                const lastCached = cachedMessages[cachedMessages.length - 1];
-                useCM.setCurrentMainChat({
-                    chatId: existingChat.chatId,
-                    chatName: existingChat.chatName,
-                    chatType: existingChat.chatType,
-                    dmPartnerUser: existingChat.dmPartnerUser,
-                    isPrivate: existingChat.isPrivate,
-                    lastReadMessageId: String(lastCached.messageId),
-                    latestMessage: existingChat.latestMessage,
-                    latestMessageText: existingChat.latestMessageText,
-                    messages: cachedMessages,
-                    moveToSpecificIndex: undefined,
-                    profileImagePath: existingChat.profileImagePath,
-                    project: existingChat.project,
-                    systemUserId: existingChat.systemUserId,
-                    TSLastMessage: existingChat.TSLastMessage,
-                });
-                useCM.setIsMainChatVisible(true);
-            }
+            const lastCached = cachedMessages[cachedMessages.length - 1];
+            useCM.setCurrentMainChat({
+                chatId: existingChat.chatId,
+                chatName: existingChat.chatName,
+                chatType: existingChat.chatType,
+                dmPartnerUser: existingChat.dmPartnerUser,
+                isPrivate: existingChat.isPrivate,
+                lastReadMessageId: lastCached ? String(lastCached.messageId) : "",
+                latestMessage: existingChat.latestMessage,
+                latestMessageText: existingChat.latestMessageText,
+                messages: cachedMessages,
+                moveToSpecificIndex: undefined,
+                profileImagePath: existingChat.profileImagePath,
+                project: existingChat.project,
+                systemUserId: existingChat.systemUserId,
+                TSLastMessage: existingChat.TSLastMessage,
+            });
+            useCM.setIsMainChatVisible(true);
 
             // v3 unified path: `loadV3SpecificMessages` handles every
             // chat kind (DM/GM/PM/MDM) uniformly through channelService,
@@ -403,15 +401,13 @@ export const useChatRouting = ({ useCM, useTM, myself, isActiveRoute }: UseChatR
                                     ? (resolveV3MessageUuid(chatId, messageId, isPm) ?? undefined)
                                     : undefined
                                 : isValidChat
-                                  ? (resolveV3MessageUuid(chatId, threadId, isPm) ?? undefined)
+                                  ? (resolveV3ThreadRootUuid(chatId, threadId, isPm) ?? undefined)
                                   : undefined;
                         useCM.setCurrentMainChat({
                             ...newChat,
                             moveToSpecificIndex: newMoveIndex,
                         });
                     }, 250);
-
-                    useCM.setIsMainChatVisible(true);
                 })
                 .catch((error) => console.error("Error loading chat from URL:", error))
                 .finally(() => {

@@ -515,6 +515,7 @@ export const ja: DeepPartial<FullMessages> = {
             loading: "リクエストを確認しています…",
             leaving: "{host} に戻ります…",
             leavingNoHost: "元のアプリに戻ります…",
+            backTo: "{host} に戻る",
             title: "{name} を Genos に接続",
             titleUnnamed: "アプリを Genos に接続",
             registeredNote: "このアプリはあなたとして Genos を使おうとしています。",
@@ -696,6 +697,9 @@ export const ja: DeepPartial<FullMessages> = {
         changesTitle: "タイトル",
         changesBody: "内容",
         changesFolder: "フォルダの移動",
+        textTakenOut: "取り除く文",
+        textPutIn: "入れる文",
+        hiddenCharacters: "見えない文字が含まれています。承認する前によく確認してください。",
         showDetails: "詳細を表示",
         hideDetails: "詳細を隠す",
         planFooter: "{tasks} タスク · {deps} 依存関係",
@@ -769,6 +773,8 @@ export const ja: DeepPartial<FullMessages> = {
             links: "リンク",
             template: "テンプレート",
             tags: "タグ",
+            assignee_id: "担当者",
+            reason: "理由",
             assignee_ids: "担当者",
             milestone_folder_id: "フォルダ",
             sprint_id: "スプリント",
@@ -877,6 +883,8 @@ export const ja: DeepPartial<FullMessages> = {
         projectPeopleAdded: "{count} 人を追加: {people}",
         projectCodeHint: "コードは、プロジェクトのタスク ID の接頭辞です。",
         addProjectMember: "{person} を {project} に追加",
+        removeProjectMember: "{person} を {project} から外す",
+        alsoUnassigns: "プロジェクト内の未完了タスクの担当からも外れます。",
         projectMemberGetsChat: "プロジェクトのチャットにも参加します。",
         makeProjectEditor: "{person} を {project} の編集者にする",
         makeProjectViewer: "{person} を {project} の閲覧者にする",
@@ -907,6 +915,10 @@ export const ja: DeepPartial<FullMessages> = {
             "プロジェクトの名前と一致しません。名前が完全に一致する場合にのみ削除されます。",
         newNoteFolder: "フォルダを作成: {name}",
         renameNoteFolder: "フォルダ名を変更: {folder} → {name}",
+        moveNoteFolder: "フォルダ {folder} を {destination} の中へ移動",
+        moveNoteFolderTop: "フォルダ {folder} を最上位へ移動",
+        moveNoteFolderAccess:
+            "チームノートでは、このフォルダと中のノートを開ける人が変わることがあります。",
         insideNoteFolder: "{folder} 内",
         noteSpaceMine: "マイノート",
         noteSpaceTeam: "チームノート",
@@ -1060,6 +1072,9 @@ export const ja: DeepPartial<FullMessages> = {
                 unknown: "この変更を元に戻せませんでした。",
             },
         },
+        stepRejected: "却下済み",
+        stepFailed: "操作を完了できませんでした",
+        notPrepared: "準備できなかったため、何も変更されていません。",
         toolNames: {
             search_knowledge_base: "ワークスペースを検索中",
             search_past_conversations: "過去の会話を検索中",
@@ -1152,6 +1167,13 @@ export const ja: DeepPartial<FullMessages> = {
             list_note_access: "ノートを開ける人を確認中",
             fetch_note_history: "ノートの履歴を読んでいます",
             restore_note_version: "ノートの以前のバージョンを復元中",
+            comment_on_note: "ノートにコメント中",
+            edit_note_block: "ノートの一部を編集中",
+            get_genos_help: "Genos のマニュアルを確認中",
+            get_timeline: "タイムラインを読んでいます",
+            list_my_waiting_comments: "返信待ちのコメントを確認中",
+            list_project_tags: "プロジェクトのタグと項目を確認中",
+            remove_task_delivery: "タスクからプルリクエストのリンクを外しています",
         },
     },
     app: {
@@ -1190,6 +1212,8 @@ export const ja: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived:
                 "アーカイブされているため読み取り専用です。変更するにはアーカイブを解除してください。",
+            limitReachedInApp: "チームのプランの上限に達しました。",
+            notInPlanInApp: "チームのプランには含まれていません。",
             limitReached:
                 "プランの上限に達しました。詳細は 設定 → プランと使用状況 をご確認ください。",
             actionFailed: "操作を完了できませんでした。もう一度お試しください。",
@@ -1642,7 +1666,7 @@ export const ja: DeepPartial<FullMessages> = {
             previewAudio: "オーディオ",
             previewFile: "ファイル",
             previewTable: "テーブル",
-            unreadCount: "{count, plural, one {未読メッセージ #件} other {未読メッセージ #件}}",
+            unreadCount: "{count, plural, one {未読チャット #件} other {未読チャット #件}}",
             allCaughtUp: "すべて確認済み",
             unreadFilter: "未読",
             externalBadge: "外部",
@@ -1726,6 +1750,8 @@ export const ja: DeepPartial<FullMessages> = {
             addMembersMenu: "メンバーを追加",
             manageTagsMenu: "タグ",
             openInSplitView: "スプリットビューで開く",
+            markUnread: "未読にする",
+            markUnreadFailed: "このチャットを未読にできませんでした。もう一度お試しください。",
             threadChip: "スレッド",
         },
         gmTags: {
@@ -2022,6 +2048,7 @@ export const ja: DeepPartial<FullMessages> = {
                 addMembers: "メンバーを追加",
             },
             gmProfile: {
+                title: "グループメッセージのプロフィール - {name}",
                 editProfileImageTooltip: "プロフィール画像を編集",
                 searchMembersPlaceholder: "メンバーを検索…",
                 yes: "はい",
@@ -2226,7 +2253,7 @@ export const ja: DeepPartial<FullMessages> = {
             genericError: "退出できませんでした。もう一度お試しください。",
             teamTitle: "チームから退出しますか？",
             teamDescription:
-                "このチームのチャットやプロジェクトにアクセスできなくなります。後で再参加できます。",
+                "このチームのチャットやプロジェクトにアクセスできなくなります。引き続き同じチームに所属している相手とのダイレクトメッセージは残ります。後で再参加できます。",
             projectTitle: "プロジェクトから退出しますか？",
             projectDescription:
                 "このプロジェクトのメッセージは表示されなくなります。公開されている場合は、後で再参加できます。",
@@ -2252,6 +2279,9 @@ export const ja: DeepPartial<FullMessages> = {
                 "読み取り専用です。アーカイブを解除するまで、新しいタスク、編集、コメントはできません。何も削除されていません。",
             chatBannerBody:
                 "読み取り専用です。アーカイブを解除するまで、新しいメッセージは送れません。何も削除されていません。",
+            archiveProjectTitle: "アーカイブしますか？",
+            archiveGroupTitle: "このグループをアーカイブしますか？",
+            archiveAction: "アーカイブ",
             unarchiveAction: "アーカイブを解除",
             showArchived: "アーカイブを表示 ({count})",
             hideArchived: "アーカイブを隠す",
@@ -2488,7 +2518,7 @@ export const ja: DeepPartial<FullMessages> = {
             titleProject: "{name} を {scope} から削除しますか？",
             titleChat: "{name} を {scope} から削除しますか？",
             bodyTeam:
-                "{name} は {scope} と、その中のすべてのプロジェクトとチャットにアクセスできなくなります。チームの API キーは使えなくなり、接続済みの AI アプリからもこのチームが外れます。過去のメッセージや作業は残ります。後からまた招待できます。",
+                "{name} は {scope} と、その中のすべてのプロジェクトとチャットにアクセスできなくなります。引き続き同じチームに所属している相手とのダイレクトメッセージは残ります。チームの API キーは使えなくなり、接続済みの AI アプリからもこのチームが外れます。過去のメッセージや作業は残ります。後からまた招待できます。",
             bodyProject:
                 "{name} は {scope} とそのチャットにアクセスできなくなります。チームには残り、ほかのプロジェクトも引き続き使えます。後からまた追加できます。",
             bodyChat:
@@ -3200,10 +3230,74 @@ export const ja: DeepPartial<FullMessages> = {
             youShare: "画面を共有しています",
             inHuddle: "{count, plural, other {#人}}がこのハドルに参加中",
         },
+        ring: {
+            region: "ハドルの着信",
+            isCalling: "ハドルの着信中",
+            calling: "{name}さんから着信中",
+            missed: "ハドルに出られませんでした",
+            join: "参加",
+            notNow: "あとで",
+            callBack: "かけ直す",
+            close: "閉じる",
+            started: "{name}さんがハドルを開始しました",
+        },
+        settings: {
+            joining: "参加",
+            joinMicrophone: "マイクをオンにして参加",
+            joinCamera: "カメラをオンにして参加",
+            preview: "参加する前に確認",
+            previewHelp:
+                "参加するときも、映像と機器を確認する画面を表示します。ハドルを開始するときは必ず表示します。",
+            noiseRemoval: "周囲の雑音を除去",
+            devices: "マイク・カメラ・スピーカー",
+            devicesHelp: "このパソコンに保存されます。変更は次のハドルから反映されます。",
+            videoQuality: "映像の画質",
+            videoQualityHelp: "カメラから送る映像の画質です。高いほど通信量が増えます。",
+            qualities: {
+                low: "低画質（360p）",
+                standard: "標準画質（720p）",
+                high: "高画質（1080p）",
+            },
+            speakerHelp: "通話で使います。着信音はパソコンの既定のスピーカーで鳴ります。",
+            microphone: "マイク",
+            camera: "カメラ",
+            speaker: "スピーカー",
+            systemDefault: "パソコンの既定",
+            testMicrophone: "マイクをテスト",
+            testCamera: "カメラをテスト",
+            testSpeaker: "テスト音を再生",
+            stopTest: "停止",
+            playing: "再生中…",
+            micLevel: "マイクの音量",
+            speakerByBrowser: "このブラウザーではスピーカーは自動で選ばれます。",
+            ringing: "着信と通知",
+            notificationsOff: "通知の設定により、これらはオフになっています。",
+            ring: "ダイレクトメッセージで呼ばれたら着信音を鳴らす",
+            ringHelp: "オフでも通話は Genos に表示されます。音と通知はありません。",
+            ringSound: "着信音",
+            sounds: { chime: "チャイム", bell: "ベル", pulse: "パルス" },
+            listen: "聴く",
+            groupNotice: "グループやチャンネルでハドルが始まったら知らせる",
+            captions: "ライブ字幕",
+            captionsHelp: "話した内容をその場で文字で読めます。有料プランの機能です。",
+            coming: "近日公開",
+        },
+        preview: {
+            startTitle: "ハドルを開始",
+            joinTitle: "ハドルに参加",
+            start: "開始",
+            join: "参加",
+            cancel: "キャンセル",
+            cameraOff: "カメラはオフです",
+            micOff: "マイクはオフです",
+        },
         messages: {
+            ringing: "{name}さんを呼び出し中…",
+            noAnswer: "{name}さんはまだ応答していません",
             connecting: "接続中…",
             alone: "参加者はあなただけです。あと{minutes}分で終了します",
             stay: "続ける",
+            stayFailed: "ハドルを継続できませんでした。もう一度お試しください。",
             lost: "接続が切れました。再接続しています…",
             lostStopped: "接続が切れました。",
             rejoin: "再参加",
@@ -3256,8 +3350,12 @@ export const ja: DeepPartial<FullMessages> = {
                 allow: "「マイク」と「カメラ」をオンにします。",
             },
             desktop: {
-                open: "Genos のデスクトップアプリは、まだマイクとカメラに対応していません。",
-                allow: "ブラウザで Genos を開いて参加してください。",
+                open: "パソコンのプライバシー設定で、マイクとカメラの項目を開いてください。",
+                allow: "Genos をオンにして、もう一度お試しください。一覧にない場合は、Genos アプリを更新してください。",
+            },
+            desktopAsks: {
+                open: "Genos アプリで「Settings」を開き、「Microphone and camera」を「Allow」にしてください。",
+                allow: "もう一度お試しください。それでも使えない場合は、パソコンのプライバシー設定でマイクとカメラの項目を確認してください。",
             },
             system: "まだ使えませんか？パソコンやスマートフォンのプライバシー設定で、ブラウザがブロックされていることがあります。",
         },
@@ -3340,6 +3438,8 @@ export const ja: DeepPartial<FullMessages> = {
             todoReminder: "To-Do リマインダー",
             genosReport: "Genos レポート",
             trialNotice: "無料トライアル",
+            reportResult: "あなたの報告",
+            contentDeleted: "削除された内容",
         },
         // The join requests, said once in the reader's language. `{name}` is set bold
         // wherever the language puts it (MIP-2175).
@@ -3599,72 +3699,6 @@ export const ja: DeepPartial<FullMessages> = {
             updated: "{repo} #{number} · {date} を更新しました",
             draft: "下書き",
             openOnGithub: "GitHub で開く",
-            webhook: {
-                title: "PR がマージされるときにタスクを自動的に閉じる",
-                noSetupTitle: "セットアップは必要ありません",
-                noSetupBody:
-                    "GitHub PR URL をタスクのリンクに貼り付けると、Genos は連携された GitHub アカウントを使用して、そのリポジトリに Webhook を登録します。 PR がマージされると、タスクは自動的にCloseに移行します。",
-                showManual: "手動セットアップを表示",
-                showManualHint: "(リポジトリ管理者がいない場合にのみ必要)",
-                hideManual: "手動設定を非表示にする",
-                manualIntro:
-                    "自動登録が行われなかった場合 (通常、GitHub ユーザーにそのリポジトリの管理者がいないため)、リポジトリ管理者は以下の URL をリポジトリの Webhook 設定に手動で貼り付けることができます。",
-                urlLabel: "Webhook URL",
-                copied: "コピーされました",
-                copyUrl: "Webhook URL をコピーする",
-                stepsTitle: "手動手順 (リポジトリごとに 1 回)",
-                stepSettings: "GitHub リポジトリ上:",
-                settingsPath: "設定 → Webhook → Webhook を追加",
-                stepPayload: "ペイロード URL: 上の URL を貼り付けます。コンテンツタイプ:",
-                contentTypeLabel: "アプリケーション/json",
-                stepSecret:
-                    "Secret: 任意の値を入力します(GitHub では必須です)。GitHub を連携しているメンバーがこのリポジトリの PR またはブランチをリンクするまで、このフックは何も行いません。リンクされると、Genos がフック専用の Secret に置き換えます。",
-                stepEventsPrefix: "イベント: 選択",
-                eventSelectionLabel: "「個別のイベントを選択させてください」",
-                stepEventsList:
-                    "→ プルリクエスト、Issue コメント、プルリクエストのレビューコメントの3つすべてにチェックを入れます。",
-                saveSuffix: "保存。",
-                stepRegister:
-                    "その後、上のボタンでこのリポジトリを登録します(またはこのリポジトリのPRをタスクにリンクします)。登録するまでフックはチームと結びついておらず、何もリンクしません。",
-            },
-            register: {
-                title: "リポジトリを登録",
-                intro: "リポジトリに Webhook をインストールするか、管理者が手動で追加したものを引き継ぎます。GitHub 上でそのリポジトリの管理者権限が必要です。",
-                placeholder: "owner/repo または GitHub の URL",
-                button: "登録",
-                invalid: "owner/repo の形式で入力するか、GitHub の URL を貼り付けてください。",
-                success: {
-                    created:
-                        "{repo} を登録しました。タスクにリンクされた PR とブランチが同期されます。",
-                    adopted:
-                        "{repo} の既存の Webhook を引き継ぎ、イベントを修正しました。PR とブランチが同期されます。",
-                    already_registered: "{repo} はすでに登録されています。",
-                },
-                reasons: {
-                    no_admin:
-                        "お使いの GitHub アカウントはこのリポジトリの管理者ではないため、Webhook を追加できません。リポジトリ管理者にここから登録してもらってください。",
-                    repo_not_found:
-                        "お使いのアカウントでは GitHub 上でそのリポジトリが見えません。名前と、組織が Genos にアクセスを許可しているか(「リポジトリへのアクセス」参照)を確認してください。",
-                    not_connected: "先に GitHub を連携してください。",
-                    token_unavailable:
-                        "GitHub の連携の有効期限が切れました。下で GitHub を再認可してください。",
-                    adopt_failed:
-                        "このリポジトリには GitHub が置き換えを許可しない Webhook があり、Genos を指すフックもありません。GitHub で古い Webhook を削除してから、もう一度登録してください。",
-                    encryption_unavailable: "現在、Webhook のシークレットを保存できません。",
-                    github_unreachable:
-                        "GitHub に接続できませんでした。しばらくしてからもう一度お試しください。",
-                    github_error:
-                        "GitHub がリクエストを拒否しました。しばらくしてからもう一度お試しください。",
-                    invalid_repo: "GitHub のリポジトリとして認識できません。",
-                    request_failed: "問題が発生しました。もう一度お試しください。",
-                },
-                unknownTitle: "Genos がまだ使えないイベントを送っているリポジトリ",
-                unknownIntro:
-                    "これらのリポジトリには Genos を指す Webhook がありますが、どのチームにも登録されていないため、PR は何にもリンクされません。登録すると同期が始まります。",
-                events: "{count, plural, one {# 件のイベント} other {# 件のイベント}}",
-                lastEvent: "最後: {event}",
-                needsAdmin: "リポジトリの管理者権限が必要です",
-            },
             repoAccess: {
                 loadFailed: "リポジトリを読み込めませんでした",
                 title: "リポジトリへのアクセス",
@@ -4234,6 +4268,7 @@ export const ja: DeepPartial<FullMessages> = {
         htmlImport: {
             heading: "MarkdownまたはHTMLをインポート",
             chooseFile: ".md または .html ファイルを選択…",
+            notOnPlanInApp: "HTMLページはこのチームのプランに含まれていません。",
             notOnPlan:
                 "HTMLページはCoreプラン以上でご利用いただけます。このページをインポートするには、設定 → プランと使用状況でアップグレードしてください。",
             tooLarge:
@@ -4436,8 +4471,25 @@ export const ja: DeepPartial<FullMessages> = {
             outOfCredits: "AIクレジットを使い切ったため、現在Genosは回答できません。",
             outOfCreditsBuy: "クレジットを購入",
             outOfCreditsUpgrade: "プランをアップグレード",
+            costPaused:
+                "今月は、お使いのアカウントのAI機能を一時停止しています。さらに必要な場合は、サポートにお問い合わせください。",
+            temporarilyUnavailable:
+                "AI機能は一時的にご利用いただけません。しばらくしてからもう一度お試しください。",
             monthlyLimit:
                 "Genos AIは今月の利用上限に達したため、いまは実行できません。来月の初めに再開します。検索やその他の機能は引き続き使えます。",
+            dailyAskLimit:
+                "本日のAIへの質問（{limit}回）をすべて使いました。続けるにはプランをアップグレードしてください。",
+            dailyModelLimit:
+                "本日の {model} への質問（{limit}回）をすべて使いました。続けるには別のモデルに切り替えるか、プランをアップグレードしてください。",
+            dailyEffortLimit:
+                "本日の思考レベル「{effort}」の質問（{limit}回）をすべて使いました。続けるには思考レベルを下げるか、プランをアップグレードしてください。",
+            effortLow: "低",
+            effortMedium: "中",
+            effortHigh: "高",
+            demoDailyLimit:
+                "デモのAIは本日の上限に達しました。Genos AI を引き続き使うには、無料アカウントを作成してください。",
+            unusualDailyUse:
+                "本日のAIリクエストの回数が通常より多くなっています。明日もう一度お試しください。上限の引き上げが必要な場合は、サポートにお問い合わせください。",
             taskSessionLoadFailed: "このタスクについての以前の会話を読み込めませんでした。",
         },
         pwaInstall: {
@@ -4503,6 +4555,8 @@ export const ja: DeepPartial<FullMessages> = {
                 until: "{time} まで",
             },
             categories: {
+                huddleRing: "ハドルの着信",
+                huddleStart: "グループとチャンネルのハドル",
                 chats: "チャット",
                 threadReplies: "スレッド返信",
                 mentions: "メンション",
@@ -4569,6 +4623,12 @@ export const ja: DeepPartial<FullMessages> = {
                 idle: "アプリが起動していないため、このブラウザが通知を表示します。",
                 retry: "うまくいきませんでした。もう一度お試しください。",
                 undo: "元に戻す",
+                openLinks: "Genos のリンクをアプリで開く",
+                openLinksHelp: "アプリの起動中、ほかのプログラムでクリックしたリンクが対象です。",
+                asked: "Genos アプリで開くよう依頼しました",
+                openHere: "ここで開く",
+                openInApp: "アプリで開く",
+                notRunning: "Genos アプリが起動していません",
                 titleInApp: "このコンピューターのブラウザ",
                 onInApp: "このアプリの起動中は通知を出しません。",
                 linked: {
@@ -4617,6 +4677,8 @@ export const ja: DeepPartial<FullMessages> = {
                     note: "ノート",
                 },
                 categoryDescriptions: {
+                    huddleRing: "ダイレクトメッセージでハドルが始まったら着信します。",
+                    huddleStart: "グループやチャンネルでハドルが始まったら、控えめに通知します。",
                     chats: "ダイレクトメッセージ、グループチャット、プロジェクトチャットのメッセージ。",
                     threadReplies: "閲覧可能なメッセージへの返信。",
                     mentions: "どの場所でも、@ メンションされたとき。",
@@ -4655,6 +4717,10 @@ export const ja: DeepPartial<FullMessages> = {
                 surfaceNote: "このノートについて質問する",
                 surfaceTask: "このタスクについて質問する",
             },
+            missed: {
+                title: "不在の間に",
+                body: "新着のあるチャットとページ: {count}",
+            },
             reminder: {
                 messageTitle: "{name}さんのメッセージのリマインダー",
                 messageTitleNoSender: "メッセージのリマインダー",
@@ -4688,7 +4754,7 @@ export const ja: DeepPartial<FullMessages> = {
                 taskCommentTitle: "{senderName} がタスクにコメントしました",
                 commentTitle: "{senderName} さんがコメントしました",
                 taskClosedTitle: "{senderName} さんがタスクをクローズしました",
-                taskClosedTitleNoActor: "タスクがクローズされました",
+                taskClosedTitleNoActor: "Genos がタスクをクローズしました",
                 activityProjectLabel: "プロジェクト • {projectName}",
                 inboxFallback: "新しい受信箱項目",
                 inboxTitleNewActivity: "新しいアクティビティ",
@@ -4858,6 +4924,7 @@ export const ja: DeepPartial<FullMessages> = {
             tasks: "タスク",
             spotlight: "Genos",
             notifications: "通知",
+            huddles: "ハドル",
             mentionGroups: "メンショングループ",
             customEmoji: "カスタム絵文字",
             shortcuts: "ショートカット",
@@ -5077,7 +5144,7 @@ export const ja: DeepPartial<FullMessages> = {
                 expiresSoon: "あと{count}日で期限切れ",
                 neverExpires: "無期限 — 新しいキーへの切り替えをおすすめします",
                 allowDestructive:
-                    "取り消せない操作や、アクセス権を変更する操作（カレンダーの予定・マイルストーン・スプリント・ノート・ノートフォルダの削除、プロジェクトへのメンバー追加と参加リクエストの承認、ノートの共有）も許可する",
+                    "取り消せない操作や、アクセス権を変更する操作（カレンダーの予定・マイルストーン・スプリント・ノート・ノートフォルダの削除、プロジェクトへのメンバー追加と参加リクエストの承認、ノートの共有、チーム外のゲストを招く予定）も許可する",
                 destructiveChip: "削除可",
                 // A key Genos paused after unusual activity (MIP-2259).
                 paused: "一時停止中",
@@ -5205,6 +5272,7 @@ export const ja: DeepPartial<FullMessages> = {
                     "account.deleted": "アカウントの削除",
                     "webhook.created": "Webhook の作成",
                     "webhook.deleted": "Webhook の削除",
+                    "webhook.paused": "Webhook の一時停止",
                     "oauth.connected": "アカウントの連携",
                     "oauth.disconnected": "アカウントの連携解除",
                     "alert.export": "アラート: データのエクスポート",
@@ -5258,7 +5326,11 @@ export const ja: DeepPartial<FullMessages> = {
                     "チームのプランで使える Webhook は {limit} 件までで、現在 {used} 件あります。1 件削除するか、チームのプランをアップグレードしてください。既存の Webhook は引き続き配信されます。",
                 planLimitFree:
                     "チームのプランには Webhook が含まれていません。追加するにはチームのプランをアップグレードしてください。",
-                projectScopeAll: "プロジェクト: すべて (一部を選択してフィルターします)",
+                paused: "一時停止中",
+                pausedWhy:
+                    "追加した人がこのチームの管理者ではなくなりました。まだ必要な場合は、もう一度追加してください。",
+                projectScopeAll:
+                    "プロジェクト: 自分が参加しているすべて (一部を選んで絞り込めます)",
                 projectScopeSome: "プロジェクト: 選択したもののみ",
                 channelScopeRequired:
                     "サブスクライブするチャンネル — 必須。メッセージ テキストは URL に送信されるため、各チャネルを選択する必要があります。ダイレクトメッセージは決して対象外です。",
@@ -5283,6 +5355,8 @@ export const ja: DeepPartial<FullMessages> = {
             exportDescription:
                 "プロフィール、ノート、To-Do、タスク、メッセージ、コメントなど、あなたが作成したデータをJSONファイルでダウンロードします。他のメンバーが書いたチームのコンテンツは含まれません。",
             exportButton: "データをダウンロード",
+            exportConfirm:
+                "セキュリティのため、データをダウンロードする前にパスワードを入力してください。数分間は再度求められません。",
             activityHeading: "セキュリティ アクティビティ",
             activityDescription:
                 "最近のサインイン、サインアウト、データのエクスポート、連携したアカウント、API キーに加え、あなたのアカウントへのサインイン失敗の記録です。失敗した試行に表示されるアドレスは、試行元のものであり、あなたのものではありません。心当たりのない記録があれば、パスワードを変更してください。",
@@ -5291,7 +5365,7 @@ export const ja: DeepPartial<FullMessages> = {
             activityLoadMore: "さらに古い記録を表示",
             teamsHeading: "参加中のチーム",
             teamsDescription:
-                "チームから抜けると、そのチームのチャット・プロジェクト・ノートにアクセスできなくなります。アカウントや他のチームはそのまま残り、あとから招待してもらうこともできます。",
+                "チームから抜けると、そのチームのチャット・プロジェクト・ノートにアクセスできなくなります。引き続き同じチームに所属している相手とのダイレクトメッセージは残ります。アカウントや他のチームはそのまま残り、あとから招待してもらうこともできます。",
             teamsCurrent: "現在のチーム",
             teamsOwnerHint:
                 "あなたがオーナーのチームです。抜ける前にチームのプロフィールからオーナー権限を譲渡してください。",
@@ -5689,6 +5763,8 @@ export const ja: DeepPartial<FullMessages> = {
             newSchedule: "新しいスケジュール",
             limitReached:
                 "スケジュールの上限 {limit} 件に達しました。追加するには、どれかを削除してください。",
+            skillLimitReached:
+                "スキルを実行するスケジュールの上限 {limit} 件に達しました。追加するには、どれかを削除してください。",
             saveFailed: "変更を保存できませんでした。もう一度お試しください。",
             deleteFailed: "スケジュールを削除できませんでした。もう一度お試しください。",
             runFailed: "スケジュールを実行できませんでした。もう一度お試しください。",
@@ -6230,6 +6306,51 @@ export const ja: DeepPartial<FullMessages> = {
                     unpublishConfirm: "非公開にする",
                 },
                 publish: {
+                    server: {
+                        planOk: "Core 以上のプランです",
+                        planNeeded: "公開には Core プランが必要です",
+                        emailOk: "メールアドレスは確認済みです",
+                        emailNeeded: "メールアドレスを確認してください",
+                        ageOk: "アカウント作成から {days} 日以上たっています",
+                        ageNeeded: "アカウント作成から {days} 日たっている必要があります",
+                        handleOk: "公開用ハンドルは設定済みです",
+                        handleNeeded: "公開用ハンドルを決めてください",
+                        detailsOk:
+                            "タイトル、説明、タグがあり、チップ・画像・ワークスペースへのリンクはありません",
+                        privateOk:
+                            "秘密情報、メールアドレス、電話番号、チームメンバーの名前はありません",
+                        scanOk: "自動の安全チェックで問題は見つかりませんでした",
+                        scanHeld:
+                            "自動の安全チェックで確認が必要と判定されました。一覧に載る前に、Genos の運営担当者が確認します",
+                        planProblem: "公開には Core 以上のプランが必要です。",
+                        emailProblem: "公開する前にメールアドレスを確認してください。",
+                        ageProblem:
+                            "公開するには、アカウント作成から {days} 日以上たっている必要があります。",
+                        termsProblem:
+                            "公開する前に、コンテンツの規約とライセンスを確認してください。",
+                        handleProblem: "公開用ハンドルを決めてください。",
+                        addTitle: "タイトルを追加してください。",
+                        addDescription: "説明を追加してください。",
+                        addTag: "タグを1つ以上追加してください。",
+                        emptyText: "スキルの本文が空です。",
+                        noChips:
+                            "公開スキルには @ や # のチップを入れられません。削除してください。",
+                        noMedia:
+                            "公開スキルには画像や添付ファイルを入れられません。削除してください。",
+                        noLinks:
+                            "公開スキルにはワークスペース内へのリンクを入れられません。削除してください。",
+                        secret: "本文に秘密情報（キー、トークン、パスワード）が含まれているようです。",
+                        emailAddress:
+                            "本文にメールアドレスが含まれています。公開する前に削除してください。",
+                        phoneNumber:
+                            "本文に電話番号が含まれています。公開する前に削除してください。",
+                        teammate:
+                            "本文にチームメンバーの名前が含まれています。名前を削除してください。",
+                        dayLimit:
+                            "公開できるのは 1 日 {count} 回までです。明日もう一度お試しください。",
+                        publicLimit:
+                            "公開スキルは {count} 件までです。先にどれかを非公開にしてください。",
+                    },
                     title: "Genos Hub に公開",
                     body: "Genos にサインインしている全員がこのスキルを読み、実行し、コピーできるようになります。チェックリストを確認してから確定してください。",
                     confirm: "公開する",
@@ -6247,7 +6368,8 @@ export const ja: DeepPartial<FullMessages> = {
                         shape: "小文字の英数字と、連続しないハイフンだけを使えます。",
                     },
                     displayNameLabel: "表示名（任意）",
-                    terms: "このスキルは自分で書いたもの、または共有してよいものであり、Genos Hub のコンテンツ規約に同意します。",
+                    terms: "このスキルは自分で書いたもの、または共有してよいものであり、公開スキルの規約（{link}）に同意します。",
+                    termsLink: "利用規約 第6条",
                     done: "Hub に公開しました。",
                     failed: "スキルを公開できませんでした。",
                 },
@@ -6957,6 +7079,39 @@ export const ja: DeepPartial<FullMessages> = {
             notDecided: "この質問は承認も却下もされていません。",
             approvalExpired: "この質問は承認も却下もされないまま期限が切れました。",
             notAnswered: "この質問には回答できませんでした。",
+            agentCrashed:
+                "回答中に問題が発生しました。もう一度質問してください。参照コード：{ref}",
+            emptyResponse: "Genos の回答が空でした。もう一度質問してください。",
+            stepLimit:
+                "Genos はステップ数の上限内に回答を終えられませんでした。内容を絞って質問してください。",
+            badToolCall:
+                "Genos は回答に必要な処理を、再試行しても組み立てられませんでした。内容をより簡単にするか、絞って質問してください。",
+            modelStopped:
+                "Genos は再試行しても回答を返さずに停止しました。少し時間をおいて、もう一度質問してください。",
+            promptBlocked:
+                "安全性チェックによりこの質問はブロックされました。言い方を変えるか、より具体的に質問してください。",
+            lengthLimit:
+                "Genos は回答を書く前に長さの上限に達しました。内容を絞って質問してください。",
+            conversationTooLong:
+                "この会話は長くなりすぎて、Genos は回答できません。新しい会話を始めるか、内容を絞って質問してください。",
+            declined:
+                "Genos はこの質問への回答を控えました。言い方を変えるか、より具体的に質問してください。",
+            requestTooLarge:
+                "この質問は処理が大きくなりすぎて、Genos は回答を完了できませんでした。より具体的に質問してください。",
+            creditsRanOut:
+                "AIクレジットを使い切ったため、Genos は途中で停止しました。クレジットは来月の初めにリセットされます。今すぐ続けるには、クレジットを購入するか、プランをアップグレードしてください。",
+            writeTooLong:
+                "一度に書くには長すぎたため、何も提案されませんでした。小さく分けて依頼する（タスクを数件ずつ、セクションを1つずつなど）か、短い版を依頼してください。",
+            cutOffNotice:
+                "この回答は長さの上限に達して途中で切れました。Genos に続きを依頼してください。何かを書くよう依頼した場合は、小さく分けて依頼してください。",
+            stoppedNotice:
+                "この回答は途中で停止したため、不完全な可能性があります。理由：{check}。質問の言い方を変えるか、Genos に続きを依頼してください。",
+            checkSafety: "安全性チェック",
+            checkRepeatedText: "既存の文章の繰り返しチェック",
+            checkBlockedTerms: "禁止用語のチェック",
+            checkContentPolicy: "コンテンツポリシー",
+            checkPersonalData: "個人データのチェック",
+            checkContentFilter: "コンテンツフィルター",
         },
         dropped: {
             message:
@@ -8995,6 +9150,9 @@ export const ja: DeepPartial<FullMessages> = {
                     error: "今日を読み込めませんでした。",
                     retry: "再試行",
                     unavailable: "このサーバーではまだ今日を表示できません。",
+                    updating: "更新中",
+                    stale: "更新できませんでした。{time}に読み込んだ内容です。",
+                    nextError: "最新のリストを読み込めませんでした。",
                 },
             },
             tabMilestones: "マイルストーン",
@@ -10014,6 +10172,143 @@ export const ja: DeepPartial<FullMessages> = {
         errors: {
             loadFailed: "スレッドの概要を読み込めませんでした。",
             forbidden: "このスレッドにアクセスできません。",
+        },
+    },
+    safety: {
+        menu: {
+            reportMessage: "メッセージを報告…",
+            reportComment: "コメントを報告…",
+            reportNote: "ノートを報告…",
+            reportPerson: "この人を報告…",
+            reportAnswer: "この回答を報告…",
+            block: "ブロック…",
+        },
+        report: {
+            titleMessage: "メッセージを報告",
+            titleComment: "コメントを報告",
+            titleNote: "ノートを報告",
+            titlePerson: "この人を報告",
+            titleAnswer: "この回答を報告",
+            reasonLabel: "理由",
+            reasons: {
+                harassment: "嫌がらせ・いじめ",
+                hate: "差別・脅迫",
+                sexual: "性的な内容",
+                spam: "スパム・詐欺",
+                private_info: "個人情報",
+                other: "その他",
+            },
+            noteLabel: "補足（任意）",
+            notePlaceholder: "伝えておきたいこと",
+            sendTo: "送信先",
+            team: "チームの管理者",
+            support: "Genos サポート",
+            alwaysSupport: "この報告には Genos サポートが対応します。",
+            whoSees: "対応する人には、あなたの名前と内容のコピーが表示されます。",
+            whoSeesPerson:
+                "対応する人には、あなたの名前と内容のコピーが表示されます。{name} さんには伝わりません。",
+            answerSupportOnly:
+                "チームには表示されません。Genos サポートには、あなたの名前と回答のコピーが表示されます。",
+            includeQuestion: "質問も送る",
+            includeQuestionHint: "オンにしないかぎり、送るのは回答だけです。",
+            alsoBlock: "{name} さんをブロックする",
+            alsoBlockHint: "ダイレクトメッセージ、通話、通知が届かなくなります。",
+            send: "報告を送信",
+            sentTeam: "チームの管理者に報告を送信しました。",
+            sentSupport: "Genos サポートに報告を送信しました。",
+            blockedToo: "{name} さんをブロックしました。",
+            undoBlock: "ブロックを取り消す",
+            unblocked: "{name} さんのブロックを解除しました。",
+            notBlocked: "{name} さんはまだブロックされていません。",
+            tryAgain: "もう一度試す",
+            limit: "本日送信できる報告の上限に達しました。明日もう一度お試しください。",
+            gone: "すでに削除されたか、開けなくなっています。",
+            failed: "報告を送信できませんでした。もう一度お試しください。",
+            unblockFailed: "{name} さんのブロックを解除できませんでした。もう一度お試しください。",
+        },
+        block: {
+            title: "{name} さんをブロックしますか？",
+            noMessages: "ダイレクトメッセージと通話が届かなくなります",
+            noNotifications: "メンションと通知が届かなくなります",
+            notTold: "{name} さんには伝わりません。プロジェクトはこれまでどおり共有されます。",
+            confirm: "ブロック",
+            failed: "ブロックできませんでした。もう一度お試しください。",
+            limit: "ブロックできる人数の上限に達しています。設定 → セキュリティで解除してください。",
+            unblock: "ブロックを解除",
+            youBlocked: "{name} さんをブロックしています。",
+            listTitle: "ブロックした人",
+            since: "{date} から",
+            none: "ブロックしている人はいません。",
+            loadFailed: "ブロックした人の一覧を読み込めませんでした。",
+            folded: "共有のチャットでは、メッセージが折りたたまれます",
+        },
+        answer: {
+            titles: {
+                message: "{name} さんがメッセージを報告しました",
+                comment: "{name} さんがコメントを報告しました",
+                note: "{name} さんがノートを報告しました",
+                person: "{name} さんが人を報告しました",
+                answer: "{name} さんが Genos の回答を報告しました",
+            },
+            somebody: "誰か",
+            question: "質問",
+            loading: "報告",
+            answerBy: "{when} までに回答",
+            supportToo: "Genos サポートも確認します",
+            note: "{name} さんの補足：「{note}」",
+            copyGone: "報告された内容のコピーは、もう保管されていません。",
+            deleteMessage: "メッセージを削除",
+            deleteComment: "コメントを削除",
+            deleteNote: "ノートを削除",
+            deleteMessageTitle: "このメッセージを削除しますか？",
+            deleteCommentTitle: "このコメントを削除しますか？",
+            deleteNoteTitle: "このノートを削除しますか？",
+            told: "{name} さんには、何がなぜ削除されたかが伝わります。報告があったことは伝わりません。",
+            notTold: "{name} さんには伝わりません。",
+            dontTell: "{name} さんに知らせない",
+            handled: "対応済み",
+            handledHint: "別の方法で対応しました。",
+            keep: "対応しない",
+            keepHint: "このままで問題ありません。",
+            failed: "うまくいきませんでした。もう一度お試しください。",
+            supportList: "Genos サポートあての報告",
+            more: "さらに表示",
+            outcomes: {
+                kept: "対応しない",
+                handled: "対応済み",
+                item_deleted: "削除済み",
+            },
+        },
+        filterLine: {
+            sent: "送信されませんでした：{reason}",
+            saved: "保存されませんでした：{reason}",
+            added: "追加されませんでした：{reason}",
+            link: "既知の詐欺リンク",
+            file: "危険なファイル",
+            word: "使用できない言葉",
+            cropped: "処理できないトリミングされた写真（先にJPEGで書き出してください）",
+            quoted: "「{found}」",
+        },
+        words: {
+            title: "許可する単語",
+            hint: "このチームでは、これらの語は単語フィルターを通ります。",
+            input: "単語またはフレーズ",
+            add: "許可",
+            remove: "{word} を削除",
+            none: "許可している単語はまだありません。",
+            loadFailed: "許可する単語の一覧を読み込めませんでした。",
+            addFailed: "追加できませんでした。もう一度お試しください。",
+            removeFailed: "「{word}」は許可されたままです。もう一度お試しください。",
+            full: "一覧がいっぱいです。先にいずれかを削除してください。",
+        },
+        fold: {
+            messageOne: "{name} さんのメッセージ 1 件",
+            messageMany: "{name} さんのメッセージ {count} 件",
+            comment: "{name} さんのコメント",
+            preview: "{name} さんのメッセージ",
+            show: "表示",
+            hide: "隠す",
+            hit: "ブロックした人の発言",
         },
     },
 };

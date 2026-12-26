@@ -35,6 +35,7 @@ import { fmt, useTranslation } from "../../../i18n";
 import { channelService } from "../../../services/channel/channelService";
 import { resolveUploadLimitBytes } from "../../../services/uploadLimit";
 import { ABSOLUTE_MAX_UPLOAD_BYTES, formatLimitLabel } from "../../../utils/uploadLimits";
+import { useBoxState } from "./useBoxState";
 
 export interface PendingAttachment {
     /** Local-only id. Survives only until upload — the server assigns
@@ -73,10 +74,13 @@ function _nextLocalId(): string {
     return `pa-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function useAttachmentDraft(): UseAttachmentDraftResult {
+const NONE: PendingAttachment[] = [];
+
+/** With a `boxKey` the staged files belong to that chat or thread (see `useBoxState`). */
+export function useAttachmentDraft(boxKey?: string): UseAttachmentDraftResult {
     const { t } = useTranslation();
     const accessToken = useOptionalAccessToken();
-    const [pending, setPending] = useState<PendingAttachment[]>([]);
+    const [pending, setPending] = useBoxState(boxKey, NONE);
     const [isUploading, setIsUploading] = useState(false);
     // Unknown tier ⇒ permissive, same rule as `useFileSizeGuard`: the
     // server is the enforcement, this is only the fast feedback.
@@ -115,7 +119,7 @@ export function useAttachmentDraft(): UseAttachmentDraftResult {
             });
             return changed ? next : prev;
         });
-    }, [limitBytes, t.chat.channel.attachments.sizeExceeded]);
+    }, [limitBytes, setPending, t.chat.channel.attachments.sizeExceeded]);
 
     const addFiles = useCallback(
         (files: FileList | File[] | null | undefined) => {
@@ -137,16 +141,19 @@ export function useAttachmentDraft(): UseAttachmentDraftResult {
             }));
             setPending((prev) => [...prev, ...next]);
         },
-        [limitBytes, t.chat.channel.attachments.sizeExceeded]
+        [limitBytes, setPending, t.chat.channel.attachments.sizeExceeded]
     );
 
-    const removeAt = useCallback((localId: string) => {
-        setPending((prev) => prev.filter((p) => p.localId !== localId));
-    }, []);
+    const removeAt = useCallback(
+        (localId: string) => {
+            setPending((prev) => prev.filter((p) => p.localId !== localId));
+        },
+        [setPending]
+    );
 
     const reset = useCallback(() => {
-        setPending([]);
-    }, []);
+        setPending(NONE);
+    }, [setPending]);
 
     const uploadAll = useCallback(
         async (channelId: string, messageId: string): Promise<UploadAllReport> => {
@@ -183,7 +190,7 @@ export function useAttachmentDraft(): UseAttachmentDraftResult {
             setPending((prev) => prev.filter((p) => !succeededLocalIds.has(p.localId)));
             return { succeeded: succeededLocalIds.size, failed };
         },
-        [pending]
+        [pending, setPending]
     );
 
     return {

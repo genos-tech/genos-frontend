@@ -26,6 +26,7 @@
  *     error page.
  *   • /assets/** → CACHE-FIRST. Vite content-hashes these, so a given
  *     URL's bytes never change; a new deploy requests new filenames.
+ *     What no build in use names is dropped (`dropUnusedCode` below).
  *   • Everything else → passthrough, deliberately. The API, media and
  *     sockets are all cross-origin, so the same-origin guard already
  *     excludes them, and caching API responses is explicitly out of
@@ -39,6 +40,9 @@
 const CACHE_VERSION = "v1";
 const SHELL_CACHE = `genos-shell-${CACHE_VERSION}`;
 const ASSET_CACHE = `genos-assets-${CACHE_VERSION}`;
+// A tap on "Join" that has to open the app (`noticeTaps.ts` reads it).
+const HUDDLE_JOIN_CACHE = "huddle-join";
+const HUDDLE_JOIN_KEY = "/__huddle-join";
 
 // Every SPA route is rewritten to index.html by the static server, so one
 // cache entry serves as the fallback for all of them.
@@ -68,7 +72,7 @@ self.addEventListener("activate", (event) => {
             // CACHE_VERSION is the kill switch for a bad cached shell:
             // sw.js is served with `Cache-Control: no-cache`, so browsers
             // revalidate it on navigation and a fix propagates promptly.
-            const keep = [SHELL_CACHE, ASSET_CACHE];
+            const keep = [SHELL_CACHE, ASSET_CACHE, HUDDLE_JOIN_CACHE];
             const names = await caches.keys();
             await Promise.all(
                 names.map((name) => (keep.includes(name) ? undefined : caches.delete(name)))
@@ -87,10 +91,16 @@ const putInCache = (cacheName, key, response) => {
         .catch(() => {});
 };
 
+// A page load is not always the app: opening a file's address is one too. Every page of the app is
+// HTML, so nothing else is kept as the offline start page.
+const isHtml = (response) => /^text\/html\b/i.test(response.headers.get("Content-Type") || "");
+
 const networkFirstShell = async (request) => {
     try {
         const response = await fetch(request);
-        if (response && response.ok) putInCache(SHELL_CACHE, SHELL_URL, response);
+        if (response && response.ok && isHtml(response)) {
+            putInCache(SHELL_CACHE, SHELL_URL, response);
+        }
         return response;
     } catch (err) {
         const cached = await caches.match(SHELL_URL);
@@ -108,6 +118,87 @@ const cacheFirstAsset = async (request) => {
     if (response && response.ok) putInCache(ASSET_CACHE, request, response);
     return response;
 };
+
+// Stored code that nothing uses is dropped. The build publishes its files with an id
+// (scripts/buildFiles.ts) and writes the id into its page. Files go only when the offline page,
+// that list and every open window name the same build, and the files of the build known before
+// it stay as well (a page restored from the back/forward cache). Any doubt keeps everything.
+const BUILD_FILES_URL = "/build-files.json";
+// Kept in the shell cache: the file lists of the last two builds seen here.
+const KNOWN_BUILDS_URL = "/__known-builds";
+const BUILD_ANSWER_TIMEOUT_MS = 3000;
+
+const buildNamedIn = (html) => {
+    const match = /<meta name="genos-build" content="([a-zA-Z0-9]+)"/.exec(html);
+    return match ? match[1] : null;
+};
+
+const isFileList = (files) =>
+    Array.isArray(files) &&
+    files.length > 0 &&
+    files.every((file) => typeof file === "string" && file.startsWith("/assets/"));
+
+const rememberBuild = async (shellCache, current) => {
+    const stored = await shellCache.match(KNOWN_BUILDS_URL);
+    let known = stored ? await stored.json() : [];
+    if (!known[0] || known[0].build !== current.build) {
+        known = [current, ...known.filter((entry) => entry.build !== current.build)].slice(0, 2);
+        await shellCache.put(KNOWN_BUILDS_URL, new Response(JSON.stringify(known)));
+    }
+    return known;
+};
+
+const buildOfClient = (client) =>
+    new Promise((resolve) => {
+        const channel = new MessageChannel();
+        const done = (build) => {
+            clearTimeout(timer);
+            channel.port1.close();
+            resolve(build);
+        };
+        const timer = setTimeout(() => done(null), BUILD_ANSWER_TIMEOUT_MS);
+        channel.port1.onmessage = (event) => done((event.data && event.data.build) || null);
+        if (!postToClient(client, { type: "which-build" }, channel.port2)) done(null);
+    });
+
+const dropUnusedCode = async (build) => {
+    const shellCache = await caches.open(SHELL_CACHE);
+    const shell = await shellCache.match(SHELL_URL);
+    if (!shell) return;
+    const html = await shell.text();
+    if (buildNamedIn(html) !== build) return;
+
+    const response = await fetch(BUILD_FILES_URL, { cache: "no-store" });
+    if (!response.ok) return;
+    const list = await response.json();
+    if (list.build !== build || !isFileList(list.files)) return;
+    const listed = new Set(list.files);
+    const referenced = html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g);
+    if ([...referenced].some(([, file]) => !listed.has(file))) return;
+
+    const known = await rememberBuild(shellCache, { build, files: list.files });
+    if (known.length < 2) return;
+
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (windows.length === 0) return;
+    const builds = await Promise.all(windows.map(buildOfClient));
+    if (builds.some((other) => other !== build)) return;
+
+    const keep = new Set(known.flatMap((entry) => entry.files));
+    const assetCache = await caches.open(ASSET_CACHE);
+    const stored = await assetCache.keys();
+    await Promise.all(
+        stored
+            .filter((request) => !keep.has(new URL(request.url).pathname))
+            .map((request) => assetCache.delete(request))
+    );
+};
+
+self.addEventListener("message", (event) => {
+    const data = event.data;
+    if (!data || data.type !== "drop-unused-code" || typeof data.build !== "string") return;
+    event.waitUntil(dropUnusedCode(data.build).catch(() => {}));
+});
 
 self.addEventListener("fetch", (event) => {
     const request = event.request;
@@ -302,6 +393,11 @@ const deliverPush = async (data, title, options) => {
         clientsList = [];
     }
 
+    // "Not now" is passed on by an open app. Without one it could tell nobody, so it is not offered.
+    if (data.huddle && options.actions && !clientsList.some(isAppPage)) {
+        options.actions = options.actions.filter((action) => action.action !== "dismiss");
+    }
+
     // The page owns the icon while any window is on screen (see the badge
     // block above). Written ahead of the card, so the icon never waits on
     // it. An unreported `visibilityState` counts as not visible, as it does
@@ -381,7 +477,7 @@ self.addEventListener("push", (event) => {
         requireInteraction: data.requireInteraction === true,
         // Suppress the OS sound/vibration when the server asks (per-category).
         silent: data.silent === true,
-        data: { url: data.url || "/" },
+        data: { url: data.url || "/", huddle: data.huddle },
     };
     event.waitUntil(deliverPush(data, title, options));
 });
@@ -434,6 +530,57 @@ self.addEventListener("pushsubscriptionchange", (event) => {
     );
 });
 
+// A window the app itself runs in. The public pages share its origin and hear no tap.
+const isAppPage = (client) => client.url.startsWith(`${self.location.origin}/workspace`);
+
+// The tab that is in a call, by the lock it holds (`features/huddle/ringing.ts`).
+const tabInCall = async (clientList) => {
+    try {
+        const { held } = await self.navigator.locks.query();
+        const lock = held.find((other) => other.name === "genos-huddle-in-call");
+        return lock && clientList.find((client) => client.id === lock.clientId);
+    } catch (e) {
+        return undefined;
+    }
+};
+
+// A tap on a huddle's notification (MIP-3895): "Join", "Not now", or the card itself. The open app
+// acts on it without loading again, which would cut a running call. `noticeTaps.ts` is the other end.
+const onHuddleTap = async (action, huddle, url) => {
+    const message = {
+        type: "huddle-notice",
+        action: action || "open",
+        huddleId: huddle.huddleId,
+        channelId: huddle.channelId,
+        url,
+    };
+    const allClients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const apps = allClients.filter(isAppPage);
+    const app = (await tabInCall(apps)) || apps[0];
+    if (action === "dismiss") {
+        // Nothing comes to the front. With no window open, the card is only closed.
+        if (app) app.postMessage(message);
+        return;
+    }
+    if (app) {
+        // Told first: a browser that refuses to bring the window forward must not lose the tap.
+        app.postMessage(message);
+        await app.focus();
+        return;
+    }
+    // Left for the page this opens: it can read it, and no link can write it.
+    if (action === "join") {
+        const cache = await caches.open(HUDDLE_JOIN_CACHE);
+        const kept = JSON.stringify({ channelId: huddle.channelId, at: Date.now() });
+        await cache.put(HUDDLE_JOIN_KEY, new Response(kept));
+    }
+    if (self.clients.openWindow) {
+        const opened = new URL(url);
+        if (!opened.hash) opened.hash = "from-notification";
+        await self.clients.openWindow(opened.href);
+    }
+};
+
 self.addEventListener("notificationclick", (event) => {
     event.notification.close();
     // The badge is deliberately left alone. Opening ONE notification does
@@ -444,6 +591,11 @@ self.addEventListener("notificationclick", (event) => {
     // returns (`useAppBadge`).
     const rawUrl = (event.notification.data && event.notification.data.url) || "/";
     const targetUrl = new URL(rawUrl, self.location.origin).href;
+    const huddle = event.notification.data && event.notification.data.huddle;
+    if (huddle) {
+        event.waitUntil(onHuddleTap(event.action, huddle, targetUrl));
+        return;
+    }
 
     event.waitUntil(
         (async () => {
@@ -460,9 +612,13 @@ self.addEventListener("notificationclick", (event) => {
                     return;
                 }
             }
-            // No tab open: open one at the deep-link URL.
+            // No tab open: open one at the deep-link URL. The hash says that a notification of
+            // Genos opens it, so the page does not take it for a link of another program and
+            // hand it to the Mac app (`openLinksInApp.ts`, MIP-3779). The page takes it off.
             if (self.clients.openWindow) {
-                await self.clients.openWindow(targetUrl);
+                const opened = new URL(targetUrl);
+                if (!opened.hash) opened.hash = "from-notification";
+                await self.clients.openWindow(opened.href);
             }
         })()
     );

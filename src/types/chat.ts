@@ -195,6 +195,8 @@ export type ActivityMessageProps = {
     // and not a mention: the feed chip reads "Closed", and the notification router words it
     // "{who} closed a task", under the same `comments` category as the other task notices.
     isTaskClosed?: boolean;
+    // Who did it, as named when the row was made; the live profile wins where there is one.
+    senderName?: string;
     // Parent-chat routing for CHAT-NOTE mentions (surface 8). The note's
     // own id rides in `chatId` for surface activities, so the chat the
     // note belongs to is carried separately here so a clicked chat-note
@@ -277,9 +279,14 @@ export type AlsoSentFrom = {
     rootSeq: number | null;
     /** The root's first line; null when it has none, was deleted or is not loaded. */
     rootPreview: string | null;
+    /** Who wrote the root, when it is loaded. */
+    rootSender?: { userId: string; userName: string } | null;
+    rootFromBlocked?: true;
 };
 
 export type MessageProps = {
+    /** See `Message.fromBlocked`. */
+    fromBlocked?: true;
     /** Set on a thread reply that was also sent to the chat. */
     alsoSentFrom?: AlsoSentFrom;
     chatType: number;
@@ -335,6 +342,8 @@ export type MessageProps = {
 };
 
 export type ThreadMessageProps = {
+    /** See `Message.fromBlocked`. */
+    fromBlocked?: true;
     /** This reply was also sent to the chat (MIP-2486). */
     alsoInChannel?: boolean;
     /** A task's or milestone's card message, drawn from the live task (MIP-2484). */
@@ -469,6 +478,8 @@ export type FlaggedMessageProps = {
     messageId: number;
     contentText: string;
     sender: UserProps;
+    // The reader blocked the sender: the row shows who wrote, not what (MIP-3861).
+    fromBlocked?: true;
     dmPartnerUser: UserProps;
     project?: ProjectProps;
     taskId: number;

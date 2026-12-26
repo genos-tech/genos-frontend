@@ -23,6 +23,7 @@ export type SettingsTabKey =
     | "chat"
     | "tasks"
     | "notifications"
+    | "huddles"
     | "mentionGroups"
     | "customEmoji"
     | "shortcuts"
@@ -236,6 +237,11 @@ export const SETTINGS_MAP = {
             master: { name: "Web notifications (master switch)", ...SELF, default: "On" },
             quietHours: { name: "Pause and quiet hours", ...SELF, default: "Not paused" },
             linkedApp: { name: "Genos app on this computer", ...SELF, default: "Not linked" },
+            openLinksInApp: {
+                name: "Open Genos links in the app",
+                ...SELF,
+                default: "On once the browser is linked",
+            },
             group: { name: "Notification groups", ...SELF, default: "On" },
             category: { name: "Notification categories", ...SELF, default: "On" },
             email: {
@@ -252,6 +258,35 @@ export const SETTINGS_MAP = {
             },
             mutedChat: { name: "Muted chats", ...SELF, default: "Nothing muted" },
             mutedItem: { name: "Muted items", ...SELF, default: "Nothing muted" },
+        },
+    },
+    huddles: {
+        ...SELF,
+        labelPath: "settings.tabs.huddles",
+        default: "Joining, Microphone, camera and speaker, Ringing and notices",
+        serverSwitch: "HUDDLES_ENABLED",
+        items: {
+            joinMicrophone: { name: "Join with your microphone on", ...SELF, default: "On" },
+            joinCamera: { name: "Join with your camera on", ...SELF, default: "Off" },
+            preview: { name: "Check before you join", ...SELF, default: "On" },
+            noiseRemoval: { name: "Remove background noise", ...SELF, default: "On" },
+            microphone: {
+                name: "Microphone",
+                ...SELF,
+                who: "browser",
+                default: "Computer's default",
+            },
+            camera: { name: "Camera", ...SELF, who: "browser", default: "Computer's default" },
+            videoQuality: {
+                name: "Video quality",
+                ...SELF,
+                who: "browser",
+                default: "Standard (720p)",
+            },
+            speaker: { name: "Speaker", ...SELF, who: "browser", default: "Computer's default" },
+            ring: { name: "Ring for direct messages", ...SELF, default: "On" },
+            ringSound: { name: "Ring sound", ...SELF, who: "browser", default: "Chime" },
+            groupNotice: { name: "Notice of a group or channel huddle", ...SELF, default: "On" },
         },
     },
     mentionGroups: {
@@ -287,7 +322,7 @@ export const SETTINGS_MAP = {
     security: {
         ...SELF,
         labelPath: "security.tab",
-        default: "Passkeys (none), two-step verification (off)",
+        default: "Passkeys (none), signed-in phones, two-step verification (off)",
         items: {},
     },
     account: {

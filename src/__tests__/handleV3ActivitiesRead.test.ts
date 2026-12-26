@@ -103,6 +103,18 @@ describe("handleV3ActivitiesRead", () => {
         expect(row?.isRead).toBe(true);
     });
 
+    it("marks a row not done again when told it is unread (MIP-3926)", async () => {
+        await service.batchInsertActivityMessages([
+            fakeActivity({ activityId: "a1", isRead: true }),
+            fakeActivity({ activityId: "a2", isRead: true }),
+        ]);
+
+        await handleV3ActivitiesRead(["a1"], false);
+
+        expect((await service.getActivityMessage("a1"))?.isRead).toBe(false);
+        expect((await service.getActivityMessage("a2"))?.isRead).toBe(true);
+    });
+
     it("tolerates ids that aren't in the local store (another team / aged out)", async () => {
         await service.batchInsertActivityMessages([
             fakeActivity({ activityId: "a1", isRead: false }),

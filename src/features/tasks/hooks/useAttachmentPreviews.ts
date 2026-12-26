@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { AttachmentFileProps } from "../../../types/tasks";
 import { buildAvatarSrc } from "../../../utils/avatarSrc";
+import { isPictureType, isUndrawableImage } from "../../../utils/drawableImage";
+import { blobToDataUrl, isSvg } from "../../../utils/pageTypes";
 
 export type AttachmentPreview = {
     url: string;
@@ -23,13 +25,19 @@ const base64ToBlob = (b64: string, mime?: string): Blob => {
 
 const resolvePreview = (item: AttachmentFileProps): AttachmentPreview | null => {
     const mime = item.type ?? (item.file instanceof File ? item.file.type : undefined);
-    const kind: AttachmentPreview["kind"] = mime?.startsWith("image/") ? "image" : "file";
+    const kind: AttachmentPreview["kind"] =
+        isPictureType(mime) && !isUndrawableImage("", item.name) ? "image" : "file";
 
     if (item.file_base64) {
+        if (isSvg(mime)) {
+            return { url: `data:${mime};base64,${item.file_base64}`, kind, ownsUrl: false };
+        }
         const blob = base64ToBlob(item.file_base64, mime);
         return { url: URL.createObjectURL(blob), kind, ownsUrl: true };
     }
     if (item.file instanceof File) {
+        // Read in the hook: it takes a moment, and there is no preview until then.
+        if (isSvg(mime)) return null;
         return { url: URL.createObjectURL(item.file), kind, ownsUrl: true };
     }
     const filePath = item.file as unknown;
@@ -60,7 +68,8 @@ const resolvePreview = (item: AttachmentFileProps): AttachmentPreview | null => 
  * back to `URL.createObjectURL(file)` for in-flight `File` inputs, and
  * uses server-supplied string paths directly. Created object URLs are
  * revoked when the corresponding id leaves the list (or on unmount) so
- * the panel stays leak-free across rapid add/remove cycles.
+ * the panel stays leak-free across rapid add/remove cycles. A picked file of
+ * a type that opens as a page gets a `data:` URL (`utils/pageTypes`).
  */
 export const useAttachmentPreviews = (
     attachments: AttachmentFileProps[] | undefined
@@ -71,6 +80,30 @@ export const useAttachmentPreviews = (
     // No URL revocation here — `useMemo` is supposed to be side-effect
     // free, and React's strict mode re-runs it. Cleanup lives in the
     // effect below.
+    const [read, setRead] = useState<ReadonlyMap<number, AttachmentPreview>>(() => new Map());
+
+    useEffect(() => {
+        let alive = true;
+        for (const item of attachments ?? []) {
+            const { attachment_id: id, file } = item;
+            const mime = item.type ?? (file instanceof File ? file.type : undefined);
+            if (item.file_base64 || !(file instanceof File) || !isSvg(mime)) continue;
+            void blobToDataUrl(new Blob([file], { type: mime })).then((url) => {
+                if (!alive) return;
+                const kind =
+                    isPictureType(mime) && !isUndrawableImage("", item.name) ? "image" : "file";
+                setRead((known) =>
+                    known.get(id)?.url === url
+                        ? known
+                        : new Map(known).set(id, { url, kind, ownsUrl: false })
+                );
+            });
+        }
+        return () => {
+            alive = false;
+        };
+    }, [attachments]);
+
     const map = useMemo(() => {
         const cache = cacheRef.current;
         const next = new Map<number, AttachmentPreview>();
@@ -83,12 +116,12 @@ export const useAttachmentPreviews = (
                 next.set(id, existing);
                 continue;
             }
-            const preview = resolvePreview(item);
+            const preview = read.get(id) ?? resolvePreview(item);
             if (preview) next.set(id, preview);
         }
 
         return next;
-    }, [attachments]);
+    }, [attachments, read]);
 
     // Reconcile the cache + revoke URLs for ids that disappeared. This
     // runs after the render commits, so we never revoke a URL that's

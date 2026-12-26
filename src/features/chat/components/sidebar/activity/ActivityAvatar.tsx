@@ -12,14 +12,17 @@ import {
     GroupChatAvatar,
     ProjectChatAvatar,
 } from "../../../../../components/ui/avatars/ChatKindAvatar";
+import { GenosAuthorAvatar } from "../../../../../components/ui/avatars/GenosAuthor";
 import { GMAvatar } from "../../../../../components/ui/avatars/GMAvatar";
 import { MDMAvatarButton } from "../../../../../components/ui/avatars/MDMAvatarButton";
 import { ProjectAvatar } from "../../../../../components/ui/avatars/ProjectAvatar";
+import { UserAvatar } from "../../../../../components/ui/avatars/UserAvatar";
 import { ChatManagementState } from "../../../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../../hooks/common/useUIStateManagement";
 import { UserProps } from "../../../../../types/admin";
 import { ActivityMessageProps } from "../../../../../types/chat";
+import { isClosedByGenos, isClosedByPerson } from "./isClosedByGenos";
 
 interface ActivityAvatarProps {
     activity: ActivityMessageProps;
@@ -42,6 +45,15 @@ export const ActivityAvatar: React.FC<ActivityAvatarProps> = ({
     useCM,
     isYou,
 }) => {
+    if (isClosedByGenos(activity)) return <GenosAuthorAvatar />;
+    if (isClosedByPerson(activity)) {
+        return (
+            <div onClick={(event) => event.stopPropagation()}>
+                <UserAvatar fallbackName={activity.senderName} userId={activity.senderId} />
+            </div>
+        );
+    }
+
     // chat_type=4 is dual-purpose:
     //   - task-comment activities (activity.taskId truthy) belong to a PM
     //     chat (chat_type=3), and `activity.chatId` is the project_id.

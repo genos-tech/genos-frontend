@@ -47,6 +47,7 @@ export const joinHuddle = async (channelId: string, chatName: string): Promise<v
 
 /** Ends the call here, if one runs. */
 export const leaveHuddle = (): void => {
+    if (callState().preview) setCallState({ preview: null });
     if (callState().call || callState().joining) controller?.leave();
     if (callState().joining) setCallState({ joining: null });
 };

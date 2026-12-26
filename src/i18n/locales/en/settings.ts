@@ -11,6 +11,7 @@ export const settings = {
         tasks: "Tasks",
         spotlight: "Genos",
         notifications: "Notifications",
+        huddles: "Huddles",
         mentionGroups: "Mention groups",
         customEmoji: "Custom emoji",
         shortcuts: "Shortcuts",
@@ -127,6 +128,8 @@ export const settings = {
         newSchedule: "New schedule",
         limitReached:
             "You have reached the limit of {limit} schedules. Delete one to add another.",
+        skillLimitReached:
+            "You have reached the limit of {limit} schedules that run a skill. Delete one to add another.",
         saveFailed: "Couldn't save that change. Try again.",
         deleteFailed: "Couldn't delete that schedule. Try again.",
         runFailed: "Couldn't run that schedule. Try again.",
@@ -433,7 +436,7 @@ export const settings = {
             // note), and an instruction hidden in a task or a web page can ask
             // for any of it.
             allowDestructive:
-                "Also allow actions that can't be undone or that change who has access (deleting calendar events, milestones, sprints, notes and note folders; adding people to projects or approving their requests to join; sharing notes)",
+                "Also allow actions that can't be undone or that change who has access (deleting calendar events, milestones, sprints, notes and note folders; adding people to projects or approving their requests to join; sharing notes; calendar events with guests from outside the team)",
             destructiveChip: "Can delete",
             // A key Genos paused after unusual activity (MIP-2259).
             paused: "Paused",
@@ -569,6 +572,7 @@ export const settings = {
                 "account.deleted": "Account deleted",
                 "webhook.created": "Webhook created",
                 "webhook.deleted": "Webhook deleted",
+                "webhook.paused": "Webhook paused",
                 "oauth.connected": "Account connected",
                 "oauth.disconnected": "Account disconnected",
                 "alert.export": "Alert: data exported",
@@ -630,7 +634,10 @@ export const settings = {
             // selected means NO chat (an allow-list left empty). Copy
             // that treated them alike would mislead in one direction or
             // the other.
-            projectScopeAll: "Projects: all (select some to narrow)",
+            paused: "Paused",
+            pausedWhy:
+                "The person who added it no longer manages this team. Add it again if you still need it.",
+            projectScopeAll: "Projects: all you are in (select some to narrow)",
             projectScopeSome: "Projects: only the selected",
             channelScopeRequired:
                 "Channels to watch — required. Message text is sent to your URL, so each channel has to be chosen. Direct messages are never eligible.",
@@ -659,6 +666,8 @@ export const settings = {
         exportDescription:
             "Download everything you've created here — your profile, notes, todos, tasks, messages and comments — as a JSON file. Team content written by other people isn't included.",
         exportButton: "Download my data",
+        exportConfirm:
+            "For your security, enter your password before downloading your data. You won't be asked again for a few minutes.",
         // The person's own security log (MIP-745). The rows reuse the team
         // log's action and source labels (`developer.securityLog`).
         activityHeading: "Your security activity",
@@ -669,7 +678,7 @@ export const settings = {
         activityLoadMore: "Show older",
         teamsHeading: "Your teams",
         teamsDescription:
-            "Leaving a team ends your access to its chats, projects and notes. Your account and your other teams are untouched, and someone can invite you back later.",
+            "Leaving a team ends your access to its chats, projects and notes. Direct chats with people you still share a team with stay. Your account and your other teams are untouched, and someone can invite you back later.",
         teamsCurrent: "Current",
         teamsOwnerHint: "You own this team — transfer ownership from its profile before leaving.",
         teamsEmpty: "You don't belong to any team yet.",
@@ -1583,6 +1592,43 @@ export const settings = {
                 unpublishConfirm: "Make private",
             },
             publish: {
+                server: {
+                    planOk: "Core plan or above",
+                    planNeeded: "Publishing needs the Core plan",
+                    emailOk: "Email verified",
+                    emailNeeded: "Verify your email",
+                    ageOk: "Account at least {days} days old",
+                    ageNeeded: "Your account must be {days} days old",
+                    handleOk: "Public handle chosen",
+                    handleNeeded: "Choose a public handle",
+                    detailsOk:
+                        "Title, description, a tag, and no chips, images or workspace links",
+                    privateOk: "No secrets, emails, phone numbers or teammates' names",
+                    scanOk: "The automatic safety check found nothing to look at",
+                    scanHeld:
+                        "The automatic safety check flagged the text: a Genos operator will look at it before it is listed",
+                    planProblem: "Publishing needs the Core plan or above.",
+                    emailProblem: "Verify your email before you publish.",
+                    ageProblem: "Your account must be at least {days} days old to publish.",
+                    termsProblem: "Confirm the content terms and the license before you publish.",
+                    handleProblem: "Choose a public handle.",
+                    addTitle: "Add a title.",
+                    addDescription: "Add a description.",
+                    addTag: "Add at least one tag.",
+                    emptyText: "The skill text is empty.",
+                    noChips: "A public skill cannot contain @ and # chips. Remove them.",
+                    noMedia: "A public skill cannot contain images and attachments. Remove them.",
+                    noLinks:
+                        "A public skill cannot contain links into your workspace. Remove them.",
+                    secret: "The text looks like it contains a secret (a key, a token or a password).",
+                    emailAddress:
+                        "The text contains an email address. Remove it before it is public.",
+                    phoneNumber:
+                        "The text contains a phone number. Remove it before it is public.",
+                    teammate: "The text names a person from your team. Remove the name.",
+                    dayLimit: "You can publish {count} times a day. Try again tomorrow.",
+                    publicLimit: "You can have {count} public skills. Make one private first.",
+                },
                 title: "Publish to the Genos Hub",
                 body: "Everyone signed in to Genos will be able to read, run and copy this skill. Check the list, then confirm.",
                 confirm: "Publish",
@@ -1600,7 +1646,8 @@ export const settings = {
                     shape: "Use lower-case letters, digits and single hyphens.",
                 },
                 displayNameLabel: "Display name (optional)",
-                terms: "I wrote this skill or may share it, and I agree to the Genos Hub content terms.",
+                terms: "I wrote this skill or may share it, and I agree to the terms for published skills ({link}).",
+                termsLink: "Terms, Article 6",
                 done: "Published to the Hub.",
                 failed: "Couldn't publish the skill.",
             },

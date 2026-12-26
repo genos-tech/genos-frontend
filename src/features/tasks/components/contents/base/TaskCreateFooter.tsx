@@ -16,6 +16,7 @@ import { withTasks } from "../../../../../i18n/sections/tasks";
 import { shortcutText } from "../../../../../shortcuts";
 import { UserProps } from "../../../../../types/admin";
 import { TaskProps } from "../../../../../types/tasks";
+import { inWebPart } from "../../../../webPart/webPart";
 import { deleteEmptyTask } from "../../../services/deleteEmptyTask";
 import { uploadNewTask } from "../../../services/uploadNewTask";
 
@@ -150,7 +151,8 @@ export const TaskCreateFooter = forwardRef<TaskCreateFooterHandle, TaskCreateFoo
                 // Reveal the panels the new task lands in only once it exists
                 // — a failed create shouldn't swap the user's view out from
                 // under the form they're still editing.
-                if (window.location.pathname.includes("/workspace/tasks")) {
+                // In the phone app the page stays, and the new task opens on top (MIP-3500).
+                if (window.location.pathname.includes("/workspace/tasks") && !inWebPart()) {
                     useTM.setIsTaskTableVisible(true);
                 }
                 useTM.setIsTaskPreviewVisible(true);

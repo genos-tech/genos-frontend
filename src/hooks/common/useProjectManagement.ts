@@ -16,6 +16,7 @@ import {
 } from "../../features/tasks/services/loadProjectTasks";
 import { isProjectGoneError } from "../../features/tasks/services/loadProjectTasksFromApi";
 import { loadTeamProjects } from "../../features/tasks/services/loadTeamProjects";
+import { useAskWhen } from "../../features/webPart/askWhen";
 import { syncStatus, tasksScope } from "../../services/syncStatus";
 import { UserProps } from "../../types/admin";
 import { ProjectProps } from "../../types/tasks";
@@ -57,6 +58,10 @@ const toCurrentProject = (p: ProjectProps): ProjectProps => ({
     isPrivate: p.isPrivate,
     systemUserId: p.systemUserId,
 });
+
+/** Whether the page's address is one of this project's task pages. */
+const addressNames = (projectId: number): boolean =>
+    new RegExp(`^/workspace/tasks/project/${projectId}(/|$)`).test(window.location.pathname);
 
 // Drop the remembered "last open project" when it is the one that turned out stale.
 // A different value (another tab opened another project meanwhile) is left alone.
@@ -219,17 +224,28 @@ export const useProjectManagement = (
         // says it is gone (listed, but its tasks answer 404), forget it and move to the
         // first other project the user has joined; with none, there is no project to show.
         const pickListedProject = async (project: ProjectProps) => {
+            // Read before the pick: from then on the app writes the open project into a bare
+            // address.
+            const named = addressNames(project.projectId);
             setCurrentProject(toCurrentProject(project));
             if (!(await loadPickedProjectTasks(project.projectId))) return;
+            // Outside a project, its rows answer 404 too: the address that names it keeps it
+            // open (MIP-3702).
+            if (project.isJoined === false && named) return;
             forgetLastProject(project.projectId);
+            // The answer may be late: a project opened since (the picker, the address) stays.
+            const leaveFor = (next: ProjectProps | null) =>
+                setCurrentProject((current) =>
+                    current && current.projectId !== project.projectId ? current : next
+                );
             const next = loadedTeamProjects.find(
                 (p) => p.projectId !== project.projectId && p.isJoined === true && p.projectId
             );
             if (!next) {
-                setCurrentProject(null);
+                leaveFor(null);
                 return;
             }
-            setCurrentProject(toCurrentProject(next));
+            leaveFor(toCurrentProject(next));
             await loadPickedProjectTasks(next.projectId);
         };
 
@@ -379,10 +395,12 @@ export const useProjectManagement = (
     // Skipping the effect entirely until myself is ready means the
     // first valid run is the only run, no wasted call.
     const hasToken = Boolean(accessToken);
+    // A note of the phone app shows no project: there only the `#` menu needs them (MIP-3743).
+    const wanted = useAskWhen("projects");
     useEffect(() => {
         // No token yet: the project list would only log "token was not found" and stamp the
         // throttle below. The token's arrival is a key of this effect, so it runs again then.
-        if (!myself.teamId || !myself.userId || !accessToken) return;
+        if (!wanted || !myself.teamId || !myself.userId || !accessToken) return;
         const intervalMs: number = 1000;
         const now = Date.now();
         const last = tsLastLoadProjectAndTasks.current;
@@ -421,7 +439,7 @@ export const useProjectManagement = (
         // for the project list again. The token's ARRIVAL stays a key because the load reads it and the
         // first run can come before it; a renewed token (a string to another string) does not re-run.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [myself.userId, myself.teamId, hasToken]);
+    }, [myself.userId, myself.teamId, hasToken, wanted]);
 
     return {
         teamProjects,

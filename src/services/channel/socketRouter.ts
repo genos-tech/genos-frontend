@@ -25,9 +25,11 @@ import {
     installTaskCardSignals,
     noteCardMessageUpdated,
 } from "../../features/chat/taskCards/installTaskCardSignals";
-import { noteHuddle, noteHuddleEnded } from "../../features/huddle/liveHuddles";
+import { noteHuddle, noteHuddleEnded, noteHuddleStarted } from "../../features/huddle/liveHuddles";
+import { noteDismissed } from "../../features/huddle/ringing";
 import type { LiveHuddle } from "../../features/huddle/types";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
+import { noteBlocksChanged } from "../../features/safety/blockStore";
 import { appCardArrived, type HandedCard } from "../../services/notifications/linkedApp";
 import type {
     Channel,
@@ -97,10 +99,14 @@ export function registerSocketRouter(socket: Socket): () => void {
         }
     });
 
-    // Several messages of one chat force-deleted at once (ids only): blank those rows now.
+    // Messages of one chat removed by the server itself (ids only): blank those rows now.
     on<{ channelId: string; channelKind: ChannelKind; messageIds: string[] }>(
         "messages.deleted",
-        (e) => channelService.handleMessagesDeleted(e)
+        (e) => {
+            if (channelService.handleMessagesDeleted(e)) {
+                handleChannelAppeared({ teamId: "", channelId: e.channelId, kind: e.channelKind });
+            }
+        }
     );
 
     on<{
@@ -163,9 +169,10 @@ export function registerSocketRouter(socket: Socket): () => void {
     // Removed from a team / project / chat by its owner or an editor (MIP-1371): the server
     // has already taken this socket out of those rooms; this updates the app's own state.
     // Huddles (MIP-3532): each event names everybody who is in it now.
-    on<LiveHuddle>("huddle.started", noteHuddle);
+    on<LiveHuddle>("huddle.started", noteHuddleStarted);
     on<LiveHuddle>("huddle.updated", noteHuddle);
     on<LiveHuddle>("huddle.ended", noteHuddleEnded);
+    on<{ huddleId: string }>("huddle.dismissed", ({ huddleId }) => noteDismissed([huddleId]));
     on<MembershipRemovedNotice>("membership.removed", (n) => handleMembershipRemoved(n));
     // The mirror of the removal above (MIP-1719): a chat became visible to this person with no
     // `channel.created` (a restored group, a group made over REST). The notice names no chat
@@ -214,6 +221,13 @@ export function registerSocketRouter(socket: Socket): () => void {
         void handleV3Activity(a);
     });
 
+    // Marked done, or not done, on one of the member's devices (MIP-3926). Ids and the flag only.
+    on<{ activityIds?: string[]; isRead?: boolean }>("activity.read_changed", (e) => {
+        if (Array.isArray(e.activityIds) && typeof e.isRead === "boolean") {
+            void handleV3ActivitiesRead(e.activityIds, e.isRead);
+        }
+    });
+
     // The member's Inbox changed on the server with no browser to relay it (a digest, reminder
     // or report filed by a cron, an approved agent write) or on another device (a read flag).
     // The event carries no row: run the checkpointed delta sync the Sync button runs, which
@@ -226,6 +240,10 @@ export function registerSocketRouter(socket: Socket): () => void {
     // A notification handed to the Mac app in place of a push to the browser linked to it
     // (MIP-3655). Nobody listens for it in a browser.
     on<HandedCard>("app.card", appCardArrived);
+
+    // The member blocked or unblocked somebody, maybe on another device (MIP-3631). It names
+    // nobody and goes only to their own `user:{id}` room.
+    on("blocks.changed", () => noteBlocksChanged());
 
     // The member's to-dos changed with no handler of this app's to announce it (MIP-1626: MCP,
     // the in-app agent, another client). Facts only, `{teamId}`; the To-do page re-reads its

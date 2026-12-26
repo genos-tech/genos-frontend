@@ -11,6 +11,7 @@ import { useShareAnswersPreference } from "../../../hooks/common/useShareAnswers
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import type { SharedAnswer } from "../../../services/agentApi";
+import { readableAnswerPreview } from "../../agentQA/readableAiError";
 import { relativeTimeLabel } from "../../spotlight/SpotlightContent";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "./confirmLayer";
 import { useSharedAnswers } from "./useSharedAnswers";
@@ -160,7 +161,7 @@ export const SharedAnswersSection = ({ accessToken, teamId, refreshKey }: Props)
                                     overflow: "hidden",
                                 }}
                             >
-                                {a.answer_snippet}
+                                {readableAnswerPreview(a.answer_snippet, t.spotlight.states)}
                             </Typography>
                             <Typography level="body-xs" sx={{ mt: 0.5, color: "text.tertiary" }}>
                                 {relativeTimeLabel(a.started_at, t.spotlight, locale)}

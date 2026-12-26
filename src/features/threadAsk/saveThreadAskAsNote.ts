@@ -14,11 +14,13 @@
 
 import { PartialBlock } from "@blocknote/core";
 
+import { getMessages } from "../../i18n";
 import { ANALYTICS_EVENTS } from "../../services/analytics";
 import { authApi } from "../../services/api";
 import { trackProductEvent } from "../../services/productEvents";
 import { UserProps } from "../../types/admin";
 import { buildSourcesById, markdownToBlocks, type CompletedTurn } from "../agentQA";
+import { readableAgentError, readableAnswer } from "../agentQA/readableAiError";
 import { SpotlightResult } from "../spotlight/types";
 
 const HEADING_PROPS = {
@@ -103,13 +105,17 @@ export const saveThreadAskAsNote = async (args: SaveThreadAskArgs): Promise<numb
             // Q: heading.
             body.push(heading(`${args.qLabel}: ${turn.askedQuery}`));
             if (turn.askError) {
-                body.push(italicPara(`${args.aLabel}: (error) ${turn.askError}`));
+                const reason = readableAgentError(turn.askError, getMessages().spotlight.states);
+                body.push(italicPara(`${args.aLabel}: (error) ${reason}`));
             } else if (!turn.answer.trim()) {
                 body.push(italicPara(`${args.aLabel}: (no answer)`));
             } else {
                 // A: prefix, then the answer parsed as markdown with
                 // citations resolved to inline link blocks.
-                const answerBlocks = markdownToBlocks(turn.answer, sourcesById);
+                const answerBlocks = markdownToBlocks(
+                    readableAnswer(turn.answer, getMessages().spotlight.states),
+                    sourcesById
+                );
                 // Prepend "A: " inline to the first paragraph so the
                 // reader sees the answer label without an extra block.
                 if (answerBlocks.length > 0 && answerBlocks[0].type === "paragraph") {

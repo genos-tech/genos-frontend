@@ -10,6 +10,7 @@ import {
     NOTE_LIST_POLL_MS,
     ThrottledRefresh,
 } from "../../context/hashMentionRefresh";
+import { useAskWhen } from "../../features/webPart/askWhen";
 import { loadChanges } from "../../services/loadChanges";
 
 interface UseChangeRefresherArgs {
@@ -84,9 +85,11 @@ export const useChangeRefresher = (args: UseChangeRefresherArgs): ThrottledRefre
 
     // `primeOnSession`: asked next to the boot loads. Declared after the reset
     // above, which must run first.
+    // In a screen of the phone app, once it is drawn (MIP-3743).
+    const wanted = useAskWhen("live");
     useEffect(() => {
         const { accessToken, userId, teamId, projectId, primeOnSession } = argsRef.current;
-        if (!primeOnSession || !accessToken || !userId || !teamId) return;
+        if (!wanted || !primeOnSession || !accessToken || !userId || !teamId) return;
         // The remembered project is the one boot is about to open.
         const open = projectId ?? (Number(localStorage.getItem("lastProjectId")) || null);
         void refresher.prime({
@@ -94,7 +97,7 @@ export const useChangeRefresher = (args: UseChangeRefresherArgs): ThrottledRefre
             projectId: open,
             fetchChanges: () => loadChanges(accessToken, teamId, open),
         });
-    }, [refresher, signedIn, args.userId, args.teamId]);
+    }, [refresher, signedIn, args.userId, args.teamId, wanted]);
 
     useEffect(() => {
         window.addEventListener("focus", refresh);

@@ -28,4 +28,4 @@ export const isUnreadItem = (
 ): boolean =>
     isActivityItemType(item.itemType)
         ? !item.isRead
-        : item.requestStatus !== "approved" && item.requestStatus !== "rejected";
+        : !["approved", "rejected", "withdrawn"].includes(item.requestStatus);

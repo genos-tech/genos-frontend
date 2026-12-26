@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from "react";
 import { Button, Link, Sheet, Stack, Typography } from "@mui/joy";
 
+import { inAppWebMode } from "../../features/webPart/webPart";
 import { useTranslation } from "../../i18n";
 import { chooseConsent, useAnalyticsConsent } from "../../services/marketingConsent";
 import { g } from "../../theme/tokens";
@@ -19,6 +20,9 @@ const ROOM_VAR = "--app-consent-h";
  * marketing page. A choice made on a marketing page, or here, is one stored record
  * (`services/consentStorage`), so it is asked once per browser; Settings > Privacy & analytics
  * changes it any time.
+ *
+ * Never asked inside the phone app (MIP-3829): its web view forgets the answer, and analytics
+ * stays off there.
  *
  * A region in the page, not a dialog: nothing takes focus and the workspace stays usable while
  * it is open. On a phone it is as wide as the screen, so it publishes its height as
@@ -49,7 +53,7 @@ export const AnalyticsConsentPrompt = () => {
         };
     }, [box]);
 
-    if (!needed) return null;
+    if (!needed || inAppWebMode()) return null;
     const copy = t.settings.privacy.consent;
     return (
         <Sheet

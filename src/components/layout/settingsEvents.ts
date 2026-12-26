@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 
+import { inWebPart, openInApp } from "../../features/webPart/webPart";
+
 /**
  * A window event that asks the app to open Settings on a tab (MIP-1613: the Agent
  * Activity "Connect Claude" button lands on Settings → Developer, where the existing
@@ -17,6 +19,11 @@ let listeners = 0;
 let pending: { tab?: string } | null = null;
 
 export const requestOpenSettings = (tab?: string): void => {
+    // The phone app has a screen of its own for the settings (MIP-3500).
+    if (inWebPart() && !window.location.pathname.startsWith("/workspace/settings")) {
+        openInApp(`/workspace/settings${tab ? `?tab=${tab}` : ""}`);
+        return;
+    }
     if (listeners === 0) pending = { tab };
     window.dispatchEvent(
         new CustomEvent<OpenSettingsDetail>(OPEN_SETTINGS_EVENT, { detail: { tab } })

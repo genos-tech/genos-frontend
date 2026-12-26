@@ -50,8 +50,9 @@ import { Bubble, type BubbleLayout } from "../../components/ui/bubble";
 import { EmptyState } from "../../components/ui/feedback/EmptyState";
 import { ErrorState } from "../../components/ui/feedback/ErrorState";
 import { SkeletonLines, SkeletonRows, Spinner } from "../../components/ui/feedback/Skeleton";
-import { chipHitAreaSx } from "../../components/ui/touchTargets";
+import { answerActionsTouchSx, chipHitAreaSx } from "../../components/ui/touchTargets";
 import { useBubbleStylePreference } from "../../hooks/common/bubbleStylePreferenceState";
+import { isPhoneTouch } from "../../hooks/common/useKeyboardInset";
 import { fmt, useTranslation, type Locale, type Messages } from "../../i18n";
 import type {
     AgentSessionDetail,
@@ -90,8 +91,11 @@ import {
     type CompletedTurn,
     type UndoRequest,
 } from "../agentQA";
+import { readableAgentError, readableAnswer } from "../agentQA/readableAiError";
 import { openSkillsList } from "../genos/skills/openSkillsList";
 import { useRunnableSkills } from "../genos/skills/useRunnableSkills";
+import { ReportAnswerButton } from "../safety/ReportAnswerButton";
+import { useSafetyOn } from "../safety/safetySwitch";
 import { takePendingAskRefs } from "./askGenosAbout";
 import {
     isServiceDisabledByProjectScope,
@@ -349,10 +353,14 @@ export const SpotlightContent = ({
     // while its surface is showing (overlay open / page active), so
     // mount === "the surface just appeared". Defer to next tick so we
     // don't fight the keydown that triggered an overlay open.
+    // Not on a phone's Genos page: a focused field hides the bottom tab bar
+    // (`useKeyboardInset`), and a focus the person did not make brings up no
+    // keyboard there, so the bar would just vanish on arrival.
     useEffect(() => {
+        if (variant === "page" && isPhoneTouch()) return;
         const t = window.setTimeout(() => inputRef.current?.focus(), 0);
         return () => window.clearTimeout(t);
-    }, []);
+    }, [variant]);
 
     // Page mode: hand the host a focus function so Cmd-K can focus this
     // input (see `useSpotlight.registerPageInputFocus`). The ref-based
@@ -635,16 +643,17 @@ export const SpotlightContent = ({
     // placeholder/tooltip can explain *why* without re-deriving them.
     const askBusy = ask.isStreaming || ask.pendingApproval !== null;
     const askDisabled = askBusy || !aiAnswersEnabled;
-    // Show "Follow up" when there is at least one completed turn or the
-    // current session is active — i.e., the user is mid-conversation.
-    const hasConversation = turns.length > 0 || Boolean(ask.sessionId);
+    // Show "Follow up" when there is at least one completed turn — i.e., the
+    // user is mid-conversation. A session id alone shows nothing: it is known
+    // from the answer's first byte, also for an answer stopped with no text.
+    const hasConversation = turns.length > 0;
     // Agent mode: the moment the user presses Enter we flip the layout
     // so the conversation panel becomes the main surface and the input
     // sits at the bottom (chat-style). Using `hasAskContent` rather
     // than `hasConversation` makes the flip happen synchronously on
-    // submit — `ask.sessionId` only arrives ~9s later in `onDone`,
-    // which would otherwise leave the input awkwardly at the top while
-    // the first answer streams in.
+    // submit — a turn only lands when its answer ends, which would
+    // otherwise leave the input awkwardly at the top while the first
+    // answer streams in.
     //
     // The history panel also lives in agent mode — opening History
     // from a clean state still flips layout so the archive view gets
@@ -1026,8 +1035,10 @@ export const SpotlightContent = ({
                                     // visually clear ("Ask AI") on its own.
                                     px: { xs: 1, sm: 1.5 },
                                     minWidth: 0,
+                                    // Joy's own gap, given back from `sm` up:
+                                    // an unset value would keep the xs 0.
                                     "& .MuiButton-startDecorator": {
-                                        m: { xs: 0, sm: undefined },
+                                        marginRight: { xs: 0, sm: "var(--Button-gap)" },
                                     },
                                 }}
                                 onClick={submitAsk}
@@ -1338,7 +1349,7 @@ export const SpotlightContent = ({
 
             {/* Results / states — hidden the moment an ask is in
                     flight (not waiting for `hasConversation` which only
-                    flips on sessionId). In Q&A mode the user is talking
+                    flips when a turn ends). In Q&A mode the user is talking
                     to the agent, not browsing search results. "New
                     conversation" in the conversation header returns
                     them to search. */}
@@ -1474,7 +1485,7 @@ const EmptyHint = ({ text, tone }: { text: string; tone?: "error" }) => (
 //
 // Renders, in document order:
 //   1. A conversation header with the "New conversation" button
-//      (visible when there's any prior turn or an active sessionId).
+//      (visible when there's any prior turn or an ask on screen).
 //   2. Every completed turn from `turns` as an immutable <AgentTurn>.
 //   3. The in-flight `ask` as a current-flagged <AgentTurn>, if it
 //      has anything to show.
@@ -1600,8 +1611,7 @@ const ConversationPanel = memo(
         // The panel renders when there's any conversation activity OR
         // when the user has explicitly opened History (which can happen
         // from a clean state too).
-        const showHeader =
-            turns.length > 0 || Boolean(ask.sessionId) || hasAskContent(ask) || historyOpen;
+        const showHeader = turns.length > 0 || hasAskContent(ask) || historyOpen;
         const showAsk = hasAskContent(ask);
 
         // Auto-scroll on relevant updates. requestAnimationFrame coalesces
@@ -1778,31 +1788,29 @@ const ConversationPanel = memo(
                                     </IconButton>
                                 </AppTooltip>
                             )}
-                            {!historyOpen &&
-                                (turns.length > 0 || ask.sessionId || hasAskContent(ask)) && (
-                                    // Visible during streaming too: ask.sessionId
-                                    // only arrives on `onDone`, but the user can
-                                    // already want to bail back to search the
-                                    // moment they hit Enter.
-                                    <AppTooltip
-                                        placement="bottom"
+                            {!historyOpen && (turns.length > 0 || hasAskContent(ask)) && (
+                                // Visible during streaming too: the user can
+                                // already want to bail back to search the
+                                // moment they hit Enter.
+                                <AppTooltip
+                                    placement="bottom"
+                                    size="sm"
+                                    title={ts.conversation.backToSearchTooltip}
+                                >
+                                    <Button
+                                        color="primary"
                                         size="sm"
-                                        title={ts.conversation.backToSearchTooltip}
+                                        sx={{ fontSize: "0.875rem", py: 0.25 }}
+                                        variant="soft"
+                                        startDecorator={
+                                            <ArrowBackRoundedIcon sx={{ fontSize: 14 }} />
+                                        }
+                                        onClick={onNewConversation}
                                     >
-                                        <Button
-                                            color="primary"
-                                            size="sm"
-                                            sx={{ fontSize: "0.875rem", py: 0.25 }}
-                                            variant="soft"
-                                            startDecorator={
-                                                <ArrowBackRoundedIcon sx={{ fontSize: 14 }} />
-                                            }
-                                            onClick={onNewConversation}
-                                        >
-                                            {ts.actions.backToSearch}
-                                        </Button>
-                                    </AppTooltip>
-                                )}
+                                        {ts.actions.backToSearch}
+                                    </Button>
+                                </AppTooltip>
+                            )}
                         </Box>
                     </Box>
                 )}
@@ -1852,6 +1860,7 @@ const ConversationPanel = memo(
                                 noteScopes={noteScopes}
                                 renderAnswerStatus={renderSaveAnswerStatus}
                                 renderExtraActions={renderSaveAnswerActions}
+                                reportRunId={turn.reportRunId}
                                 runId={turn.runId}
                                 selection={turn.selection}
                                 toolEvents={turn.toolEvents}
@@ -1884,6 +1893,7 @@ const ConversationPanel = memo(
                                 pendingApproval={ask.pendingApproval}
                                 renderAnswerStatus={renderSaveAnswerStatus}
                                 renderExtraActions={renderSaveAnswerActions}
+                                reportRunId={ask.reportRunId}
                                 runId={ask.runId}
                                 selection={ask.askedSelection}
                                 toolEvents={ask.toolEvents}
@@ -2047,7 +2057,7 @@ interface HistorySessionDetailViewProps {
     onFeedback?: (runId: string, rating: number) => void;
 }
 
-const HistorySessionDetailView = ({
+export const HistorySessionDetailView = ({
     detail,
     isLoading,
     layout,
@@ -2139,16 +2149,19 @@ const HistoryArchiveTurn = ({
     }, [turn.sources]);
 
     const answerForRender = useMemo(
-        () => rewriteCitations(turn.answer, sourcesById),
-        [turn.answer, sourcesById]
+        () => rewriteCitations(readableAnswer(turn.answer, ts.states), sourcesById),
+        [turn.answer, ts.states, sourcesById]
     );
 
     const unanswered = unansweredReason(turn);
     const showFeedback = !turn.error && !unanswered && Boolean(onFeedback);
+    // Also for an answer that stopped half way: what it wrote is shown, so it can be reported.
+    const safetyOn = useSafetyOn();
+    const showReport = safetyOn && !turn.error && Boolean(turn.answer);
 
     // The live turn's frame, label type and colors (`AgentTurn`); only the
     // content differs: no steps, sources or copy / retry, because an archived
-    // turn is read-only. The thumbs are the one action it keeps.
+    // turn is read-only. It keeps the thumbs and Report.
     return (
         <Bubble
             actionsPosition="bottom"
@@ -2156,22 +2169,30 @@ const HistoryArchiveTurn = ({
             sx={turnFrameSx(layout)}
             tail={false}
             actions={
-                showFeedback ? (
-                    <Box className="turn-actions" sx={{ display: "flex", gap: 0.25 }}>
+                showFeedback || showReport ? (
+                    <Box
+                        className="turn-actions"
+                        sx={{ display: "flex", gap: 0.25, ...answerActionsTouchSx }}
+                    >
                         {/* F1 — rate an archived answer, once. The archive payload
                             still has no rating field, but FeedbackThumbs persists the
                             vote per run_id in localStorage, so a run this device
                             already rated opens pre-selected + locked instead of
                             inviting a re-vote. Hidden for error turns, which have no
                             answer worth rating. */}
-                        <FeedbackThumbs
-                            runId={turn.run_id}
-                            labels={{
-                                up: ts.actions.feedbackUp,
-                                down: ts.actions.feedbackDown,
-                            }}
-                            onFeedback={onFeedback}
-                        />
+                        {showFeedback && (
+                            <FeedbackThumbs
+                                runId={turn.run_id}
+                                labels={{
+                                    up: ts.actions.feedbackUp,
+                                    down: ts.actions.feedbackDown,
+                                }}
+                                onFeedback={onFeedback}
+                            />
+                        )}
+                        {showReport && (
+                            <ReportAnswerButton answer={turn.answer} runId={turn.run_id} />
+                        )}
                     </Box>
                 ) : undefined
             }
@@ -2201,7 +2222,7 @@ const HistoryArchiveTurn = ({
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                         {turn.error ? (
                             <Typography level="body-md" sx={{ color: g.danger.text }}>
-                                {turn.error}
+                                {readableAgentError(turn.error, ts.states)}
                             </Typography>
                         ) : unanswered && !turn.answer ? (
                             <Typography level="body-md" sx={{ color: g.text.secondary }}>

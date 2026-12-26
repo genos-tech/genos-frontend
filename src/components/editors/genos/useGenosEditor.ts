@@ -6,6 +6,7 @@ import { useCreateBlockNote } from "@blocknote/react";
 import { useCollaborativeBlockNote } from "../../../hooks/common/useCollaborativeBlockNote";
 import { getUserColor } from "../../../utils/collabUtils";
 import { resolveInsecureFileUrl } from "../../../utils/downloadUtils";
+import { namedAsStored } from "../../../utils/storedPhoto";
 import { useBlockNoteDictionary } from "../blockNoteI18n";
 import { genosTableOptions } from "../genosBlockSpecs";
 import { safeInitialContent } from "../safeInitialContent";
@@ -59,7 +60,7 @@ export const useGenosEditor = ({
     surface: GenosSurface;
     schema: GenosSchema;
     dictionary: GenosDictionary;
-    uploadFile?: (file: File) => Promise<string>;
+    uploadFile?: (file: File, blockId?: string) => Promise<string>;
     initialContent?: PartialBlock[];
 }) => {
     const cfg = GENOS_SURFACES[surface];
@@ -72,7 +73,7 @@ export const useGenosEditor = ({
         ...(cfg.tables ? { tables: genosTableOptions } : {}),
         schema,
         resolveFileUrl: resolveInsecureFileUrl,
-        ...(uploadFile ? { uploadFile } : {}),
+        ...(uploadFile ? { uploadFile: namedAsStored(uploadFile) } : {}),
         // `codeFenceInputRule`: a ``` fence (+ Space or Enter) always makes a code block with
         // a language that exists (see codeBlockExtras.tsx). `syntaxHighlighter` colours code
         // blocks on EVERY surface, the read-only preview included; BlockNote loads Shiki and
@@ -110,7 +111,7 @@ export const useGenosCollabEditor = ({
     ctx: GenosMentionContext;
     accessToken: string | null;
     dictionary: GenosDictionary;
-    uploadFile?: (file: File) => Promise<string>;
+    uploadFile?: (file: File, blockId?: string) => Promise<string>;
     body?: PartialBlock[];
 }) => {
     const { myself } = ctx;
@@ -135,7 +136,7 @@ export const useGenosCollabEditor = ({
         schema,
         commentSchema,
         dictionary,
-        uploadFile,
+        uploadFile: uploadFile && namedAsStored(uploadFile),
         initialBody: body,
         enableComments: true,
         teamMemberProfiles: ctx.teamMemberProfiles,

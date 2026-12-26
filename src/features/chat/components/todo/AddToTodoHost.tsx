@@ -78,7 +78,9 @@ const createFrom = (
             chatId: source.chatId,
             chatType: source.chatType,
             isThread: false,
-            messageId: source.messageId,
+            // In a project chat a number in the address is a task's, so the link
+            // names the message by its id.
+            messageId: (source.chatType === 3 && source.messageIdWithChatId) || source.messageId,
             messageText: getFirstLine(source.content[0]),
             // A project chat's message is usually a task's card: link the task. The card
             // carries the task id; the project is the chat's (the message has none).

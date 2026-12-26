@@ -13,7 +13,7 @@ import ListItemButton from "@mui/joy/ListItemButton";
 import { useNavigate } from "react-router-dom";
 import { Socket } from "socket.io-client";
 
-import { UserProfile } from "../../features/admin/components/modals/ModalUserProfile";
+import { UserProfile } from "../../features/admin/components/modals/userProfileDialog";
 import { TeamDropdown } from "../../features/admin/components/teamDropdown";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useIsMobile } from "../../hooks/common/useIsMobile";

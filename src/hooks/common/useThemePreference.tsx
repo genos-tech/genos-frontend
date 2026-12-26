@@ -1,6 +1,7 @@
 import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { useColorScheme } from "@mui/joy/styles";
 
+import { inWebPart } from "../../features/webPart/webPart";
 import { ThemePreference, ThemePreferenceContext } from "./themePreferenceContext";
 import { useUiSettings } from "./uiSettingsState";
 import { DensityPreferenceProvider } from "./useDensityPreference";
@@ -60,7 +61,8 @@ export const ThemePreferenceProvider = ({ children }: { children: ReactNode }) =
     //     that pick up to the server so it starts syncing.
     // Runs on `loaded` only, so it doesn't fight the user's own setPreference.
     useEffect(() => {
-        if (!loaded) return;
+        // A screen of the phone app follows the phone, like the app around it (MIP-3500).
+        if (!loaded || inWebPart()) return;
         const synced = get<ThemePreference | null>(UI_SETTINGS_KEY, null);
         if (isThemePreference(synced)) {
             setPreferenceState((prev) => (prev === synced ? prev : synced));

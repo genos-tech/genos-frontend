@@ -26,10 +26,10 @@ export interface AppLink {
     appSeen: boolean;
 }
 
-export const fetchAppLink = async (token: Token): Promise<AppLink | null> => {
+export const fetchAppLink = async (token: Token, timeout?: number): Promise<AppLink | null> => {
     try {
         const params = { device_id: getDeviceId() };
-        const answer = await authApi(token)?.get<AppLink>(LINK, { params, ...QUIET });
+        const answer = await authApi(token)?.get<AppLink>(LINK, { params, timeout, ...QUIET });
         return answer?.data ?? null;
     } catch {
         return null;
@@ -142,10 +142,13 @@ export const isShownElsewhere = async (
 const PARAM = "linkBrowser";
 const PENDING_KEY = "genos.linkBrowser";
 
+/** The address that makes the app show `path`, a page of the workspace. */
+export const appLink = (path: string): string =>
+    `dev.genosai.desktop:/open?path=${encodeURIComponent(path)}`;
+
 /** The app opens this page of its own. The code works once, for the same person. */
 export const openApp = (code: string): void => {
-    const path = `/workspace?${PARAM}=${encodeURIComponent(code)}`;
-    window.location.assign(`dev.genosai.desktop:/open?path=${encodeURIComponent(path)}`);
+    window.location.assign(appLink(`/workspace?${PARAM}=${encodeURIComponent(code)}`));
 };
 
 /** The app was opened to be linked. Kept for this window: a sign-in may come in between. */
@@ -174,7 +177,7 @@ export const takeLinkRequest = (): string | null => {
 
 // ---- Cards the server hands to the app ----
 
-/** What a browser would have got as a push. */
+/** What a browser would get as a push. */
 export interface HandedCard {
     /** The app says that this one came; without its word the browser gets the push. */
     id: string;

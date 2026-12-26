@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Box } from "@mui/joy";
 import { Socket } from "socket.io-client";
 
+import { useShownReactions } from "../../../features/safety/fold/useFoldedPeople";
 import { fmt, useTranslation } from "../../../i18n";
 import { channelService } from "../../../services/channel/channelService";
 import { notifyActionError } from "../../../services/requestErrorNotifier";
@@ -40,6 +41,8 @@ export const ShowEmojiReaction = (props: ShowEmojiReactionProps) => {
         setUniqueReactionEmojiCount,
     } = props;
     const { t } = useTranslation();
+    // Only what is drawn: a tap below still works on the whole list.
+    const shown = useShownReactions(reactions);
     // This component renders reaction CHIPS only. It used to also carry a
     // `baseEmojiList` quick-pick state (+ a filter effect), but the JSX
     // never rendered it — the quick-pick row lives in `EmojiReaction`,
@@ -47,16 +50,16 @@ export const ShowEmojiReaction = (props: ShowEmojiReactionProps) => {
     // the quick-reactions preference, so there's exactly one place drawing
     // that row.
     const [groupedReactions, setGroupedReactions] = useState<GroupedReactionProps[]>(
-        groupEmojis(reactions)
+        groupEmojis(shown)
     );
     const displayed = groupedReactions.slice(0, 10);
     const hidden = groupedReactions.slice(10);
 
     useEffect(() => {
-        const _groupedReactions = groupEmojis(reactions);
+        const _groupedReactions = groupEmojis(shown);
         setUniqueReactionEmojiCount(_groupedReactions.length);
         setGroupedReactions(_groupedReactions);
-    }, [reactions, setUniqueReactionEmojiCount]);
+    }, [shown, setUniqueReactionEmojiCount]);
 
     const handleAddReaction = (selectedEmoji: string) => {
         // v3 cutover. The legacy multi-emit `message_reaction` path (one

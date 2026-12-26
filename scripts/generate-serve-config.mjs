@@ -14,11 +14,12 @@
 // dev server doesn't read serve.json, so local dev is never blocked.
 //
 // Directive rationale (from a full audit of what the app loads):
-//   script-src  'self' + PostHog origin (posthog-js is bundled, but if
-//               session recording is ever enabled it lazy-loads
-//               recorder.js from its api_host as a <script>).
-//               No 'unsafe-inline'/'unsafe-eval': index.html has only a
-//               src= module script and no dependency evals.
+//   script-src  'self' + the two PostHog paths posthog-js loads scripts
+//               from (below); the library itself is bundled.
+//               No 'unsafe-inline'/'unsafe-eval': no dependency evals. The inline
+//               scripts of a built page, the boot guard of index.html and the
+//               import map (`build.chunkImportMap`), are allowed by the hash of
+//               their text; the rest of the app is src= module scripts.
 //   style-src   'unsafe-inline' is required — MUI Joy/Emotion and
 //               BlockNote inject runtime <style> without nonces.
 //   img-src     an ALLOWLIST, not "any https origin" (MIP-734): an <img>
@@ -51,7 +52,8 @@
 //               challenges.cloudflare.com, MIP-2294). frame-ancestors 'none' mirrors
 //               X-Frame-Options: DENY (it protects the app, not the frame).
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -90,14 +92,23 @@ const posthogOrigin = originOf(env.VITE_POSTHOG_HOST);
 // dead-clicks-autocapture, the /array/<key>/config bootstrap, session
 // recorder, …) from a dedicated ASSETS subdomain, not the api_host:
 // us.i.posthog.com → us-assets.i.posthog.com (same pattern for eu).
-// Both script-src and connect-src need it or PostHog logs CSP
-// violations on every page load in prod.
+// connect-src needs both hosts or PostHog logs CSP violations on every page load in prod.
+// Every customer of PostHog has scripts on that host, so script-src names the two paths
+// posthog-js 1.467 loads from: its own files, and our project's configuration.
 const posthogAssetsOrigin = posthogOrigin
     ? posthogOrigin.replace(
           /^(https?:\/\/)([a-z0-9-]+)\.i\.posthog\.com$/,
           "$1$2-assets.i.posthog.com"
       )
     : null;
+
+const posthogKey = env.VITE_POSTHOG_KEY?.trim();
+const posthogScripts = posthogAssetsOrigin
+    ? [
+          `${posthogAssetsOrigin}/static/`,
+          /^\w+$/.test(posthogKey ?? "") && `${posthogAssetsOrigin}/array/${posthogKey}/`,
+      ]
+    : [];
 
 // LiveKit, the media server of huddles (MIP-3532): only in a build with VITE_LIVEKIT_URL,
 // the same address genos-api has as LIVEKIT_URL. Our own server is one host. On LiveKit
@@ -154,9 +165,47 @@ const turnstileOrigin = env.VITE_TURNSTILE_SITE_KEY?.trim()
     ? "https://challenges.cloudflare.com"
     : null;
 
+// Overridable so a test can write somewhere other than a real build's dist/.
+const outDir = process.env.SERVE_CONFIG_OUT_DIR || join(root, "dist");
+
+// The boot guard runs before any file of the app (MIP-3879), so it is inline and allowed by the
+// hash of exactly what is served: the built page, or the source page where nothing is built.
+const builtPage = join(outDir, "index.html");
+const page = readFileSync(existsSync(builtPage) ? builtPage : join(root, "index.html"), "utf8");
+const bootGuard = /<script data-boot-guard>([\s\S]*?)<\/script>/.exec(page)?.[1];
+if (!bootGuard) throw new Error("[serve-config] no boot guard script in index.html");
+const bootGuardHash = `'sha256-${createHash("sha256")
+    .update(bootGuard.replace(/\r\n?/g, "\n"))
+    .digest("base64")}'`;
+
+// The hash of every import map the built pages carry (index.html, and the public pages copied
+// from it). A map that no page carries, or that is not allowed, leaves the app unable to load,
+// so the build stops instead.
+const importMapHashes = () => {
+    const pages = [join(outDir, "index.html")];
+    const seo = join(outDir, "_seo");
+    if (existsSync(seo)) {
+        for (const name of readdirSync(seo, { recursive: true })) {
+            if (String(name).endsWith(".html")) pages.push(join(seo, String(name)));
+        }
+    }
+    const hashes = pages.filter(existsSync).flatMap((file) => {
+        const found = readFileSync(file, "utf8").matchAll(
+            /<script type="importmap">([\s\S]*?)<\/script>/g
+        );
+        return [...found].map(
+            ([, map]) => `'sha256-${createHash("sha256").update(map).digest("base64")}'`
+        );
+    });
+    if (hashes.length === 0 && existsSync(join(outDir, "importmap.json"))) {
+        throw new Error("[serve-config] importmap.json is there, but no page carries the map");
+    }
+    return uniq(hashes);
+};
+
 const csp = [
     `default-src 'self'`,
-    `script-src ${uniq(["'self'", posthogOrigin, posthogAssetsOrigin, turnstileOrigin]).join(" ")}`,
+    `script-src ${uniq(["'self'", bootGuardHash, ...importMapHashes(), ...posthogScripts, turnstileOrigin]).join(" ")}`,
     `style-src 'self' 'unsafe-inline'`,
     `img-src ${uniq(["'self'", "data:", "blob:", djangoOrigin, mediaOrigin, ...EXTERNAL_IMAGE_HOSTS]).join(" ")}`,
     `font-src 'self' data:`,
@@ -229,8 +278,6 @@ const config = {
     ],
 };
 
-// Overridable so a test can write somewhere other than a real build's dist/.
-const outDir = process.env.SERVE_CONFIG_OUT_DIR || join(root, "dist");
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "serve.json"), JSON.stringify(config, null, 4) + "\n");
 console.log(`[serve-config] wrote ${join(outDir, "serve.json")}`);

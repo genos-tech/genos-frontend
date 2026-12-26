@@ -14,6 +14,7 @@ import { handleV3ActivitiesRead } from "../../features/chat/services/handleV3Act
 import { handleV3Activity } from "../../features/chat/services/handleV3Activity";
 import { liveHuddleIn } from "../../features/huddle/liveHuddles";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
+import { onBlocksChanged } from "../../features/safety/blockStore";
 import { CHANNEL_APPEARED_DEBOUNCE_MS } from "../../services/channel/channelAppeared";
 import { channelService } from "../../services/channel/channelService";
 import { handleMembershipRemoved } from "../../services/channel/membershipRemoved";
@@ -91,7 +92,7 @@ describe("registerSocketRouter", () => {
         vi.spyOn(channelService, "handleMessageUpdated").mockImplementation(() => {});
         vi.spyOn(channelService, "handleReplyCountChanged").mockImplementation(() => {});
         vi.spyOn(channelService, "handleMessageDeleted").mockReturnValue(false);
-        vi.spyOn(channelService, "handleMessagesDeleted").mockImplementation(() => {});
+        vi.spyOn(channelService, "handleMessagesDeleted").mockReturnValue(false);
         vi.spyOn(channelService, "handleReactionAdded").mockImplementation(() => {});
         vi.spyOn(channelService, "handleReactionRemoved").mockImplementation(() => {});
         vi.spyOn(channelService, "handleReadAdvanced").mockImplementation(() => {});
@@ -127,7 +128,7 @@ describe("registerSocketRouter", () => {
         expect(V3_NAMESPACE).toBe("/v3");
     });
 
-    it("registers exactly one handler per server event (31 events)", () => {
+    it("registers exactly one handler per server event (34 events)", () => {
         const expected = [
             "message.created",
             "message.updated",
@@ -153,17 +154,20 @@ describe("registerSocketRouter", () => {
             "flag.completed",
             "flag.uncompleted",
             "activity.created",
+            "activity.read_changed",
             "app.card",
             "inbox.changed",
+            "blocks.changed",
             "todo.changed",
             "resync.error",
             "huddle.started",
             "huddle.updated",
             "huddle.ended",
+            "huddle.dismissed",
         ];
         expect([...env.handlers.keys()].sort()).toEqual([...expected].sort());
         expect(env.socket.on).toHaveBeenCalledTimes(expected.length);
-        expect(expected).toHaveLength(31);
+        expect(expected).toHaveLength(34);
     });
 
     // ---- huddle.* (MIP-3532) ----------------------------------------------
@@ -182,6 +186,20 @@ describe("registerSocketRouter", () => {
         expect(liveHuddleIn("c1")).toBeUndefined();
     });
 
+    // ---- activity.read_changed (MIP-3926) ---------------------------------
+
+    it.each([true, false])("activity.read_changed lands the ids as isRead=%s", (isRead) => {
+        env.fire("activity.read_changed", { activityIds: ["a1"], isRead });
+        expect(handleV3ActivitiesRead).toHaveBeenCalledWith(["a1"], isRead);
+    });
+
+    it("activity.read_changed ignores a payload without ids and a flag", () => {
+        for (const bad of [{}, { activityIds: ["a1"] }, { isRead: false }]) {
+            env.fire("activity.read_changed", bad);
+        }
+        expect(handleV3ActivitiesRead).not.toHaveBeenCalled();
+    });
+
     // ---- inbox.changed (MIP-1627) -----------------------------------------
 
     it("inbox.changed asks for one 'server' inbox resync and forwards nothing from the payload", () => {
@@ -193,6 +211,15 @@ describe("registerSocketRouter", () => {
     it("inbox.changed with no payload at all still resyncs", () => {
         env.fire("inbox.changed");
         expect(requestInboxResync).toHaveBeenCalledWith("server");
+    });
+
+    it("blocks.changed tells the block list to read itself again (MIP-3631)", () => {
+        const told = vi.fn();
+        const off = onBlocksChanged(told);
+        env.fire("blocks.changed");
+        off();
+        env.fire("blocks.changed");
+        expect(told).toHaveBeenCalledTimes(1);
     });
 
     // ---- message.* --------------------------------------------------------
@@ -268,6 +295,26 @@ describe("registerSocketRouter", () => {
         env.fire("messages.deleted", e);
         expect(channelService.handleMessagesDeleted).toHaveBeenCalledTimes(1);
         expect(channelService.handleMessagesDeleted).toHaveBeenCalledWith(e);
+    });
+
+    it.each([
+        ["held the chat's preview message", true, 1],
+        ["held only other messages", false, 0],
+    ])("messages.deleted that %s re-reads the list to match", (_name, wasPreview, reads) => {
+        vi.useFakeTimers();
+        try {
+            const refresh = vi.spyOn(channelService, "refreshChannels").mockResolvedValue();
+            vi.mocked(channelService.handleMessagesDeleted).mockReturnValue(wasPreview);
+            env.fire("messages.deleted", {
+                channelId: "c1",
+                channelKind: ChannelKind.DM,
+                messageIds: ["m1"],
+            });
+            vi.advanceTimersByTime(CHANNEL_APPEARED_DEBOUNCE_MS);
+            expect(refresh).toHaveBeenCalledTimes(reads);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     // ---- reaction.* -------------------------------------------------------
@@ -559,13 +606,13 @@ describe("registerSocketRouter", () => {
         }
     });
 
-    it("a second registerSocketRouter call is independent: its teardown removes only its own 31 handlers", () => {
+    it("a second registerSocketRouter call is independent: its teardown removes only its own 34 handlers", () => {
         // Sanity: registering twice produces independent handler sets; the
         // second registration's teardown only removes its own handlers.
         const env2 = makeFakeSocket();
         const teardown2 = registerSocketRouter(env2.socket);
-        expect(env2.socket.on).toHaveBeenCalledTimes(31);
+        expect(env2.socket.on).toHaveBeenCalledTimes(34);
         teardown2();
-        expect(env2.socket.off).toHaveBeenCalledTimes(31);
+        expect(env2.socket.off).toHaveBeenCalledTimes(34);
     });
 });

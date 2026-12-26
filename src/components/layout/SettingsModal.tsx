@@ -12,6 +12,7 @@ import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import EmojiEmotionsRoundedIcon from "@mui/icons-material/EmojiEmotionsRounded";
 import FlagRoundedIcon from "@mui/icons-material/FlagRounded";
 import GroupRoundedIcon from "@mui/icons-material/GroupRounded";
+import HeadsetMicRoundedIcon from "@mui/icons-material/HeadsetMicRounded";
 import HubRoundedIcon from "@mui/icons-material/HubRounded";
 import KeyboardRoundedIcon from "@mui/icons-material/KeyboardRounded";
 import LanguageRoundedIcon from "@mui/icons-material/LanguageRounded";
@@ -54,6 +55,8 @@ import { useColorScheme, useTheme } from "@mui/joy/styles";
 import { useAuth } from "../../context/authState";
 import { ContentLengthSection } from "../../features/genos/ContentLengthSection";
 import { GenosSettingsPanel } from "../../features/genos/memory/GenosSettingsPanel";
+import { HuddleSettingsSection } from "../../features/huddle/HuddleSettingsSection";
+import { useHuddlesOn } from "../../features/huddle/liveHuddles";
 import { ConnectionsSection } from "../../features/integrations/components/ConnectionsSection";
 import { GithubRepoAccessSection } from "../../features/integrations/components/GithubRepoAccessSection";
 import { ReconnectGoogleCalendarButton } from "../../features/integrations/components/ReconnectGoogleCalendarButton";
@@ -67,9 +70,14 @@ import {
     listConnections,
 } from "../../features/integrations/services/connections";
 import { redirectToOAuthConnect } from "../../features/integrations/services/oauth";
+import { AllowedWordsSection } from "../../features/safety/AllowedWordsSection";
+import { allowedWordsTeam } from "../../features/safety/allowedWordsTeam";
+import { BlockedPeopleSection } from "../../features/safety/BlockedPeopleSection";
 import { PasskeySection } from "../../features/security/PasskeySection";
 import { SignedInPhonesSection } from "../../features/security/SignedInPhonesSection";
 import { TwoFactorSection } from "../../features/security/TwoFactorSection";
+import { hasAppBar, useAppBar } from "../../features/webPart/appBar";
+import { canBuyHere, inWebPart } from "../../features/webPart/webPart";
 import { useAnalyticsPreferences } from "../../hooks/common/analyticsPreferenceState";
 import {
     MAX_PINNED_BUBBLE_ACTIONS,
@@ -1056,7 +1064,7 @@ export const LlmModelSection = () => {
                                     <Stack alignItems="center" direction="row" spacing={0.75}>
                                         {locked && <LockRoundedIcon fontSize="small" />}
                                         <Typography level="body-sm">{effortLabel(e)}</Typography>
-                                        {locked && (
+                                        {locked && canBuyHere() && (
                                             <Typography
                                                 level="body-xs"
                                                 sx={{ color: "text.tertiary" }}
@@ -1199,7 +1207,7 @@ export const LlmModelSection = () => {
                             ))}
                     </Stack>
 
-                    {data.tier === "free" && (
+                    {data.tier === "free" && canBuyHere() && (
                         <Typography level="body-xs" sx={{ mt: 1.5, color: "text.tertiary" }}>
                             {t.settings.llmModel.upgradeNote}
                         </Typography>
@@ -1582,6 +1590,9 @@ const AutoSyncCalendarSection = () => {
     const togglesDisabled =
         loading || googleConnected === false || calendarAuthorized === false || needsReconnect;
 
+    // Google is connected on Google's own pages, which the phone app does not open (MIP-3500).
+    if (inWebPart() && togglesDisabled) return null;
+
     let helperText: string = t.settings.autoSyncCalendar.toggleHelper;
     if (googleConnected === false) {
         helperText = t.settings.autoSyncCalendar.connectPrompt;
@@ -1729,6 +1740,31 @@ type SettingsTabDef = {
 };
 
 /**
+ * Not in the phone app (MIP-3500): it follows the phone's own look and language, its chats have
+ * their own look, plans are for sale there, a phone has no keyboard shortcuts, and connecting
+ * another service goes through that service's own site.
+ */
+const NOT_IN_THE_APP: ReadonlySet<SettingsTabKey> = new Set([
+    "general",
+    "planUsage",
+    "chat",
+    "shortcuts",
+    "integrations",
+    // The phone app has no calls.
+    "huddles",
+]);
+
+const isThere = ({ enabled, key }: { enabled: boolean; key: SettingsTabKey }): boolean =>
+    enabled && !(inWebPart() && NOT_IN_THE_APP.has(key));
+
+/** Not a tab to offer: huddles are a server switch, which the list of live huddles tells. */
+const isOffered = (def: { enabled: boolean; key: SettingsTabKey }, huddlesOn: boolean): boolean =>
+    isThere(def) && (def.key !== "huddles" || huddlesOn);
+
+/** The tab that is open at first, and in place of one that is not there. */
+const firstTab = (): SettingsTabKey => (inWebPart() ? "spotlight" : "general");
+
+/**
  * The tabs, in the order the rail shows them. The rail and the panel ids both come from here,
  * and `src/manual/settingsMap.ts` keys its guide entries on the same `SettingsTabKey` (MIP-2320).
  */
@@ -1775,6 +1811,13 @@ export const SETTINGS_TABS: readonly SettingsTabDef[] = [
         key: "notifications",
         Icon: NotificationsRoundedIcon,
         label: (t) => t.settings.tabs.notifications,
+        enabled: true,
+    },
+    // Only where huddles are switched on: see `tabsFor`.
+    {
+        key: "huddles",
+        Icon: HeadsetMicRoundedIcon,
+        label: (t) => t.settings.tabs.huddles,
         enabled: true,
     },
     {
@@ -1875,6 +1918,9 @@ export const SettingsModal = ({
 }: Props) => {
     const theme = useTheme();
     const { t } = useTranslation(withSettings);
+    // In the phone app the title is in the app's bar, beside its own ✕ (MIP-3842).
+    const titleInAppBar = hasAppBar();
+    useAppBar(10, open && titleInAppBar ? { title: t.settings.title } : null);
     // The tab rail is a LEFT SIDEBAR on desktop and a scrollable TOP
     // STRIP on mobile. Not a styling preference: `orientation` is what
     // makes Joy's `Tabs` a row vs a column, and the vertical rail's
@@ -1895,15 +1941,18 @@ export const SettingsModal = ({
     // navigate around, close — there's no need to persist this across
     // sessions. Default to "general" because it holds the broadest
     // app-wide preferences (appearance, language, privacy).
-    const [tab, setTab] = useState<SettingsTabKey>("general");
+    const [tab, setTab] = useState<SettingsTabKey>(firstTab);
+    const huddlesOn = useHuddlesOn();
+    // Huddles can be switched off while its tab is chosen: then the first tab shows, not nothing.
+    const shownTab = tab === "huddles" && !huddlesOn ? firstTab() : tab;
     // A requested tab (`initialTab`) is applied each time the modal opens.
     useEffect(() => {
         if (!open || !initialTab) return;
         // A key that is not an enabled tab (a stale link) opens General, never a blank panel.
         setTab(
-            SETTINGS_TABS.some((def) => def.enabled && def.key === initialTab)
+            SETTINGS_TABS.some((def) => isThere(def) && def.key === initialTab)
                 ? initialTab
-                : "general"
+                : firstTab()
         );
     }, [open, initialTab]);
     // Browser Back / Forward (MIP-2376): opening Settings and each tab switch is one history
@@ -1938,10 +1987,10 @@ export const SettingsModal = ({
         // A requested tab is applied by the effect above in this same commit; wait for it, so
         // opening on Developer is one entry, not General and then Developer.
         const requested =
-            initialTab && SETTINGS_TABS.some((def) => def.enabled && def.key === initialTab)
+            initialTab && SETTINGS_TABS.some((def) => isThere(def) && def.key === initialTab)
                 ? initialTab
                 : initialTab
-                  ? "general"
+                  ? firstTab()
                   : null;
         if (pushedTab.current === null && requested && requested !== tab) return;
         pushedTab.current = tab;
@@ -1992,8 +2041,18 @@ export const SettingsModal = ({
     // The team the Genos tab works in (its memory page and its schedules).
     const genosTeamId =
         useTEM?.currentTeamId || myself?.teamId || localStorage.getItem("teamId") || "";
+    // The word filter's allowed words are the owner's and editors' to change.
+    const wordsTeamId = allowedWordsTeam(
+        genosTeamId,
+        myself?.userId,
+        useTEM?.currentTeam,
+        useTEM?.teamMembers
+    );
     return (
         <ModalFrame
+            // In the phone app, the app's own bar leads back (MIP-3500).
+            closable={!inWebPart()}
+            headerInAppBar={titleInAppBar}
             // One height for every tab (MIP-2414): the card must not resize on a switch.
             height={SETTINGS_HEIGHT}
             icon={<SettingsRoundedIcon />}
@@ -2024,7 +2083,7 @@ export const SettingsModal = ({
             >
                 <Tabs
                     orientation={isMobile ? "horizontal" : "vertical"}
-                    value={tab}
+                    value={shownTab}
                     sx={{
                         // Sidebar tab list on the left, panel on the
                         // right. The Tabs component flexes children
@@ -2070,16 +2129,18 @@ export const SettingsModal = ({
                         }}
                         onScroll={(e) => updateStripFade(e.currentTarget)}
                     >
-                        {SETTINGS_TABS.filter((def) => def.enabled).map(({ key, Icon, label }) => (
-                            <Tab
-                                key={key}
-                                sx={isMobile ? [SIDEBAR_TAB_SX, PHONE_TAB_SX] : SIDEBAR_TAB_SX}
-                                value={key}
-                            >
-                                <Icon sx={SIDEBAR_TAB_ICON_SX} />
-                                {label(t)}
-                            </Tab>
-                        ))}
+                        {SETTINGS_TABS.filter((def) => isOffered(def, huddlesOn)).map(
+                            ({ key, Icon, label }) => (
+                                <Tab
+                                    key={key}
+                                    sx={isMobile ? [SIDEBAR_TAB_SX, PHONE_TAB_SX] : SIDEBAR_TAB_SX}
+                                    value={key}
+                                >
+                                    <Icon sx={SIDEBAR_TAB_ICON_SX} />
+                                    {label(t)}
+                                </Tab>
+                            )
+                        )}
                     </TabList>
 
                     <TabPanel data-guide-id="general" sx={PANEL_SX} value="general">
@@ -2090,16 +2151,18 @@ export const SettingsModal = ({
                             <PrivacySection />
                         </Stack>
                     </TabPanel>
-                    <TabPanel data-guide-id="planUsage" sx={PANEL_SX} value="planUsage">
-                        <Stack spacing={2}>
-                            {/* "Compare plans" navigates to /workspace/plans;
+                    {canBuyHere() && (
+                        <TabPanel data-guide-id="planUsage" sx={PANEL_SX} value="planUsage">
+                            <Stack spacing={2}>
+                                {/* "Compare plans" navigates to /workspace/plans;
                                 close the modal so it doesn't sit on top. */}
-                            <PlanUsageSection
-                                onNavigateAway={onClose}
-                                onOpenCreditUsage={() => setTab("aiCreditUsage")}
-                            />
-                        </Stack>
-                    </TabPanel>
+                                <PlanUsageSection
+                                    onNavigateAway={onClose}
+                                    onOpenCreditUsage={() => setTab("aiCreditUsage")}
+                                />
+                            </Stack>
+                        </TabPanel>
+                    )}
                     <TabPanel data-guide-id="aiCreditUsage" sx={PANEL_SX} value="aiCreditUsage">
                         <AiCreditUsageSection onNavigateAway={onClose} />
                     </TabPanel>
@@ -2111,7 +2174,9 @@ export const SettingsModal = ({
                         <GenosSettingsPanel
                             skillsHost={editorHost}
                             teamId={genosTeamId}
-                            onOpenLanguageSettings={() => setTab("general")}
+                            onOpenLanguageSettings={
+                                inWebPart() ? undefined : () => setTab("general")
+                            }
                         >
                             <LlmModelSection />
                             <SpotlightSection />
@@ -2202,6 +2267,13 @@ export const SettingsModal = ({
                             )}
                         </Stack>
                     </TabPanel>
+                    {huddlesOn && (
+                        <TabPanel data-guide-id="huddles" sx={PANEL_SX} value="huddles">
+                            <Stack spacing={2}>
+                                <HuddleSettingsSection />
+                            </Stack>
+                        </TabPanel>
+                    )}
                     <TabPanel data-guide-id="shortcuts" sx={PANEL_SX} value="shortcuts">
                         <Stack spacing={2}>
                             <KeyboardShortcutsSection />
@@ -2209,6 +2281,8 @@ export const SettingsModal = ({
                     </TabPanel>
                     <TabPanel data-guide-id="security" sx={PANEL_SX} value="security">
                         <Stack spacing={2}>
+                            <BlockedPeopleSection />
+                            <AllowedWordsSection teamId={wordsTeamId} />
                             <PasskeySection />
                             <SignedInPhonesSection />
                             <TwoFactorSection />

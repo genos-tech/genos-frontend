@@ -44,6 +44,7 @@ import {
 import { forgetTeam } from "../../features/admin/services/departedTeam";
 import { leaveTeam } from "../../features/admin/services/leaveTeam";
 import { loadMyTeams } from "../../features/admin/services/loadMyTeams";
+import { inWebPart, tellApp } from "../../features/webPart/webPart";
 import { useSignOut } from "../../hooks/common/useSignOut";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { useTranslation } from "../../i18n";
@@ -52,6 +53,7 @@ import { Team, UserProps } from "../../types/admin";
 import { SkeletonRows, Spinner } from "../ui/feedback/Skeleton";
 import { ModalLeaveConfirm } from "../ui/misc/ModalLeaveConfirm";
 import { ConfirmDialog } from "../ui/modal/ConfirmDialog";
+import { useRecentAuthPrompt } from "../ui/modal/RecentAuthDialog";
 import { MySecurityActivity } from "./MySecurityActivity";
 
 const CONFIRM_WORD = "DELETE";
@@ -79,6 +81,9 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
 
     const [status, setStatus] = useState<AccountDeletionStatus | null>(null);
     const [loading, setLoading] = useState(true);
+    const { guard, dialog: recentAuthDialog } = useRecentAuthPrompt({
+        description: m.exportConfirm,
+    });
     const [exporting, setExporting] = useState(false);
     const [exportError, setExportError] = useState(false);
     const [confirmOpen, setConfirmOpen] = useState(false);
@@ -131,9 +136,13 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
     const handleExport = async () => {
         setExporting(true);
         setExportError(false);
-        const ok = await downloadAccountExport(accessToken);
+        const result = await guard(
+            (recentAuthToken) => downloadAccountExport(getToken(), recentAuthToken),
+            (r) => r.status === "recent_auth" && r.ask
+        );
         setExporting(false);
-        if (!ok) setExportError(true);
+        // Still "recent_auth": the person closed the window, which is no failure.
+        if (result.status === "error") setExportError(true);
     };
 
     const handleLeave = async (team: Team) => {
@@ -146,6 +155,11 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
             // clean re-entry instead of the workspace rendering a team
             // this user is no longer in.
             forgetTeam();
+            // The phone app still has this team: it starts again from its sign-in (MIP-3500).
+            if (inWebPart()) {
+                tellApp({ type: "account-changed" });
+                return true;
+            }
             onNavigateAway?.();
             // The team page must not make someone who just left a workspace of their own.
             navigate("/jointeam", { state: { choose: true } });
@@ -163,7 +177,8 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
         if (result.status === "deleted") {
             // The account is gone; the session is already dead
             // server-side (is_active=false), so clear it locally.
-            await signOut();
+            if (inWebPart()) tellApp({ type: "account-changed" });
+            else await signOut();
             return;
         }
         if (result.status === "bad_password") setDeleteError(m.errorPassword);
@@ -180,30 +195,34 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
 
     return (
         <Stack spacing={3}>
-            {/* Export */}
-            <Box>
-                <Typography level="title-sm">{m.exportHeading}</Typography>
-                <Typography level="body-xs" sx={{ mt: 0.5, mb: 1.5 }}>
-                    {m.exportDescription}
-                </Typography>
-                <Button
-                    loading={exporting}
-                    size="sm"
-                    startDecorator={<DownloadRoundedIcon />}
-                    variant="soft"
-                    onClick={handleExport}
-                >
-                    {m.exportButton}
-                </Button>
-                {exportError && (
-                    <Alert color="danger" size="sm" sx={{ mt: 1.5 }}>
-                        {m.errorGeneric}
-                    </Alert>
-                )}
-            </Box>
+            {recentAuthDialog}
+            {/* Export. The phone app has no place to put the file (MIP-3500). */}
+            {!inWebPart() && (
+                <>
+                    <Box>
+                        <Typography level="title-sm">{m.exportHeading}</Typography>
+                        <Typography level="body-xs" sx={{ mt: 0.5, mb: 1.5 }}>
+                            {m.exportDescription}
+                        </Typography>
+                        <Button
+                            loading={exporting}
+                            size="sm"
+                            startDecorator={<DownloadRoundedIcon />}
+                            variant="soft"
+                            onClick={handleExport}
+                        >
+                            {m.exportButton}
+                        </Button>
+                        {exportError && (
+                            <Alert color="danger" size="sm" sx={{ mt: 1.5 }}>
+                                {m.errorGeneric}
+                            </Alert>
+                        )}
+                    </Box>
 
-            <Divider />
-
+                    <Divider />
+                </>
+            )}
             {/* Their own sign-ins, exports and connected accounts (MIP-745) */}
             <MySecurityActivity />
 

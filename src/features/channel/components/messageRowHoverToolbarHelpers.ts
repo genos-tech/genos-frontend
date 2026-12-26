@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 
 import { fmt, useTranslation } from "../../../i18n";
+import { siteUrl } from "../../../utils/siteUrl";
 
 /** Build the v3 deep-link URL for a single message. The route doesn't
  *  carry a `/m/<messageId>` segment yet, so we use a hash anchor —
@@ -8,8 +9,7 @@ import { fmt, useTranslation } from "../../../i18n";
  *  scrolls to it on page open with the hash present. Keep in sync
  *  with the row's `id` attribute writer. */
 export function messageDeepLinkUrl(channelId: string, messageId: string): string {
-    const origin = typeof window === "undefined" ? "" : window.location.origin;
-    return `${origin}/workspace/v3/${channelId}#message-${messageId}`;
+    return siteUrl(`/workspace/v3/${channelId}#message-${messageId}`);
 }
 
 /** Hook returning a stable copy-to-clipboard handler. Falls back to a

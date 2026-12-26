@@ -52,14 +52,27 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * TODO(owner): the "AI アプリの呼び出しログ" / "AI-app call log" paragraph
  *   (MIP-2007, decision D2 of MIP-1998) is a DRAFT for counsel; the Japanese
  *   needs a native legal reader. It must merge before the log is switched on.
- * TODO(owner): add an effective / last-updated date when the text is
- *   approved. None is shown (it is a legal fact the owner sets).
+ * The "last updated" date under the title (`LAST_UPDATED_JA` / `_EN`, approved by
+ * Ken on 2026-12-24, MIP-3663) is the day of the newest change to the text:
+ * move it with every such change.
  * TODO(owner): hosting region, vendor retention, signed DPAs,
  *   compliance regimes: not stated because not verified.
  * Decided (owner): MIP-767 Stripe keeps the customer email (needed for
  *   receipts and Checkout); Stripe customer and billing history are kept
  *   at account deletion (2026-11-02, MIP-874).
+ *
+ * Ken approved on 2026-12-24: the sentence on when a chat draft left by a connected app is
+ * deleted (MIP-3522).
  */
+
+const LAST_UPDATED_JA = "最終更新日：2026年12月26日";
+const LAST_UPDATED_EN = "Last updated: December 26, 2026";
+
+// Approved by Ken on 2026-12-24 (MIP-3663). The two periods are those of
+// `prune_housekeeping` in genos-api (sets `skill_report_notes`, `skill_reports`). In one string so
+// that no line break adds a space to the Japanese.
+const SKILL_REPORTS_JA =
+    "：スキルを公開すると、Genos にサインインしているすべての方が、公開した版のタイトル、説明、タグ、本文を閲覧・実行・コピーできるようになり、作成者として公開ハンドルと表示名（設定した場合）が表示されます。メールアドレスとチーム名は表示されません。公開はいつでも中止できます。ほかの方がすでに作成したコピーは、その方の手元に残ります。アカウントを削除すると、公開していたスキルは削除されます。スキル（公開されたもの、またはチームで共有されたもの）を報告すると、報告した方、対象のスキルと版、理由、記入したコメント（1,000 文字まで）を保存します。Genos の運営者が、報告と対象のスキルの本文を読んで判断します。作成者には、誰が報告したかを伝えません。コメントは対応を終えてから 90 日後に、報告のそのほかの記録は 1 年後に削除します。対応を待っている報告は、対応が終わるまで保存します。";
 
 type Section = { heading: string; body: React.ReactNode };
 
@@ -164,18 +177,26 @@ const JA_SECTIONS: Section[] = [
                     アシスタントへの質問と回答は 180 日後（そのツール出力は 30
                     日後）、セキュリティの記録は最長 365 日後（IP アドレスとブラウザの情報は 90
                     日後）、AI アプリからの通知と AI アプリの呼び出しログは 90
-                    日後です。現在のメッセージ、タスク、ノートには、自動の削除期間を設けていません。
+                    日後です。現在のメッセージ、タスク、ノートには、自動の削除期間を設けていません。接続した
+                    AI アプリが残したチャットの下書きは、送信または破棄した時点で削除され、遅くとも
+                    7 日後には削除されます。
                 </p>
                 <p>
                     <b>AI アプリの呼び出しログ</b>
                     ：接続した AI アプリがあなたに代わって Genos を使うと、Genos は 1
                     回の呼び出しごとに 1
                     件の非公開の記録を保存します。記録するのは、呼び出されたツールの名前、対象となった項目の
-                    ID、結果（成功または拒否）、日時、呼び出したアプリです。アプリが送った内容や受け取った内容（引数、検索のキーワード、結果）は保存しません。この記録を見られるのはご本人のみで、チームのオーナーが見られるのはメンバーごと・アプリごとの件数だけです。AI
+                    ID、結果（成功または拒否）、日時、呼び出したアプリです。アプリが送った内容や受け取った内容（引数、検索のキーワード、結果）は保存しません。あなたの
+                    API キーで公開 API
+                    からデータを読み取った場合も、同じように記録します。この記録を見られるのはご本人のみで、チームのオーナーが見られるのはメンバーごと・アプリごとの件数だけです。AI
                     アプリがタスクを変更すると、そのタスクを開けるチームのメンバーには、あなたの AI
                     アプリによる変更であることが 30
                     分間表示されます。読み取っただけの内容は、ほかの人には表示されません。記録は 90
                     日間保存されたのち削除され、データのエクスポートに含まれます。アカウントを削除すると、記録も削除されます。
+                </p>
+                <p>
+                    <b>公開スキルと報告</b>
+                    {SKILL_REPORTS_JA}
                 </p>
                 <p>
                     <b>アカウントの削除</b>
@@ -304,18 +325,35 @@ const EN_SECTIONS: Section[] = [
                     days; AI assistant questions and answers after 180 days, and their tool output
                     after 30 days; security records after up to 365 days (the IP address and
                     browser after 90 days); AI-app notices and the AI-app call log after 90 days.
-                    Your current messages, tasks and notes have no automatic deletion period.
+                    Your current messages, tasks and notes have no automatic deletion period. A
+                    chat draft left by a connected app is deleted when you send or discard it, and
+                    after 7 days at the latest.
                 </p>
                 <p>
                     <b>AI-app call log:</b> when a connected AI app uses Genos for you, Genos keeps
                     one private record per call: which tool was called, the ids of the items it
                     touched, whether the call succeeded or was refused, when, and which app made
                     it. It never keeps what the app sent or received (no arguments, no search text,
-                    no results). Only you can see your records; a team owner sees only counts per
-                    member per app. When your AI app changes a task, teammates who can open the
-                    task see for 30 minutes that it was yours. What it only read stays private.
-                    Records are kept for 90 days and then deleted, are included if you export your
-                    data, and are deleted if you delete your account.
+                    no results). It keeps the same record when one of your API keys reads data
+                    through the public API. Only you can see your records; a team owner sees only
+                    counts per member per app. When your AI app changes a task, teammates who can
+                    open the task see for 30 minutes that it was yours. What it only read stays
+                    private. Records are kept for 90 days and then deleted, are included if you
+                    export your data, and are deleted if you delete your account.
+                </p>
+                <p>
+                    <b>Published skills and reports:</b> when you publish a skill, everyone signed
+                    in to Genos can read, run and copy the version you published (its title,
+                    description, tags and text), with your public handle and, if you set one, your
+                    display name as the author. Your email address and team name are not shown. You
+                    can stop sharing it at any time; copies people already made stay theirs. If you
+                    delete your account, your published skills are deleted. When you report a skill
+                    (a published one or one shared in your team), we store who reported it, the
+                    skill and its version, the reason and your note (up to 1,000 characters). The
+                    people who run Genos read the report and the skill's text to decide. The author
+                    is not told who reported. The note is deleted 90 days after the report is
+                    decided and the rest one year after; a report waiting for a decision is kept
+                    until then.
                 </p>
                 <p>
                     <b>Deleting your account:</b> you can do it yourself in the app under Settings
@@ -386,6 +424,12 @@ export default function PrivacyPage() {
                             <p className="lp-body" lang="en">
                                 Privacy policy — the Japanese text is operative; an English summary
                                 follows.
+                            </p>
+                            <p className="lp-small" lang="ja">
+                                {LAST_UPDATED_JA}
+                            </p>
+                            <p className="lp-small" lang="en">
+                                {LAST_UPDATED_EN}
                             </p>
                         </div>
                     </header>

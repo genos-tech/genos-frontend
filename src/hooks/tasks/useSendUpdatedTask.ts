@@ -3,6 +3,8 @@ import { PartialBlock } from "@blocknote/core";
 import axios from "axios";
 import { Socket } from "socket.io-client";
 
+import { wasRefusedFile } from "../../features/safety/filterLine/uploadRefusals";
+import { attachmentFromUpload } from "../../features/tasks/services/attachmentFromUpload";
 import { reloadStoredTask } from "../../features/tasks/services/reloadStoredTask";
 import { sendUpdatedSpecificTask } from "../../features/tasks/services/sendUpdatedSpecificTask";
 import { emitTaskTouched } from "../../features/tasks/services/taskEvents";
@@ -13,6 +15,10 @@ import {
 } from "../../features/tasks/services/taskSaveFields";
 import { TaskSaveRefusedError } from "../../features/tasks/services/taskSaveRefusedError";
 import {
+    earlierTaskBodySave,
+    isTaskBodySaveInFlight,
+    queuedTaskBodySaveOf,
+    queueTaskBodySave,
     trackTaskBodySave,
     unsavedBodyRepairOf,
 } from "../../features/tasks/services/unsavedTaskBody";
@@ -158,7 +164,8 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
         // `metadataSave` is true only from the metadata-save effect in
         // TaskPreview; body autosaves / switch-persist / close saves leave it
         // false (see `sendUpdatedSpecificTask`).
-        async (taskSwitched: boolean, metadataSave: boolean = false) => {
+        // `leaving` is true for the save of a task being closed that is still the one shown.
+        async (taskSwitched: boolean, metadataSave: boolean = false, leaving: boolean = false) => {
             // A save the person started (an edit, a switch) ends a wait for a retry: it sends the
             // same fields with their newest values.
             const isRetry = retryFiringRef.current;
@@ -177,7 +184,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             // Only a body the person changed goes out: the copy held here may be older than the
             // stored one (an agent's write the editor never received), and sending it with a
             // status change put it back (MIP-2806). Read now, with the body.
-            const sendContent = isBodyChanged ? isBodyChanged() : true;
+            let sendContent = isBodyChanged ? isBodyChanged() : true;
             // An unsaved-body repair of this task goes first: it carries older text
             // (MIP-2455). Only AFTER the body is read above: by the time the repair is over
             // `bodyRef` may hold the next task's.
@@ -185,7 +192,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             // by the time this one compares, and this copy's record is from before it.
             const alsoSend = fieldsInFlight(Number(baseTaskContent.id));
             const repair = unsavedBodyRepairOf(Number(baseTaskContent.id));
-            if (repair) await repair;
+            // Files another save is uploading stay with it. Read before any wait below.
             const uploadKey = (id: number) => `${baseTaskContent.id}:${id}`;
             if (baseTaskContent.attachments?.some((a) => a.attachment_id < 0)) {
                 baseTaskContent.attachments = baseTaskContent.attachments.filter(
@@ -202,6 +209,28 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                     .filter((a) => a.attachment_id < 0)
                     .map((a) => a.attachment_id)
             );
+            // Taken now, so that a save made while this one waits leaves them alone.
+            sentNegativeIds.forEach((id) => uploadingRef.current.add(uploadKey(id)));
+
+            // Saves that carry the body reach the server in the order they were made, so that
+            // the newer text is the one stored (MIP-3899). Saves made after a waiting one wait
+            // for it in turn. A metadata save does not wait (MIP-3935): see below.
+            const taskId = Number(baseTaskContent.id);
+            const before = queuedTaskBodySaveOf(taskId);
+            const takesTurn =
+                (!metadataSave || taskSwitched || leaving) &&
+                sendContent &&
+                (!!before || isTaskBodySaveInFlight(taskId));
+            const endTurn = before || takesTurn ? queueTaskBodySave(taskId) : () => {};
+            if (before) await before;
+            if (repair) await repair;
+            if (takesTurn) {
+                let earlier;
+                while ((earlier = earlierTaskBodySave(taskId))) await earlier;
+            }
+            // A status or title change goes out without the body while a save of it is on its
+            // way. The body stays marked as edited, so the autosave sends the newest text next.
+            if (metadataSave && isTaskBodySaveInFlight(taskId)) sendContent = false;
 
             // A project move makes the server drop the collaborators who cannot
             // open the task in the destination (MIP-1587). The working copy
@@ -284,7 +313,6 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 setTmpCurrentTaskContent((prev) => stamp(prev));
                 setCurrentPreviewTask((prev) => stamp(prev));
             };
-            sentNegativeIds.forEach((id) => uploadingRef.current.add(uploadKey(id)));
             const endBodySave = sendContent
                 ? trackTaskBodySave(Number(baseTaskContent.id), baseTaskContent.body ?? [])
                 : () => {};
@@ -493,6 +521,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 return;
             } finally {
                 endBodySave();
+                endTurn();
                 sentNegativeIds.forEach((id) => uploadingRef.current.delete(uploadKey(id)));
             }
 
@@ -507,18 +536,20 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
                 if (metadataSave) retryAttemptsRef.current = 0;
             }
 
-            const persistedAttachments: AttachmentFileProps[] =
-                uploadAttachments && uploadAttachments.length > 0
-                    ? uploadAttachments
-                          .filter((a) => a.attachment_id)
-                          .map((a) => ({
-                              attachment_id: a.attachment_id,
-                              file: a.attached_file,
-                              file_base64: a.file_base64,
-                              name: a.name,
-                              type: a.attached_type,
-                          }))
-                    : [];
+            const persistedAttachments: AttachmentFileProps[] = (uploadAttachments ?? [])
+                .filter((a) => a.attachment_id)
+                .map(attachmentFromUpload);
+
+            // The rows of files the content filter did not take go too, or the next save would
+            // send them again (MIP-3694).
+            const refusedIds = new Set(
+                (baseTaskContent.attachments ?? [])
+                    .filter((a) => wasRefusedFile(a.file))
+                    .map((a) => a.attachment_id)
+            );
+            if (refusedIds.size > 0) {
+                setUploadedFiles((prev) => prev.filter((a) => !refusedIds.has(a.attachment_id)));
+            }
 
             if (persistedAttachments.length > 0) {
                 // Functional updater so any files added during the
@@ -561,6 +592,7 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             // was re-rendering the whole App mid-typing-session.
             const writebackNeeded =
                 persistedAttachments.length > 0 ||
+                refusedIds.size > 0 ||
                 baseTaskContent.title !== tmpCurrentTaskContent.title;
             if (!taskSwitched && writebackNeeded) {
                 // Use a functional updater so files the user added during

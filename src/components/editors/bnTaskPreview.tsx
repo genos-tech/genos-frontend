@@ -23,7 +23,16 @@ import { useInsertSelectedEmoji } from "./utils/useInsertSelectedEmoji";
 import { useAuth } from "../../context/authState";
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { isNoteCommentingArchived, useArchiveState } from "../../features/archive/archiveState";
+import { noteTypedPrUrls } from "../../features/integrations/utils/typedPrUrls";
+import {
+    dropRefusedBlock,
+    refusedUpload,
+    removeBlockIfThere,
+    type BlockHolder,
+} from "../../features/safety/filterLine/uploadRefusals";
 import { isThinTaskBody } from "../../features/tasks/utils/taskBodyWords";
+import { hasAppBar, useAppBar } from "../../features/webPart/appBar";
+import { webPartView } from "../../features/webPart/webPart";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../hooks/common/UrlLinkModalContext";
 import { useAnchorClickIntercept } from "../../hooks/common/useAnchorClickIntercept";
@@ -44,11 +53,12 @@ import { insertEmojiValue } from "./customEmojiHelpers";
 import { GenosSuggestionMenus } from "./genos/GenosSuggestionMenus";
 import { GenosDocumentToolbar } from "./genos/GenosToolbars";
 import { useGenosCollabEditor } from "./genos/useGenosEditor";
-import { EDITOR_BODY_SYNC_DEBOUNCE_MS } from "./sub/bodySync";
-import { CommentsWithMentions } from "./sub/CommentEditorWithMentions";
+import { editorBodySyncDelayMs } from "./sub/bodySync";
+import { CommentsWithMentions, type CommentedDocument } from "./sub/CommentEditorWithMentions";
 import { CustomDragHandleMenu } from "./sub/CustomDragHandleMenu";
 import { isFromElsewhere, seedingEditors } from "./sub/remoteChange";
 import { useCommentMentionEmitter } from "./sub/useCommentMentionEmitter";
+import { wrapViews } from "./sub/useNoteViewInAppBar";
 import { WrapToggleButtons } from "./sub/WrapToggleButtons";
 
 const base_url = import.meta.env.VITE_API_BASE_URL;
@@ -108,6 +118,8 @@ type BnTaskPreviewProps = {
     isNewTask?: boolean;
     /** Told, once the body has loaded and after each pause in typing, whether it is still thin. */
     onThinChange?: (thin: boolean) => void;
+    /** Shown, never typed into. */
+    readOnly?: boolean;
 };
 export const BnTaskPreview = (props: BnTaskPreviewProps) => {
     const {
@@ -127,6 +139,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
         flushRef,
         isNewTask = false,
         onThinChange,
+        readOnly = false,
     } = props;
 
     const { mode } = useColorScheme();
@@ -143,6 +156,16 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
         .join(" ");
     const { accessToken } = useAuth();
     const { t } = useTranslation();
+    // The phone app's screen for a description alone: the two views are in its bar (MIP-3842).
+    const viewsInAppBar = hasAppBar() && webPartView() === "description";
+    useAppBar(
+        20,
+        viewsInAppBar
+            ? {
+                  menu: [wrapViews({ t, unwrapAll, setUnwrapAll, unwrapCode, setUnwrapCode })],
+              }
+            : null
+    );
     const urlLinkModal = useUrlLinkModal();
 
     const { mentionGroups } = useMentionGroupsContext();
@@ -153,7 +176,9 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
     // Per-file size cap. See `bnChatEditor` for the rationale.
     const { rejection, dismissRejection, guardUploadFile } = useFileSizeGuard();
 
-    const uploadFile = guardUploadFile(
+    // Set once the editor exists: a refused file takes its empty block with it (MIP-3694).
+    const uploadEditorRef = useRef<BlockHolder | null>(null);
+    const guardedUpload = guardUploadFile(
         trackUpload(async (file: File) => {
             const formData = new FormData();
             formData.append("body_attachment_file", file);
@@ -172,6 +197,8 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
             const uploadTaskBodyAttachmentData = await uploadTaskBodyAttachmentResponse.json();
 
             if (!uploadTaskBodyAttachmentResponse.ok) {
+                const refused = refusedUpload(uploadTaskBodyAttachmentData, file, file.name);
+                if (refused) throw refused;
                 throw new Error(
                     uploadTaskBodyAttachmentData.message ||
                         t.common.editor.taskBodyAttachmentUploadFailed
@@ -181,10 +208,17 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
             return `${django_url}${uploadTaskBodyAttachmentData.taskBodyAttachmentUrl}`;
         })
     );
+    const uploadFile = dropRefusedBlock(guardedUpload, (blockId) =>
+        removeBlockIfThere(uploadEditorRef.current, blockId)
+    );
 
     const dictionary = useBlockNoteDictionary();
 
     const documentName = `task-body:${taskId}`;
+    const commentedDocument = useMemo<CommentedDocument>(
+        () => ({ kind: "task", taskId }),
+        [taskId]
+    );
 
     const { editor, threadStore, bodyLoaded, bodyLoading } = useGenosCollabEditor({
         documentName,
@@ -201,6 +235,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
         uploadFile,
         body,
     });
+    uploadEditorRef.current = editor;
 
     // Fan @-mentions left in inline comments out to the activity system,
     // exactly as a task-body mention does. Host = task body (surface 5);
@@ -309,7 +344,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
         } else {
             startTransition(commit);
         }
-    }, EDITOR_BODY_SYNC_DEBOUNCE_MS);
+    }, editorBodySyncDelayMs());
 
     // A body that arrives and is not touched fires no change.
     useEffect(() => {
@@ -354,14 +389,16 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
                 }}
             >
                 <FileUploadStatusBadge count={editorUploadCount} />
-                <Box sx={{ position: "absolute", top: 8, right: 8, zIndex: 10 }}>
-                    <WrapToggleButtons
-                        setUnwrapAll={setUnwrapAll}
-                        setUnwrapCode={setUnwrapCode}
-                        unwrapAll={unwrapAll}
-                        unwrapCode={unwrapCode}
-                    />
-                </Box>
+                {!viewsInAppBar && (
+                    <Box sx={{ position: "absolute", top: 8, right: 8, zIndex: 10 }}>
+                        <WrapToggleButtons
+                            setUnwrapAll={setUnwrapAll}
+                            setUnwrapCode={setUnwrapCode}
+                            unwrapAll={unwrapAll}
+                            unwrapCode={unwrapCode}
+                        />
+                    </Box>
+                )}
                 <GifPicker
                     pickerLeftPosition="calc(50vw - 170px)"
                     pickerTopPosition="15vh"
@@ -373,7 +410,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
                 <BlockNoteView
                     className="bn-box"
                     comments={false}
-                    editable={isNewTask || bodyLoaded}
+                    editable={!readOnly && (isNewTask || bodyLoaded)}
                     editor={editor as any}
                     emojiPicker={false}
                     formattingToolbar={false}
@@ -413,12 +450,15 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
                         // What arrives from the shared document (an agent's write, another
                         // person, the first sync) is not this person's edit: saving it back
                         // recorded one in their name (MIP-2806).
-                        if (
-                            userInteractedRef.current &&
-                            setTaskBodyEdited &&
-                            !isFromElsewhere(getChanges()) &&
-                            !seedingEditors.has(changedEditor)
-                        ) {
+                        if (!userInteractedRef.current || seedingEditors.has(changedEditor))
+                            return;
+                        const changes = getChanges();
+                        if (isFromElsewhere(changes)) return;
+                        noteTypedPrUrls(
+                            taskId,
+                            changes.filter((change) => change.source.type !== "yjs-remote")
+                        );
+                        if (setTaskBodyEdited) {
                             startTransition(() => {
                                 setTaskBodyEdited(true);
                                 if (setTaskBodySaved) {
@@ -489,6 +529,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
 
                     {threadStore && (
                         <CommentsWithMentions
+                            host={commentedDocument}
                             myselfUserId={myself.userId}
                             teamMemberProfiles={useTEM.teamMemberProfiles}
                             teamMembers={useTEM.teamMembers}

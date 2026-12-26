@@ -36,6 +36,7 @@ import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../../../hooks/common/UrlLinkModalContext";
 import { useLatestRef } from "../../../../hooks/common/useLatestRef";
+import { useLeavingPage } from "../../../../hooks/common/useLeavingPage";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
@@ -49,6 +50,7 @@ import { useTaskSaveTriggers } from "../../../../hooks/tasks/useTaskSaveTriggers
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { useNotificationsContext } from "../../../../services/notifications/notificationsContextState";
+import { mentionsChanged, sendAsPageGoes } from "../../../../services/sendAsPageGoes";
 import { shortcutText, useShortcutsVersion } from "../../../../shortcuts";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
@@ -60,19 +62,32 @@ import {
     TaskCommentProps,
     TaskProps,
 } from "../../../../types/tasks";
+import { siteUrl } from "../../../../utils/siteUrl";
 import { ProjectReadOnlyGate } from "../../../archive/ProjectReadOnly";
+import {
+    forgetUnsavedNoteBody,
+    keepUnsavedNoteBody,
+    settleUnsavedNoteBody,
+    trackNoteBodySave,
+} from "../../../notes/common/services/unsavedNoteBody";
 import { loadTaskNotes } from "../../../notes/task-notes/services/loadTaskNotes";
 import { askGenosMenuItem } from "../../../spotlight/askGenosMenuItem";
 import { askGenosTaskRequest } from "../../../taskAsk/taskAskLink";
+import { AppWaiting } from "../../../webPart/AppWaiting";
+import { descriptionOnly } from "../../../webPart/descriptionOnly";
+import { waitsLikeApp } from "../../../webPart/waitingState";
+import { inWebPart } from "../../../webPart/webPart";
 import { LazyTaskDiagram } from "../../diagram/components/LazyTaskDiagram";
 import { DIAGRAM_LIFT } from "../../diagram/diagramZIndex";
 import { TaskOpenLandingContext } from "../../hooks/TaskOpenLandingContext";
 import { useConvertTaskMilestone } from "../../hooks/useConvertTaskMilestone";
 import { useDeleteTask } from "../../hooks/useDeleteTask";
 import { useFollowConvertedMilestone } from "../../hooks/useFollowConvertedMilestone";
+import { useIsOutsideProject } from "../../hooks/useIsOutsideProject";
 import { useMarkTaskDrawn } from "../../hooks/useMarkTaskDrawn";
 import { useRecordTaskOpen } from "../../hooks/useRecordTaskOpen";
 import { useTaskReminder } from "../../reminders/useTaskReminder";
+import { attachmentFromUpload } from "../../services/attachmentFromUpload";
 import { cachedTaskViewOf } from "../../services/cachedTaskDraw";
 import { forgetCachedSubtree } from "../../services/forgetCachedSubtree";
 import { loadSpecificTask } from "../../services/loadSpecificTask";
@@ -90,6 +105,7 @@ import { createOpenLanding, OpenLanding } from "../../services/taskOpenLanding";
 import {
     bodyFingerprint,
     forgetUnsavedBody,
+    isTaskBodySaveInFlight,
     keepUnsavedBody,
     repairUnsavedTaskBody,
     resumeKeepingUnsavedBodies,
@@ -101,6 +117,10 @@ import {
     updateTeamMembersOptions,
 } from "../../services/updateTaskAutoCompleteOptions";
 import { uploadTaskAttachments } from "../../services/uploadTaskAttachments";
+import {
+    milestoneBodyKey,
+    milestoneBodyToRepair,
+} from "../../sprint-milestone/services/unsavedMilestoneBody";
 import { Milestone } from "../../sprint-milestone/types";
 import { useProjectStatusScope } from "../../state/projectStatusScopeStore";
 import { canStillBeStarted } from "../../utils/canStillBeStarted";
@@ -350,9 +370,16 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
             lastLoadedBodyRef.current = JSON.stringify(settled);
             if (save.stored) serverBodyRef.current = bodyFingerprint(settled);
             bodyBackoff.reset();
+            // Asked for while this one was on its way: the newer words go now.
+            if (save.stored && missedSaveRef.current) saveSoonRef.current();
+            missedSaveRef.current = false;
         },
         [bodyBackoff, myself.userId]
     );
+
+    // Assigned below. See `saveBodyNow`.
+    const saveSoonRef = useRef<() => void>(() => {});
+    const missedSaveRef = useRef(false);
 
     // Assigned below, where the two body baselines are.
     const isBodyChangedRef = useRef<() => boolean>(() => false);
@@ -425,6 +452,8 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     // call time, which is also strictly fresher than the old state read.
     const handleEditorBodySync = useCallback((next: PartialBlock[]) => {
         currentBodyRef.current = next;
+        // The phone app may destroy its screen at any moment: do not wait for the interval.
+        if (inWebPart()) saveSoonRef.current();
     }, []);
 
     useEffect(() => {
@@ -471,19 +500,47 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     // the autosave interval, so what was typed in the last seconds is saved here. React runs
     // this before the editor's own cleanup, so the flush still reaches it.
     const saveOnLeaveRef = useRef<() => void>(() => {});
+    // The words the close button has already queued behind a save on its way.
+    const queuedOnCloseRef = useRef<string>(undefined);
     saveOnLeaveRef.current = () => {
-        if (keepIfUnsaved()) void sendUpdatedTask(true);
+        if (keepIfUnsaved() && JSON.stringify(currentBodyRef.current) !== queuedOnCloseRef.current)
+            void sendUpdatedTask(true);
     };
     useEffect(() => () => saveOnLeaveRef.current(), []);
 
-    // A reload or a closed tab: no request is sure to get out, so the words are only kept.
-    const keepOnPageHideRef = useRef<() => void>(() => {});
-    keepOnPageHideRef.current = () => void keepIfUnsaved();
-    useEffect(() => {
-        const onPageHide = () => keepOnPageHideRef.current();
-        window.addEventListener("pagehide", onPageHide);
-        return () => window.removeEventListener("pagehide", onPageHide);
-    }, []);
+    /** Sends unsaved words ahead of the interval. Not over a save still on its way: when that
+     *  one is over, this is asked again (`handleBodySettled`). */
+    const saveBodyNow = () => {
+        const taskId = prevTaskIdRef.current;
+        if (taskId == null || !bodyBackoff.ready()) return;
+        if (isTaskBodySaveInFlight(taskId)) missedSaveRef.current = true;
+        else if (hasUnsavedBody()) void sendUpdatedTask(false);
+    };
+    const saveBodyNowRef = useLatestRef(saveBodyNow);
+    // A turn later: the editor's sync also runs from inside a save that is being built.
+    saveSoonRef.current = () => void setTimeout(() => saveBodyNowRef.current(), 0);
+
+    // A reload or a closed tab: the words are kept in this browser, and also sent with a request
+    // that outlives the page (MIP-3840). The next open forgets them if it got there.
+    const sendAsLeaving = () => {
+        if (!keepIfUnsaved()) return;
+        if (mentionsChanged(currentBodyRef.current, serverBodyRef.current)) return;
+        const taskId = prevTaskIdRef.current;
+        const shown = taskEditStateRef.current.tmpCurrentTaskContent;
+        const projectId = shown?.storedProjectId ?? shown?.project?.projectId;
+        if (taskId == null || Number(shown?.id) !== taskId || projectId == null) return;
+        sendAsPageGoes(accessToken, "PUT", "/task/", {
+            task_id: taskId,
+            team: myself.teamId,
+            project: projectId,
+            base_project: projectId,
+            content: currentBodyRef.current,
+        });
+    };
+    useLeavingPage(() => {
+        keepIfUnsaved();
+        saveBodyNow();
+    }, sendAsLeaving);
 
     useEffect(resumeKeepingUnsavedBodies, []);
 
@@ -579,6 +636,9 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     useEffect(() => {
         const { taskEditState } = latestRef.current;
         const intervalId = setInterval(() => {
+            // Not over one still on its way (MIP-3840).
+            const taskId = prevTaskIdRef.current;
+            if (taskId != null && isTaskBodySaveInFlight(taskId)) return;
             if (taskEditState.taskBodyEdited === true && isBodyDirty() && bodyBackoff.ready()) {
                 taskEditState.setStartIntervalUpdatingTask(true);
             }
@@ -767,11 +827,17 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
 
     useEffect(() => {
         const { useTM } = latestRef.current;
-        const { hasUnsavedBody } = unsavedRef.current;
+        const { hasUnsavedBody, keepIfUnsaved } = unsavedRef.current;
         const sendUpdatedTask = sendRef.current;
+        const taskId = prevTaskIdRef.current;
         // Save task before the opening task preview is closed.
         if (taskClosed)
-            if (hasUnsavedBody()) {
+            if (taskId != null && isTaskBodySaveInFlight(taskId) && keepIfUnsaved()) {
+                // Sent when the save on its way is over: the pane does not wait for both.
+                queuedOnCloseRef.current = JSON.stringify(currentBodyRef.current);
+                void sendUpdatedTask(false, false, true);
+                useTM.setIsTaskPreviewVisible?.(false);
+            } else if (hasUnsavedBody()) {
                 // `taskBodyEdited` alone stays set after typing that was undone, and a save of an
                 // unchanged body would write this copy's other fields (MIP-2907).
                 const execute = async () => {
@@ -874,7 +940,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     const [taskNotes, setTaskNotes] = useState<TaskNoteProps[]>([]);
     useEffect(() => {
         // The milestone preview loads its backing task's notes itself.
-        if (isMilestoneMode) return;
+        if (isMilestoneMode || descriptionOnly()) return;
         const { useTM, myself, accessToken, landing, markNotesLoaded } = latestRef.current;
         let cancelled = false;
         // The first answer of an open lands together with the other side
@@ -919,7 +985,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     // prop plumbing is needed — just trigger the fetch.
     useEffect(() => {
         // The milestone preview loads its backing task's edges itself.
-        if (isMilestoneMode) return;
+        if (isMilestoneMode || descriptionOnly()) return;
         const { useTM, landing } = latestRef.current;
         const id = Number(useTM.currentPreviewTask?.id);
         if (!Number.isFinite(id) || id <= 0) return;
@@ -986,7 +1052,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         // it's up — don't fight it. Leaving milestone mode flips this dep
         // back to false, which is what re-runs the load and replaces the
         // milestone's comments with this task's own.
-        if (isMilestoneMode) return;
+        if (isMilestoneMode || descriptionOnly()) return;
         if (!Number.isFinite(previewTaskId) || previewTaskId <= 0) {
             setTaskComments([]);
             markCommentsLoaded(0);
@@ -1046,6 +1112,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     // The last load failed (MIP-1276); the feed offers Retry instead of "No activity".
     const [taskActivitiesFailed, setTaskActivitiesFailed] = useState(false);
     useEffect(() => {
+        if (descriptionOnly()) return;
         if (!Number.isFinite(previewTaskId) || previewTaskId <= 0) {
             setTaskActivities([]);
             setTaskActivitiesFailed(false);
@@ -1108,6 +1175,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     // Get team projects
     const [isOpenProjectList, setIsOpenProjectList] = useState(false);
     useEffect(() => {
+        if (descriptionOnly()) return;
         const { myself, accessToken, usePM } = latestRef.current;
         updateProjectOptions({
             myself: myself,
@@ -1120,6 +1188,7 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
     const [projectTags, setProjectTags] = useState<TagListProps[]>([]);
     const [isOpenTagList, setIsOpenTagList] = useState(false);
     useEffect(() => {
+        if (descriptionOnly()) return;
         const { myself, accessToken, taskEditState } = latestRef.current;
         if (taskEditState.tmpCurrentTaskContent?.project) {
             updateTagOptions({
@@ -1236,6 +1305,39 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
         />
     );
 
+    const renderDescription = () => (
+        <Box
+            data-preview-part="description"
+            sx={{
+                p: 2,
+                borderRadius: "12px",
+                background: isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.015)",
+                border: "1px solid",
+                borderColor: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)",
+                minHeight: 150,
+            }}
+        >
+            <TaskBodyBlock
+                key={`TaskBodyBlock-${taskEditState.tmpCurrentTaskContent.id}`}
+                body={taskEditState.body}
+                flushRef={bodyFlushRef}
+                myself={myself}
+                projectId={taskEditState.tmpCurrentTaskContent.project?.projectId}
+                setBody={handleEditorBodySync}
+                setMyself={setMyself}
+                setTaskBodyEdited={taskEditState.setTaskBodyEdited}
+                setTaskBodySaved={taskEditState.setTaskBodySaved}
+                socket={socket}
+                // Non-empty: this view only renders when the pane state has a working copy.
+                taskId={taskEditState.tmpCurrentTaskContent.id as number}
+                useCM={useCM}
+                useTEM={useTEM}
+                useUISM={useUISM}
+                onThinChange={handleThinChange}
+            />
+        </Box>
+    );
+
     return (
         <TaskPreviewSwitchGate
             failedView={failedView}
@@ -1308,118 +1410,90 @@ const TaskPreviewBody = (props: TaskPreviewProps & { landing: OpenLanding }) => 
                         </>
                     }
                     mainContent={
-                        <>
-                            <SectionHeader isDark={isDark}>
-                                {t.tasks.preview.taskDetails}
-                            </SectionHeader>
-                            <Box
-                                sx={{
-                                    p: 2,
-                                    borderRadius: "12px",
-                                    background: isDark
-                                        ? "rgba(255,255,255,0.02)"
-                                        : "rgba(0,0,0,0.015)",
-                                    border: "1px solid",
-                                    borderColor: isDark
-                                        ? "rgba(255,255,255,0.04)"
-                                        : "rgba(0,0,0,0.04)",
-                                }}
-                            >
-                                <TaskMainBlock
-                                    assignee={assignee}
+                        descriptionOnly() ? (
+                            renderDescription()
+                        ) : (
+                            <>
+                                <SectionHeader isDark={isDark}>
+                                    {t.tasks.preview.taskDetails}
+                                </SectionHeader>
+                                <Box
+                                    sx={{
+                                        p: 2,
+                                        borderRadius: "12px",
+                                        background: isDark
+                                            ? "rgba(255,255,255,0.02)"
+                                            : "rgba(0,0,0,0.015)",
+                                        border: "1px solid",
+                                        borderColor: isDark
+                                            ? "rgba(255,255,255,0.04)"
+                                            : "rgba(0,0,0,0.04)",
+                                    }}
+                                >
+                                    <TaskMainBlock
+                                        assignee={assignee}
+                                        hostZIndex={hostZIndex}
+                                        isMilestone={previewTaskKind === "milestone"}
+                                        isOpenProjectList={isOpenProjectList}
+                                        isOpenTagList={isOpenTagList}
+                                        isOpenTeamMembersList={isOpenTeamMembersList}
+                                        isPreviewMode={true}
+                                        isSubTask={previewTaskKind === "subtask"}
+                                        myself={myself}
+                                        projectTags={projectTags}
+                                        reporter={reporter}
+                                        setAssignee={setAssignee}
+                                        setIsOpenProjectList={setIsOpenProjectList}
+                                        setIsOpenTagList={setIsOpenTagList}
+                                        setIsOpenTeamMembersList={setIsOpenTeamMembersList}
+                                        setMyself={setMyself}
+                                        setReporter={setReporter}
+                                        setTaskContent={taskEditState.setTmpCurrentTaskContent}
+                                        setTaskStatusUpdated={taskEditState.setTaskStatusUpdated}
+                                        setTaskUpdated={taskEditState.setTaskUpdated}
+                                        socket={socket}
+                                        taskContent={taskEditState.tmpCurrentTaskContent}
+                                        useCM={useCM}
+                                        usePM={usePM}
+                                        useSM={useSM}
+                                        useTEM={useTEM}
+                                        useTM={useTM}
+                                        useUISM={useUISM}
+                                        onDeleteTask={handleDeleteTask}
+                                    />
+                                </Box>
+
+                                <SectionDivider isDark={isDark} />
+
+                                <Stack direction="row">
+                                    {/* Body Section */}
+                                    <SectionHeader isDark={isDark}>
+                                        {t.tasks.preview.description}
+                                    </SectionHeader>
+                                    {/* Custom Bar */}
+                                    <TaskCustomBarBlock
+                                        taskBodySaved={taskEditState.taskBodySaved}
+                                    />
+                                </Stack>
+                                {renderDescription()}
+
+                                {/* Subtasks Section */}
+                                <TaskSubTasksBlock
+                                    currentTaskContent={taskEditState.tmpCurrentTaskContent}
                                     hostZIndex={hostZIndex}
-                                    isMilestone={previewTaskKind === "milestone"}
-                                    isOpenProjectList={isOpenProjectList}
-                                    isOpenTagList={isOpenTagList}
-                                    isOpenTeamMembersList={isOpenTeamMembersList}
-                                    isPreviewMode={true}
-                                    isSubTask={previewTaskKind === "subtask"}
+                                    leading={<SectionDivider isDark={isDark} />}
                                     myself={myself}
-                                    projectTags={projectTags}
-                                    reporter={reporter}
-                                    setAssignee={setAssignee}
-                                    setIsOpenProjectList={setIsOpenProjectList}
-                                    setIsOpenTagList={setIsOpenTagList}
-                                    setIsOpenTeamMembersList={setIsOpenTeamMembersList}
+                                    SectionHeader={SectionHeader}
                                     setMyself={setMyself}
-                                    setReporter={setReporter}
-                                    setTaskContent={taskEditState.setTmpCurrentTaskContent}
-                                    setTaskStatusUpdated={taskEditState.setTaskStatusUpdated}
-                                    setTaskUpdated={taskEditState.setTaskUpdated}
                                     socket={socket}
-                                    taskContent={taskEditState.tmpCurrentTaskContent}
                                     useCM={useCM}
                                     usePM={usePM}
-                                    useSM={useSM}
                                     useTEM={useTEM}
                                     useTM={useTM}
                                     useUISM={useUISM}
-                                    onDeleteTask={handleDeleteTask}
                                 />
-                            </Box>
-
-                            <SectionDivider isDark={isDark} />
-
-                            <Stack direction="row">
-                                {/* Body Section */}
-                                <SectionHeader isDark={isDark}>
-                                    {t.tasks.preview.description}
-                                </SectionHeader>
-                                {/* Custom Bar */}
-                                <TaskCustomBarBlock taskBodySaved={taskEditState.taskBodySaved} />
-                            </Stack>
-                            <Box
-                                sx={{
-                                    p: 2,
-                                    borderRadius: "12px",
-                                    background: isDark
-                                        ? "rgba(255,255,255,0.02)"
-                                        : "rgba(0,0,0,0.015)",
-                                    border: "1px solid",
-                                    borderColor: isDark
-                                        ? "rgba(255,255,255,0.04)"
-                                        : "rgba(0,0,0,0.04)",
-                                    minHeight: 150,
-                                }}
-                            >
-                                <TaskBodyBlock
-                                    key={`TaskBodyBlock-${taskEditState.tmpCurrentTaskContent.id}`}
-                                    body={taskEditState.body}
-                                    flushRef={bodyFlushRef}
-                                    myself={myself}
-                                    setBody={handleEditorBodySync}
-                                    setMyself={setMyself}
-                                    setTaskBodyEdited={taskEditState.setTaskBodyEdited}
-                                    setTaskBodySaved={taskEditState.setTaskBodySaved}
-                                    socket={socket}
-                                    // Non-empty: this view only renders when the pane state has a working copy.
-                                    taskId={taskEditState.tmpCurrentTaskContent.id as number}
-                                    useCM={useCM}
-                                    useTEM={useTEM}
-                                    useUISM={useUISM}
-                                    projectId={
-                                        taskEditState.tmpCurrentTaskContent.project?.projectId
-                                    }
-                                    onThinChange={handleThinChange}
-                                />
-                            </Box>
-
-                            {/* Subtasks Section */}
-                            <TaskSubTasksBlock
-                                currentTaskContent={taskEditState.tmpCurrentTaskContent}
-                                hostZIndex={hostZIndex}
-                                leading={<SectionDivider isDark={isDark} />}
-                                myself={myself}
-                                SectionHeader={SectionHeader}
-                                setMyself={setMyself}
-                                socket={socket}
-                                useCM={useCM}
-                                usePM={usePM}
-                                useTEM={useTEM}
-                                useTM={useTM}
-                                useUISM={useUISM}
-                            />
-                        </>
+                            </>
+                        )
                     }
                     tabs={
                         <TaskTabBlock
@@ -1528,6 +1602,9 @@ const milestoneCollaboratorsToUserProps = (
         .filter((u): u is UserProps => u != null);
 };
 
+// A title that cannot be edited is drawn as text: a long one wraps instead of being cut.
+const READ_ONLY_TITLE_SX = { whiteSpace: "normal", overflowWrap: "anywhere" } as const;
+
 const MilestonePreviewInner = ({
     listsAskedAt,
     milestoneId,
@@ -1589,7 +1666,15 @@ const MilestonePreviewInner = ({
     // The user is looking at this milestone: Recents lists its backing task first
     // (MIP-1063). Only once the milestone has loaded and says which task backs it.
     useRecordTaskOpen(milestone?.taskId ?? null);
-    const reminder = useTaskReminder(myself.userId, milestone?.taskId, hostZIndex);
+    // A milestone's assignee who is not on its project reads it and nothing more: the server
+    // takes its writes from the project's members (MIP-3621).
+    const outside = useIsOutsideProject(milestone?.projectId, usePM.teamProjects);
+    // A reminder on a milestone is for its project's members too.
+    const reminder = useTaskReminder(
+        myself.userId,
+        outside ? null : milestone?.taskId,
+        hostZIndex
+    );
 
     // The project this milestone actually belongs to, which needn't be the
     // page's current project — see the fallback scan above. Now that a
@@ -1620,11 +1705,20 @@ const MilestonePreviewInner = ({
     );
     const milestoneTaskCounts = useMemo(() => {
         if (!milestone) return null;
+        // Its tasks cannot be listed from outside the project: the server's counts alone.
+        if (outside) {
+            return {
+                entries: milestone.tasksClosed
+                    ? [{ status: "Closed" as const, count: milestone.tasksClosed }]
+                    : [],
+                total: milestone.tasksTotal ?? 0,
+            };
+        }
         const counted = countMilestoneTaskStatuses(
             milestoneTaskStatuses(useTM.allTasks, milestone.milestoneId)
         );
         return closedRowsHeld ? counted : withServerClosedCount(counted, milestone.tasksClosed);
-    }, [milestone, useTM.allTasks, closedRowsHeld]);
+    }, [milestone, useTM.allTasks, closedRowsHeld, outside]);
 
     // The description the editor opens with; `null` until it has been read. The list leaves it
     // out (MIP-3076), so it usually arrives with the read below. No editor exists before then:
@@ -1638,10 +1732,15 @@ const MilestonePreviewInner = ({
     // branch's `currentBodyRef`).
     const bodyDraftRef = useRef<PartialBlock[]>([]);
     const bodyLoadedRef = useRef(false);
+    // What the server holds, as far as this preview knows.
+    const storedBodyRef = useRef<PartialBlock[]>([]);
+    const hasUnsentWords = () =>
+        JSON.stringify(bodyDraftRef.current) !== JSON.stringify(storedBodyRef.current);
     const takeDescription = (description: unknown) => {
         if (description === undefined || bodyLoadedRef.current) return;
         bodyLoadedRef.current = true;
         bodyDraftRef.current = (description as PartialBlock[] | null) ?? [];
+        storedBodyRef.current = bodyDraftRef.current;
         setBodyDraft(bodyDraftRef.current);
     };
 
@@ -1652,10 +1751,16 @@ const MilestonePreviewInner = ({
         if (milestoneId === -1) return;
         setBodyLoadFailed(false);
         const fresh = await sprintsRef.current.refreshMilestone(milestoneId);
-        if (fresh) takeDescription(fresh.description);
+        if (fresh) {
+            takeDescription(fresh.description);
+            // Only over the server's own copy, read just now.
+            void repairBodyRef.current(fresh);
+        }
         // Nothing came back, and nothing was held either: say so, with a retry.
         if (!bodyLoadedRef.current) setBodyLoadFailed(true);
     };
+    // Assigned below, where the save is.
+    const repairBodyRef = useRef<(fresh: Milestone) => Promise<void>>(async () => {});
     const pullMilestoneRef = useLatestRef(pullMilestone);
     useEffect(() => {
         void pullMilestoneRef.current();
@@ -1691,6 +1796,7 @@ const MilestonePreviewInner = ({
         if (backingTaskId == null || !Number.isFinite(backingTaskId) || backingTaskId <= 0) {
             return;
         }
+        if (descriptionOnly()) return;
         void useTM.loadTaskDependenciesFor(backingTaskId);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [backingTaskId]);
@@ -1776,8 +1882,12 @@ const MilestonePreviewInner = ({
         milestoneId,
         milestone?.title
     );
+    // Assigned below, where the save is. See `saveMilestoneNow`.
+    const saveSoonRef = useRef<() => void>(() => {});
     const handleMilestoneBodySync = useCallback((next: PartialBlock[]) => {
         bodyDraftRef.current = next;
+        // The phone app may destroy its screen at any moment: do not wait for the timer.
+        if (inWebPart()) saveSoonRef.current();
     }, []);
     const [bodyEdited, setBodyEdited] = useState(false);
     const [bodySaved, setBodySaved] = useState(false);
@@ -1953,6 +2063,7 @@ const MilestonePreviewInner = ({
         const { setTaskComments } = useTM;
         const { markCommentsLoaded } = marksRef.current;
         const taskId = milestone?.taskId;
+        if (descriptionOnly()) return;
         if (taskId == null) {
             setTaskComments([]);
             markCommentsLoaded(0);
@@ -1982,6 +2093,7 @@ const MilestonePreviewInner = ({
         const { markNotesLoaded } = marksRef.current;
         const taskId = milestone?.taskId;
         const projectId = milestone?.projectId;
+        if (descriptionOnly()) return;
         if (taskId == null || projectId == null) {
             setTaskNotes([]);
             markNotesLoaded(0);
@@ -2007,6 +2119,7 @@ const MilestonePreviewInner = ({
     const [taskActivitiesFailed, setTaskActivitiesFailed] = useState(false);
     useEffect(() => {
         const taskId = milestone?.taskId;
+        if (descriptionOnly()) return;
         if (taskId == null) {
             setTaskActivities([]);
             setTaskActivitiesFailed(false);
@@ -2070,6 +2183,7 @@ const MilestonePreviewInner = ({
         });
     }, [isOpenTeamMembersList, loadWithRef]);
     useEffect(() => {
+        if (descriptionOnly()) return;
         if (skipProjectsRef.current && !isOpenProjectList && !projectListUsedRef.current) return;
         projectListUsedRef.current = true;
         const { myself, accessToken, usePM } = loadWithRef.current;
@@ -2080,6 +2194,7 @@ const MilestonePreviewInner = ({
         });
     }, [isOpenProjectList, loadWithRef]);
     useEffect(() => {
+        if (descriptionOnly()) return;
         if (skipTagsRef.current && !isOpenTagList && !tagListUsedRef.current) return;
         tagListUsedRef.current = true;
         const { myself, accessToken } = loadWithRef.current;
@@ -2187,13 +2302,7 @@ const MilestonePreviewInner = ({
                         pending,
                         accessToken
                     );
-                    uploadedAttachments = uploaded.map((a) => ({
-                        attachment_id: a.attachment_id,
-                        file: a.attached_file,
-                        file_base64: a.file_base64,
-                        name: a.name,
-                        type: a.attached_type,
-                    }));
+                    uploadedAttachments = uploaded.map(attachmentFromUpload);
                 } catch (err) {
                     // Don't block the metadata diff below on an upload
                     // failure — the user's tag / sprint / status edits
@@ -2220,6 +2329,8 @@ const MilestonePreviewInner = ({
                 }));
             }
         }
+
+        if (outside) return;
 
         const patch: Parameters<typeof useSM.updateExistingMilestone>[0] = {
             milestoneId: milestone.milestoneId,
@@ -2545,6 +2656,16 @@ const MilestonePreviewInner = ({
     // Reads the body from `bodyDraftRef` at fire time — see the ref's
     // declaration for why the sync no longer flows through state.
     const bodyFlushRef = useRef<(() => void) | null>(null);
+    /** Who to tell about a mention, and where the link leads. */
+    const mentionMetaOf = (of: Milestone) =>
+        of.taskId != null
+            ? {
+                  taskId: of.taskId,
+                  projectId: of.projectId,
+                  projectName: usePM.currentProject?.projectName ?? "",
+                  displayId: of.displayId ?? null,
+              }
+            : undefined;
     /** Sends the description as the editor holds it now. `leaving` applies the answer to the
      *  app's state at once, as there is no later idle tick to do it. */
     const saveMilestoneBody = async (leaving: boolean) => {
@@ -2552,6 +2673,9 @@ const MilestonePreviewInner = ({
         if (!milestone || !bodyLoadedRef.current) return null;
         bodyFlushRef.current?.();
         const sent = bodyDraftRef.current;
+        const startedAt = Date.now();
+        const key = milestoneBodyKey(milestone.milestoneId);
+        const ended = trackNoteBodySave(key, sent);
         let retry = true;
         const updated = await useSM.updateExistingMilestone(
             {
@@ -2560,65 +2684,149 @@ const MilestonePreviewInner = ({
             },
             milestone.projectId,
             socket,
-            milestone.taskId != null
-                ? {
-                      taskId: milestone.taskId,
-                      projectId: milestone.projectId,
-                      projectName: usePM.currentProject?.projectName ?? "",
-                      displayId: milestone.displayId ?? null,
-                  }
-                : undefined,
+            mentionMetaOf(milestone),
             {
                 deferStateSync: !leaving,
                 refusal: { onNotSaved: (again) => (retry = again) },
             }
         );
+        ended();
+        if (updated) {
+            storedBodyRef.current = sent;
+            settleUnsavedNoteBody(myself.userId, key, sent, { startedAt, typed: true });
+        }
         return { updated, sent, retry };
+    };
+    /** For the moments after which a save may never land: keeps the words in this browser until
+     *  a save is known to have stored them (MIP-3840). True when there are unsent words. */
+    const keepIfUnsaved = (): boolean => {
+        if (!milestone || !bodyEdited || !bodyLoadedRef.current) return false;
+        bodyFlushRef.current?.();
+        if (!hasUnsentWords()) return false;
+        keepUnsavedNoteBody(
+            myself.userId,
+            milestoneBodyKey(milestone.milestoneId),
+            bodyDraftRef.current,
+            bodyFingerprint(storedBodyRef.current)
+        );
+        return true;
     };
     // The timer lives as long as the unsaved edit does, so it calls through a ref: a retry
     // must use the current access token and milestone, not the ones it started with.
     const saveMilestoneBodyRef = useRef(saveMilestoneBody);
     saveMilestoneBodyRef.current = saveMilestoneBody;
     const [milestoneBackoff] = useState(createRetryBackoff);
-    const milestoneRef = useLatestRef(milestone);
+    const bodyEditedRef = useLatestRef(bodyEdited);
+    // One save of the description at a time: the older text must not land last.
+    const savingRef = useRef(false);
+    const inFlightRef = useRef<Promise<unknown>>(Promise.resolve());
+    // Asked for while one was on its way: the newer words go when it is over.
+    const missedSaveRef = useRef(false);
+    const saveMilestoneNow = async () => {
+        if (!bodyEditedRef.current || !milestoneBackoff.ready()) return;
+        if (savingRef.current) {
+            missedSaveRef.current = true;
+            return;
+        }
+        savingRef.current = true;
+        let result: Awaited<ReturnType<typeof saveMilestoneBody>>;
+        try {
+            const run = saveMilestoneBodyRef.current(false);
+            inFlightRef.current = run;
+            result = await run;
+        } finally {
+            savingRef.current = false;
+        }
+        if (!result) return;
+        if (!result.updated) {
+            // Not saved: stay "edited" so the next tick sends it again.
+            setBodySaved(false);
+            if (result.retry) milestoneBackoff.failed();
+            else setBodyEdited(false);
+            return;
+        }
+        milestoneBackoff.reset();
+        pendingMilestoneSyncRef.current = result.updated;
+        // Words typed while it was in flight are not in what was sent (MIP-2443).
+        bodyFlushRef.current?.();
+        const unsent = hasUnsentWords();
+        setBodyEdited(unsent);
+        setBodySaved(!unsent);
+        if (unsent && missedSaveRef.current) saveSoonRef.current();
+        missedSaveRef.current = false;
+    };
+    const saveMilestoneNowRef = useLatestRef(saveMilestoneNow);
+    // A turn later: the editor's sync also runs from inside a save that is being built.
+    saveSoonRef.current = () => void setTimeout(() => void saveMilestoneNowRef.current(), 0);
     useEffect(() => {
-        // The milestone as it was when the timer was set up.
-        const milestone = milestoneRef.current;
-        const id = setInterval(async () => {
-            if (!milestone) return;
-            if (!bodyEdited) {
-                // The session went idle (a full tick with nothing to
-                // save) — land the deferred sync now.
-                flushPendingMilestoneSyncRef.current();
-                return;
-            }
-            if (!milestoneBackoff.ready()) return;
-            const result = await saveMilestoneBodyRef.current(false);
-            if (!result) return;
-            if (!result.updated) {
-                // Not saved: stay "edited" so the next tick sends it again.
-                setBodySaved(false);
-                if (result.retry) milestoneBackoff.failed();
-                else setBodyEdited(false);
-                return;
-            }
-            milestoneBackoff.reset();
-            pendingMilestoneSyncRef.current = result.updated;
-            // Words typed while it was in flight are not in what was sent (MIP-2443).
-            bodyFlushRef.current?.();
-            const unsent = JSON.stringify(bodyDraftRef.current) !== JSON.stringify(result.sent);
-            setBodyEdited(unsent);
-            setBodySaved(!unsent);
+        const id = setInterval(() => {
+            // The session went idle (a full tick with nothing to save): land the deferred
+            // sync now.
+            if (!bodyEditedRef.current) flushPendingMilestoneSyncRef.current();
+            else void saveMilestoneNowRef.current();
         }, 3000);
         return () => clearInterval(id);
-    }, [bodyEdited, milestone?.milestoneId, milestoneBackoff, milestoneRef]);
+    }, [bodyEdited, milestone?.milestoneId, bodyEditedRef, saveMilestoneNowRef]);
+    // The page hidden, closed or reloaded (MIP-3840).
+    useLeavingPage(
+        () => {
+            keepIfUnsaved();
+            void saveMilestoneNow();
+        },
+        () => {
+            if (!keepIfUnsaved() || !milestone) return;
+            const stored = bodyFingerprint(storedBodyRef.current);
+            if (mentionsChanged(bodyDraftRef.current, stored)) return;
+            sendAsPageGoes(accessToken, "PATCH", `/milestone/${milestone.milestoneId}/`, {
+                description: bodyDraftRef.current,
+            });
+        }
+    );
+    // Opening the milestone: save what an earlier visit could not. Not over words being typed
+    // now, whose own save is the newer one.
+    repairBodyRef.current = async (fresh) => {
+        const body = milestoneBodyToRepair(myself.userId, fresh.milestoneId, fresh.description);
+        if (!body || bodyEditedRef.current || savingRef.current) return;
+        savingRef.current = true;
+        const startedAt = Date.now();
+        const key = milestoneBodyKey(fresh.milestoneId);
+        const ended = trackNoteBodySave(key, body);
+        let retry = true;
+        const run = sprintsRef.current.updateExistingMilestone(
+            { milestoneId: fresh.milestoneId, description: body },
+            fresh.projectId,
+            socket,
+            mentionMetaOf(fresh),
+            { refusal: { onNotSaved: (again) => (retry = again) } }
+        );
+        inFlightRef.current = run;
+        try {
+            const updated = await run;
+            if (!updated) {
+                // Refused for good: asking again on every open would not change that.
+                if (!retry) forgetUnsavedNoteBody(myself.userId, key);
+                return;
+            }
+            // The editor was seeded with the old text: the next save must not be built on it.
+            if (!bodyEditedRef.current) bodyDraftRef.current = body;
+            storedBodyRef.current = body;
+            settleUnsavedNoteBody(myself.userId, key, body, { startedAt, typed: false });
+        } finally {
+            ended();
+            savingRef.current = false;
+        }
+    };
     // Closing the preview or opening another milestone: save what the timer had not.
     const saveOnLeaveRef = useRef<() => void>(() => {});
     saveOnLeaveRef.current = () => {
         if (!bodyEdited) return;
-        void saveMilestoneBody(true).then((result) => {
-            if (result?.updated) syncMilestoneToAllTasks(result.updated);
-        });
+        keepIfUnsaved();
+        const save = () =>
+            void saveMilestoneBody(true).then((result) => {
+                if (result?.updated) syncMilestoneToAllTasks(result.updated);
+            });
+        if (savingRef.current) void inFlightRef.current.then(save, save);
+        else save();
     };
     useEffect(() => () => saveOnLeaveRef.current(), []);
 
@@ -2686,6 +2894,65 @@ const MilestonePreviewInner = ({
         return <TaskPaneLoading isDark={isDark} label={t.tasks.preview.loadingMilestone} />;
     }
 
+    const renderDescription = () => (
+        <Box
+            data-preview-part="description"
+            sx={{
+                p: 2,
+                borderRadius: "12px",
+                background: isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.015)",
+                border: "1px solid",
+                borderColor: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)",
+                minHeight: 150,
+            }}
+        >
+            {bodyDraft !== null ? (
+                <TaskBodyBlock
+                    key={`MilestoneBody-${milestone.milestoneId}`}
+                    body={bodyDraft}
+                    flushRef={bodyFlushRef}
+                    myself={myself}
+                    projectId={milestone.projectId}
+                    readOnly={outside}
+                    setBody={handleMilestoneBodySync}
+                    setMyself={setMyself}
+                    setTaskBodyEdited={setBodyEdited}
+                    setTaskBodySaved={setBodySaved}
+                    socket={socket}
+                    // Body-attachment uploads (`POST /task/body/attachment/`)
+                    // resolve through `TaskBodyAttachmentFact.task` →
+                    // `TaskMaster.task_id`. Milestones don't have their
+                    // own row in TaskMaster, but each one is backed by
+                    // a real task row whose id is `milestone.taskId`.
+                    // Passing `milestoneId` here used to make the FK
+                    // lookup fail (silently-broken image / file
+                    // uploads in the milestone body editor); the
+                    // backing task id is what the server actually
+                    // accepts. We fall back to `milestoneId` only as a
+                    // belt-and-suspenders for partial server payloads
+                    // where `taskId` hasn't been backfilled yet.
+                    taskId={milestone.taskId ?? milestone.milestoneId}
+                    useCM={useCM}
+                    useTEM={useTEM}
+                    useUISM={useUISM}
+                />
+            ) : bodyLoadFailed ? (
+                <ErrorState
+                    data-error="milestone-description"
+                    size="sm"
+                    title={t.tasks.preview.descriptionLoadFailed}
+                    onRetry={() => void pullMilestone()}
+                />
+            ) : waitsLikeApp() ? (
+                <AppWaiting label={t.tasks.preview.loadingDescription} />
+            ) : (
+                <Stack alignItems="center" justifyContent="center" sx={{ minHeight: 118 }}>
+                    <LoadingIndicator isDark={isDark} label={t.tasks.preview.loadingDescription} />
+                </Stack>
+            )}
+        </Box>
+    );
+
     const previewLayout = (
         <TaskPreviewLayout
             isDark={isDark}
@@ -2726,16 +2993,18 @@ const MilestonePreviewInner = ({
                         <Typography level="body-xs" sx={{ color: "text.tertiary" }}>
                             {t.tasks.titleBlock.milestoneBadge}
                         </Typography>
-                        <QuickStatusButtons
-                            customStatusId={milestone.customStatusId}
-                            hostZIndex={hostZIndex}
-                            kind="milestone"
-                            projectId={milestone.projectId}
-                            status={milestone.status}
-                            onPick={(category, statusId) =>
-                                void handleMilestoneStatusChange(category, statusId)
-                            }
-                        />
+                        {!outside && (
+                            <QuickStatusButtons
+                                customStatusId={milestone.customStatusId}
+                                hostZIndex={hostZIndex}
+                                kind="milestone"
+                                projectId={milestone.projectId}
+                                status={milestone.status}
+                                onPick={(category, statusId) =>
+                                    void handleMilestoneStatusChange(category, statusId)
+                                }
+                            />
+                        )}
                         <PreviewTaskIdChip
                             key={`milestone-id-${milestone.milestoneId}`}
                             task={{ displayId: milestone.displayId, id: milestone.taskId }}
@@ -2787,23 +3056,25 @@ const MilestonePreviewInner = ({
                             `taskId` (the backing TaskMaster row) because
                             the diagram walks the parent_task_id tree
                             from there. */}
-                            {milestone.taskId != null && milestone.projectId != null && (
-                                <AppTooltip
-                                    title={fmt(t.tasks.tooltips.openTaskGraphWithShortcut, {
-                                        shortcut: shortcutText("global.taskGraph"),
-                                    })}
-                                >
-                                    <IconButton
-                                        size="sm"
-                                        variant="plain"
-                                        onClick={() => setOpenTaskDiagram(true)}
+                            {!outside &&
+                                milestone.taskId != null &&
+                                milestone.projectId != null && (
+                                    <AppTooltip
+                                        title={fmt(t.tasks.tooltips.openTaskGraphWithShortcut, {
+                                            shortcut: shortcutText("global.taskGraph"),
+                                        })}
                                     >
-                                        <AccountTreeRoundedIcon
-                                            sx={{ fontSize: 20, color: styles.textColor }}
-                                        />
-                                    </IconButton>
-                                </AppTooltip>
-                            )}
+                                        <IconButton
+                                            size="sm"
+                                            variant="plain"
+                                            onClick={() => setOpenTaskDiagram(true)}
+                                        >
+                                            <AccountTreeRoundedIcon
+                                                sx={{ fontSize: 20, color: styles.textColor }}
+                                            />
+                                        </IconButton>
+                                    </AppTooltip>
+                                )}
                             {(() => {
                                 // The milestone as the subject of "Ask Genos about this
                                 // milestone" (MIP-1057): a milestone is its backing task to the
@@ -2821,7 +3092,7 @@ const MilestonePreviewInner = ({
                                     askGenosMenuItem({
                                         ask: askRequest,
                                         label: t.tasks.preview.menu.askGenos,
-                                        visible: hostZIndex == null,
+                                        visible: hostZIndex == null && !outside,
                                     }),
                                     {
                                         id: "copyMilestoneLink",
@@ -2830,7 +3101,9 @@ const MilestonePreviewInner = ({
                                         icon: <ContentCopyRoundedIcon sx={{ fontSize: 18 }} />,
                                         onClick: async () => {
                                             if (milestone.projectId && milestone.milestoneId) {
-                                                const milestoneUrl = `${window.location.origin}/workspace/tasks/project/${milestone.projectId}/milestone/${milestone.milestoneId}`;
+                                                const milestoneUrl = siteUrl(
+                                                    `/workspace/tasks/project/${milestone.projectId}/milestone/${milestone.milestoneId}`
+                                                );
                                                 try {
                                                     await navigator.clipboard.writeText(
                                                         milestoneUrl
@@ -2859,9 +3132,14 @@ const MilestonePreviewInner = ({
                                         ),
                                         onClick: () =>
                                             void useSM.toggleMilestoneFavorite(milestone),
+                                        // Removing one kept from before is still theirs.
+                                        visible:
+                                            !outside ||
+                                            useSM.isMilestoneFavorited(milestone.milestoneId),
                                     },
                                     {
                                         id: "newTask",
+                                        visible: !outside,
                                         kind: "newTask",
                                         label: t.tasks.preview.menu.newTask,
                                         icon: <AssignmentRoundedIcon sx={{ fontSize: 18 }} />,
@@ -2900,6 +3178,7 @@ const MilestonePreviewInner = ({
                                     },
                                     {
                                         id: "manageTags",
+                                        visible: !outside,
                                         kind: "tags",
                                         label: t.tasks.preview.menu.manageTags,
                                         icon: <LocalOfferRoundedIcon sx={{ fontSize: 18 }} />,
@@ -2961,6 +3240,7 @@ const MilestonePreviewInner = ({
                                     },
                                     {
                                         id: "convertToTask",
+                                        visible: !outside,
                                         kind: "convert",
                                         label: t.tasks.preview.menu.convertToTask,
                                         icon: <SwapHorizRoundedIcon sx={{ fontSize: 18 }} />,
@@ -2968,6 +3248,7 @@ const MilestonePreviewInner = ({
                                     },
                                     {
                                         id: "deleteMilestone",
+                                        visible: !outside,
                                         kind: "delete",
                                         label: t.tasks.preview.menu.deleteMilestone,
                                         icon: <DeleteRoundedIcon sx={{ fontSize: 18 }} />,
@@ -3097,6 +3378,8 @@ const MilestonePreviewInner = ({
                         ariaLabel={t.tasks.titleBlock.titlePlaceholder}
                         level="h3"
                         placeholder={t.tasks.titleBlock.titlePlaceholder}
+                        readOnly={outside}
+                        sx={outside ? READ_ONLY_TITLE_SX : undefined}
                         value={titleDraft}
                         variant="field"
                         onCancel={markTitleSaved}
@@ -3106,156 +3389,106 @@ const MilestonePreviewInner = ({
                 </>
             }
             mainContent={
-                <>
-                    <SectionHeader isDark={isDark}>
-                        {t.tasks.preview.milestoneDetails}
-                    </SectionHeader>
-                    <Box
-                        sx={{
-                            p: 2,
-                            borderRadius: "12px",
-                            background: isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.015)",
-                            border: "1px solid",
-                            borderColor: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)",
-                        }}
-                    >
-                        <TaskMainBlock
-                            assignee={assignee}
-                            hostZIndex={hostZIndex}
-                            isMilestone={true}
-                            isOpenProjectList={isOpenProjectList}
-                            isOpenTagList={isOpenTagList}
-                            isOpenTeamMembersList={isOpenTeamMembersList}
-                            isPreviewMode={true}
-                            myself={myself}
-                            projectTags={projectTags}
-                            reporter={reporter}
-                            savesByDiff={true}
-                            setAssignee={setAssignee}
-                            setIsOpenProjectList={setIsOpenProjectList}
-                            setIsOpenTagList={setIsOpenTagList}
-                            setIsOpenTeamMembersList={setIsOpenTeamMembersList}
-                            setMyself={setMyself}
-                            setReporter={setReporter}
-                            setTaskUpdated={setTaskUpdated}
-                            socket={socket}
-                            taskContent={taskContentLike}
-                            useCM={useCM}
-                            usePM={usePM}
-                            useSM={useSM}
-                            useTEM={useTEM}
-                            useTM={useTM}
-                            useUISM={useUISM}
-                            setTaskContent={(next) => {
-                                setTaskContentLike(next);
-                                setTaskUpdated(true);
-                            }}
-                            onDeleteTask={handleDeleteMilestone}
-                        />
-                    </Box>
-
-                    {/* Same slot as the task branch: after the metadata
-                        block, before the description. */}
-                    <LinkedPrSection
-                        accessToken={accessToken}
-                        isDark={isDark}
-                        links={taskContentLike.links}
-                    />
-
-                    <SectionDivider isDark={isDark} />
-
-                    <Stack direction="row">
+                descriptionOnly() ? (
+                    renderDescription()
+                ) : (
+                    <>
                         <SectionHeader isDark={isDark}>
-                            {t.tasks.preview.description}
+                            {t.tasks.preview.milestoneDetails}
                         </SectionHeader>
-                        <TaskCustomBarBlock taskBodySaved={bodySaved} />
-                    </Stack>
-                    <Box
-                        sx={{
-                            p: 2,
-                            borderRadius: "12px",
-                            background: isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.015)",
-                            border: "1px solid",
-                            borderColor: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)",
-                            minHeight: 150,
-                        }}
-                    >
-                        {bodyDraft !== null ? (
-                            <TaskBodyBlock
-                                key={`MilestoneBody-${milestone.milestoneId}`}
-                                body={bodyDraft}
-                                flushRef={bodyFlushRef}
+                        <Box
+                            sx={{
+                                p: 2,
+                                borderRadius: "12px",
+                                background: isDark
+                                    ? "rgba(255,255,255,0.02)"
+                                    : "rgba(0,0,0,0.015)",
+                                border: "1px solid",
+                                borderColor: isDark
+                                    ? "rgba(255,255,255,0.04)"
+                                    : "rgba(0,0,0,0.04)",
+                            }}
+                        >
+                            <TaskMainBlock
+                                assignee={assignee}
+                                hostZIndex={hostZIndex}
+                                isMilestone={true}
+                                isOpenProjectList={isOpenProjectList}
+                                isOpenTagList={isOpenTagList}
+                                isOpenTeamMembersList={isOpenTeamMembersList}
+                                isPreviewMode={true}
                                 myself={myself}
-                                projectId={milestone.projectId}
-                                setBody={handleMilestoneBodySync}
+                                projectTags={projectTags}
+                                reporter={reporter}
+                                savesByDiff={true}
+                                setAssignee={setAssignee}
+                                setIsOpenProjectList={setIsOpenProjectList}
+                                setIsOpenTagList={setIsOpenTagList}
+                                setIsOpenTeamMembersList={setIsOpenTeamMembersList}
                                 setMyself={setMyself}
-                                setTaskBodyEdited={setBodyEdited}
-                                setTaskBodySaved={setBodySaved}
+                                setReporter={setReporter}
+                                setTaskUpdated={setTaskUpdated}
                                 socket={socket}
-                                // Body-attachment uploads (`POST /task/body/attachment/`)
-                                // resolve through `TaskBodyAttachmentFact.task` →
-                                // `TaskMaster.task_id`. Milestones don't have their
-                                // own row in TaskMaster, but each one is backed by
-                                // a real task row whose id is `milestone.taskId`.
-                                // Passing `milestoneId` here used to make the FK
-                                // lookup fail (silently-broken image / file
-                                // uploads in the milestone body editor); the
-                                // backing task id is what the server actually
-                                // accepts. We fall back to `milestoneId` only as a
-                                // belt-and-suspenders for partial server payloads
-                                // where `taskId` hasn't been backfilled yet.
-                                taskId={milestone.taskId ?? milestone.milestoneId}
+                                taskContent={taskContentLike}
                                 useCM={useCM}
+                                usePM={usePM}
+                                useSM={useSM}
                                 useTEM={useTEM}
+                                useTM={useTM}
                                 useUISM={useUISM}
+                                setTaskContent={(next) => {
+                                    setTaskContentLike(next);
+                                    setTaskUpdated(true);
+                                }}
+                                onDeleteTask={handleDeleteMilestone}
                             />
-                        ) : bodyLoadFailed ? (
-                            <ErrorState
-                                data-error="milestone-description"
-                                size="sm"
-                                title={t.tasks.preview.descriptionLoadFailed}
-                                onRetry={() => void pullMilestone()}
-                            />
-                        ) : (
-                            <Stack
-                                alignItems="center"
-                                justifyContent="center"
-                                sx={{ minHeight: 118 }}
-                            >
-                                <LoadingIndicator
-                                    isDark={isDark}
-                                    label={t.tasks.preview.loadingDescription}
-                                />
-                            </Stack>
-                        )}
-                    </Box>
+                        </Box>
 
-                    {/* Tasks-in-this-milestone. Structurally identical to
+                        {/* Same slot as the task branch: after the metadata
+                        block, before the description. */}
+                        <LinkedPrSection
+                            accessToken={accessToken}
+                            isDark={isDark}
+                            links={taskContentLike.links}
+                        />
+
+                        <SectionDivider isDark={isDark} />
+
+                        <Stack direction="row">
+                            <SectionHeader isDark={isDark}>
+                                {t.tasks.preview.description}
+                            </SectionHeader>
+                            <TaskCustomBarBlock taskBodySaved={bodySaved} />
+                        </Stack>
+                        {renderDescription()}
+
+                        {/* Tasks-in-this-milestone. Structurally identical to
                         a normal task's "Sub Tasks" block — the only
                         difference is that the parent here is the
                         milestone's backing task (taskContentLike.id =
                         milestone.taskId), so children created via the "+
                         Task" button are persisted with that as their
                         parent_task_id. */}
-                    <TaskSubTasksBlock
-                        buttonLabel={t.tasks.preview.taskButton}
-                        currentTaskContent={taskContentLike}
-                        emptyText={t.tasks.preview.emptyMilestoneTasks}
-                        forceLoad={true}
-                        hostZIndex={hostZIndex}
-                        leading={<SectionDivider isDark={isDark} />}
-                        myself={myself}
-                        SectionHeader={SectionHeader}
-                        setMyself={setMyself}
-                        socket={socket}
-                        title={t.tasks.preview.tasksInThisMilestone}
-                        useCM={useCM}
-                        usePM={usePM}
-                        useTEM={useTEM}
-                        useTM={useTM}
-                        useUISM={useUISM}
-                    />
-                </>
+                        <TaskSubTasksBlock
+                            buttonLabel={t.tasks.preview.taskButton}
+                            currentTaskContent={taskContentLike}
+                            emptyText={t.tasks.preview.emptyMilestoneTasks}
+                            forceLoad={true}
+                            hostZIndex={hostZIndex}
+                            leading={<SectionDivider isDark={isDark} />}
+                            myself={myself}
+                            SectionHeader={SectionHeader}
+                            setMyself={setMyself}
+                            socket={socket}
+                            title={t.tasks.preview.tasksInThisMilestone}
+                            useCM={useCM}
+                            usePM={usePM}
+                            useTEM={useTEM}
+                            useTM={useTM}
+                            useUISM={useUISM}
+                        />
+                    </>
+                )
             }
             tabs={
                 // Comments / notes / attachments — same as a normal task.

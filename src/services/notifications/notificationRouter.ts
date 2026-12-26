@@ -1,3 +1,4 @@
+import genosLogo from "../../assets/genos-logo.png";
 import { activityTaskHref } from "../../features/chat/utils/activityTaskLink";
 import {
     AI_APP_SURFACE,
@@ -26,7 +27,7 @@ import { NotificationIntent } from "./types";
  * apart, otherwise an MDM message gets mislabeled "commented on a task".
  * This is the single discriminator reused by the chips + avatar code.
  */
-const isTaskCommentActivity = (activity: ActivityMessageProps): boolean =>
+export const isTaskCommentActivity = (activity: ActivityMessageProps): boolean =>
     activity.isTaskComment === true || (activity.chatType === 4 && !!activity.taskId);
 
 /**
@@ -426,9 +427,7 @@ export const buildActivityIntent = (
     if (!category) return null;
 
     const routerMessages = getMessages().services.notifications.router;
-    // `senderName` isn't declared on `ActivityMessageProps` today but
-    // the wire payload carries it for the display path. Narrow cast.
-    const senderName = (activity as { senderName?: string }).senderName || routerMessages.someone;
+    const senderName = activity.senderName || routerMessages.someone;
     // A row with a task link is about the task for someone who has no project chat to name
     // (MIP-3596): the toast names the task by its display id.
     const subjectLabel = activity.taskUrl
@@ -475,7 +474,11 @@ export const buildActivityIntent = (
             ? lookupChatProfileImage(useCM, 3, activity.chatId)
             : lookupProjectImage(useCM, activity.projectId);
     const senderImage = useTEM.teamMemberProfiles[activity.senderId]?.avatarImgPath;
-    const icon = buildAvatarSrc(projectImage || senderImage);
+    // No person closed it: the Genos mark, not the project's picture (MIP-3901).
+    const icon =
+        activity.isTaskClosed && !activity.senderId
+            ? genosLogo
+            : buildAvatarSrc(projectImage || senderImage);
 
     const isNoteSurface =
         activity.chatType === 6 || activity.chatType === 7 || activity.chatType === 8;
@@ -537,6 +540,47 @@ export const buildActivityIntent = (
         // shows that app's mark instead of the project / sender avatar. The adapter kept
         // only the two exact family strings.
         ...(activity.viaApp ? { viaApp: activity.viaApp } : {}),
+    };
+};
+
+/** A reply in a thread, as the Activity feed has it for a person who is in the thread. Live it is
+ *  raised from the message (`buildThreadIntent`); this is for one the page did not hear. */
+export const buildMissedReplyIntent = (
+    activity: ActivityMessageProps,
+    myself: UserProps,
+    useTEM: TeamManagementState,
+    useCM: ChatManagementState
+): NotificationIntent | null => {
+    // A project chat's own threads are the bot's; a person's reply there is a task comment.
+    if (activity.activityType !== 1 || !activity.isThread || activity.chatType === 3) return null;
+    if (!activity.senderId || activity.senderId === myself.userId) return null;
+
+    const routerMessages = getMessages().services.notifications.router;
+    const senderName = activity.senderName || routerMessages.someone;
+    return {
+        body: truncate(activity.firstLineContent || ""),
+        category: "thread_replies",
+        icon: resolveChatIcon(
+            activity.chatType,
+            activity.chatId,
+            activity.senderId,
+            activity.projectId,
+            useCM,
+            useTEM
+        ),
+        id: `activity:thread_replies:${activity.activityId}`,
+        messageId: activity.messageUniqueKey,
+        pushKey: String(activity.activityId),
+        senderId: activity.senderId,
+        source: {
+            chatId: String(activity.chatId),
+            chatType: activity.chatType,
+            threadId: activity.threadId,
+        },
+        title: fmt(routerMessages.threadReplyTitle, {
+            senderName,
+            parentLabel: labelForChatType(activity.chatType, activity.chatName),
+        }),
     };
 };
 

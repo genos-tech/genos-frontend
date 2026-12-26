@@ -36,6 +36,7 @@ import {
     markdownAnswerSx,
     type AgentQALabels,
 } from "../agentQA";
+import { readableAiError } from "../agentQA/readableAiError";
 import { useFollowAnswer } from "../agentQA/useFollowAnswer";
 import { SpotlightResult } from "../spotlight/types";
 import { UseNoteAskReturn } from "./useNoteAsk";
@@ -168,7 +169,7 @@ export const NoteAskModal = ({ state, onSelectSource }: NoteAskModalProps) => {
                 <ErrorState
                     data-error="noteAsk-summary"
                     size="xs"
-                    title={state.summaryError}
+                    title={readableAiError(state.summaryError, t.noteAsk.errors.loadFailed)}
                     onRetry={state.refreshSummary}
                 />
             ) : null}

@@ -1,11 +1,13 @@
-export type BrowserKind = "chrome" | "firefox" | "safari" | "ios" | "desktop";
+export type BrowserKind = "chrome" | "firefox" | "safari" | "ios" | "desktop" | "desktopAsks";
 
 /** Which steps allow the microphone here. Edge, Android and the rest do as Chrome does. */
 export const browserKind = (
     agent: string = navigator.userAgent,
     touchPoints: number = navigator.maxTouchPoints
 ): BrowserKind => {
-    if (window.genosDesktop) return "desktop";
+    // The desktop app: on a Mac the system asks; on Windows and Linux the app asks, and keeps
+    // the answer in its own Settings.
+    if (window.genosDesktop) return /Macintosh/.test(agent) ? "desktop" : "desktopAsks";
     // An iPad says it is a Mac, and has a touch screen. Every iPhone browser asks the phone.
     if (/iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && touchPoints > 1))
         return "ios";

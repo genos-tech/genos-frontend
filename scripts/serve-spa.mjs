@@ -78,7 +78,8 @@ export const APP_ROUTES = [
     "/accept-invite",
     "/jointeam",
 ];
-export const APP_PREFIXES = ["/workspace"];
+/** `/app/workspace`: what a screen of the phone app opens (MIP-3500). Its web view shows no page with an error status. */
+export const APP_PREFIXES = ["/workspace", "/app/workspace"];
 
 /** Whether the app can show something for this route key. `manifestPages` empty = no manifest: everything is known. */
 export const isKnownRoute = (pathname, manifestPages) => {
@@ -328,8 +329,12 @@ export const createSpaServer = (distDir, { log = console.log } = {}) => {
         finish(body, false);
     };
 
+    // Never stored: the file rules above would let a browser keep the "not found" of an asset
+    // for a year, and a reload would not ask again (MIP-3879).
     const notFound = (req, res) =>
-        send(req, res, 404, Buffer.from("Not found"), "text/plain; charset=utf-8");
+        send(req, res, 404, Buffer.from("Not found"), "text/plain; charset=utf-8", {
+            "Cache-Control": "no-store",
+        });
 
     const fileCache = new Map();
     const readStatic = (abs, st) => {

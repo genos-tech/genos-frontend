@@ -11,7 +11,7 @@ import { InfoTip } from "../../../components/ui/InfoTip";
 import { fmt, useTranslation } from "../../../i18n";
 import { g } from "../../../theme/tokens";
 import { extractYYYYMMDDHHMM } from "../../../utils/dateUtils";
-import { mentionedIn, messageLines, type ChatCardFacts } from "./chatCardFacts";
+import { mentionedIn, messageLines, refusalReason, type ChatCardFacts } from "./chatCardFacts";
 
 /** The most names the server lists (`NAMES_SHOWN`). An older one sends no total for those not told. */
 const NAMES_SENT = 5;
@@ -114,10 +114,7 @@ export const ChatWritePreview = ({
     const [notInChatLead, notInChatTail] = s.notInChat.split("{names}");
 
     // A code this client has no words for (a newer server) leaves the server's sentence.
-    const reasons: Record<string, string> = s.outOfDateReasons;
-    const code = chat.outOfDateCode;
-    const reason =
-        code && Object.prototype.hasOwnProperty.call(reasons, code) ? reasons[code] : undefined;
+    const reason = refusalReason(s.outOfDateReasons, chat.outOfDateCode);
 
     let told: ReactNode = null;
     if (action === "send" && notifies) {

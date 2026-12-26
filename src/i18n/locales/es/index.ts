@@ -391,7 +391,7 @@ export const es: DeepPartial<FullMessages> = {
             genericError: "No se pudo salir. Inténtalo de nuevo.",
             teamTitle: "¿Dejar el equipo?",
             teamDescription:
-                "Perderás el acceso a los chats y proyectos de este equipo. Puedes volver a unirte más tarde.",
+                "Perderás el acceso a los chats y proyectos de este equipo. Los mensajes directos con personas con las que sigas compartiendo un equipo se conservan. Puedes volver a unirte más tarde.",
             projectTitle: "¿Dejar el proyecto?",
             projectDescription:
                 "Ya no verás los mensajes de este proyecto. Puedes volver a unirte más tarde si es público.",
@@ -417,6 +417,9 @@ export const es: DeepPartial<FullMessages> = {
                 "Es de solo lectura: no se pueden crear tareas, editar ni comentar hasta desarchivarlo. No se ha eliminado nada.",
             chatBannerBody:
                 "Es de solo lectura: no se pueden enviar mensajes hasta desarchivarlo. No se ha eliminado nada.",
+            archiveProjectTitle: "¿Archivar este proyecto?",
+            archiveGroupTitle: "¿Archivar este grupo?",
+            archiveAction: "Archivar",
             unarchiveAction: "Desarchivar",
             showArchived: "Mostrar archivados ({count})",
             hideArchived: "Ocultar archivados",
@@ -539,7 +542,7 @@ export const es: DeepPartial<FullMessages> = {
             titleProject: "¿Quitar a {name} de {scope}?",
             titleChat: "¿Quitar a {name} de {scope}?",
             bodyTeam:
-                "{name} perderá el acceso a {scope} y a todos los proyectos y chats que contiene. Sus claves de API del equipo dejarán de funcionar y sus apps de IA conectadas perderán este equipo. Sus mensajes y su trabajo anteriores se conservan. Puedes invitarle de nuevo más tarde.",
+                "{name} perderá el acceso a {scope} y a todos los proyectos y chats que contiene. Los mensajes directos con personas con las que siga compartiendo un equipo se conservan. Sus claves de API del equipo dejarán de funcionar y sus apps de IA conectadas perderán este equipo. Sus mensajes y su trabajo anteriores se conservan. Puedes invitarle de nuevo más tarde.",
             bodyProject:
                 "{name} perderá el acceso a {scope} y a su chat. Sigue en el equipo y conserva sus otros proyectos. Puedes añadirle de nuevo más tarde.",
             bodyChat:
@@ -644,6 +647,8 @@ export const es: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "Está archivado y es de solo lectura. Desarchívalo para hacer cambios.",
             actionFailed: "No se pudo completar la acción. Inténtalo de nuevo.",
+            limitReachedInApp: "Has alcanzado un límite del plan de tu equipo.",
+            notInPlanInApp: "No está incluido en el plan de tu equipo.",
             limitReached:
                 "Has alcanzado un límite de tu plan. Consulta Configuración → Plan y uso.",
             messageSendFailed: "No se pudo enviar tu mensaje. Inténtalo de nuevo.",
@@ -914,6 +919,7 @@ export const es: DeepPartial<FullMessages> = {
             tasks: "Tareas",
             spotlight: "Genos",
             notifications: "Notificaciones",
+            huddles: "Huddles",
             mentionGroups: "Grupos de menciones",
             customEmoji: "Emojis personalizados",
             shortcuts: "Atajos",
@@ -926,6 +932,8 @@ export const es: DeepPartial<FullMessages> = {
             exportDescription:
                 "Descarga todo lo que has creado — perfil, notas, tareas, mensajes y comentarios — en un archivo JSON. No incluye contenido del equipo escrito por otras personas.",
             exportButton: "Descargar mis datos",
+            exportConfirm:
+                "Por tu seguridad, introduce tu contraseña antes de descargar tus datos. No se te volverá a pedir durante unos minutos.",
             activityHeading: "Tu actividad de seguridad",
             activityDescription:
                 "Tus inicios y cierres de sesión recientes, exportaciones de datos, cuentas conectadas y claves de API, además de los intentos fallidos de iniciar sesión en tu cuenta. En un intento fallido, la dirección mostrada es la de origen del intento, no la tuya. Si algo de aquí no fuiste tú, cambia tu contraseña.",
@@ -934,7 +942,7 @@ export const es: DeepPartial<FullMessages> = {
             activityLoadMore: "Mostrar anteriores",
             teamsHeading: "Tus equipos",
             teamsDescription:
-                "Salir de un equipo termina tu acceso a sus chats, proyectos y notas. Tu cuenta y tus demás equipos no cambian, y alguien puede volver a invitarte más adelante.",
+                "Salir de un equipo termina tu acceso a sus chats, proyectos y notas. Los mensajes directos con personas con las que sigas compartiendo un equipo se conservan. Tu cuenta y tus demás equipos no cambian, y alguien puede volver a invitarte más adelante.",
             teamsCurrent: "Actual",
             teamsOwnerHint:
                 "Eres propietario de este equipo: transfiere la propiedad desde su perfil antes de salir.",
@@ -1298,6 +1306,8 @@ export const es: DeepPartial<FullMessages> = {
             newSchedule: "Nueva programación",
             limitReached:
                 "Has alcanzado el límite de {limit} programaciones. Elimina una para añadir otra.",
+            skillLimitReached:
+                "Has alcanzado el límite de {limit} programaciones que ejecutan una habilidad. Elimina una para añadir otra.",
             saveFailed: "No se pudo guardar el cambio. Inténtalo de nuevo.",
             deleteFailed: "No se pudo eliminar la programación. Inténtalo de nuevo.",
             runFailed: "No se pudo ejecutar la programación. Inténtalo de nuevo.",
@@ -1842,6 +1852,48 @@ export const es: DeepPartial<FullMessages> = {
                     unpublishConfirm: "Hacer privada",
                 },
                 publish: {
+                    server: {
+                        planOk: "Plan Core o superior",
+                        planNeeded: "Para publicar necesitas el plan Core",
+                        emailOk: "Correo verificado",
+                        emailNeeded: "Verifica tu correo",
+                        ageOk: "La cuenta tiene al menos {days} días",
+                        ageNeeded: "Tu cuenta debe tener {days} días",
+                        handleOk: "Identificador público elegido",
+                        handleNeeded: "Elige un identificador público",
+                        detailsOk:
+                            "Título, descripción, una etiqueta y sin menciones, imágenes ni enlaces al espacio de trabajo",
+                        privateOk: "Sin secretos, correos, teléfonos ni nombres de compañeros",
+                        scanOk: "La comprobación de seguridad automática no encontró nada que revisar",
+                        scanHeld:
+                            "La comprobación de seguridad automática marcó el texto: un operador de Genos lo revisará antes de que aparezca en la lista",
+                        planProblem: "Para publicar necesitas el plan Core o superior.",
+                        emailProblem: "Verifica tu correo antes de publicar.",
+                        ageProblem: "Tu cuenta debe tener al menos {days} días para publicar.",
+                        termsProblem:
+                            "Confirma las condiciones de contenido y la licencia antes de publicar.",
+                        handleProblem: "Elige un identificador público.",
+                        addTitle: "Añade un título.",
+                        addDescription: "Añade una descripción.",
+                        addTag: "Añade al menos una etiqueta.",
+                        emptyText: "El texto de la habilidad está vacío.",
+                        noChips:
+                            "Una habilidad pública no puede contener menciones con @ ni #. Quítalas.",
+                        noMedia:
+                            "Una habilidad pública no puede contener imágenes ni archivos adjuntos. Quítalos.",
+                        noLinks:
+                            "Una habilidad pública no puede contener enlaces a tu espacio de trabajo. Quítalos.",
+                        secret: "Parece que el texto contiene un secreto (una clave, un token o una contraseña).",
+                        emailAddress:
+                            "El texto contiene una dirección de correo. Quítala antes de hacerlo público.",
+                        phoneNumber:
+                            "El texto contiene un número de teléfono. Quítalo antes de hacerlo público.",
+                        teammate: "El texto nombra a una persona de tu equipo. Quita el nombre.",
+                        dayLimit:
+                            "Puedes publicar {count} veces al día. Vuelve a intentarlo mañana.",
+                        publicLimit:
+                            "Puedes tener {count} habilidades públicas. Haz privada una primero.",
+                    },
                     title: "Publicar en el Genos Hub",
                     body: "Todos los que tienen sesión en Genos podrán leer, ejecutar y copiar esta habilidad. Revisa la lista y confirma.",
                     confirm: "Publicar",
@@ -1859,7 +1911,8 @@ export const es: DeepPartial<FullMessages> = {
                         shape: "Usa letras minúsculas, números y guiones simples.",
                     },
                     displayNameLabel: "Nombre visible (opcional)",
-                    terms: "He escrito esta habilidad o puedo compartirla, y acepto los términos de contenido del Genos Hub.",
+                    terms: "He escrito esta habilidad o puedo compartirla, y acepto los términos para las habilidades publicadas ({link}).",
+                    termsLink: "Términos, artículo 6",
                     done: "Publicada en el Hub.",
                     failed: "No se pudo publicar la habilidad.",
                 },
@@ -2627,7 +2680,7 @@ export const es: DeepPartial<FullMessages> = {
                 expiresSoon: "Caduca en {count, plural, one {# día} other {# días}}",
                 neverExpires: "No caduca nunca: sustitúyela por una clave nueva",
                 allowDestructive:
-                    "Permitir también acciones que no se pueden deshacer o que cambian quién tiene acceso (eliminar eventos de calendario, hitos, sprints, notas y carpetas de notas; añadir personas a proyectos o aprobar sus solicitudes de unión; compartir notas)",
+                    "Permitir también acciones que no se pueden deshacer o que cambian quién tiene acceso (eliminar eventos de calendario, hitos, sprints, notas y carpetas de notas; añadir personas a proyectos o aprobar sus solicitudes de unión; compartir notas; eventos de calendario con invitados de fuera del equipo)",
                 destructiveChip: "Puede eliminar",
                 // A key Genos paused after unusual activity (MIP-2259).
                 paused: "En pausa",
@@ -2757,6 +2810,7 @@ export const es: DeepPartial<FullMessages> = {
                     "account.deleted": "Cuenta eliminada",
                     "webhook.created": "Webhook creado",
                     "webhook.deleted": "Webhook eliminado",
+                    "webhook.paused": "Webhook en pausa",
                     "oauth.connected": "Cuenta conectada",
                     "oauth.disconnected": "Cuenta desconectada",
                     "alert.export": "Alerta: datos exportados",
@@ -2814,7 +2868,11 @@ export const es: DeepPartial<FullMessages> = {
                     "El plan de tu equipo permite {limit} webhooks y ya tiene {used}. Elimina uno o mejora el plan del equipo. Los webhooks existentes siguen entregando.",
                 planLimitFree:
                     "Los webhooks no están incluidos en el plan de tu equipo. Mejora el plan del equipo para añadir uno.",
-                projectScopeAll: "Proyectos: todos (seleccione algunos para limitarlos)",
+                paused: "En pausa",
+                pausedWhy:
+                    "La persona que lo añadió ya no administra este equipo. Vuelve a añadirlo si aún lo necesitas.",
+                projectScopeAll:
+                    "Proyectos: todos en los que participas (selecciona algunos para limitarlos)",
                 projectScopeSome: "Proyectos: sólo los seleccionados",
                 channelScopeRequired:
                     "Canales para mirar: obligatorios. El texto del mensaje se envía a su URL, por lo que se debe elegir cada canal. Los mensajes directos nunca son elegibles.",
@@ -3265,7 +3323,7 @@ export const es: DeepPartial<FullMessages> = {
             navActivity: "Actividad reciente (últimos 30 días)",
             navActivityShort: "Actividad",
             currentSectionFallback: "Mensajes",
-            unreadCount: "{count, plural, one {# mensaje sin leer} other {# mensajes sin leer}}",
+            unreadCount: "{count, plural, one {# chat sin leer} other {# chats sin leer}}",
             allCaughtUp: "Todo al día",
             newGroupMessageMenu: "Nuevo mensaje de grupo",
             newDmWithFriendsMenu: "Nuevo DM con amigos",
@@ -3353,6 +3411,8 @@ export const es: DeepPartial<FullMessages> = {
             unknown: "Desconocido",
             addMembersMenu: "Añadir miembros",
             openInSplitView: "Abrir en vista dividida",
+            markUnread: "Marcar como no leído",
+            markUnreadFailed: "No se pudo marcar este chat como no leído. Inténtalo de nuevo.",
             threadChip: "Hilo",
             completeFlag: "Marcar hecho",
             reopenFlag: "Reabrir",
@@ -3633,6 +3693,7 @@ export const es: DeepPartial<FullMessages> = {
                 addMembers: "Añadir miembros",
             },
             gmProfile: {
+                title: "Perfil del mensaje de grupo - {name}",
                 editProfileImageTooltip: "Editar imagen de perfil",
                 searchMembersPlaceholder: "Buscar miembros…",
                 yes: "Sí",
@@ -4952,6 +5013,9 @@ export const es: DeepPartial<FullMessages> = {
                     error: "No se pudo cargar Hoy.",
                     retry: "Reintentar",
                     unavailable: "Hoy aún no está disponible en este servidor.",
+                    updating: "Actualizando",
+                    stale: "No se pudo actualizar. Esto se cargó {time}.",
+                    nextError: "No se pudo cargar la lista más reciente.",
                 },
             },
             tabMilestones: "Hitos",
@@ -7069,6 +7133,7 @@ export const es: DeepPartial<FullMessages> = {
         htmlImport: {
             heading: "Importar Markdown o HTML",
             chooseFile: "Elige un archivo .md o .html…",
+            notOnPlanInApp: "Las páginas HTML no están incluidas en el plan de este equipo.",
             notOnPlan:
                 "Las páginas HTML forman parte del plan Core y superiores. Mejora tu plan en Ajustes → Plan y uso para importar esta página.",
             tooLarge:
@@ -7122,13 +7187,13 @@ export const es: DeepPartial<FullMessages> = {
             planSummary: "Carpetas {folders}, notas {notes}",
             previewHeading: "¿Qué será creado?",
             previewMore: "…y {count} más",
-            importFolderButton: "Carpeta de importación",
+            importFolderButton: "Importar carpeta",
             importingLabel: "Importado {done} de {total}",
             stopButton: "Detener",
-            resultNotes: "Creé notas {notes} en carpetas {folders}.",
-            resultImages: "Imágenes traídas de {count}.",
-            resultImagesFailed: "No se pudieron recuperar las imágenes {count}.",
-            resultFailures: "Las páginas {count} fallaron y se omitieron.",
+            resultNotes: "Notas creadas: {notes}. Carpetas: {folders}.",
+            resultImages: "Imágenes importadas: {count}.",
+            resultImagesFailed: "Imágenes que no se pudieron importar: {count}.",
+            resultFailures: "Páginas con errores que se omitieron: {count}.",
             resultCancelled: "Detenido temprano. Todo lo creado hasta ese momento se mantuvo.",
             resultDone: "Hecho",
             importAsNote: "Importar como nota",
@@ -7164,13 +7229,13 @@ export const es: DeepPartial<FullMessages> = {
             exportButton: "Exportar",
             progress: "Exportado {done} de {total}",
             stop: "Detener",
-            resultNotes: "Notas {count} exportadas.",
-            resultImages: "Imágenes {count} incluidas.",
+            resultNotes: "Notas exportadas: {count}.",
+            resultImages: "Imágenes incluidas: {count}.",
             resultImagesFailed:
-                "No se pudieron descargar las imágenes {count}; esos enlaces aún apuntan a Genos.",
-            resultFailures: "Las notas {count} no se pudieron leer y se omitieron.",
+                "Imágenes que no se pudieron descargar: {count}. Sus enlaces aún apuntan a Genos.",
+            resultFailures: "Notas que no se pudieron leer y se omitieron: {count}.",
             resultCancelled:
-                "Detenido temprano. La cremallera guarda todo lo recogido hasta ese momento.",
+                "Detenido antes de terminar. El zip contiene todo lo recogido hasta ese momento.",
             done: "Hecho",
         },
     },
@@ -7196,10 +7261,75 @@ export const es: DeepPartial<FullMessages> = {
             youShare: "Estás compartiendo tu pantalla",
             inHuddle: "{count, plural, one {# persona} other {# personas}} en esta llamada",
         },
+        ring: {
+            region: "Llamadas de huddle",
+            isCalling: "te está llamando",
+            calling: "{name} te está llamando",
+            missed: "Huddle perdido",
+            join: "Unirse",
+            notNow: "Ahora no",
+            callBack: "Devolver llamada",
+            close: "Cerrar",
+            started: "{name} inició un huddle",
+        },
+        settings: {
+            joining: "Al unirte",
+            joinMicrophone: "Unirte con el micrófono activado",
+            joinCamera: "Unirte con la cámara activada",
+            preview: "Comprobar antes de unirte",
+            previewHelp:
+                "Muestra la ventana con tu imagen y tus dispositivos al unirte. Al iniciar siempre se muestra.",
+            noiseRemoval: "Quitar el ruido de fondo",
+            devices: "Micrófono, cámara y altavoz",
+            devicesHelp: "Se guardan en este ordenador. Un cambio vale desde tu próximo huddle.",
+            videoQuality: "Calidad de vídeo",
+            videoQualityHelp: "Lo que envía tu cámara. Más calidad gasta más datos.",
+            qualities: {
+                low: "Calidad baja (360p)",
+                standard: "Calidad estándar (720p)",
+                high: "Calidad alta (1080p)",
+            },
+            speakerHelp:
+                "Se usa en las llamadas. El tono suena en el altavoz predeterminado del ordenador.",
+            microphone: "Micrófono",
+            camera: "Cámara",
+            speaker: "Altavoz",
+            systemDefault: "Predeterminado del ordenador",
+            testMicrophone: "Probar micrófono",
+            testCamera: "Probar cámara",
+            testSpeaker: "Reproducir sonido de prueba",
+            stopTest: "Detener",
+            playing: "Reproduciendo…",
+            micLevel: "Nivel del micrófono",
+            speakerByBrowser: "Este navegador elige el altavoz por sí mismo.",
+            ringing: "Tonos y avisos",
+            notificationsOff: "Tus ajustes de notificaciones los desactivan.",
+            ring: "Sonar cuando alguien te llame en un mensaje directo",
+            ringHelp: "Desactivado: la llamada se ve en Genos, sin sonido ni notificación.",
+            ringSound: "Tono de llamada",
+            sounds: { chime: "Campanillas", bell: "Campana", pulse: "Pulso" },
+            listen: "Escuchar",
+            groupNotice: "Avisarte cuando empiece un huddle en un grupo o canal",
+            captions: "Subtítulos en directo",
+            captionsHelp: "Lee lo que se dice mientras se dice. Función de un plan de pago.",
+            coming: "Próximamente",
+        },
+        preview: {
+            startTitle: "Iniciar un huddle",
+            joinTitle: "Unirse al huddle",
+            start: "Iniciar",
+            join: "Unirse",
+            cancel: "Cancelar",
+            cameraOff: "Tu cámara está apagada",
+            micOff: "Tu micrófono está apagado",
+        },
         messages: {
+            ringing: "Llamando a {name}…",
+            noAnswer: "{name} aún no contesta",
             connecting: "Conectando…",
             alone: "Solo estás tú. Termina en {minutes} min",
             stay: "Seguir",
+            stayFailed: "No se pudo mantener abierta la llamada. Inténtalo de nuevo.",
             lost: "Se perdió la conexión. Reconectando…",
             lostStopped: "Se perdió la conexión.",
             rejoin: "Volver a unirse",
@@ -7252,8 +7382,12 @@ export const es: DeepPartial<FullMessages> = {
                 allow: "Activa Micrófono y Cámara.",
             },
             desktop: {
-                open: "La app de escritorio de Genos aún no tiene micrófono ni cámara.",
-                allow: "Abre Genos en tu navegador y únete desde allí.",
+                open: "Abre los ajustes de privacidad de tu ordenador para el micrófono y la cámara.",
+                allow: "Activa Genos y vuelve a intentarlo. ¿No aparece? Actualiza la app de Genos.",
+            },
+            desktopAsks: {
+                open: "En la app de Genos, abre «Settings» y pon «Microphone and camera» en «Allow».",
+                allow: "Después vuelve a intentarlo. ¿Sigue bloqueado? Revisa los ajustes de privacidad de tu ordenador para el micrófono y la cámara.",
             },
             system: "¿Sigue bloqueado? Tu ordenador o teléfono puede bloquear el navegador en sus propios ajustes de privacidad.",
         },
@@ -7336,6 +7470,8 @@ export const es: DeepPartial<FullMessages> = {
             externalShare: "Compartido con tu equipo",
             genosReport: "Informe de Genos",
             trialNotice: "Prueba gratuita",
+            reportResult: "Tu denuncia",
+            contentDeleted: "Contenido eliminado",
         },
         // The join requests, said once in the reader's language. `{name}` is set bold
         // wherever the language puts it (MIP-2175).
@@ -7525,6 +7661,39 @@ export const es: DeepPartial<FullMessages> = {
             notDecided: "Esta pregunta no se aprobó ni se rechazó.",
             approvalExpired: "Esta pregunta caducó antes de aprobarse o rechazarse.",
             notAnswered: "No se pudo responder a esta pregunta.",
+            agentCrashed:
+                "Algo salió mal mientras Genos respondía. Vuelve a preguntar. Referencia: {ref}",
+            emptyResponse: "Genos devolvió una respuesta vacía. Vuelve a preguntar.",
+            stepLimit:
+                "Genos no pudo terminar dentro de su límite de pasos. Pregunta por una parte más pequeña.",
+            badToolCall:
+                "Genos no pudo preparar un paso necesario, ni siquiera al segundo intento. Pregunta de forma más sencilla o más concreta.",
+            modelStopped:
+                "Genos se detuvo sin responder, incluso tras un segundo intento. Vuelve a preguntar en un momento.",
+            promptBlocked:
+                "Un control de seguridad bloqueó esta pregunta. Formúlala de otra manera o pregunta algo más concreto.",
+            lengthLimit:
+                "Genos alcanzó su límite de longitud antes de poder escribir una respuesta. Pregunta por una parte más pequeña.",
+            conversationTooLong:
+                "Esta conversación es demasiado larga para que Genos responda. Empieza una conversación nueva o pregunta por una parte más pequeña.",
+            declined:
+                "Genos rechazó responder a esta pregunta. Formúlala de otra manera o pregunta algo más concreto.",
+            requestTooLarge:
+                "Esta pregunta exigía demasiado trabajo y Genos no pudo terminarla. Haz una pregunta más concreta.",
+            creditsRanOut:
+                "Se te han acabado los créditos de IA, así que Genos se detuvo a mitad. Tus créditos se renuevan a principios del mes que viene. Para continuar ahora, compra créditos o mejora tu plan.",
+            writeTooLong:
+                "Era demasiado largo para escribirlo de una vez, así que no se propuso nada. Pídelo en partes más pequeñas (por ejemplo, unas pocas tareas o una sección cada vez) o pide una versión más corta.",
+            cutOffNotice:
+                "Esta respuesta alcanzó el límite de longitud y quedó cortada. Pide a Genos que continúe. Si le pediste que escribiera algo, pídelo en partes más pequeñas.",
+            stoppedNotice:
+                "Esta respuesta se detuvo antes de tiempo y puede estar incompleta. Motivo: {check}. Formula la pregunta de otra manera o pide a Genos que continúe.",
+            checkSafety: "control de seguridad",
+            checkRepeatedText: "control de texto repetido",
+            checkBlockedTerms: "control de términos bloqueados",
+            checkContentPolicy: "política de contenido",
+            checkPersonalData: "control de datos personales",
+            checkContentFilter: "filtro de contenido",
         },
         dropped: {
             message: "Genos no pudo usar el mensaje que indicaste, así que respondió sin él.",
@@ -7691,8 +7860,25 @@ export const es: DeepPartial<FullMessages> = {
                 "Has usado todos tus créditos de IA, así que Genos no puede responder ahora.",
             outOfCreditsBuy: "Comprar créditos",
             outOfCreditsUpgrade: "Mejorar el plan",
+            costPaused:
+                "La ayuda de IA está en pausa temporalmente en tu cuenta este mes. Si necesitas más, ponte en contacto con el equipo de soporte.",
+            temporarilyUnavailable:
+                "La ayuda de IA no está disponible temporalmente. Vuelve a intentarlo en un momento.",
             monthlyLimit:
                 "Genos AI ha alcanzado su límite mensual, así que ahora no puede hacer esto. Vuelve a principios del mes que viene. La búsqueda y todo lo demás siguen funcionando.",
+            dailyAskLimit:
+                "Has usado las {limit} consultas de IA de hoy. Mejora tu plan para continuar.",
+            dailyModelLimit:
+                "Has usado las {limit} consultas de {model} de hoy. Cambia de modelo o mejora tu plan para continuar.",
+            dailyEffortLimit:
+                "Has usado las {limit} consultas de hoy con esfuerzo «{effort}». Baja el esfuerzo o mejora tu plan para continuar.",
+            effortLow: "Bajo",
+            effortMedium: "Medio",
+            effortHigh: "Alto",
+            demoDailyLimit:
+                "La IA de la demo ha alcanzado su límite de hoy. Crea una cuenta gratuita para seguir usando Genos AI.",
+            unusualDailyUse:
+                "Has hecho un número inusual de solicitudes de IA hoy. Vuelve a intentarlo mañana o contacta con soporte si necesitas un límite mayor.",
             taskSessionLoadFailed: "No se pudo cargar tu conversación anterior sobre esta tarea.",
         },
         pwaInstall: {
@@ -7759,6 +7945,8 @@ export const es: DeepPartial<FullMessages> = {
                 until: "hasta {time}",
             },
             categories: {
+                huddleRing: "Llamadas de huddle",
+                huddleStart: "Huddles de grupos y canales",
                 chats: "Chats",
                 threadReplies: "Respuestas en hilos",
                 mentions: "Menciones",
@@ -7825,6 +8013,13 @@ export const es: DeepPartial<FullMessages> = {
                 idle: "La app no está abierta, así que este navegador muestra tus notificaciones.",
                 retry: "No ha funcionado. Inténtalo de nuevo.",
                 undo: "Deshacer",
+                openLinks: "Abrir los enlaces de Genos en la app",
+                openLinksHelp:
+                    "Los enlaces pulsados en otros programas, mientras la app está abierta.",
+                asked: "Se ha pedido a la app de Genos que abra esto",
+                openHere: "Abrir aquí",
+                openInApp: "Abrir en la app",
+                notRunning: "La app de Genos no está abierta",
                 titleInApp: "Tu navegador en este ordenador",
                 onInApp: "No avisa mientras esta app está abierta.",
                 linked: {
@@ -7858,6 +8053,10 @@ export const es: DeepPartial<FullMessages> = {
                 fallbackTaskName: "Tarea n.º {id}",
                 fallbackNoteName: "Nota n.º {id}",
                 categoryDescriptions: {
+                    huddleRing:
+                        "Suena cuando alguien inicia un huddle en un mensaje directo contigo.",
+                    huddleStart:
+                        "Un aviso silencioso cuando empieza un huddle en un grupo o canal.",
                     chats: "Mensajes directos, chats de grupo y mensajes de chat de proyecto.",
                     threadReplies: "Respuestas publicadas bajo cualquier mensaje que puedas ver.",
                     mentions: "Cuando alguien te menciona con @ en cualquier lugar.",
@@ -7928,7 +8127,7 @@ export const es: DeepPartial<FullMessages> = {
                 taskCommentTitle: "{senderName} comentó en una tarea",
                 commentTitle: "{senderName} dejó un comentario",
                 taskClosedTitle: "{senderName} cerró una tarea",
-                taskClosedTitleNoActor: "Se cerró una tarea",
+                taskClosedTitleNoActor: "Genos cerró una tarea",
                 activityProjectLabel: "Proyecto • {projectName}",
                 inboxFallback: "Nuevo elemento en la bandeja",
                 inboxTitleNewActivity: "Nueva actividad",
@@ -7947,6 +8146,10 @@ export const es: DeepPartial<FullMessages> = {
                 surfaceThread: "Pregunta sobre este hilo",
                 surfaceNote: "Pregunta por esta nota",
                 surfaceTask: "Pregunta por esta tarea",
+            },
+            missed: {
+                title: "Mientras no estabas",
+                body: "Chats y páginas con novedades: {count}",
             },
             reminder: {
                 messageTitle: "Recordatorio sobre el mensaje de {name}",
@@ -8586,6 +8789,7 @@ export const es: DeepPartial<FullMessages> = {
             loading: "Comprobando la solicitud…",
             leaving: "Devolviéndote a {host}…",
             leavingNoHost: "Devolviéndote…",
+            backTo: "Volver a {host}",
             title: "Conectar {name} a Genos",
             titleUnnamed: "Conectar una app a Genos",
             registeredNote: "Esta app quiere usar Genos como si fueras tú.",
@@ -8742,72 +8946,6 @@ export const es: DeepPartial<FullMessages> = {
             updated: "{repo} #{number} · actualizado {date}",
             draft: "Borrador",
             openOnGithub: "Abrir en GitHub",
-            webhook: {
-                title: "Cerrar tareas al fusionar su PR",
-                noSetupTitle: "No se necesita configuración",
-                noSetupBody:
-                    "Pega la URL de cualquier PR de GitHub en los enlaces de una tarea. Genos registrará el webhook en ese repo con tu cuenta de GitHub conectada y, al fusionarse la PR, cerrará la tarea automáticamente.",
-                showManual: "Mostrar configuración manual",
-                showManualHint: " (solo si no administras el repo)",
-                hideManual: "Ocultar configuración manual",
-                manualIntro:
-                    "Si el registro automático no funcionó, normalmente porque no administras ese repo, un administrador puede pegar manualmente la siguiente URL en la configuración de webhooks.",
-                urlLabel: "URL del webhook",
-                copied: "Copiado",
-                copyUrl: "Copiar URL del webhook",
-                stepsTitle: "Pasos manuales (una vez por repo)",
-                stepSettings: "En el repo de GitHub:",
-                settingsPath: "Settings → Webhooks → Add webhook",
-                stepPayload: "Payload URL: pega la URL anterior. Content type:",
-                contentTypeLabel: "application/json",
-                stepSecret:
-                    "Secret: introduce cualquier valor (GitHub exige uno). El webhook no hace nada hasta que alguien con GitHub conectado vincule un PR o una rama de este repositorio; entonces Genos le asigna un secreto propio.",
-                stepEventsPrefix: "Events: selecciona",
-                eventSelectionLabel: '"Déjame seleccionar eventos individuales"',
-                stepEventsList:
-                    "→ marca Pull requests, Issue comments y Pull request review comments (las tres).",
-                saveSuffix: "Guarda.",
-                stepRegister:
-                    "Después registra el repositorio con el botón de arriba (o vincula a una tarea cualquier PR de él). Hasta entonces, el hook no está asociado a ningún equipo, así que no vincula nada.",
-            },
-            register: {
-                title: "Registrar un repositorio",
-                intro: "Instala el webhook en un repositorio o toma el control de uno que un administrador del repositorio añadió a mano. Necesitas acceso de administrador al repositorio en GitHub.",
-                placeholder: "propietario/repo o una URL de GitHub",
-                button: "Registrar",
-                invalid: "Escribe un repositorio como propietario/repo o pega su URL de GitHub.",
-                success: {
-                    created:
-                        "{repo} registrado. Los PR y las ramas vinculados a tareas se sincronizarán a partir de ahora.",
-                    adopted:
-                        "Se tomó el control del webhook existente en {repo} y se corrigieron sus eventos. Los PR y las ramas se sincronizarán a partir de ahora.",
-                    already_registered: "{repo} ya está registrado.",
-                },
-                reasons: {
-                    no_admin:
-                        "Tu cuenta de GitHub no es administradora de ese repositorio, así que no puede añadir el webhook. Pide a un administrador del repositorio que lo registre aquí.",
-                    repo_not_found:
-                        "GitHub no ve ese repositorio con tu cuenta. Revisa el nombre y que su organización haya concedido acceso a Genos (consulta Acceso a repos).",
-                    not_connected: "Conecta GitHub primero.",
-                    token_unavailable:
-                        "Tu conexión con GitHub ha caducado. Vuelve a autorizar GitHub más abajo.",
-                    adopt_failed:
-                        "Ese repositorio ya tiene un webhook que GitHub no nos dejó reemplazar, y ninguno de sus hooks apunta a Genos. Elimina el webhook antiguo en GitHub y vuelve a registrarlo.",
-                    encryption_unavailable:
-                        "Genos no puede guardar el secreto del webhook en este momento.",
-                    github_unreachable:
-                        "No se pudo conectar con GitHub. Inténtalo de nuevo en un momento.",
-                    github_error: "GitHub rechazó la solicitud. Inténtalo de nuevo en un momento.",
-                    invalid_repo: "Eso no parece un repositorio de GitHub.",
-                    request_failed: "Algo salió mal. Inténtalo de nuevo.",
-                },
-                unknownTitle: "Repos que envían eventos que Genos aún no puede usar",
-                unknownIntro:
-                    "Estos repos tienen un webhook que apunta a Genos, pero ninguno está registrado en un equipo, así que sus PR no se vinculan a nada. Regístralos para empezar a sincronizar.",
-                events: "{count, plural, one {# evento} other {# eventos}}",
-                lastEvent: "último: {event}",
-                needsAdmin: "Requiere ser administrador del repositorio",
-            },
             repoAccess: {
                 loadFailed: "No se pudieron cargar tus repositorios",
                 title: "Acceso a repos",
@@ -9184,6 +9322,10 @@ export const es: DeepPartial<FullMessages> = {
         changesTitle: "Título",
         changesBody: "Cuerpo",
         changesFolder: "Mover carpeta",
+        textTakenOut: "Texto que se quita",
+        textPutIn: "Texto que se pone",
+        hiddenCharacters:
+            "El texto contiene caracteres invisibles. Revísalo bien antes de aprobar.",
         showDetails: "Mostrar detalles",
         hideDetails: "Ocultar detalles",
         planFooter: "Tarea(s) {tasks} · Dependencia(s) {deps}",
@@ -9259,6 +9401,8 @@ export const es: DeepPartial<FullMessages> = {
             links: "Enlaces",
             template: "Plantilla",
             tags: "Etiquetas",
+            assignee_id: "Asignado",
+            reason: "Motivo",
             assignee_ids: "Asignados",
             milestone_folder_id: "Carpeta",
             sprint_id: "Sprint",
@@ -9317,6 +9461,8 @@ export const es: DeepPartial<FullMessages> = {
             "Añadiendo {count, plural, one {# persona} other {# personas}}: {people}",
         projectCodeHint: "El código es el prefijo de los ids de tarea del proyecto.",
         addProjectMember: "Añadir a {person} a {project}",
+        removeProjectMember: "Quitar a {person} de {project}",
+        alsoUnassigns: "Sus tareas abiertas del proyecto quedan sin asignar.",
         projectMemberGetsChat: "También recibe el chat del proyecto.",
         makeProjectEditor: "Hacer a {person} editor de {project}",
         makeProjectViewer: "Hacer a {person} lector de {project}",
@@ -9347,6 +9493,10 @@ export const es: DeepPartial<FullMessages> = {
             "Ese no es el nombre del proyecto. El proyecto solo se elimina si el nombre coincide exactamente.",
         newNoteFolder: "Crear la carpeta {name}",
         renameNoteFolder: "Renombrar la carpeta {folder} a {name}",
+        moveNoteFolder: "Mover la carpeta {folder} a {destination}",
+        moveNoteFolderTop: "Mover la carpeta {folder} al nivel superior",
+        moveNoteFolderAccess:
+            "En las notas del equipo, esto puede cambiar quién puede abrir la carpeta y sus notas.",
         insideNoteFolder: "Dentro de {folder}",
         noteSpaceMine: "Mis notas",
         noteSpaceTeam: "Notas del equipo",
@@ -9503,6 +9653,9 @@ export const es: DeepPartial<FullMessages> = {
                 unknown: "No se pudo deshacer este cambio.",
             },
         },
+        stepRejected: "Rechazada",
+        stepFailed: "No se pudo completar la acción",
+        notPrepared: "No se pudo preparar, así que no se cambió nada.",
         toolNames: {
             search_knowledge_base: "Buscando en tu espacio de trabajo",
             search_past_conversations: "Buscando conversaciones anteriores",
@@ -9595,6 +9748,13 @@ export const es: DeepPartial<FullMessages> = {
             list_note_access: "Comprobando quién puede abrir una nota",
             fetch_note_history: "Leyendo el historial de una nota",
             restore_note_version: "Restaurando una versión anterior de una nota",
+            comment_on_note: "Comentando una nota",
+            edit_note_block: "Editando parte de una nota",
+            get_genos_help: "Consultando el manual de Genos",
+            get_timeline: "Leyendo una cronología",
+            list_my_waiting_comments: "Revisando los comentarios que te esperan",
+            list_project_tags: "Consultando las etiquetas y campos del proyecto",
+            remove_task_delivery: "Desvinculando un pull request de una tarea",
         },
     },
     calendar: {
@@ -10115,6 +10275,142 @@ export const es: DeepPartial<FullMessages> = {
             title: "¿Listo para probarlo tú mismo?",
             body: 'Haz clic en "Probar demo" y pega cualquier mensaje anterior.',
             button: "Probar demo",
+        },
+    },
+    safety: {
+        menu: {
+            reportMessage: "Denunciar mensaje…",
+            reportComment: "Denunciar comentario…",
+            reportNote: "Denunciar nota…",
+            reportPerson: "Denunciar a esta persona…",
+            reportAnswer: "Denunciar esta respuesta…",
+            block: "Bloquear…",
+        },
+        report: {
+            titleMessage: "Denunciar mensaje",
+            titleComment: "Denunciar comentario",
+            titleNote: "Denunciar nota",
+            titlePerson: "Denunciar a esta persona",
+            titleAnswer: "Denunciar esta respuesta",
+            reasonLabel: "Motivo",
+            reasons: {
+                harassment: "Acoso o intimidación",
+                hate: "Odio o amenazas",
+                sexual: "Contenido sexual",
+                spam: "Spam o estafa",
+                private_info: "Información privada",
+                other: "Otro motivo",
+            },
+            noteLabel: "Nota (opcional)",
+            notePlaceholder: "¿Qué deberían saber?",
+            sendTo: "Enviar a",
+            team: "Responsables del equipo",
+            support: "Soporte de Genos",
+            alwaysSupport: "El soporte de Genos responde a estas denuncias.",
+            whoSees: "Verán tu nombre y una copia de esto.",
+            whoSeesPerson: "Verán tu nombre y una copia de esto. No se avisa a {name}.",
+            answerSupportOnly:
+                "Tu equipo no la ve. El soporte de Genos ve tu nombre y una copia de la respuesta.",
+            includeQuestion: "Incluir la pregunta",
+            includeQuestionHint: "Si no lo activas, solo se envía la respuesta.",
+            alsoBlock: "Bloquear también a {name}",
+            alsoBlockHint: "Sin mensajes directos, llamadas ni notificaciones suyas.",
+            send: "Enviar denuncia",
+            sentTeam: "Denuncia enviada a los responsables de tu equipo.",
+            sentSupport: "Denuncia enviada al soporte de Genos.",
+            blockedToo: "Has bloqueado a {name}.",
+            undoBlock: "Deshacer bloqueo",
+            unblocked: "Has desbloqueado a {name}.",
+            notBlocked: "{name} aún no está en tu lista de bloqueos.",
+            tryAgain: "Reintentar",
+            limit: "Has llegado al límite de denuncias de hoy. Inténtalo de nuevo mañana.",
+            gone: "Esto ya no existe o ya no puedes abrirlo.",
+            failed: "No se envió la denuncia. Inténtalo de nuevo.",
+            unblockFailed: "No se pudo desbloquear a {name}. Inténtalo de nuevo.",
+        },
+        block: {
+            title: "¿Bloquear a {name}?",
+            noMessages: "Sin mensajes directos ni llamadas",
+            noNotifications: "Sin menciones ni notificaciones",
+            notTold: "No se avisa a {name}. Los proyectos siguen siendo compartidos.",
+            confirm: "Bloquear",
+            failed: "No se pudo bloquear. Inténtalo de nuevo.",
+            limit: "Has llegado al límite de personas bloqueadas. Desbloquea a alguien en Ajustes → Seguridad.",
+            unblock: "Desbloquear",
+            youBlocked: "Has bloqueado a {name}.",
+            listTitle: "Personas bloqueadas",
+            since: "Desde el {date}",
+            none: "No has bloqueado a nadie.",
+            loadFailed: "No se pudo cargar la lista de personas bloqueadas.",
+            folded: "Sus mensajes en chats compartidos se pliegan",
+        },
+        answer: {
+            titles: {
+                message: "{name} denunció un mensaje",
+                comment: "{name} denunció un comentario",
+                note: "{name} denunció una nota",
+                person: "{name} denunció a una persona",
+                answer: "{name} denunció una respuesta de Genos",
+            },
+            somebody: "Alguien",
+            question: "Pregunta",
+            loading: "Denuncia",
+            answerBy: "Responde antes de: {when}",
+            supportToo: "El soporte de Genos también lo revisa",
+            note: "Nota de {name}: «{note}»",
+            copyGone: "Ya no se conserva la copia de lo denunciado.",
+            deleteMessage: "Eliminar mensaje",
+            deleteComment: "Eliminar comentario",
+            deleteNote: "Eliminar nota",
+            deleteMessageTitle: "¿Eliminar este mensaje?",
+            deleteCommentTitle: "¿Eliminar este comentario?",
+            deleteNoteTitle: "¿Eliminar esta nota?",
+            told: "Se avisa a {name} de qué se eliminó y por qué, no de que hubo una denuncia.",
+            notTold: "No se avisa a {name}.",
+            dontTell: "No avisar a {name}",
+            handled: "Resuelto",
+            handledHint: "Te ocupaste de otra manera.",
+            keep: "Sin cambios",
+            keepHint: "Puede quedarse como está.",
+            failed: "No funcionó. Inténtalo de nuevo.",
+            supportList: "Denuncias para el soporte de Genos",
+            more: "Mostrar más",
+            outcomes: {
+                kept: "Sin cambios",
+                handled: "Resuelto",
+                item_deleted: "Eliminado",
+            },
+        },
+        filterLine: {
+            sent: "No enviado: {reason}",
+            saved: "No guardado: {reason}",
+            added: "No añadido: {reason}",
+            link: "un enlace fraudulento conocido",
+            file: "un archivo peligroso",
+            word: "una palabra no permitida",
+            cropped: "una foto recortada que no se puede procesar (guárdala antes como JPEG)",
+            quoted: "«{found}»",
+        },
+        words: {
+            title: "Palabras permitidas",
+            hint: "El filtro de palabras deja pasar estas en este equipo.",
+            input: "Palabra o frase",
+            add: "Permitir",
+            remove: "Quitar {word}",
+            none: "Todavía no hay palabras permitidas.",
+            loadFailed: "No se cargaron las palabras permitidas.",
+            addFailed: "No se añadió la palabra. Inténtalo de nuevo.",
+            removeFailed: "“{word}” sigue permitida. Inténtalo de nuevo.",
+            full: "La lista está llena. Quita una palabra primero.",
+        },
+        fold: {
+            messageOne: "1 mensaje de {name}",
+            messageMany: "{count} mensajes de {name}",
+            comment: "Comentario de {name}",
+            preview: "Mensaje de {name}",
+            show: "Mostrar",
+            hide: "Ocultar",
+            hit: "De una persona que bloqueaste",
         },
     },
 };

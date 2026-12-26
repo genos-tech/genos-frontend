@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 
 import { activityChannel, inboxChannel, tasksChannel, usersChannel } from "../db/workers/channels";
-import { pmChannelProject } from "../features/chat/adapters/v3ToLegacy";
+import { channelToLegacyChat, pmChannelProject } from "../features/chat/adapters/v3ToLegacy";
 import { readV3CachedMessages } from "../features/chat/services/loadV3SpecificMessages";
 import { defaultChat } from "../features/chat/utils/defaults";
 import { taskTypes } from "../features/tasks/types/TaskTableTypes";
+import { shownAtOnce } from "../features/webPart/firstShow";
+import { inWebPart, webPartView } from "../features/webPart/webPart";
 import { useLatestRef } from "../hooks/common/useLatestRef";
 import { UserProps } from "../types/admin";
 import { ChatProps } from "../types/chat";
@@ -70,6 +72,12 @@ export const loadInitialData = (
     // whatever is cached (empty on a cold start). The network refresh is
     // driven separately by `App` so it isn't on the first-paint path.
     useEffect(() => {
+        // No screen of the phone app shows the inbox or activity, and reading either cache
+        // starts a worker (MIP-3743).
+        if (inWebPart()) {
+            setIsInboxLoaded(true);
+            return;
+        }
         if (!isReady(accessToken, myself)) return;
         let cancelled = false;
         inboxChannel
@@ -87,6 +95,10 @@ export const loadInitialData = (
     }, [myself, accessToken]);
 
     useEffect(() => {
+        if (inWebPart()) {
+            setIsActivityHistoryLoaded(true);
+            return;
+        }
         if (!isReady(accessToken, myself)) return;
         let cancelled = false;
         activityChannel
@@ -219,23 +231,19 @@ export const loadInitialData = (
 
             const lastMsg =
                 legacyMessages.length > 0 ? legacyMessages[legacyMessages.length - 1] : null;
-            const dmPartner = snapshot.membersByChannel
-                .get(channel.id)
-                ?.find((m) => m.userId !== myself.userId);
+            // Who the chat is with and what it is called, from the same adapter as the
+            // chat list, so the header is the one a click opens (MIP-3691).
+            const { chatName, dmPartnerUser } = channelToLegacyChat({
+                channel,
+                currentUserId: myself.userId,
+                isPinned: false,
+                members: snapshot.membersByChannel.get(channel.id),
+            });
             const currentMainChat: ChatProps = {
                 chatId: channel.id,
-                chatName: channel.title,
+                chatName,
                 chatType: lastChatType,
-                dmPartnerUser: {
-                    userId: dmPartner?.userId ?? "",
-                    userName: "",
-                    userEmail: "",
-                    teamId: "",
-                    teamName: "",
-                    avatarImgPath: "",
-                    tsLastSeen: "",
-                    tsJoined: dmPartner?.tsJoined ?? "",
-                },
+                dmPartnerUser,
                 lastReadMessageId: lastMsg?.messageId != null ? String(lastMsg.messageId) : "",
                 messages: legacyMessages,
                 latestMessage: lastMsg ?? defaultChat.latestMessage,
@@ -275,7 +283,7 @@ export const loadInitialData = (
             // A cold boot whose first refresh FAILED fetched nothing: marking the
             // team hydrated would make the next boot "warm" (an instant, empty
             // shell) instead of waiting for a refresh that can work (MIP-1298).
-            if (!warm && !syncStatus.bootFailed()) {
+            if (!warm && firstRefreshDone && !syncStatus.bootFailed()) {
                 markTeamHydrated(myself.teamId);
             }
         }
@@ -290,6 +298,19 @@ export const loadInitialData = (
         myself.teamId,
         latestRef,
     ]);
+
+    // A screen of the phone app is always "cold" (it keeps nothing). A note, settings or a
+    // description needs neither a cache nor the refresh to be drawn, so it is shown as soon as
+    // the team is known (MIP-3743). A board, project or dashboard still waits above: drawn
+    // early, they show a project picker or an empty list first.
+    useEffect(() => {
+        if (!inWebPart() || !shownAtOnce(webPartView())) return;
+        if (!isReady(accessToken, myself) || !myself.teamId) return;
+        // After App has entered the team: entering shows the loading screen again, in the
+        // same pass as this effect.
+        const t = window.setTimeout(() => latestRef.current.setIsLoading(false), 0);
+        return () => window.clearTimeout(t);
+    }, [myself, accessToken, latestRef]);
 
     // Safety cap: never hold the spinner longer than the ceiling. Does NOT
     // mark the team hydrated (the cache may not have refreshed), so a boot that

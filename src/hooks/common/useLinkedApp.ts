@@ -38,6 +38,9 @@ export interface LinkedAppState {
     undoing: boolean;
     /** The last click came to nothing. */
     failed: boolean;
+    /** Ask the server again. The settings row does, since a browser whose notifications are off is
+     *  not asked otherwise, and its link also opens Genos links in the app (MIP-3779). */
+    look: () => void;
     link: () => void;
     unlink: () => void;
     /** What came of a link the app was opened for, until the message is closed. */
@@ -101,8 +104,9 @@ export const useLinkedApp = ({
         if (accessToken) device.current = { token: accessToken, deviceId: getDeviceId() };
     }, [accessToken]);
 
-    // The app: say that it runs, once so the browser can offer the link, then for as long as one
-    // is linked. Without the live connection it hears nothing and leaves the cards to the browser.
+    // The app: say that it runs for as long as it can show cards. The server then hands it those its
+    // page does not raise itself, and those of a linked browser (MIP-3666, MIP-3655). Without the
+    // live connection it hears nothing and leaves the cards to the browser.
     const sayRef = useRef<() => void>(() => {});
     useEffect(() => {
         if (!inApp || !session || !enabled) return;
@@ -131,10 +135,10 @@ export const useLinkedApp = ({
     }, [inApp, session, enabled, getToken, fresh]);
     // Apart from the above: a withdrawal and a new report sent together could arrive swapped.
     useEffect(() => {
-        if (!inApp || !linked) return;
+        if (!inApp || !session || !enabled) return;
         const timer = setInterval(() => sayRef.current(), RUNS_MS);
         return () => clearInterval(timer);
-    }, [inApp, linked]);
+    }, [inApp, session, enabled]);
 
     // The app: answer the browser that opened it.
     useEffect(() => {
@@ -149,6 +153,18 @@ export const useLinkedApp = ({
             sayRef.current();
         });
     }, [inApp, session, getToken]);
+
+    const look = useCallback(() => {
+        if (inApp || !session) return;
+        void fresh(fetchAppLink(getToken())).then((answer) => {
+            // With cards switched off here there is nothing to offer: only a link there already
+            // is gets shown.
+            if (!answer || (!enabled && !answer.linked)) return;
+            setLinked(answer.linked);
+            setRunning(answer.running);
+            setAppSeen(answer.appSeen);
+        });
+    }, [inApp, session, enabled, getToken, fresh]);
 
     // The browser: is it linked?
     useEffect(() => {
@@ -238,6 +254,7 @@ export const useLinkedApp = ({
             linking,
             undoing,
             failed,
+            look,
             link,
             unlink,
             linkResult,
@@ -251,6 +268,7 @@ export const useLinkedApp = ({
             linking,
             undoing,
             failed,
+            look,
             link,
             unlink,
             linkResult,

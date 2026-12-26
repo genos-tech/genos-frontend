@@ -14,7 +14,12 @@
  *
  * Refresh is a POST that reads the httpOnly cookie (MIP-1882): a GET with side effects could be
  * triggered by any page.
+ *
+ * Inside the Genos phone app there is no cookie: the app hands out the access token (MIP-3500).
  */
+import { inWebPart, tokenFromApp } from "../features/webPart/webPart";
+import { isDueForRefresh } from "./accessTokenExpiry";
+
 const base_url = import.meta.env.VITE_API_BASE_URL;
 
 export const REFRESH_LOCK_NAME = "genos-auth-refresh";
@@ -78,11 +83,31 @@ const run = async (): Promise<RefreshResult> => {
     return result;
 };
 
+let lastFromApp: string | null = null;
+let handedOver: string | null = null;
+
+/** The token a phone app screen's entry just got: the workspace starts with it (MIP-3743). */
+export const handOverToken = (access: string): void => {
+    handedOver = access;
+};
+
+const askApp = async (): Promise<RefreshResult> => {
+    const kept = handedOver;
+    handedOver = null;
+    const access = kept && !isDueForRefresh(kept, Date.now()) ? kept : await tokenFromApp();
+    // The same token again although it is about to end is no renewal: the caller asks again later.
+    if (!access || (access === lastFromApp && isDueForRefresh(access, Date.now()))) {
+        return { kind: "transient" };
+    }
+    lastFromApp = access;
+    return { kind: "ok", access };
+};
+
 let inFlight: Promise<RefreshResult> | null = null;
 
 export const refreshSession = (): Promise<RefreshResult> => {
     if (!inFlight) {
-        inFlight = run().finally(() => {
+        inFlight = (inWebPart() ? askApp() : run()).finally(() => {
             inFlight = null;
         });
     }

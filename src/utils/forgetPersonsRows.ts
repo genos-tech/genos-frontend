@@ -1,6 +1,8 @@
 import { forgetAppDrafts } from "../features/chat/appDrafts/appDraftStore";
 import { forgetTaskCards } from "../features/chat/taskCards/taskCardStore";
+import { forgetFilterLines } from "../features/safety/filterLine/filterLineStore";
 import { resetProjectScopes } from "../features/tasks/state/projectStatusScopeStore";
+import { forgetToday } from "../features/today/todayMemory";
 import { forgetApiWaiting } from "../services/api";
 
 /**
@@ -16,4 +18,8 @@ export const forgetPersonsRows = (): void => {
     forgetAppDrafts();
     // Nor a request of theirs still waiting to be sent again (MIP-3660).
     forgetApiWaiting();
+    // Nor the words the filter found in what they wrote (MIP-3694).
+    forgetFilterLines();
+    // Nor the last "Today" they were shown (MIP-3884).
+    forgetToday();
 };

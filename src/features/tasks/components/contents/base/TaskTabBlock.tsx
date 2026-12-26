@@ -70,9 +70,12 @@ import { NoteRowTags } from "../../../../notes/tags/NoteTagsSummary";
 import { ModalCommentFocusContext } from "../../../context/modalCommentFocus";
 import { useAttachmentClientIds } from "../../../hooks/useAttachmentClientIds";
 import { useAttachmentPreviews } from "../../../hooks/useAttachmentPreviews";
+import { useUndrawnPictures } from "../../../hooks/useUndrawnPictures";
 import { deleteTaskAttachment } from "../../../services/deleteTaskAttachment";
 import { taskCommentKey } from "../../../services/deleteTaskComment";
 import { parseActivityRows } from "../../../utils/activityDeepLink";
+import { AttachmentPicture } from "./sub/AttachmentPicture";
+import { AttachmentSize } from "./sub/AttachmentSize";
 import { TaskActivityFeed } from "./sub/TaskActivityFeed";
 import { TaskCommentEditorBlock } from "./sub/TaskCommentEditorBlock";
 import { TaskCommentList } from "./sub/TaskCommentList";
@@ -346,13 +349,22 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
         onAttachmentDeleted(attachmentId);
     };
 
+    const { undrawn, onPictureError } = useUndrawnPictures();
     const imageItems = useMemo(
-        () => attachments.filter((a) => previews.get(a.attachment_id)?.kind === "image"),
-        [attachments, previews]
+        () =>
+            attachments.filter((a) => {
+                const preview = previews.get(a.attachment_id);
+                return preview?.kind === "image" && !undrawn.has(preview.url);
+            }),
+        [attachments, previews, undrawn]
     );
     const fileItems = useMemo(
-        () => attachments.filter((a) => previews.get(a.attachment_id)?.kind === "file"),
-        [attachments, previews]
+        () =>
+            attachments.filter((a) => {
+                const preview = previews.get(a.attachment_id);
+                return preview && (preview.kind === "file" || undrawn.has(preview.url));
+            }),
+        [attachments, previews, undrawn]
     );
 
     // State for image preview modal
@@ -1092,6 +1104,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                         >
                                             {name}
                                         </Typography>
+                                        <AttachmentSize file={item.file} url={preview.url} />
                                         {isImportableTextFile(name) && taskContent.project && (
                                             // Beside the tile, not on it: clicking
                                             // the tile still downloads.
@@ -1176,16 +1189,9 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                             sx={{ display: "block" }}
                                             onClick={() => handleImageClick(preview.url)}
                                         >
-                                            <img
-                                                alt=""
-                                                src={preview.url}
-                                                style={{
-                                                    maxWidth: 300,
-                                                    maxHeight: 300,
-                                                    width: "auto",
-                                                    height: "auto",
-                                                    display: "block",
-                                                }}
+                                            <AttachmentPicture
+                                                url={preview.url}
+                                                onError={() => onPictureError(preview.url, name)}
                                             />
                                         </PlainButton>
                                         <UploadingTileBadge open={isUploading} />

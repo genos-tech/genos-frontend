@@ -26,15 +26,19 @@ import { useEffect, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 
 import { handleV3TodoChanged } from "../../features/chat/services/handleV3Todo";
+import { resyncActivities } from "../../features/chat/services/resyncActivities";
 import { refreshLiveHuddles } from "../../features/huddle/liveHuddles";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
+import { askWhen, useAskWhen } from "../../features/webPart/askWhen";
 import { noteSocketToken, useSocketTokenRebind } from "../../hooks/common/useSocketTokenRebind";
 import { setMediaAccessToken } from "../../utils/mediaAuth";
 import { accessTokenSessionKey } from "../accessTokenExpiry";
 import { retryRefusedConnect, stopConnectRetry } from "../connectRetry";
+import { isTeamWipePending } from "../hydrationState";
+import { useSessionUnreachable } from "../syncStatus";
+import { retryOnBackendError } from "./backendRetry";
 import { channelService } from "./channelService";
-import { setLive } from "./liveConnection";
-import { retryResync } from "./resyncRetry";
+import { noteHeard, setLive } from "./liveConnection";
 import { registerSocketRouter, V3_NAMESPACE } from "./socketRouter";
 
 const ws_url = import.meta.env.VITE_WS_BASE_URL;
@@ -84,9 +88,11 @@ export function useChannelServiceBootstrap(
     // replaces a refused one knows it follows a gap.
     const connectedFor = useRef("");
 
+    // In a screen of the phone app the socket and its loads wait until it is drawn (MIP-3743).
+    const wanted = useAskWhen("live");
     useEffect(() => {
         const token = tokenRef.current;
-        if (!token) {
+        if (!token || !wanted) {
             // Not signed in — leave the service idle. Any prior socket
             // gets cleaned up by the unmount path of the previous run.
             return;
@@ -164,17 +170,23 @@ export function useChannelServiceBootstrap(
         const stopResyncRetry = () => cancelResyncRetry?.();
         next.on("disconnect", stopResyncRetry);
         next.on("disconnect", () => setLive(false));
+        // The server's pings say until when this page heard it (`useMissedCards`).
+        next.io?.on("ping", noteHeard);
         const onConnect = () => {
             setLive(true);
+            noteHeard();
             // The Inbox's change notice is not replayed either, so a connect that follows a gap
             // asks for the delta (MIP-3439). The first connect for a team is covered by its load.
             const session = `${userId}:${teamId}`;
-            if (connectedFor.current === session) void requestInboxResync("reconnect");
+            // True for a replaced socket too: it follows one that connected for this team.
+            const followsGap = connectedFor.current === session;
+            if (followsGap) void requestInboxResync("reconnect");
             connectedFor.current = session;
+            const firstOfSocket = !hasConnectedBefore;
+            hasConnectedBefore = true;
             // The chats' rooms are joined now; what a huddle did before that was not sent here.
             void refreshLiveHuddles();
-            if (!hasConnectedBefore) {
-                hasConnectedBefore = true;
+            if (firstOfSocket && !followsGap) {
                 // Even on first connect, flush any pending messages
                 // that were queued while the socket was constructed
                 // but before it finished handshaking. Typically a
@@ -211,12 +223,13 @@ export function useChannelServiceBootstrap(
             // server count win removes any transient over-count instead of
             // waiting for the next refresh to self-heal it.
             stopResyncRetry();
+            void resyncActivities(tokenRef.current ?? "");
             void channelService
                 .triggerResync()
                 .catch((error: unknown) => {
                     // Non-fatal: asked again later, and the next channel
                     // select syncs the same window via REST anyway.
-                    cancelResyncRetry = retryResync(
+                    cancelResyncRetry = retryOnBackendError(
                         error,
                         () => channelService.triggerResync(),
                         // The server's unread counts land after the replayed rows.
@@ -241,6 +254,7 @@ export function useChannelServiceBootstrap(
         return () => {
             next.off("connect", onConnect);
             next.off("disconnect", stopResyncRetry);
+            next.io?.off("ping", noteHeard);
             stopResyncRetry();
             unsubscribeRouter();
             next.disconnect();
@@ -253,7 +267,16 @@ export function useChannelServiceBootstrap(
         // decides which `team:{id}` room the v3 connect handler joins.
         // Left out, a team switch kept the connection in the previous
         // team's room and re-hydrated its channels from IDB.
-    }, [hasToken, userId, teamId, socketGeneration]);
+    }, [hasToken, userId, teamId, socketGeneration, wanted]);
+
+    // No token can be got (the API is unreachable at page load): read the cached chats now,
+    // so the list keeps them (MIP-3680). With a token, the effect below reads them. Not over
+    // a cache a team switch is still clearing.
+    const sessionUnreachable = useSessionUnreachable();
+    useEffect(() => {
+        if (hasToken || !sessionUnreachable || !userId || !teamId || isTeamWipePending()) return;
+        void channelService.hydrateFromIDB();
+    }, [hasToken, sessionUnreachable, userId, teamId]);
 
     // Not part of the socket effect: that one re-runs on every token renewal, and these loads only
     // need the token to send (`channelService` holds the latest one), so they follow the session
@@ -273,11 +296,18 @@ export function useChannelServiceBootstrap(
         // Reminders come from the server every time — they are never
         // cached, never broadcast, and a reminder the user cannot see is
         // one they set twice.
-        void channelService.hydrateFromIDB().then(() => {
-            void channelService.fetchPins();
-            void channelService.fetchActiveFlags();
-            void channelService.fetchReminders();
-        });
+        const hydrated = channelService.hydrateFromIDB();
+        // The cache is read at once (the workspace's start waits for it); what the server says
+        // about it is for a chat, so a phone app screen asks once it is drawn (MIP-3743).
+        return askWhen(
+            "live",
+            () =>
+                void hydrated.then(() => {
+                    void channelService.fetchPins();
+                    void channelService.fetchActiveFlags();
+                    void channelService.fetchReminders();
+                })
+        );
     }, [sessionKey, userId, teamId]);
 
     return { socket };

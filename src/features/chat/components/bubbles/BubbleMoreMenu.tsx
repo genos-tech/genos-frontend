@@ -33,7 +33,9 @@ import { forceDeleteMessage } from "../../../../services/forceDelete";
 import { trackPending } from "../../../../services/pending/pendingStore";
 import { UserProps } from "../../../../types/admin";
 import { ChatProps, FlaggedMessageProps, MessageProps } from "../../../../types/chat";
+import { siteUrl } from "../../../../utils/siteUrl";
 import { useIsChatArchived } from "../../../archive/archiveState";
+import { useMessageReportItems } from "../../../safety/useMessageReportItems";
 import { useAskGenosMessageItem } from "../../hooks/useAskGenosMessageItem";
 import { useHostingDialog } from "../../hooks/useHostingDialog";
 import { useHeldMessagePins } from "../../hooks/useMessagePins";
@@ -235,7 +237,12 @@ export const BubbleMoreMenu = (props: BubbleMoreMenuProps) => {
     const handleCopyLinkClick = async () => {
         const typePath = CHAT_TYPE_PATH[chat.chatType];
         if (typePath) {
-            const messageUrl = `${window.location.origin}/workspace/chat/${typePath}/${chat.chatId}/message/${message.messageId}`;
+            // In a project chat a number in the address is a task's, so the link
+            // names the message by its id.
+            const messageRef = (isProjectChat && message.messageIdWithChatId) || message.messageId;
+            const messageUrl = siteUrl(
+                `/workspace/chat/${typePath}/${chat.chatId}/message/${messageRef}`
+            );
             try {
                 await navigator.clipboard.writeText(messageUrl);
             } catch (err) {
@@ -248,6 +255,7 @@ export const BubbleMoreMenu = (props: BubbleMoreMenuProps) => {
     const isSystemMessage = message.sender.isSystemUser === true;
     const isProjectChat = chat.chatType === 3;
     const canDelete = message.numReplies < 2 && isOwnMessage;
+    const reportItems = useMessageReportItems(message, message.messageIdWithChatId, isOwnMessage);
 
     // Keys sorted alphabetically (case-insensitive) per `sort-keys`. Display
     // order comes from `kind` (via `splitPinned`), not from this array.
@@ -387,6 +395,7 @@ export const BubbleMoreMenu = (props: BubbleMoreMenuProps) => {
             onClick: () => setOpenForceDelete(true),
             visible: isOwnMessage && Boolean(message.messageIdWithChatId) && !message.taskId,
         },
+        ...reportItems,
     ];
 
     // Actions the user pinned (Settings → Chat) sit on the toolbar beside the

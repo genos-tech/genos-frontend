@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import RadioButtonUncheckedRoundedIcon from "@mui/icons-material/RadioButtonUncheckedRounded";
 import {
@@ -8,9 +8,11 @@ import {
     FormHelperText,
     FormLabel,
     Input,
+    Link,
     Typography,
 } from "@mui/joy";
 
+import { visuallyHidden } from "../../../components/ui/a11y/visuallyHidden";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
 import { toast } from "../../../components/ui/feedback/toastStore";
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
@@ -18,7 +20,9 @@ import { useAuth } from "../../../context/authState";
 import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
+import { TERMS_PATH } from "../../admin/legalPaths";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
+import { publishServerText } from "./publishServerText";
 import {
     fetchPublishCheck,
     publishToHub,
@@ -35,6 +39,9 @@ type Props = {
     onPublished: (skill: SkillRow) => void;
 };
 
+/** The part of the terms a publisher agrees to: Article 6 of `/terms`. */
+const PUBLISHED_SKILL_TERMS_PATH = `${TERMS_PATH}#article-6`;
+
 type CheckState =
     | { status: "loading" }
     | { status: "failed" }
@@ -42,10 +49,11 @@ type CheckState =
 
 /**
  * "Publish to the Hub" (MIP-2047): the owner's confirmation before a skill is readable by every
- * signed-in Genos user. It shows the server's own checklist (plan, verified email, account age,
+ * signed-in Genos user. It shows the server's own checklist, in the reader's language (plan, verified email, account age,
  * title / description / tag, no secrets or personal data, the automatic safety check), asks for the
- * public handle the first time, and for the owner's confirmation of the content terms. Nothing is
- * public until the confirm button is pressed, and the server checks everything again then.
+ * public handle the first time, and for the owner's agreement to the terms for published skills,
+ * which the tick box links to. Nothing is public until the confirm button is pressed, and the server
+ * checks everything again then.
  */
 export const SkillPublishDialog = ({ skill, onClose, onPublished }: Props) => {
     const { t } = useTranslation(withSettings);
@@ -57,6 +65,29 @@ export const SkillPublishDialog = ({ skill, onClose, onPublished }: Props) => {
     const [terms, setTerms] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [problems, setProblems] = useState<string[]>([]);
+
+    // "{link}" in the translated sentence is where the link to the terms goes.
+    const termsLabel = p.terms.split("{link}").map((part, i) => (
+        <Fragment key={i}>
+            {i > 0 && (
+                <Link
+                    href={PUBLISHED_SKILL_TERMS_PATH}
+                    rel="noopener noreferrer"
+                    // Joy's Checkbox lays an invisible layer over its whole row; the link
+                    // has to sit above it or a click only ticks the box (MIP-1581).
+                    sx={{ position: "relative", zIndex: 2, textDecoration: "underline" }}
+                    target="_blank"
+                >
+                    {p.termsLink}
+                    <span style={visuallyHidden}>
+                        {" "}
+                        {t.admin.auth.signUp.consent.opensInNewTab}
+                    </span>
+                </Link>
+            )}
+            {part}
+        </Fragment>
+    ));
 
     const skillId = skill?.id ?? null;
     const { getToken, sessionKey } = useTokenSession(accessToken);
@@ -112,7 +143,12 @@ export const SkillPublishDialog = ({ skill, onClose, onPublished }: Props) => {
             onPublished(res.data);
             return true;
         }
-        setError(res.message || p.failed);
+        // With a list of what is missing, the line above it only says that nothing was published.
+        setError(
+            res.problems?.length || !res.message
+                ? p.failed
+                : publishServerText(res.message, p.server)
+        );
         setProblems(res.problems ?? []);
         return false;
     };
@@ -171,7 +207,7 @@ export const SkillPublishDialog = ({ skill, onClose, onPublished }: Props) => {
                                         level="body-sm"
                                         sx={{ minWidth: 0, overflowWrap: "anywhere" }}
                                     >
-                                        {check.text}
+                                        {publishServerText(check.text, p.server)}
                                     </Typography>
                                 </Box>
                             );
@@ -212,7 +248,7 @@ export const SkillPublishDialog = ({ skill, onClose, onPublished }: Props) => {
                     )}
                     <Checkbox
                         checked={terms}
-                        label={p.terms}
+                        label={termsLabel}
                         size="sm"
                         sx={{ mt: 2, alignItems: "flex-start" }}
                         onChange={(event) => setTerms(event.target.checked)}
@@ -221,7 +257,7 @@ export const SkillPublishDialog = ({ skill, onClose, onPublished }: Props) => {
                         <Box component="ul" sx={{ m: 0, mt: 1, pl: 2.5 }}>
                             {problems.map((problem) => (
                                 <Typography key={problem} component="li" level="body-xs">
-                                    {problem}
+                                    {publishServerText(problem, p.server)}
                                 </Typography>
                             ))}
                         </Box>

@@ -52,6 +52,27 @@ export interface AgentTurnLabels {
         notDecided: string;
         approvalExpired: string;
         notAnswered: string;
+        // The server's error states, said in the app's words (`readableAgentError`).
+        agentCrashed: string;
+        emptyResponse: string;
+        stepLimit: string;
+        badToolCall: string;
+        modelStopped: string;
+        promptBlocked: string;
+        lengthLimit: string;
+        conversationTooLong: string;
+        declined: string;
+        requestTooLarge: string;
+        creditsRanOut: string;
+        writeTooLong: string;
+        cutOffNotice: string;
+        stoppedNotice: string;
+        checkSafety: string;
+        checkRepeatedText: string;
+        checkBlockedTerms: string;
+        checkContentPolicy: string;
+        checkPersonalData: string;
+        checkContentFilter: string;
     };
     actions: {
         approve: string;
@@ -113,6 +134,26 @@ export const buildAgentTurnLabels = (t: Messages, host: AgentTurnHost): AgentTur
             notDecided: sp.states.notDecided,
             approvalExpired: sp.states.approvalExpired,
             notAnswered: sp.states.notAnswered,
+            agentCrashed: sp.states.agentCrashed,
+            emptyResponse: sp.states.emptyResponse,
+            stepLimit: sp.states.stepLimit,
+            badToolCall: sp.states.badToolCall,
+            modelStopped: sp.states.modelStopped,
+            promptBlocked: sp.states.promptBlocked,
+            lengthLimit: sp.states.lengthLimit,
+            conversationTooLong: sp.states.conversationTooLong,
+            declined: sp.states.declined,
+            requestTooLarge: sp.states.requestTooLarge,
+            creditsRanOut: sp.states.creditsRanOut,
+            writeTooLong: sp.states.writeTooLong,
+            cutOffNotice: sp.states.cutOffNotice,
+            stoppedNotice: sp.states.stoppedNotice,
+            checkSafety: sp.states.checkSafety,
+            checkRepeatedText: sp.states.checkRepeatedText,
+            checkBlockedTerms: sp.states.checkBlockedTerms,
+            checkContentPolicy: sp.states.checkContentPolicy,
+            checkPersonalData: sp.states.checkPersonalData,
+            checkContentFilter: sp.states.checkContentFilter,
         },
         actions: {
             approve: own ? own.actions.approve : sp.actions.approve,

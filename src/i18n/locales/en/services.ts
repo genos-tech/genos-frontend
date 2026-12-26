@@ -17,8 +17,25 @@ export const services = {
         outOfCredits: "You've used all your AI credits, so Genos can't answer right now.",
         outOfCreditsBuy: "Buy credits",
         outOfCreditsUpgrade: "Upgrade plan",
+        costPaused:
+            "AI assistance is temporarily paused for your account this month. Please contact support if you need more.",
+        temporarilyUnavailable:
+            "AI assistance is temporarily unavailable. Please try again shortly.",
         monthlyLimit:
             "Genos AI has reached its monthly limit, so it can't do this right now. It comes back at the start of next month. Search and everything else still work.",
+        dailyAskLimit:
+            "You've used all {limit} AI asks for today. Upgrade your plan to keep going.",
+        dailyModelLimit:
+            "You've used all {limit} {model} asks for today. Switch to another model or upgrade your plan to keep going.",
+        dailyEffortLimit:
+            "You've used all {limit} {effort}-effort asks for today. Switch to a lower effort or upgrade your plan to keep going.",
+        effortLow: "Low",
+        effortMedium: "Medium",
+        effortHigh: "High",
+        demoDailyLimit:
+            "The demo's AI is at its limit for today. Create a free account to keep using Genos AI.",
+        unusualDailyUse:
+            "You've made an unusual number of AI requests today. Please try again tomorrow, or contact support if you need a higher limit.",
         taskSessionLoadFailed: "Couldn't load your earlier conversation about this task.",
     },
     // Install-to-home-screen banner (InstallBanner.tsx). `iosBody` is the
@@ -106,6 +123,8 @@ export const services = {
             until: "until {time}",
         },
         categories: {
+            huddleRing: "Huddle calls",
+            huddleStart: "Group and channel huddles",
             chats: "Chats",
             threadReplies: "Thread replies",
             mentions: "Mentions",
@@ -184,6 +203,13 @@ export const services = {
             idle: "The app is not running, so this browser shows your notifications.",
             retry: "That did not work. Please try again.",
             undo: "Undo",
+            // Genos links clicked in other programs open in the app (MIP-3779).
+            openLinks: "Open Genos links in the app",
+            openLinksHelp: "Links clicked in other programs, while the app runs.",
+            asked: "Asked the Genos app to open this",
+            openHere: "Open here instead",
+            openInApp: "Open in the app",
+            notRunning: "The Genos app is not running",
             titleInApp: "Your browser on this computer",
             onInApp: "It stays quiet while this app runs.",
             linked: {
@@ -236,6 +262,8 @@ export const services = {
                 note: "Note",
             },
             categoryDescriptions: {
+                huddleRing: "Ring when somebody starts a huddle in a direct message with you.",
+                huddleStart: "A quiet notice when a huddle starts in a group or channel.",
                 chats: "Direct messages, group chats, and project chat messages.",
                 threadReplies: "Replies posted under any message you can see.",
                 mentions: "When someone @-mentions you anywhere.",
@@ -276,6 +304,11 @@ export const services = {
             surfaceThread: "Ask about this thread",
             surfaceNote: "Ask about this note",
             surfaceTask: "Ask about this task",
+        },
+        // The one card for the many chats and pages that the app did not hear of (MIP-3690).
+        missed: {
+            title: "While you were away",
+            body: "New in chats and pages: {count}",
         },
         // A reminder the user set, come due (`reminderNotice.ts`). Composed
         // here rather than taken from the inbox row's stored English
@@ -330,7 +363,7 @@ export const services = {
             // to that surface's owner + stakeholders (no @-mention needed).
             commentTitle: "{senderName} left a comment",
             taskClosedTitle: "{senderName} closed a task",
-            taskClosedTitleNoActor: "A task was closed",
+            taskClosedTitleNoActor: "Genos closed a task",
             activityProjectLabel: "Project • {projectName}",
             inboxFallback: "New inbox item",
             inboxTitleNewActivity: "New activity",

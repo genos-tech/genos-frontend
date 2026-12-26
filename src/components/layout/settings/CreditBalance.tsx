@@ -17,6 +17,7 @@ import { useMemo } from "react";
 import BoltRoundedIcon from "@mui/icons-material/BoltRounded";
 import { Box, LinearProgress, Stack, Typography } from "@mui/joy";
 
+import { canBuyHere } from "../../../features/webPart/webPart";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import { CreditsBlock } from "../../../services/agentApi";
@@ -151,16 +152,18 @@ export const CreditBalance = ({ credits, hideUpgradeNote, tier }: Props) => {
 
             {(empty || low) && (
                 <Typography level="body-xs" sx={{ color: "warning.plainColor" }}>
-                    {fmt(
-                        empty
-                            ? t.settings.llmModel.creditsEmptyWarning
-                            : t.settings.llmModel.creditsLowWarning,
-                        { when: resetLabel.toLowerCase() }
-                    )}
+                    {empty && !canBuyHere()
+                        ? t.app.snackbar.limitReachedInApp
+                        : fmt(
+                              empty
+                                  ? t.settings.llmModel.creditsEmptyWarning
+                                  : t.settings.llmModel.creditsLowWarning,
+                              { when: resetLabel.toLowerCase() }
+                          )}
                 </Typography>
             )}
 
-            {!hideUpgradeNote && tier === "free" && (
+            {!hideUpgradeNote && tier === "free" && canBuyHere() && (
                 <Typography level="body-xs" sx={{ color: "text.tertiary" }}>
                     {t.settings.llmModel.creditsUpgradeNote}
                 </Typography>

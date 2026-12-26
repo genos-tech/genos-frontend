@@ -6,6 +6,7 @@ import { NoteService } from "../db/services/note.service";
 import { TaskService } from "../db/services/task.service";
 import { DatabaseUtils } from "../db/utils/database";
 import { stopKeepingUnsavedBodiesHere } from "../features/tasks/services/unsavedTaskBody";
+import { forgetToday } from "../features/today/todayMemory";
 import { setProjectStatusesToken } from "../hooks/tasks/useProjectStatuses";
 import {
     accessTokenExpiryMs,
@@ -19,6 +20,7 @@ import {
     purgeStoredPrivateProfile,
 } from "../services/privateProfileStore";
 import { refreshSession } from "../services/refreshSession";
+import { syncStatus } from "../services/syncStatus";
 import { clearAllEditorDrafts } from "../utils/editorDraftStorage";
 import { forgetPersonsRows } from "../utils/forgetPersonsRows";
 import { clearSignOutLeftovers } from "../utils/signOutLeftovers";
@@ -100,6 +102,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         clearPrivateProfile();
         clearAllEditorDrafts();
         analytics.reset();
+        forgetToday();
         setAccessToken(null);
 
         // The same leftovers the normal sign-out clears (Spotlight session,
@@ -206,14 +209,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 return;
             }
 
-            // Transient: schedule the next attempt with backoff.
+            // Transient: say the page could not load, and schedule the next attempt.
+            syncStatus.report("session", false);
             const delay = nextBackoffDelayMs(refreshAttemptCountRef.current);
             refreshAttemptCountRef.current += 1;
+            // A Retry may have asked while a timer was pending: keep one.
+            if (refreshTimeoutRef.current) clearTimeout(refreshTimeoutRef.current);
             refreshTimeoutRef.current = setTimeout(attemptRefresh, delay);
         };
 
-        attemptRefresh();
+        attemptNowRef.current = attemptRefresh;
+        void attemptRefresh();
     };
+
+    // The banner's Retry while there is no token: the next attempt, now.
+    const attemptNowRef = useRef<() => Promise<void>>(async () => {});
+    useEffect(() => {
+        syncStatus.setSessionRetry(() => attemptNowRef.current());
+        return () => syncStatus.setSessionRetry(null);
+    }, []);
 
     const clearRefreshTimer = () => {
         if (refreshTimeoutRef.current) {
@@ -235,6 +249,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             startTokenRefreshRetryRef.current();
         } else if (accessToken) {
             clearRefreshTimer(); // Cancel any pending retries
+            syncStatus.forget("session");
         }
     }, [accessToken]);
 

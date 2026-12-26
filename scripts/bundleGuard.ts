@@ -42,6 +42,15 @@ export const DIALOGS_OFF_PATH = [
     "src/components/layout/HistoryModal.tsx",
     "src/components/layout/MentionGroupEditor.tsx",
     "src/features/integrations/components/CalendarEventModal.tsx",
+    "src/features/admin/components/modals/ModalUserProfile.tsx",
+    // Whole screens reached now and then (src/features/admin/authScreens.ts, MIP-3909).
+    "src/features/admin/components/AcceptInviteHandler.tsx",
+    "src/features/admin/components/AppReturnPage.tsx",
+    "src/features/admin/components/joinTeamFrom.tsx",
+    "src/features/admin/components/OAuthConsentPage.tsx",
+    "src/features/admin/components/OAuthSuccessHandler.tsx",
+    "src/features/admin/components/ResetPasswordForm.tsx",
+    "src/features/admin/components/VerifyEmailHandler.tsx",
 ];
 
 export const dialogsOnPath = (moduleIds: string[]): string[] =>

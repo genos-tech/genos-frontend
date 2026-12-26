@@ -75,6 +75,7 @@ const LISTED_ACTIONS = [
     "account.deleted",
     "webhook.created",
     "webhook.deleted",
+    "webhook.paused",
     "oauth.connected",
     "oauth.disconnected",
     "alert.export",

@@ -16,6 +16,9 @@ import { useInsertSelectedEmoji } from "./utils/useInsertSelectedEmoji";
 
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { getFirstLine } from "../../features/chat/utils/common";
+import { FilterLine } from "../../features/safety/filterLine/FilterLine";
+import { refusalOf } from "../../features/safety/filterLine/textRefusal";
+import { isSafetyOn } from "../../features/safety/safetySwitch";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../hooks/common/UrlLinkModalContext";
 import { useAnchorClickIntercept } from "../../hooks/common/useAnchorClickIntercept";
@@ -107,9 +110,12 @@ export const BnUpdateThreadEditor = (props: BnUpdateThreadEditorProps) => {
         initialCanSend: hasSendableContent(message.content),
         onLinesChange: setNumEditorLines,
         clear: "never",
-        // Save and Cmd/Ctrl+Enter both close the editor right after firing the save.
+        // Save and Cmd/Ctrl+Enter both close the editor right after firing the save. With the
+        // content filter on, only after the server has taken it (MIP-3694).
         onSendAttempt: () => setIsInEdit(false),
-        submit: async (blocks) => {
+        waitForAnswer: isSafetyOn,
+        linePlace: `edit-message:${(message as { messageIdWithChatIdAndThreadId?: string }).messageIdWithChatIdAndThreadId}`,
+        submit: async (blocks, answer) => {
             // v3 cutover. Was a `socket.emit("thread_message", PUT, ...)`
             // plus a sibling `socket.emit("message", PUT, ...)` mirror at
             // `messageId === 1` (the synthetic "first thread message"
@@ -132,7 +138,10 @@ export const BnUpdateThreadEditor = (props: BnUpdateThreadEditorProps) => {
                 );
             } catch (e) {
                 console.error("[bnUpdateThreadEditor] channelService.edit failed:", e);
-                notifyActionError(e);
+                const refusal = refusalOf(e);
+                if (refusal) answer.refused(refusal);
+                else notifyActionError(e);
+                return false;
             }
         },
     });
@@ -198,7 +207,14 @@ export const BnUpdateThreadEditor = (props: BnUpdateThreadEditorProps) => {
                 showGifPicker={showGifPicker}
                 onSelect={insertGif}
             />
-            <Box ref={editorBoxRef} className={bnBoxClassName} sx={{ position: "relative" }}>
+            {/* data-fab-avoid: the floating "Open Genos" button rises above this box instead of
+                covering Cancel (MIP-3757). */}
+            <Box
+                ref={editorBoxRef}
+                className={bnBoxClassName}
+                data-fab-avoid="composer"
+                sx={{ position: "relative" }}
+            >
                 <FileUploadStatusBadge count={composer.editorUploadCount} />
                 <BlockNoteView
                     className="bn-box"
@@ -217,7 +233,8 @@ export const BnUpdateThreadEditor = (props: BnUpdateThreadEditorProps) => {
                 >
                     <IconButton
                         color="success"
-                        disabled={composer.sendDisabled}
+                        disabled={composer.sendDisabled || composer.busy}
+                        loading={composer.busy}
                         size="sm"
                         variant="solid"
                         sx={{
@@ -278,6 +295,7 @@ export const BnUpdateThreadEditor = (props: BnUpdateThreadEditorProps) => {
                     />
                 </BlockNoteView>
             </Box>
+            <FilterLine place={composer.linePlace} />
         </Box>
     );
 };
