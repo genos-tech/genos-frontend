@@ -32,5 +32,8 @@
                 ]
             }
         ]
+    },
+    "webcredentials": {
+        "apps": ["HN92WGGGN3.dev.genosai.app", "HN92WGGGN3.dev.genosai.app.dev"]
     }
 }

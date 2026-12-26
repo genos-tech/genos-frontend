@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import { ErrorState } from "../../components/ui/feedback/ErrorState";
 import { DEVICE_PREFERENCE_LOCAL_STORAGE_KEYS } from "../../context/authState";
+import { ThemePreferenceProvider } from "../../hooks/common/useThemePreference";
 import { I18nProvider, useTranslation } from "../../i18n";
 import { authApi } from "../../services/api";
 import { handOverToken } from "../../services/refreshSession";
@@ -176,10 +177,13 @@ const Entry = () => {
 export default function WebPartEntry() {
     return (
         <ColorThemeProvider>
-            <CssBaseline />
-            <I18nProvider>
-                <Entry />
-            </I18nProvider>
+            {/* Light or dark, as the phone: the workspace brings its own only once it opens. */}
+            <ThemePreferenceProvider>
+                <CssBaseline />
+                <I18nProvider>
+                    <Entry />
+                </I18nProvider>
+            </ThemePreferenceProvider>
         </ColorThemeProvider>
     );
 }
