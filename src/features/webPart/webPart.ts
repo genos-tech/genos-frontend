@@ -38,7 +38,9 @@ export type ToApp =
     /** What the app's top bar holds for this page (`appBar.ts`). */
     | BarMessage
     /** A Genos address for the phone's clipboard. */
-    | { type: "copy-link"; url: string };
+    | { type: "copy-link"; url: string }
+    /** The code files this view has, for the app to keep (`keptCode.ts`). */
+    | { type: "code-list"; paths: string[] };
 
 /** The event on `window` that brings the app's answers. */
 export const FROM_APP_EVENT = "genos-native";
