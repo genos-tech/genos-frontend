@@ -45,8 +45,12 @@ import { g } from "../../../theme/tokens";
 import type { SignInResponse } from "../../../types/admin";
 import { hasDemoIntent, takeDemoIntent } from "../../../utils/demoIntent";
 import { takeReturn } from "../../../utils/pendingReturn";
+import { screenWhenLoaded } from "../../../utils/preloadableLazy";
 import { OAUTH_INTEGRATIONS_ENABLED } from "../../integrations/featureFlags";
-import { rememberOAuthProvider } from "../../integrations/oauthProvider";
+import {
+    forgetRememberedOAuthProvider,
+    rememberOAuthProvider,
+} from "../../integrations/oauthProvider";
 import { redirectToOAuthLogin } from "../../integrations/services/oauth";
 import type { PasskeySignInRefusal } from "../../security/services/passkeySignIn";
 import { usePasskeySignIn } from "../hooks/usePasskeySignIn";
@@ -54,12 +58,23 @@ import { demoSignIn } from "../services/demoSignin";
 import { resendVerificationEmail } from "../services/emailVerification";
 import { requestPasswordReset } from "../services/passwordReset";
 import { signIn } from "../services/signin";
+import { appleSignInRemembered } from "../utils/appleSignInHint";
 import { turnstileSiteKey } from "../utils/turnstile";
+import type { AppleSignInButtonProps } from "./AppleSignInButton";
 import { DemoStarting } from "./DemoStarting";
 import { GoogleIcon } from "./icons/GoogleIcon";
 import { LanguageSwitchButton } from "./LanguageSwitchButton";
 import { SignInCodeStep } from "./SignInCodeStep";
 import { TurnstileCheck, type TurnstileHandle } from "./TurnstileCheck";
+
+// Its place is kept for a browser that had the button last time, so the form does not move.
+const AppleSignInPlace = () => (appleSignInRemembered() ? <Box sx={{ height: 45 }} /> : null);
+// The page works without it: if its file cannot be loaded, there is no Apple button.
+const AppleSignIn = screenWhenLoaded<AppleSignInButtonProps>(
+    () => import("./AppleSignIn").then((m) => m.AppleSignIn),
+    () => null,
+    <AppleSignInPlace />
+);
 
 interface FormElements extends HTMLFormControlsCollection {
     email: HTMLInputElement;
@@ -528,6 +543,16 @@ export const SignInForm = () => {
                                                 >
                                                     {t.admin.auth.signIn.continueWithGithub}
                                                 </Button>
+                                                <AppleSignIn
+                                                    dark={isDark}
+                                                    label={t.admin.auth.signIn.continueWithApple}
+                                                    onClick={() => {
+                                                        // Never signs anyone up, so there is
+                                                        // nothing to carry to that page.
+                                                        forgetRememberedOAuthProvider();
+                                                        redirectToOAuthLogin("apple");
+                                                    }}
+                                                />
                                             </Stack>
 
                                             <Divider sx={{ mb: 2.5, color: styles.subtitleColor }}>

@@ -2,9 +2,9 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { StoredNote } from "../features/webPart/StoredNote";
 import { putStoredNote, takeStoredNoteAway } from "../features/webPart/storedNote";
 import { withoutProtectedFiles } from "../features/webPart/storedNoteBlocks";
+import { StoredNote } from "../features/webPart/StoredNoteView";
 import { tellWhenDrawn } from "../features/webPart/tellWhenDrawn";
 import { stopTellingEdits, tellWhenEdited } from "../features/webPart/tellWhenEdited";
 import { FROM_APP_EVENT, startVisit } from "../features/webPart/webPart";
