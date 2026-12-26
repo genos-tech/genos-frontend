@@ -1784,6 +1784,13 @@ const AppBody = () => {
                                                         >
                                                             {!webPart && (
                                                                 <HuddleHost
+                                                                    app={{
+                                                                        myself,
+                                                                        notes: hashMentionData.notes,
+                                                                        open: urlLinkModal.openModalByHref,
+                                                                        refreshNotes:
+                                                                            hashMentionData.refresh,
+                                                                    }}
                                                                     members={
                                                                         useTEM.teamMemberProfiles
                                                                     }

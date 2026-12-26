@@ -4,6 +4,7 @@ import { rememberPeople } from "../../components/ui/avatars/userDirectory";
 import type { UserProps } from "../../types/admin";
 import { useCallState } from "./callStore";
 import { callScreens } from "./huddle";
+import { HuddleApp, HuddleAppContext } from "./huddleApp";
 import { huddleSession } from "./liveHuddles";
 import { IN_CALL_LOCK, useRings } from "./ringing";
 
@@ -47,7 +48,14 @@ const useInCallLock = (inCall: boolean) => {
  * Draws the call that runs, and the huddles that ring, over every page and across teams (MIP-3532,
  * MIP-3895). Nothing without one of them.
  */
-export const HuddleHost = ({ members }: { members: Record<string, UserProps> }) => {
+export const HuddleHost = ({
+    members,
+    app = null,
+}: {
+    members: Record<string, UserProps>;
+    /** What the full view's side panel borrows from the app; without it there is no panel. */
+    app?: HuddleApp | null;
+}) => {
     const channelId = useCallState((s) => s.call?.channelId);
     // The next team's list does not have these people; their names must stay in the call.
     useEffect(() => {
@@ -60,7 +68,11 @@ export const HuddleHost = ({ members }: { members: Record<string, UserProps> }) 
     const Cards = useRingCards();
     return (
         <>
-            {Screens && <Screens />}
+            {Screens && (
+                <HuddleAppContext.Provider value={app}>
+                    <Screens />
+                </HuddleAppContext.Provider>
+            )}
             {Cards && <Cards accessToken={huddleSession()?.accessToken ?? null} />}
         </>
     );

@@ -10,9 +10,12 @@ import { useIsMobile } from "../../hooks/common/useIsMobile";
 import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { focusRing, g, type } from "../../theme/tokens";
+import { isImeComposing } from "../../utils/ime";
 import { patchCall } from "./callStore";
+import { useHuddleApp } from "./huddleApp";
 import { DeviceControls, LeaveControl } from "./HuddleControls";
 import { HuddleFace } from "./HuddleFace";
+import { HuddleSidePanel } from "./HuddleSidePanel";
 import type { Call, CallPerson, DeviceName, Picture } from "./types";
 
 /** Over the page and a phone's tab bar, under dialogs and menus (1300). */
@@ -173,7 +176,8 @@ const SharedScreen = ({ person, onStop }: { person: CallPerson; onStop: () => vo
 };
 
 const columnsFor = (count: number, isMobile: boolean): number => {
-    if (isMobile) return count <= 2 ? 1 : 2;
+    // On a phone the chat is under the faces, so two stand side by side.
+    if (isMobile) return count <= 1 ? 1 : 2;
     if (count <= 1) return 1;
     if (count <= 4) return 2;
     if (count <= 9) return 3;
@@ -187,6 +191,7 @@ export const HuddleFullView = ({ call, onToggle }: Props) => {
     const words = useTranslation(withHuddle).t.huddle;
     const isMobile = useIsMobile();
     const view = useRef<HTMLDivElement>(null);
+    const app = useHuddleApp();
     const { pathname } = useLocation();
     const openedAt = useRef(pathname);
 
@@ -205,6 +210,8 @@ export const HuddleFullView = ({ call, onToggle }: Props) => {
             const isMine =
                 event.target === document.body || view.current?.contains(event.target as Node);
             if (event.key !== "Escape" || event.defaultPrevented || !isMine) return;
+            // Escape in the message box while a word is being composed ends the word.
+            if (isImeComposing(event)) return;
             event.preventDefault();
             event.stopPropagation();
             patchCall({ fullView: false });
@@ -284,8 +291,44 @@ export const HuddleFullView = ({ call, onToggle }: Props) => {
                     p: 1.5,
                 }}
             >
-                {sharing && <SharedScreen person={sharing} onStop={() => onToggle("screen")} />}
-                {tiles}
+                <Box
+                    sx={{
+                        flex: isMobile && app ? "2 1 0" : 1,
+                        minHeight: 0,
+                        minWidth: 0,
+                        display: "flex",
+                        flexDirection: isMobile ? "column" : "row",
+                        gap: 1.25,
+                    }}
+                >
+                    {sharing && (
+                        <SharedScreen person={sharing} onStop={() => onToggle("screen")} />
+                    )}
+                    {tiles}
+                </Box>
+                {app && (
+                    <Box
+                        sx={{
+                            display: "flex",
+                            flexDirection: "column",
+                            minHeight: 0,
+                            ...(isMobile
+                                ? {
+                                      flex: "3 1 0",
+                                      borderTop: `1px solid ${g.border.default}`,
+                                      pt: 1,
+                                  }
+                                : {
+                                      width: "min(340px, 40%)",
+                                      flexShrink: 0,
+                                      borderInlineStart: `1px solid ${g.border.default}`,
+                                      paddingInlineStart: 1.25,
+                                  }),
+                        }}
+                    >
+                        <HuddleSidePanel app={app} call={call} />
+                    </Box>
+                )}
             </Box>
             <Box
                 sx={{
