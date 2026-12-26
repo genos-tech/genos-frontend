@@ -15,8 +15,15 @@ export const huddle = {
         minimize: "Minimize",
         leave: "Leave",
         openMini: "Open mini window",
+        more: "More",
     },
-    panel: "Chat and shared items",
+    /** The word under a button of the call window. */
+    captions: {
+        camera: "Camera",
+        share: "Share",
+        stopShare: "Stop",
+    },
+    panel: "Chat, people and shared items",
     chat: {
         tab: "Chat",
         messages: "Messages",
@@ -126,6 +133,7 @@ export const huddle = {
         camera: "Camera",
         speaker: "Speaker",
         systemDefault: "Computer's default",
+        defaultNamed: "{name} (default)",
         testMicrophone: "Test microphone",
         testCamera: "Test camera",
         testSpeaker: "Play test sound",

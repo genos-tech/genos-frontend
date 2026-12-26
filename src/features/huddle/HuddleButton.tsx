@@ -63,9 +63,10 @@ const Headset = ({ chat, chatName, compact }: Props) => {
 
     if (isMine) {
         return (
-            <AppTooltip size="sm" title={words.inThis}>
+            <AppTooltip size="sm" title={words.openCall}>
                 <IconButton
-                    aria-label={words.inThis}
+                    aria-label={words.openCall}
+                    data-huddle-headset={channelId}
                     color="primary"
                     size="sm"
                     variant="soft"
@@ -83,6 +84,7 @@ const Headset = ({ chat, chatName, compact }: Props) => {
                 <IconButton
                     ref={button}
                     aria-label={words.start}
+                    data-huddle-headset={channelId}
                     loading={isJoining}
                     size="sm"
                     variant="plain"
@@ -120,6 +122,7 @@ const Headset = ({ chat, chatName, compact }: Props) => {
         <Button
             ref={button}
             aria-label={fmt(words.joinAria, { count: people.length })}
+            data-huddle-headset={channelId}
             loading={isJoining}
             size="sm"
             startDecorator={<HeadsetMicRoundedIcon sx={{ fontSize: 18 }} />}

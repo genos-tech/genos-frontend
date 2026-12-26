@@ -107,12 +107,14 @@ export const useCallKeys = (
         host.addEventListener("keyup", onUp, true);
         // The key may come up where this window does not hear it.
         host.addEventListener("blur", release);
-        host.document.addEventListener("visibilitychange", release);
+        // Kept: a window that was closed no longer says which document it had.
+        const shown = host.document;
+        shown.addEventListener("visibilitychange", release);
         return () => {
             host.removeEventListener("keydown", onDown);
             host.removeEventListener("keyup", onUp, true);
             host.removeEventListener("blur", release);
-            host.document.removeEventListener("visibilitychange", release);
+            shown.removeEventListener("visibilitychange", release);
             release();
         };
     }, [host]);

@@ -141,7 +141,7 @@ describe("the headset", () => {
         await server([live(2)]);
         setCallState({ call: { channelId: "c1", phase: "connected" } as Call });
         const { unmount } = show();
-        expect(buttons()).toEqual(["You are in this huddle"]);
+        expect(buttons()).toEqual(["Open call window"]);
         unmount();
         setCallState({ call: { channelId: "c1", phase: "moved" } as Call });
         show();

@@ -29,12 +29,6 @@ export const HuddleCall = () => {
 
 const RunningCall = () => {
     const call = useCallState((s) => s.call);
-    return call && <Screens call={call} />;
-};
-
-const Screens = ({ call }: { call: Call }) => {
-    // The device the steps are about; null while they are closed.
-    const [allow, setAllow] = useState<DeviceName | null>(null);
     // The app's screens go: so does the window drawn from them.
     useEffect(() => closeMiniWindow, []);
     return call && <Screens call={call} />;

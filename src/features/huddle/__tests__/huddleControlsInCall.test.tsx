@@ -48,7 +48,7 @@ const show = (patch: Partial<Call> = {}, canSend = true) => {
             people: [person("ann", { micOn: true }), person("me")],
             problem: null,
             soundBlocked: false,
-            fullView: false,
+            window: "bar",
             ...patch,
         },
     });
@@ -174,13 +174,14 @@ describe("devices mid-call (MIP-3962)", () => {
         ["Choose microphone and speaker", "Desk mic", "audioinput", "desk"],
         ["Choose camera", "Front camera", "videoinput", "cam"],
     ])("%s lists them and switches at once", async (button, name, kind, id) => {
-        show({ fullView: true });
+        show({ window: "call" });
         await act(async () => {
             fireEvent.click(screen.getByRole("button", { name: button }));
         });
+        // The default is said by the name of the device it is.
         expect(
             screen
-                .getAllByRole("menuitemradio", { name: "Computer's default" })[0]
+                .getByRole("menuitemradio", { name: `${name} (default)` })
                 .getAttribute("aria-checked")
         ).toBe("true");
         fireEvent.click(screen.getByRole("menuitemradio", { name }));
@@ -190,25 +191,30 @@ describe("devices mid-call (MIP-3962)", () => {
 
 describe("reactions and hands (MIP-3964)", () => {
     it("has neither button where the server does not allow it", () => {
-        show({ fullView: true }, false);
+        show({ window: "call" }, false);
         expect(screen.queryByRole("button", { name: "React" })).toBeNull();
         expect(screen.queryByRole("button", { name: "Raise hand" })).toBeNull();
     });
 
-    it("raises and lowers my hand", () => {
-        show({ fullView: true });
-        fireEvent.click(screen.getByRole("button", { name: "Raise hand" }));
-        expect(screen.getByRole("button", { name: "Lower hand" })).toBeTruthy();
+    const openReact = () =>
+        act(async () => {
+            fireEvent.click(screen.getByRole("button", { name: "React" }));
+        });
+
+    it("raises and lowers my hand", async () => {
+        show({ window: "call" });
+        await openReact();
+        fireEvent.click(screen.getByRole("menuitem", { name: "Raise hand" }));
+        await openReact();
+        expect(screen.getByRole("menuitem", { name: "Lower hand" })).toBeTruthy();
         expect(screen.getByTestId("huddle-hands").textContent).toBe("");
         act(() => raiseHand(false));
-        expect(screen.getByRole("button", { name: "Raise hand" })).toBeTruthy();
+        expect(screen.getByRole("menuitem", { name: "Raise hand" })).toBeTruthy();
     });
 
     it("sends a reaction and shows it on my face", async () => {
-        show({ fullView: true });
-        await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: "React" }));
-        });
+        show({ window: "call" });
+        await openReact();
         fireEvent.click(screen.getByRole("menuitem", { name: "👍" }));
         expect(
             screen.getAllByTestId("huddle-marks").some((mark) => mark.textContent === "👍")
@@ -223,7 +229,7 @@ describe("reactions and hands (MIP-3964)", () => {
     });
 
     it("names the raised hand on the tile", () => {
-        show({ fullView: true });
+        show({ window: "call" });
         act(() => signalsReceived("ann", bytes({ t: "hand", up: true })));
         expect(screen.getByRole("listitem", { name: "Ann, hand raised" })).toBeTruthy();
     });

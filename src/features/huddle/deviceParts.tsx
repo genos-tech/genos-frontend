@@ -1,12 +1,13 @@
 /** How those devices show: my picture, my voice as a bar, and the list to choose one from. */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import BlurOnRoundedIcon from "@mui/icons-material/BlurOnRounded";
-import { Box, Option, Select } from "@mui/joy";
+import { Box, FormControl, FormLabel, Option, Select } from "@mui/joy";
 
+import { fmt } from "../../i18n";
 import { g, type } from "../../theme/tokens";
 import { PICTURE_COLORS } from "./backgrounds";
 import { BACKGROUNDS, VIDEO_QUALITIES, type Background, type VideoQuality } from "./prefs";
-import type { DeviceKind } from "./useDevices";
+import { defaultDeviceName, realDevices, type DeviceKind } from "./useDevices";
 
 /** My own picture, as a mirror shows it. */
 export const CameraPicture = ({ stream, label }: { stream: MediaStream; label: string }) => {
@@ -90,6 +91,8 @@ type SelectProps = {
     /** What the select is called, and a device the browser gives no name. */
     label: string;
     systemDefault: string;
+    /** The default, said with its name: "{name} (default)". */
+    defaultNamed: string;
     value: string;
     devices: readonly MediaDeviceInfo[];
     onChange: (deviceId: string) => void;
@@ -102,16 +105,15 @@ export const DeviceSelect = ({
     kind,
     label,
     systemDefault,
+    defaultNamed,
     value,
     devices,
     onChange,
     listZIndex,
 }: SelectProps) => {
     // The browser's own "default" entries say what ours says.
-    const ofKind = devices.filter(
-        (device) =>
-            device.kind === kind && !["", "default", "communications"].includes(device.deviceId)
-    );
+    const ofKind = realDevices(devices, kind);
+    const name = defaultDeviceName(devices, kind);
     const isThere = ofKind.some((device) => device.deviceId === value);
     return (
         <Select
@@ -124,7 +126,7 @@ export const DeviceSelect = ({
             }}
             onChange={(_, chosen) => chosen !== null && onChange(chosen)}
         >
-            <Option value="">{systemDefault}</Option>
+            <Option value="">{name ? fmt(defaultNamed, { name }) : systemDefault}</Option>
             {ofKind.map((device, index) => (
                 <Option key={device.deviceId} value={device.deviceId}>
                     {device.label || `${label} ${index + 1}`}
@@ -167,8 +169,18 @@ export const VideoQualitySelect = ({
     </Select>
 );
 
+/** A list with its name above it. */
+export const Field = ({ label, children }: { label: string; children: ReactNode }) => (
+    <FormControl sx={{ minWidth: 0, width: "100%" }}>
+        <FormLabel sx={{ ...type("body-xs"), fontWeight: 600, color: g.text.secondary }}>
+            {label}
+        </FormLabel>
+        {children}
+    </FormControl>
+);
+
 /** A small square beside each name, so the choices are told apart before any is loaded. */
-const Swatch = ({ background }: { background: Background }) => (
+export const Swatch = ({ background }: { background: Background }) => (
     <Box
         aria-hidden="true"
         sx={{

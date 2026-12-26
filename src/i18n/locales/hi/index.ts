@@ -3475,7 +3475,7 @@ export const hi: DeepPartial<FullMessages> = {
             start: "हडल शुरू करें",
             join: "जुड़ें",
             joinAria: "हडल से जुड़ें, इसमें {count, plural, one {# व्यक्ति} other {# लोग}} हैं",
-            inThis: "आप इस हडल में हैं",
+            openCall: "कॉल विंडो खोलें",
             full: "यह हडल भर गया है ({count, plural, one {# व्यक्ति} other {# लोग}})",
             live: "हडल चल रहा है, इसमें {count, plural, one {# व्यक्ति} other {# लोग}} हैं",
             reload: "Genos अपडेट हो गया है। हडल खोलने के लिए पेज फिर से लोड करें।",
@@ -7179,7 +7179,7 @@ export const hi: DeepPartial<FullMessages> = {
     },
     huddle: {
         region: "{chat} में हडल",
-        panel: "चैट और साझा की गई चीज़ें",
+        panel: "चैट, लोग और साझा आइटम",
         chat: {
             tab: "चैट",
             messages: "संदेश",
@@ -7233,6 +7233,13 @@ export const hi: DeepPartial<FullMessages> = {
             minimize: "छोटा करें",
             leave: "छोड़ें",
             openMini: "मिनी विंडो खोलें",
+            more: "और",
+        },
+        /** The word under a button of the call window. */
+        captions: {
+            camera: "कैमरा",
+            share: "शेयर",
+            stopShare: "रोकें",
         },
         people: {
             you: "आप",
@@ -7303,6 +7310,7 @@ export const hi: DeepPartial<FullMessages> = {
             camera: "कैमरा",
             speaker: "स्पीकर",
             systemDefault: "कंप्यूटर का डिफ़ॉल्ट",
+            defaultNamed: "{name} (डिफ़ॉल्ट)",
             testMicrophone: "माइक्रोफ़ोन जाँचें",
             testCamera: "कैमरा जाँचें",
             testSpeaker: "जाँच की ध्वनि चलाएँ",

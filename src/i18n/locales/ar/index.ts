@@ -3417,7 +3417,7 @@ export const ar: DeepPartial<FullMessages> = {
             join: "انضمام",
             joinAria:
                 "الانضمام إلى المكالمة، فيها {count, plural, one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}",
-            inThis: "أنت في هذه المكالمة",
+            openCall: "فتح نافذة المكالمة",
             full: "هذه المكالمة ممتلئة ({count, plural, one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}})",
             live: "مكالمة جارية، فيها {count, plural, one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}",
             reload: "تم تحديث Genos. أعد تحميل الصفحة لفتح مكالمة.",
@@ -7098,7 +7098,7 @@ export const ar: DeepPartial<FullMessages> = {
     },
     huddle: {
         region: "مكالمة في {chat}",
-        panel: "الدردشة والعناصر المشتركة",
+        panel: "الدردشة والأشخاص والعناصر المشتركة",
         chat: {
             tab: "الدردشة",
             messages: "الرسائل",
@@ -7152,6 +7152,13 @@ export const ar: DeepPartial<FullMessages> = {
             minimize: "تصغير النافذة",
             leave: "مغادرة",
             openMini: "فتح النافذة المصغّرة",
+            more: "المزيد",
+        },
+        /** The word under a button of the call window. */
+        captions: {
+            camera: "الكاميرا",
+            share: "مشاركة",
+            stopShare: "إيقاف",
         },
         people: {
             you: "أنت",
@@ -7222,6 +7229,7 @@ export const ar: DeepPartial<FullMessages> = {
             camera: "الكاميرا",
             speaker: "مكبر الصوت",
             systemDefault: "الجهاز الافتراضي للحاسوب",
+            defaultNamed: "{name} (الافتراضي)",
             testMicrophone: "اختبار الميكروفون",
             testCamera: "اختبار الكاميرا",
             testSpeaker: "تشغيل صوت تجريبي",

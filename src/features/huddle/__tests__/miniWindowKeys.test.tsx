@@ -79,7 +79,7 @@ it("hears Space and the chords in the mini window", async () => {
             people: [person("ann"), person("me")],
             problem: null,
             soundBlocked: false,
-            fullView: false,
+            window: "call",
         },
     });
     render(

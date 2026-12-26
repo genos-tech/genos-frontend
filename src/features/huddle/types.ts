@@ -103,6 +103,9 @@ export type CallPhase = "connecting" | "connected" | "reconnecting" | "lost" | "
 /** The one window a call has: the call window, the line at the top, or the mini window. */
 export type CallWindow = "call" | "bar" | "mini";
 
+/** The tabs of the panel beside the call window's pictures. */
+export type PanelTab = "chat" | "people" | "together";
+
 export type Call = {
     channelId: string;
     chatName: string;
@@ -123,6 +126,10 @@ export type Call = {
     /** The browser wants a click before it plays sound. */
     soundBlocked: boolean;
     window: CallWindow;
+    /** What the panel shows; null is closed. Until chosen: the chat on a computer, closed on a phone. */
+    panel?: PanelTab | null;
+    /** What others put on the call and I have seen, by `thingKey`. */
+    seenShared?: readonly string[];
     /** I started a direct-message huddle: the other person's device rings until this time. */
     ringingUntil?: number | null;
 };

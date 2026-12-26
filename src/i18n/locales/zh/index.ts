@@ -1739,7 +1739,7 @@ export const zh: DeepPartial<FullMessages> = {
             start: "发起语音会话",
             join: "加入",
             joinAria: "加入语音会话，已有 {count, plural, other {# 人}}",
-            inThis: "你正在此语音会话中",
+            openCall: "打开通话窗口",
             full: "此语音会话已满（{count, plural, other {# 人}}）",
             live: "语音会话中，{count, plural, other {# 人}}",
             reload: "Genos 已更新。请重新加载页面，再打开语音会话。",
@@ -3075,7 +3075,7 @@ export const zh: DeepPartial<FullMessages> = {
     },
     huddle: {
         region: "{chat} 的语音会话",
-        panel: "聊天和共享内容",
+        panel: "聊天、成员和共享内容",
         chat: {
             tab: "聊天",
             messages: "消息",
@@ -3129,6 +3129,13 @@ export const zh: DeepPartial<FullMessages> = {
             minimize: "最小化",
             leave: "离开",
             openMini: "打开小窗口",
+            more: "更多",
+        },
+        /** The word under a button of the call window. */
+        captions: {
+            camera: "摄像头",
+            share: "共享",
+            stopShare: "停止",
         },
         people: {
             you: "你",
@@ -3197,6 +3204,7 @@ export const zh: DeepPartial<FullMessages> = {
             camera: "摄像头",
             speaker: "扬声器",
             systemDefault: "电脑默认设备",
+            defaultNamed: "{name}（默认）",
             testMicrophone: "测试麦克风",
             testCamera: "测试摄像头",
             testSpeaker: "播放测试音",

@@ -1825,7 +1825,7 @@ export const ja: DeepPartial<FullMessages> = {
             start: "ハドルを開始",
             join: "参加",
             joinAria: "ハドルに参加（{count, plural, other {#人}}が参加中）",
-            inThis: "このハドルに参加中です",
+            openCall: "通話ウィンドウを開く",
             full: "このハドルは満員です（{count, plural, other {#人}}）",
             live: "ハドル中（{count, plural, other {#人}}）",
             reload: "Genos が更新されました。ハドルを開くには、ページを再読み込みしてください。",
@@ -3212,7 +3212,7 @@ export const ja: DeepPartial<FullMessages> = {
     },
     huddle: {
         region: "{chat} のハドル",
-        panel: "チャットと共有した項目",
+        panel: "チャット・参加者・共有アイテム",
         chat: {
             tab: "チャット",
             messages: "メッセージ",
@@ -3266,6 +3266,13 @@ export const ja: DeepPartial<FullMessages> = {
             minimize: "最小化",
             leave: "退出",
             openMini: "ミニウィンドウを開く",
+            more: "その他",
+        },
+        /** The word under a button of the call window. */
+        captions: {
+            camera: "カメラ",
+            share: "共有",
+            stopShare: "停止",
         },
         people: {
             you: "あなた",
@@ -3336,6 +3343,7 @@ export const ja: DeepPartial<FullMessages> = {
             camera: "カメラ",
             speaker: "スピーカー",
             systemDefault: "パソコンの既定",
+            defaultNamed: "{name}（既定）",
             testMicrophone: "マイクをテスト",
             testCamera: "カメラをテスト",
             testSpeaker: "テスト音を再生",

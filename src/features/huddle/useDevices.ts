@@ -13,12 +13,36 @@ export type DeviceKind = "audioinput" | "videoinput" | "audiooutput";
 export const canChooseSpeaker = (): boolean =>
     typeof HTMLMediaElement !== "undefined" && "setSinkId" in HTMLMediaElement.prototype;
 
+/** Entries a browser lists beside the devices: "whatever the computer uses". */
+const ALIASES = ["", "default", "communications"];
+
+/** Those of this kind that are a device of their own. */
+export const realDevices = (devices: readonly MediaDeviceInfo[], kind: DeviceKind) =>
+    devices.filter((device) => device.kind === kind && !ALIASES.includes(device.deviceId));
+
+/**
+ * The name of the device that "the computer's default" is, so that a list can say it. Chrome
+ * lists an entry of its own for the default microphone and speaker; without one, the default is
+ * the first of its kind. Empty while the browser gives no names.
+ */
+export const defaultDeviceName = (
+    devices: readonly MediaDeviceInfo[],
+    kind: DeviceKind
+): string => {
+    const real = realDevices(devices, kind);
+    const alias = devices.find((device) => device.kind === kind && device.deviceId === "default");
+    if (!alias) return real[0]?.label ?? "";
+    const same = alias.groupId && real.find((device) => device.groupId === alias.groupId);
+    // "Default - MacBook Microphone", in the browser's own words for the first part.
+    return (same && same.label) || alias.label.replace(/^.+? - /, "");
+};
+
 /** The devices there are. Their names come only once the browser allowed one of them. */
 export const useDevices = () => {
     const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
     const refresh = useCallback(() => {
         void navigator.mediaDevices
-            ?.enumerateDevices()
+            ?.enumerateDevices?.()
             .then(setDevices)
             .catch(() => {});
     }, []);

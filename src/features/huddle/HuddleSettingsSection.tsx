@@ -212,6 +212,7 @@ export const HuddleSettingsSection = () => {
                             devices={devices}
                             kind="audioinput"
                             label={text.microphone}
+                            defaultNamed={text.defaultNamed}
                             systemDefault={text.systemDefault}
                             value={prefs.microphone}
                             onChange={(microphone) => saveHuddlePrefs({ microphone })}
@@ -235,6 +236,7 @@ export const HuddleSettingsSection = () => {
                             devices={devices}
                             kind="videoinput"
                             label={text.camera}
+                            defaultNamed={text.defaultNamed}
                             systemDefault={text.systemDefault}
                             value={prefs.camera}
                             onChange={(camera) => saveHuddlePrefs({ camera })}
@@ -321,6 +323,7 @@ export const HuddleSettingsSection = () => {
                                 devices={devices}
                                 kind="audiooutput"
                                 label={text.speaker}
+                                defaultNamed={text.defaultNamed}
                                 systemDefault={text.systemDefault}
                                 value={prefs.speaker}
                                 onChange={(speaker) => saveHuddlePrefs({ speaker })}

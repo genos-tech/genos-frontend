@@ -1,26 +1,40 @@
-/** Beside the faces in the full view: the call's chat, and what is put on the call (MIP-3960,
- *  MIP-3966). */
-import { useState } from "react";
+/** Beside the faces in the call window, one panel with a tab each: the call's chat (MIP-3960), the
+ *  people (MIP-3965) and what is put on the call (MIP-3966). */
 import { Box, Tab, TabList, TabPanel, Tabs } from "@mui/joy";
 
 import { useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { g } from "../../theme/tokens";
+import { NewDot } from "./CallControls";
 import { ChatTab } from "./chat/ChatTab";
 import type { HuddleApp } from "./huddleApp";
+import { HuddlePeople } from "./HuddlePeople";
 import { TogetherTab } from "./together/TogetherTab";
-import { useShared } from "./together/useShared";
-import type { Call } from "./types";
+import type { Shared } from "./together/useShared";
+import type { Call, PanelTab } from "./types";
 
 const panel = { flex: 1, minHeight: 0, p: 0, pt: 1, flexDirection: "column" } as const;
 
-export const HuddleSidePanel = ({ call, app }: { call: Call; app: HuddleApp }) => {
+type Props = {
+    call: Call;
+    /** Without it there is the list of people only. */
+    app: HuddleApp | null;
+    open: PanelTab;
+    tabs: readonly PanelTab[];
+    shared: Shared;
+    /** Messages of the chat that I have not read. */
+    unread: boolean;
+    onTab: (tab: PanelTab) => void;
+};
+
+export const HuddleSidePanel = ({ call, app, open, tabs, shared, unread, onTab }: Props) => {
     const words = useTranslation(withHuddle).t.huddle;
-    const [tab, setTab] = useState("chat");
-    const shared = useShared(call);
-    const hasTogether = shared.items !== null;
-    const count = shared.items?.length ?? 0;
-    const open = hasTogether ? tab : "chat";
+    const names = {
+        chat: words.chat.tab,
+        people: words.invite.title,
+        together: words.together.tab,
+    };
+    const counts = { chat: 0, people: call.people.length, together: shared.items?.length ?? 0 };
 
     return (
         <Tabs
@@ -28,36 +42,54 @@ export const HuddleSidePanel = ({ call, app }: { call: Call; app: HuddleApp }) =
             component="aside"
             sx={{ flex: 1, minHeight: 0, minWidth: 0, background: "transparent" }}
             value={open}
-            onChange={(_, value) => setTab(String(value))}
+            onChange={(_, value) => onTab(value as PanelTab)}
         >
-            <TabList sx={{ flexShrink: 0, "& button": { flex: 1, minHeight: 36 } }}>
-                <Tab value="chat">{words.chat.tab}</Tab>
-                {hasTogether && (
-                    <Tab value="together">
-                        {words.together.tab}
-                        {count > 0 && (
-                            <Box
-                                component="span"
-                                sx={{ color: g.accent.text, marginInlineStart: "4px" }}
-                            >
-                                {count}
+            <TabList sx={{ flexShrink: 0, "& button": { flex: 1, minHeight: 36, px: 0.5 } }}>
+                {tabs.map((tab) => (
+                    <Tab key={tab} value={tab}>
+                        <NewDot on={tab === "chat" && open !== "chat" && unread}>
+                            <Box component="span" sx={{ px: 0.5 }}>
+                                {names[tab]}
+                                {counts[tab] > 0 && (
+                                    <Box
+                                        component="span"
+                                        sx={{ color: g.accent.text, marginInlineStart: "4px" }}
+                                    >
+                                        {counts[tab]}
+                                    </Box>
+                                )}
                             </Box>
-                        )}
+                        </NewDot>
                     </Tab>
-                )}
+                ))}
             </TabList>
-            <TabPanel sx={{ ...panel, display: open === "chat" ? "flex" : "none" }} value="chat">
-                {/* Only while it is looked at: what is not shown is not read. */}
-                {open === "chat" && (
-                    <ChatTab
-                        key={call.channelId}
-                        app={app}
-                        channelId={call.channelId}
-                        chatName={call.chatName}
-                    />
-                )}
+            {app && (
+                <TabPanel
+                    sx={{ ...panel, display: open === "chat" ? "flex" : "none" }}
+                    value="chat"
+                >
+                    {/* Only while it is looked at: what is not shown is not read. */}
+                    {open === "chat" && (
+                        <ChatTab
+                            key={call.channelId}
+                            app={app}
+                            channelId={call.channelId}
+                            chatName={call.chatName}
+                        />
+                    )}
+                </TabPanel>
+            )}
+            <TabPanel
+                sx={{
+                    ...panel,
+                    overflowY: "auto",
+                    display: open === "people" ? "flex" : "none",
+                }}
+                value="people"
+            >
+                {open === "people" && <HuddlePeople call={call} />}
             </TabPanel>
-            {hasTogether && (
+            {app && tabs.includes("together") && (
                 <TabPanel
                     sx={{ ...panel, display: open === "together" ? "flex" : "none" }}
                     value="together"

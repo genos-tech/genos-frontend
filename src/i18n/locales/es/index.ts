@@ -3493,7 +3493,7 @@ export const es: DeepPartial<FullMessages> = {
             join: "Unirse",
             joinAria:
                 "Unirse a la llamada, con {count, plural, one {# persona} other {# personas}}",
-            inThis: "Estás en esta llamada",
+            openCall: "Abrir la ventana de la llamada",
             full: "Esta llamada está completa ({count, plural, one {# persona} other {# personas}})",
             live: "Llamada en curso, con {count, plural, one {# persona} other {# personas}}",
             reload: "Genos se ha actualizado. Recarga la página para abrir una llamada.",
@@ -7262,7 +7262,7 @@ export const es: DeepPartial<FullMessages> = {
     },
     huddle: {
         region: "Llamada en {chat}",
-        panel: "Chat y elementos compartidos",
+        panel: "Chat, personas y elementos compartidos",
         chat: {
             tab: "Chat",
             messages: "Mensajes",
@@ -7316,6 +7316,13 @@ export const es: DeepPartial<FullMessages> = {
             minimize: "Minimizar",
             leave: "Salir",
             openMini: "Abrir la miniventana",
+            more: "Más",
+        },
+        /** The word under a button of the call window. */
+        captions: {
+            camera: "Cámara",
+            share: "Compartir",
+            stopShare: "Dejar",
         },
         people: {
             you: "Tú",
@@ -7387,6 +7394,7 @@ export const es: DeepPartial<FullMessages> = {
             camera: "Cámara",
             speaker: "Altavoz",
             systemDefault: "Predeterminado del ordenador",
+            defaultNamed: "{name} (predeterminado)",
             testMicrophone: "Probar micrófono",
             testCamera: "Probar cámara",
             testSpeaker: "Reproducir sonido de prueba",

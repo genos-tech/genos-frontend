@@ -523,7 +523,12 @@ export const startTalking = (): boolean => {
         if (mine !== turn) return;
         holding = false;
         const trouble = error instanceof DeviceFailed ? error.trouble : "other";
-        patchCall({ problem: { device: "microphone", trouble } });
+        patchCall({
+            problem: {
+                device: "microphone",
+                trouble: trouble === "background" ? "other" : trouble,
+            },
+        });
     });
     return true;
 };
@@ -550,7 +555,8 @@ export const chooseDevice = async (kind: MediaDeviceKind, deviceId: string): Pro
         if (mine !== turn) return;
         const trouble = error instanceof DeviceFailed ? error.trouble : "other";
         if (device === "speaker") toast.error(words().live.speakerFailed, { id: "huddle" });
-        else patchCall({ problem: { device, trouble } });
+        else if (trouble !== "background") patchCall({ problem: { device, trouble } });
+        else patchCall({ problem: { device: "camera", trouble } });
         return;
     }
     saveHuddlePrefs({ [device]: deviceId });
