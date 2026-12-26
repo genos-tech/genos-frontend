@@ -8,11 +8,16 @@ import { useSyncExternalStore } from "react";
 export const RING_SOUNDS = ["chime", "bell", "pulse"] as const;
 export type RingSound = (typeof RING_SOUNDS)[number];
 
+/** The size of the picture my camera sends: 360p, 720p and 1080p. */
+export const VIDEO_QUALITIES = ["low", "standard", "high"] as const;
+export type VideoQuality = (typeof VIDEO_QUALITIES)[number];
+
 export type HuddlePrefs = {
     joinMicrophone: boolean;
     joinCamera: boolean;
-    /** Show the check of camera and microphone before going in. */
-    preview: boolean;
+    /** Show the window with camera and microphone before joining; starting always shows it. */
+    checkOnJoin: boolean;
+    videoQuality: VideoQuality;
     noiseRemoval: boolean;
     ringSound: RingSound;
     /** Device ids; empty: the computer's default. */
@@ -24,7 +29,8 @@ export type HuddlePrefs = {
 export const DEFAULT_PREFS: HuddlePrefs = {
     joinMicrophone: true,
     joinCamera: false,
-    preview: false,
+    checkOnJoin: true,
+    videoQuality: "standard",
     noiseRemoval: true,
     ringSound: "chime",
     microphone: "",
@@ -46,6 +52,9 @@ const parse = (text: string | null): HuddlePrefs => {
         // Not ours to read: the defaults.
     }
     if (!RING_SOUNDS.includes(prefs.ringSound as RingSound)) prefs.ringSound = "chime";
+    if (!VIDEO_QUALITIES.includes(prefs.videoQuality as VideoQuality)) {
+        prefs.videoQuality = "standard";
+    }
     return prefs as HuddlePrefs;
 };
 

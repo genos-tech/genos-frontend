@@ -7316,10 +7316,18 @@ export const es: DeepPartial<FullMessages> = {
             joinMicrophone: "Unirte con el micrófono activado",
             joinCamera: "Unirte con la cámara activada",
             preview: "Comprobar antes de unirte",
-            previewHelp: "Mira tu imagen y elige los dispositivos antes de entrar.",
+            previewHelp:
+                "Muestra la ventana con tu imagen y tus dispositivos al unirte. Al iniciar siempre se muestra.",
             noiseRemoval: "Quitar el ruido de fondo",
             devices: "Micrófono, cámara y altavoz",
             devicesHelp: "Se guardan en este ordenador. Un cambio vale desde tu próximo huddle.",
+            videoQuality: "Calidad de vídeo",
+            videoQualityHelp: "Lo que envía tu cámara. Más calidad gasta más datos.",
+            qualities: {
+                low: "Calidad baja (360p)",
+                standard: "Calidad estándar (720p)",
+                high: "Calidad alta (1080p)",
+            },
             speakerHelp:
                 "Se usa en las llamadas. El tono suena en el altavoz predeterminado del ordenador.",
             microphone: "Micrófono",
@@ -7346,7 +7354,9 @@ export const es: DeepPartial<FullMessages> = {
             coming: "Próximamente",
         },
         preview: {
-            title: "Comprueba antes de unirte",
+            startTitle: "Iniciar un huddle",
+            joinTitle: "Unirse al huddle",
+            start: "Iniciar",
             join: "Unirse",
             cancel: "Cancelar",
             cameraOff: "Tu cámara está apagada",

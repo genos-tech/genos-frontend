@@ -340,29 +340,39 @@ const open = async (answer: JoinAnswer, wants: Wants) => {
 };
 
 /**
- * One click: in, with the microphone and camera as this computer's settings say (MIP-3896). With
- * "check before joining" on, the check comes first, and `enter` follows from it.
+ * A click on a headset. Starting a huddle opens the window with camera and microphone first, and
+ * `enter` follows from its button. Joining one that runs does the same, unless switched off in
+ * Settings: then in at once, with the microphone and camera as this computer's settings say.
  */
 export const join = async (channelId: string, chatName: string): Promise<void> => {
-    const { preview, joinMicrophone, joinCamera } = huddlePrefs();
-    if (preview) {
-        // A join still on its way gives way to this one, as it does without the check.
+    const { checkOnJoin, joinMicrophone, joinCamera } = huddlePrefs();
+    if (checkOnJoin || !liveHuddleIn(channelId)?.participants.length) {
+        // A join still on its way gives way to this one.
         clicks += 1;
         setCallState({ joining: null, full: null, preview: { channelId, chatName } });
         return;
     }
-    await enter(channelId, chatName, { microphone: joinMicrophone, camera: joinCamera });
+    const wants = { microphone: joinMicrophone, camera: joinCamera };
+    await enter(channelId, chatName, wants, { onlyJoin: true });
 };
 
 /** Into the chat's huddle. A call in another chat ends when this one starts. */
-export const enter = async (channelId: string, chatName: string, wants: Wants): Promise<void> => {
+export const enter = async (
+    channelId: string,
+    chatName: string,
+    wants: Wants,
+    { onlyJoin = false } = {}
+): Promise<void> => {
     const mine = ++clicks;
     setCallState({ joining: channelId, full: null, preview: null });
     const { accessToken } = huddleSession() ?? { accessToken: null };
     try {
         const answer = await requestJoin(accessToken, channelId).catch((error: HuddleRefused) => {
-            // It ended between the click and the answer: asked again, a new one starts.
-            if (error.code === "huddle_ended") return requestJoin(accessToken, channelId);
+            // It ended between the click and the answer: asked again, a new one starts, unless
+            // the click was only to join.
+            if (error.code === "huddle_ended" && !onlyJoin) {
+                return requestJoin(accessToken, channelId);
+            }
             throw error;
         });
         if (mine !== clicks) return;
@@ -394,10 +404,14 @@ export const enter = async (channelId: string, chatName: string, wants: Wants): 
     } catch (error) {
         if (mine !== clicks) return;
         setCallState({ joining: null });
-        sayRefused(
-            channelId,
-            error instanceof HuddleRefused ? error : new HuddleRefused("failed")
-        );
+        if (error instanceof HuddleRefused && error.code === "huddle_ended" && onlyJoin) {
+            toast.neutral(words().over.ended, { id: "huddle" });
+        } else {
+            sayRefused(
+                channelId,
+                error instanceof HuddleRefused ? error : new HuddleRefused("failed")
+            );
+        }
         void refreshLiveHuddles();
     }
 };
