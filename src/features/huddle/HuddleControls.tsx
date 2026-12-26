@@ -59,7 +59,10 @@ export const Control = ({
 }: ControlProps) => {
     // Held where a tooltip would open in another document (the mini window): the browser's own.
     const held = useContext(TooltipHoldContext);
-    const title = [label, keys && shortcutLabel(keys), hint].filter(Boolean).join(" · ");
+    // No keys where there is no keyboard to press them on.
+    const title = [label, keys && !isTouchScreen() && shortcutLabel(keys), hint]
+        .filter(Boolean)
+        .join(" · ");
     return (
         <AppTooltip size="sm" title={title}>
             <IconButton

@@ -7,6 +7,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { TooltipHoldContext } from "../../../components/ui/AppTooltip";
 import { AvatarContextProvider } from "../../../components/ui/avatars/AvatarContext";
 import { loadLocale } from "../../../i18n/localeLoaders";
 import { withHuddle } from "../../../i18n/sections/huddle";
@@ -17,6 +18,7 @@ import { callState, patchCall, resetCallState, setCallState } from "../callStore
 import { joinHuddle } from "../huddle";
 import { HuddleAppContext, type HuddleApp } from "../huddleApp";
 import { HuddleCall } from "../HuddleCall";
+import { MicControl } from "../HuddleControls";
 import { HuddleRings } from "../HuddleRings";
 import { offerHuddle, resetRings, ringState } from "../ringing";
 import type { Call, CallPerson } from "../types";
@@ -235,6 +237,35 @@ describe("on a phone", () => {
         expect(within(row()).getByTestId("huddle-new")).toBeTruthy();
         fireEvent.click(screen.getByRole("button", { name: "Chat" }));
         expect(within(row()).queryByTestId("huddle-new")).toBeNull();
+    });
+});
+
+describe("a button's tooltip", () => {
+    const tooltip = (coarse: boolean) => {
+        vi.stubGlobal("matchMedia", (query: string) => ({
+            matches: coarse && query.includes("coarse"),
+            addEventListener() {},
+            removeEventListener() {},
+        }));
+        render(
+            <CssVarsProvider>
+                <TooltipHoldContext.Provider value>
+                    <MicControl
+                        call={{ phase: "connected", people: [person("me")] } as unknown as Call}
+                        onToggle={() => {}}
+                    />
+                </TooltipHoldContext.Provider>
+            </CssVarsProvider>
+        );
+        return screen.getByRole("button", { name: "Mute" }).getAttribute("title");
+    };
+
+    it("names the keys where there is a keyboard", () => {
+        expect(tooltip(false)).toContain("Alt+Shift+M");
+    });
+
+    it("says what it does, and no keys, on a touch screen", () => {
+        expect(tooltip(true)).toBe("Mute");
     });
 });
 
