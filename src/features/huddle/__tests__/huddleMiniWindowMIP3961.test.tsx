@@ -185,6 +185,13 @@ describe("the mini window", () => {
         expect(button("Open mini window")).toBeTruthy();
     });
 
+    it("is named after the chat of the call that runs", async () => {
+        show();
+        await open();
+        act(() => patchCall({ channelId: "c2", chatName: "design" }));
+        expect(opened.document.title).toBe("design");
+    });
+
     it("closes when the call ends", async () => {
         show();
         await open();

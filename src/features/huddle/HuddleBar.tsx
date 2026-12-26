@@ -170,7 +170,7 @@ export const HuddleBar = ({ call, onAllow, onToggle }: Props): ReactElement => {
     const controls = isMoved ? null : (
         <>
             {!call.fullView && <DeviceControls call={call} short={isMobile} onToggle={onToggle} />}
-            <MiniWindowControl chatName={call.chatName} />
+            <MiniWindowControl />
             <Control
                 icon={call.fullView ? <CloseFullscreenRoundedIcon /> : <OpenInFullRoundedIcon />}
                 label={call.fullView ? words.controls.closeFull : words.controls.openFull}

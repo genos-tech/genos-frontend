@@ -95,7 +95,7 @@ export const closeMiniWindow = (): void => {
 };
 
 /** Call it from a click: the browser opens nothing without one. */
-export const openMiniWindow = async (title: string): Promise<void> => {
+export const openMiniWindow = async (): Promise<void> => {
     const windows = browserWindows();
     if (!windows || current || opening) return;
     const channelId = callState().call?.channelId;
@@ -108,7 +108,6 @@ export const openMiniWindow = async (title: string): Promise<void> => {
             next.close();
             return;
         }
-        next.document.title = title;
         copyStyles(next.document);
         stopFollowing = followAttributes(next.document);
         // Closed with the browser's own button: the call goes on.

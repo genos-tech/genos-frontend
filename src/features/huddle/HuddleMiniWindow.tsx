@@ -184,6 +184,10 @@ const Content = ({ call, onToggle }: Props) => {
 export const HuddleMiniWindow = (props: Props) => {
     const target = useMiniWindow();
     useEffect(() => closeMiniWindow, []);
+    const { chatName } = props.call;
+    useEffect(() => {
+        if (target) target.document.title = chatName;
+    }, [target, chatName]);
     if (!target) return null;
     return (
         <InWindow target={target}>

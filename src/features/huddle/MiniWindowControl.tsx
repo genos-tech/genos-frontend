@@ -6,7 +6,7 @@ import { Control } from "./HuddleControls";
 import { canOpenMiniWindow, closeMiniWindow, openMiniWindow, useMiniWindow } from "./miniWindow";
 
 /** Opens and closes the mini window; nothing where the browser has no such window. */
-export const MiniWindowControl = ({ chatName }: { chatName: string }) => {
+export const MiniWindowControl = () => {
     const words = useTranslation(withHuddle).t.huddle.controls;
     const isOpen = useMiniWindow() !== null;
     if (!canOpenMiniWindow()) return null;
@@ -15,7 +15,7 @@ export const MiniWindowControl = ({ chatName }: { chatName: string }) => {
             icon={<PictureInPictureAltRoundedIcon />}
             label={isOpen ? words.closeMini : words.openMini}
             look={isOpen ? "on" : "plain"}
-            onClick={() => (isOpen ? closeMiniWindow() : void openMiniWindow(chatName))}
+            onClick={() => (isOpen ? closeMiniWindow() : void openMiniWindow())}
         />
     );
 };
