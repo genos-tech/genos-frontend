@@ -23,6 +23,7 @@ import ContactPage from "../ContactPage";
 import DemoPage from "../DemoPage";
 import DevelopersPage from "../DevelopersPage";
 import DocsPage from "../DocsPage";
+import DownloadPage from "../DownloadPage";
 import FeaturesPage from "../FeaturesPage";
 import IntegrationsPage from "../IntegrationsPage";
 import { pathInLang } from "../lpLang";
@@ -48,6 +49,7 @@ const PAGES: Record<string, ReactElement> = {
     "/features-guide": h(FeaturesPage),
     "/demo-guide": h(DemoPage),
     "/plans": h(PlansPage),
+    "/download": h(DownloadPage),
     "/developers": h(DevelopersPage),
     "/contact": h(ContactPage),
     "/support": h(SupportPage),

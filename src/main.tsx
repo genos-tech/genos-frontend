@@ -43,6 +43,7 @@ import { AuthLayout } from "./AuthLayout";
 import { applyDocumentLocale, bootI18n, resolveInitialLocale } from "./i18n";
 import { LangPathRoutes } from "./lp/LangPathRoutes";
 import type { SegmentKey } from "./lp/segments";
+import { DESKTOP_DOWNLOAD_ON } from "./lp/seo/desktopDownload";
 import { PRERENDER_ATTR } from "./lp/seo/injectHead";
 
 // The public marketing pages are code-split away from the app entry.
@@ -71,6 +72,7 @@ const GenosBlogArticlePage = lazyScreen(
 const GenosBlogPage = lazyScreen(() => import("./lp/BlogPage"), PublicPageLoadFailed);
 const GenosDocsPage = lazyScreen(() => import("./lp/DocsPage"), PublicPageLoadFailed);
 const GenosDemoPage = lazyScreen(() => import("./lp/DemoPage"), PublicPageLoadFailed);
+const GenosDownloadPage = lazyScreen(() => import("./lp/DownloadPage"), PublicPageLoadFailed);
 const GenosMigratePage = lazyScreen(() => import("./lp/MigratePage"), PublicPageLoadFailed);
 const GenosIntegrationsPage = lazyScreen(
     () => import("./lp/IntegrationsPage"),
@@ -190,6 +192,11 @@ const tree = (
                 page without signing in: renders its own I18nProvider and reads
                 the public billing/plans endpoint (no auth stack, no guards). */}
             <Route element={publicPage(GenosPlansPage)} path="/plans" />
+
+            {/* The Mac app (MIP-3503). Only when its switch is on: off, the address is unknown. */}
+            {DESKTOP_DOWNLOAD_ON && (
+                <Route element={publicPage(GenosDownloadPage)} path="/download" />
+            )}
 
             {/* English marketing / engineering blog. Snapshots live under
                 src/lp/blog/; sync from genos-docs/marketing via blog:sync.

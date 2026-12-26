@@ -89,11 +89,17 @@ describe("the pages that open the phone app", () => {
         expect(opensTheApp(path)).toBe(false);
     });
 
-    it("names the release app and the development app of the one team", () => {
+    it("names the phone app, its development build and the Mac app, of the one team", () => {
         expect(details.flatMap((one) => one.appIDs)).toEqual([
             "HN92WGGGN3.dev.genosai.app",
             "HN92WGGGN3.dev.genosai.app.dev",
+            "HN92WGGGN3.dev.genosai.desktop",
         ]);
+    });
+
+    it("gives the Mac app the same pages (MIP-3503)", () => {
+        const [phone, desktop] = details;
+        expect(desktop.components).toEqual(phone.components);
     });
 });
 

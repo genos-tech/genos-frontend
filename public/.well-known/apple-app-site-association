@@ -15,6 +15,21 @@
                     { "/": "/workspace/notes/task/project/*/note/*", "comment": "a task note" },
                     { "/": "/workspace/notes/chat/*/note/*", "comment": "a chat note" }
                 ]
+            },
+            {
+                "appIDs": ["HN92WGGGN3.dev.genosai.desktop"],
+                "components": [
+                    { "/": "/workspace/chat/dm/*", "comment": "a direct chat or a message in it" },
+                    { "/": "/workspace/chat/gm/*", "comment": "a group chat or a message in it" },
+                    { "/": "/workspace/chat/mdm/*", "comment": "a chat of several people" },
+                    { "/": "/workspace/chat/pm/*", "comment": "a project chat or a message in it" },
+                    { "/": "/workspace/tasks/project/*/task/*", "comment": "a task or a comment on it" },
+                    { "/": "/workspace/notes/my/*", "comment": "a personal note" },
+                    { "/": "/workspace/notes/shared/*", "comment": "a shared note" },
+                    { "/": "/workspace/notes/team/*", "comment": "a team note" },
+                    { "/": "/workspace/notes/task/project/*/note/*", "comment": "a task note" },
+                    { "/": "/workspace/notes/chat/*/note/*", "comment": "a chat note" }
+                ]
             }
         ]
     }
