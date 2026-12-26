@@ -47,6 +47,8 @@ export type ToApp =
     | BarMessage
     /** A Genos address for the phone's clipboard. */
     | { type: "copy-link"; url: string }
+    /** A view choice for the app to keep; null: it was taken away (`viewChoices.ts`). */
+    | { type: "view-choice"; key: string; value: string | null }
     /** The code files this view has, for the app to keep (`keptCode.ts`). */
     | { type: "code-list"; paths: string[] };
 
