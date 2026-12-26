@@ -21,6 +21,7 @@ A huddle is a call inside a chat: voice, and your camera or your screen if you w
 - **If they do not come,** the card says **Missed huddle**, with **Call back**, or **Join** while the call still runs.
 - **In a multi-person DM, group chat or project chat,** nothing rings. People get a quiet notice that a huddle started.
 - A muted chat, paused notifications or a switch you turned off keep huddles quiet. A person you blocked cannot ring you.
+- After you choose **Not now** on a call, or leave 3 calls from one person unanswered within 10 minutes, that person's calls in that chat show quietly for 10 minutes: no sound and no ringing, and you can still join.
 - In Settings > Huddles you can turn ringing or the notices off, and choose the ring sound.
 - The Genos phone app has no calls, so it does not ring. Use Genos in a browser to take part.
 
