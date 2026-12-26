@@ -502,7 +502,8 @@ export const SignInForm = () => {
                                                         fontWeight: 600,
                                                         fontSize: "15px",
                                                         borderColor: styles.inputBorder,
-                                                        color: styles.labelColor,
+                                                        // As dark as Apple's button, which must be black on a light page.
+                                                        color: styles.textColor,
                                                         background: styles.inputBg,
                                                         "&:hover": {
                                                             borderColor: styles.accentColor,
@@ -528,7 +529,7 @@ export const SignInForm = () => {
                                                         fontWeight: 600,
                                                         fontSize: "15px",
                                                         borderColor: styles.inputBorder,
-                                                        color: styles.labelColor,
+                                                        color: styles.textColor,
                                                         background: styles.inputBg,
                                                         "&:hover": {
                                                             borderColor: styles.accentColor,
@@ -544,6 +545,7 @@ export const SignInForm = () => {
                                                     {t.admin.auth.signIn.continueWithGithub}
                                                 </Button>
                                                 <AppleSignIn
+                                                    borderColor={styles.inputBorder}
                                                     dark={isDark}
                                                     label={t.admin.auth.signIn.continueWithApple}
                                                     onClick={() => {
