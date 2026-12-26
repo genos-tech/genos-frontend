@@ -1,12 +1,15 @@
 import { useState } from "react";
 
 import { toggleDevice } from "./callController";
+import { useCallKeys } from "./callKeys";
 import { callState, patchCall, useCallState } from "./callStore";
 import { HuddleAllowDialog } from "./HuddleAllowDialog";
 import { HuddleBar } from "./HuddleBar";
 import { HuddleFullView } from "./HuddleFullView";
 import { HuddlePreview } from "./HuddlePreview";
-import type { DeviceName } from "./types";
+import { HandAnnouncer } from "./SignalMarks";
+import type { Call, DeviceName } from "./types";
+import { useMutedSpeech } from "./useMutedSpeech";
 
 /** The check before joining, and the call that runs: the line at the top, the full view, and the
  *  steps to allow a microphone. */
@@ -23,10 +26,12 @@ export const HuddleCall = () => {
 
 const RunningCall = () => {
     const call = useCallState((s) => s.call);
+    return call && <Screens call={call} />;
+};
+
+const Screens = ({ call }: { call: Call }) => {
     // The device the steps are about; null while they are closed.
     const [allow, setAllow] = useState<DeviceName | null>(null);
-    if (!call) return null;
-
     const onToggle = async (device: DeviceName) => {
         const wasBlocked = call.problem?.device === device && call.problem.trouble === "blocked";
         const problem = await toggleDevice(device);
@@ -37,10 +42,15 @@ const RunningCall = () => {
         if (device === "screen" && me?.screen) patchCall({ fullView: true });
     };
 
+    useCallKeys((device) => void onToggle(device));
+    const mutedSpeech = useMutedSpeech(call);
+
     return (
         <>
+            <HandAnnouncer people={call.people} />
             <HuddleBar
                 call={call}
+                mutedSpeech={mutedSpeech}
                 onAllow={() => setAllow(call.problem?.device ?? "microphone")}
                 onToggle={(device) => void onToggle(device)}
             />

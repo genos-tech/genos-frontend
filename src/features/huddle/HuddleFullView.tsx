@@ -10,9 +10,12 @@ import { useIsMobile } from "../../hooks/common/useIsMobile";
 import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { focusRing, g, type } from "../../theme/tokens";
+import { useHandUp } from "./callSignals";
 import { patchCall } from "./callStore";
 import { DeviceControls, LeaveControl } from "./HuddleControls";
 import { HuddleFace } from "./HuddleFace";
+import { SignalControls } from "./SignalControls";
+import { SignalMarks } from "./SignalMarks";
 import type { Call, CallPerson, DeviceName, Picture } from "./types";
 
 /** Over the page and a phone's tab bar, under dialogs and menus (1300). */
@@ -91,17 +94,18 @@ const useName = (person: CallPerson | undefined): string => {
 
 const Tile = ({ person, small }: { person: CallPerson; small: boolean }) => {
     const { people } = useTranslation(withHuddle).t.huddle;
+    const { live } = useTranslation(withHuddle).t.huddle;
     const name = useName(person);
+    const handUp = useHandUp(person);
+    const said = person.speaking
+        ? fmt(people.speaking, { name })
+        : person.micOn
+          ? name
+          : fmt(people.muted, { name });
     return (
         <Box
+            aria-label={handUp ? fmt(live.handUp, { name: said }) : said}
             component="li"
-            aria-label={
-                person.speaking
-                    ? fmt(people.speaking, { name })
-                    : person.micOn
-                      ? name
-                      : fmt(people.muted, { name })
-            }
             sx={{
                 ...tile,
                 ...(person.speaking && {
@@ -129,6 +133,7 @@ const Tile = ({ person, small }: { person: CallPerson; small: boolean }) => {
                     }}
                 />
             )}
+            <SignalMarks person={person} />
             <Box sx={label} aria-hidden>
                 {!person.micOn && (
                     <MicOffRoundedIcon
@@ -291,7 +296,8 @@ export const HuddleFullView = ({ call, onToggle }: Props) => {
                 sx={{
                     display: "flex",
                     justifyContent: "center",
-                    gap: 1.25,
+                    flexWrap: "wrap",
+                    gap: { xs: 0.75, sm: 1.25 },
                     pt: 1.25,
                     pb: "calc(10px + env(safe-area-inset-bottom, 0px))",
                     borderTop: `1px solid ${g.border.default}`,
@@ -299,6 +305,7 @@ export const HuddleFullView = ({ call, onToggle }: Props) => {
                 }}
             >
                 <DeviceControls call={call} round onToggle={onToggle} />
+                <SignalControls disabled={call.phase !== "connected"} />
                 <LeaveControl round />
             </Box>
         </Box>,

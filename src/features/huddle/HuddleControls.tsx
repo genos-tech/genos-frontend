@@ -5,7 +5,7 @@ import MicRoundedIcon from "@mui/icons-material/MicRounded";
 import PresentToAllRoundedIcon from "@mui/icons-material/PresentToAllRounded";
 import VideocamOffRoundedIcon from "@mui/icons-material/VideocamOffRounded";
 import VideocamRoundedIcon from "@mui/icons-material/VideocamRounded";
-import { IconButton } from "@mui/joy";
+import { Box, IconButton } from "@mui/joy";
 
 import { AppTooltip } from "../../components/ui/AppTooltip";
 import { TOUCH_TARGET } from "../../components/ui/touchTargets";
@@ -14,6 +14,8 @@ import { withHuddle } from "../../i18n/sections/huddle";
 import { focusRing, g } from "../../theme/tokens";
 import { canShareScreen } from "./browserKind";
 import { leave } from "./callController";
+import { CAMERA_SHORTCUT, isTouchScreen, MIC_SHORTCUT, shortcutLabel } from "./callKeys";
+import { DeviceMenu } from "./DeviceMenu";
 import type { Call, DeviceName } from "./types";
 
 type ControlProps = {
@@ -25,6 +27,10 @@ type ControlProps = {
     /** The big round ones under the full view. */
     round?: boolean;
     disabled?: boolean;
+    /** The keys that do the same, shown in the tooltip. */
+    keys?: string;
+    /** Said after the keys in the tooltip. */
+    hint?: string;
 };
 
 const LOOKS = {
@@ -41,9 +47,15 @@ export const Control = ({
     look = "plain",
     round,
     disabled,
+    keys,
+    hint,
 }: ControlProps) => (
-    <AppTooltip size="sm" title={label}>
+    <AppTooltip
+        size="sm"
+        title={[label, keys && shortcutLabel(keys), hint].filter(Boolean).join(" · ")}
+    >
         <IconButton
+            aria-keyshortcuts={keys}
             aria-label={label}
             disabled={disabled}
             size="sm"
@@ -87,7 +99,7 @@ type Props = {
 };
 
 export const DeviceControls = ({ call, round, short, onToggle }: Props) => {
-    const words = useTranslation(withHuddle).t.huddle.controls;
+    const { controls: words, live } = useTranslation(withHuddle).t.huddle;
     const me = call.people.find((person) => person.isMe);
     // Nothing to switch before the others can hear me, nor while the connection is gone. While it is
     // mended they may still hear and see me: what is on can be turned off.
@@ -98,23 +110,32 @@ export const DeviceControls = ({ call, round, short, onToggle }: Props) => {
     const screen = Boolean(me?.screen);
     return (
         <>
-            <Control
-                disabled={isLocked(micOn)}
-                icon={micOn ? <MicRoundedIcon /> : <MicOffRoundedIcon />}
-                label={micOn ? words.mute : words.unmute}
-                look={micOn || isLocked(micOn) ? "plain" : "off"}
-                round={round}
-                onClick={() => onToggle("microphone")}
-            />
-            {!short && (
+            <Box sx={{ display: "flex" }}>
                 <Control
-                    disabled={isLocked(camera)}
-                    icon={camera ? <VideocamRoundedIcon /> : <VideocamOffRoundedIcon />}
-                    label={camera ? words.cameraOff : words.cameraOn}
-                    look={camera ? "on" : "plain"}
+                    disabled={isLocked(micOn)}
+                    hint={micOn || isTouchScreen() ? undefined : live.holdSpace}
+                    icon={micOn ? <MicRoundedIcon /> : <MicOffRoundedIcon />}
+                    keys={MIC_SHORTCUT}
+                    label={micOn ? words.mute : words.unmute}
+                    look={micOn || isLocked(micOn) ? "plain" : "off"}
                     round={round}
-                    onClick={() => onToggle("camera")}
+                    onClick={() => onToggle("microphone")}
                 />
+                {round && <DeviceMenu device="microphone" />}
+            </Box>
+            {!short && (
+                <Box sx={{ display: "flex" }}>
+                    <Control
+                        disabled={isLocked(camera)}
+                        icon={camera ? <VideocamRoundedIcon /> : <VideocamOffRoundedIcon />}
+                        keys={CAMERA_SHORTCUT}
+                        label={camera ? words.cameraOff : words.cameraOn}
+                        look={camera ? "on" : "plain"}
+                        round={round}
+                        onClick={() => onToggle("camera")}
+                    />
+                    {round && <DeviceMenu device="camera" />}
+                </Box>
             )}
             {!short && canShareScreen() && (
                 <Control

@@ -72,6 +72,10 @@ export type RoomEvents = {
     /** Not called after `leave()`. */
     onClosed: (reason: CloseReason) => void;
     onSoundBlocked: (blocked: boolean) => void;
+    /** A data message from somebody in the call. */
+    onMessage?: (from: string, data: Uint8Array) => void;
+    onArrived?: (id: string) => void;
+    onGone?: (id: string) => void;
 };
 
 export type HuddleRoom = {
@@ -84,7 +88,19 @@ export type HuddleRoom = {
     /** Call it from a click: some browsers play nothing before one. */
     startSound: () => Promise<void>;
     leave: () => void;
+    /** Hold to talk (MIP-3963): the microphone is heard only while `on`. Throws `DeviceFailed`. */
+    talk: (on: boolean) => Promise<void>;
+    /** My microphone as the browser gives it, once it was opened. */
+    microphoneTrack: () => MediaStreamTrack | null;
+    /** Throws `DeviceFailed`. An empty id is the computer's default. */
+    switchDevice: (kind: MediaDeviceKind, deviceId: string) => Promise<void>;
+    /** Whether the call token allows data messages. */
+    canSend: () => boolean;
+    send: (data: Uint8Array, to?: string) => Promise<void>;
 };
+
+/** Data messages of this app in a call. */
+const TOPIC = "genos";
 
 /** A blip that mends itself this fast is not worth a message. */
 const BLIP_MS = 1500;
@@ -120,6 +136,11 @@ export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
     const waiting = new Set<LocalTrack>();
     const starting = new Map<Track.Source, Promise<void>>();
     let blip: ReturnType<typeof setTimeout> | undefined;
+    /** The key or button that talks is down. */
+    let talking = false;
+    /** The first microphone on its way in, started by holding to talk. */
+    let opening: Promise<void> | null = null;
+    let openingTrack: LocalTrack | null = null;
 
     const close = () => {
         clearTimeout(blip);
@@ -175,6 +196,42 @@ export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
         await off();
     };
 
+    /** Opened by holding to talk: muted again before it is sent when the key is up by then. */
+    const openToTalk = async () => {
+        const tracks = await room.localParticipant.createTracks({ audio: true });
+        try {
+            for (const track of tracks) {
+                waiting.add(track);
+                openingTrack = track;
+                if (!talking) await track.mute();
+                if (!left) await room.localParticipant.publishTrack(track);
+                if (!talking) await track.mute();
+            }
+        } catch (error) {
+            tracks.forEach((track) => track.stop());
+            throw error;
+        } finally {
+            openingTrack = null;
+            tracks.forEach((track) => waiting.delete(track));
+            if (left) tracks.forEach((track) => track.stop());
+        }
+    };
+    const talk = async (on: boolean) => {
+        const me = room.localParticipant;
+        talking = on;
+        if (!on) await openingTrack?.mute();
+        if (opening) {
+            await opening;
+            if (talking !== on) return;
+        }
+        if (me.getTrackPublication(Track.Source.Microphone)) {
+            await me.setMicrophoneEnabled(talking);
+        } else if (on) {
+            opening = openToTalk().finally(() => (opening = null));
+            await opening;
+        }
+    };
+
     for (const event of [
         RoomEvent.ParticipantConnected,
         RoomEvent.ParticipantDisconnected,
@@ -187,6 +244,15 @@ export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
     ] as const) {
         room.on(event, () => events.onPeople());
     }
+    room.on(RoomEvent.DataReceived, (data, participant, _kind, topic) => {
+        if (participant && topic === TOPIC) events.onMessage?.(participant.identity, data);
+    });
+    room.on(RoomEvent.ParticipantConnected, (participant) =>
+        events.onArrived?.(participant.identity)
+    );
+    room.on(RoomEvent.ParticipantDisconnected, (participant) =>
+        events.onGone?.(participant.identity)
+    );
     room.on(RoomEvent.TrackSubscribed, (track) => {
         if (track.kind === Track.Kind.Audio) speakers.append(track.attach());
         events.onPeople();
@@ -227,7 +293,26 @@ export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
                 camera: picture(participant, Track.Source.Camera),
                 screen: picture(participant, Track.Source.ScreenShare),
             })),
-        setMicrophone: (on) => device(room.localParticipant.setMicrophoneEnabled(on)),
+        setMicrophone: (on) => {
+            const set = () => room.localParticipant.setMicrophoneEnabled(on);
+            return device(opening ? opening.catch(() => undefined).then(set) : set());
+        },
+        talk: (on) => device(talk(on)),
+        microphoneTrack: () =>
+            room.localParticipant.getTrackPublication(Track.Source.Microphone)?.track
+                ?.mediaStreamTrack ?? null,
+        // A wish, not a demand: a device that just went away gives way to another.
+        switchDevice: (kind, deviceId) => {
+            const fallback = kind === "audiooutput" ? "" : "default";
+            return device(room.switchActiveDevice(kind, deviceId || fallback, false));
+        },
+        canSend: () => room.localParticipant.permissions?.canPublishData === true,
+        send: (data, to) =>
+            room.localParticipant.publishData(data as Uint8Array<ArrayBuffer>, {
+                reliable: true,
+                topic: TOPIC,
+                ...(to && { destinationIdentities: [to] }),
+            }),
         setCamera: (on) => {
             const me = room.localParticipant;
             const set = () => me.setCameraEnabled(on);

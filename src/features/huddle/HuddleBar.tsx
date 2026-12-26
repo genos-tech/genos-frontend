@@ -12,10 +12,12 @@ import { withHuddle } from "../../i18n/sections/huddle";
 import { g, type } from "../../theme/tokens";
 import { callTime, useNow } from "./callClock";
 import { ALONE_ENDS_MS, leave, rejoin, startSound, stayAlone } from "./callController";
+import { isTouchScreen } from "./callKeys";
 import { patchCall } from "./callStore";
 import { Control, DeviceControls, LeaveControl } from "./HuddleControls";
 import { HuddleFace } from "./HuddleFace";
 import { useLineHost } from "./lineBesideDialogs";
+import { SignalMarks } from "./SignalMarks";
 import type { Call, DeviceName } from "./types";
 
 /** Over every page and dialog, so nobody is in a call they cannot leave; under toasts (13500). */
@@ -38,9 +40,10 @@ const useMessage = (
     call: Call,
     now: number,
     onAllow: () => void,
-    onToggle: (device: DeviceName) => void
+    onToggle: (device: DeviceName) => void,
+    mutedSpeech: boolean
 ): Message | null => {
-    const { messages, problems } = useTranslation(withHuddle).t.huddle;
+    const { messages, problems, live, controls } = useTranslation(withHuddle).t.huddle;
     if (call.phase === "moved") {
         return {
             text: messages.moved,
@@ -74,6 +77,13 @@ const useMessage = (
                     ? { label: messages.howToAllow, onClick: onAllow }
                     : { label: messages.tryAgain, onClick: () => onToggle(device) },
             onClose: () => patchCall({ problem: null }),
+        };
+    }
+    if (mutedSpeech) {
+        return {
+            text: isTouchScreen() ? live.muted : live.mutedHold,
+            warn: true,
+            action: { label: controls.unmute, onClick: () => onToggle("microphone") },
         };
     }
     // I started it in a direct message, and nobody came yet (MIP-3895).
@@ -130,18 +140,29 @@ const MessageRow = ({ message }: { message: Message }) => {
     );
 };
 
-type Props = { call: Call; onAllow: () => void; onToggle: (device: DeviceName) => void };
+type Props = {
+    call: Call;
+    onAllow: () => void;
+    onToggle: (device: DeviceName) => void;
+    /** I am speaking with the microphone off. */
+    mutedSpeech?: boolean;
+};
 
 /**
  * The line at the top of every page while I am in a huddle (MIP-3532). It is fixed there and
  * measured: `--app-top-inset` grows by its height, so pages, sheets and dialogs move below it.
  */
-export const HuddleBar = ({ call, onAllow, onToggle }: Props): ReactElement => {
+export const HuddleBar = ({
+    call,
+    onAllow,
+    onToggle,
+    mutedSpeech = false,
+}: Props): ReactElement => {
     const { t } = useTranslation(withHuddle);
     const words = t.huddle;
     const isMobile = useIsMobile();
     const now = useNow(true);
-    const message = useMessage(call, now, onAllow, onToggle);
+    const message = useMessage(call, now, onAllow, onToggle, mutedSpeech);
     const line = useRef<HTMLDivElement>(null);
     // Before the measuring below: the line has to be in the page to have a height.
     const host = useLineHost();
@@ -186,12 +207,10 @@ export const HuddleBar = ({ call, onAllow, onToggle }: Props): ReactElement => {
                 sx={{ display: "flex", "& > * + *": { marginInlineStart: "-6px" } }}
             >
                 {faces.slice(0, MAX_FACES).map((person) => (
-                    <HuddleFace
-                        key={person.id}
-                        size="sm"
-                        speaking={person.speaking}
-                        userId={person.userId}
-                    />
+                    <Box key={person.id} sx={{ position: "relative", display: "flex" }}>
+                        <HuddleFace size="sm" speaking={person.speaking} userId={person.userId} />
+                        <SignalMarks person={person} small />
+                    </Box>
                 ))}
             </Box>
             {more > 0 && (
