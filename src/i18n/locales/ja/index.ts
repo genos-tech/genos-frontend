@@ -3343,6 +3343,10 @@ export const ja: DeepPartial<FullMessages> = {
                 open: "パソコンのプライバシー設定で、マイクとカメラの項目を開いてください。",
                 allow: "Genos をオンにして、もう一度お試しください。一覧にない場合は、Genos アプリを更新してください。",
             },
+            desktopAsks: {
+                open: "Genos アプリで「Settings」を開き、「Microphone and camera」を「Allow」にしてください。",
+                allow: "もう一度お試しください。それでも使えない場合は、パソコンのプライバシー設定でマイクとカメラの項目を確認してください。",
+            },
             system: "まだ使えませんか？パソコンやスマートフォンのプライバシー設定で、ブラウザがブロックされていることがあります。",
         },
         over: {
