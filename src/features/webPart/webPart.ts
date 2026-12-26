@@ -35,6 +35,8 @@ export type ToApp =
     | { type: "copy-shown" }
     /** What the page was opened for could not be fetched. */
     | { type: "load-failed" }
+    /** The person wrote in the page. */
+    | { type: "edited" }
     /** Something this part does not show itself: the app decides where it opens. */
     | { type: "open-link"; url: string }
     /** Done here: the app goes back. */

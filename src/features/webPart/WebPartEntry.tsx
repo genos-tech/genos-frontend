@@ -18,6 +18,7 @@ import { askContentFirst, askProjectRowsFirst } from "./askContentFirst";
 import { tellCodeFiles } from "./keptCode";
 import { preloadWebPartScreens } from "./preloadScreen";
 import { putStoredNote, takeStoredNoteAway } from "./storedNote";
+import { stopTellingEdits, tellWhenEdited } from "./tellWhenEdited";
 import {
     enterWebPart,
     keptVisit,
@@ -127,6 +128,7 @@ const Entry = () => {
             const target = readWebPartAddress(pathname, search, hash);
             // The copy of the note before goes with its page.
             takeStoredNoteAway();
+            stopTellingEdits();
             try {
                 // Here the page before is gone, with all that it writes as it goes.
                 freshStorage();
@@ -138,7 +140,10 @@ const Entry = () => {
                 }
                 if (!target) throw new Error("Not a page for the app");
                 // A note the phone keeps is drawn from there while the page loads (MIP-4015).
-                if (isNotePage(target)) putStoredNote();
+                if (isNotePage(target)) {
+                    putStoredNote();
+                    tellWhenEdited();
+                }
                 await signIn(target.team, target);
                 if (!isCurrent()) return;
                 enterWebPart(target.view, target.appBar);

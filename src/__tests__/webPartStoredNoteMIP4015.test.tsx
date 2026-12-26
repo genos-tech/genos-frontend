@@ -6,6 +6,7 @@ import { StoredNote } from "../features/webPart/StoredNote";
 import { putStoredNote, takeStoredNoteAway } from "../features/webPart/storedNote";
 import { withoutProtectedFiles } from "../features/webPart/storedNoteBlocks";
 import { tellWhenDrawn } from "../features/webPart/tellWhenDrawn";
+import { stopTellingEdits, tellWhenEdited } from "../features/webPart/tellWhenEdited";
 import { FROM_APP_EVENT, startVisit } from "../features/webPart/webPart";
 import { I18nProvider } from "../i18n";
 import { ColorThemeProvider } from "../theme/ColorThemeProvider";
@@ -164,5 +165,32 @@ describe("what the page says of the note itself", () => {
         await settled();
         expect(types()).toEqual(["drawn"]);
         stop();
+    });
+});
+
+describe("telling the app that the person wrote (MIP-4016)", () => {
+    const type = () => document.body.dispatchEvent(new Event("input", { bubbles: true }));
+
+    afterEach(stopTellingEdits);
+
+    it("says it once a page, at the first change", () => {
+        startVisit(7);
+        tellWhenEdited();
+        type();
+        type();
+        expect(types().filter((one) => one === "edited")).toHaveLength(1);
+
+        startVisit(8);
+        tellWhenEdited();
+        document.body.dispatchEvent(new Event("paste", { bubbles: true }));
+        expect(types().filter((one) => one === "edited")).toHaveLength(2);
+    });
+
+    it("says nothing after the page was left", () => {
+        startVisit(9);
+        tellWhenEdited();
+        stopTellingEdits();
+        type();
+        expect(types()).not.toContain("edited");
     });
 });
