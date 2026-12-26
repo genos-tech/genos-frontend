@@ -128,13 +128,18 @@ const mine = (call: Call) => {
     };
 };
 
-export const MicControl = ({ call, round, onToggle }: DeviceProps) => {
+export const MicControl = ({
+    call,
+    round,
+    noTalkKey,
+    onToggle,
+}: DeviceProps & { noTalkKey?: boolean }) => {
     const { controls: words, live } = useTranslation(withHuddle).t.huddle;
     const { micOn, isLocked } = mine(call);
     return (
         <Control
             disabled={isLocked(micOn)}
-            hint={micOn || isTouchScreen() ? undefined : live.holdSpace}
+            hint={micOn || noTalkKey || isTouchScreen() ? undefined : live.holdSpace}
             icon={micOn ? <MicRoundedIcon /> : <MicOffRoundedIcon />}
             keys={MIC_SHORTCUT}
             label={micOn ? words.mute : words.unmute}
@@ -182,13 +187,15 @@ type Props = {
     short?: boolean;
     /** The mini window: a screen is shared from the page itself. */
     noShare?: boolean;
+    /** The line at the top: Space is not held to talk there. */
+    noTalkKey?: boolean;
     onToggle: (device: DeviceName) => void;
 };
 
 /** The small switches of the line at the top and of the mini window. */
-export const DeviceControls = ({ call, short, noShare, onToggle }: Props) => (
+export const DeviceControls = ({ call, short, noShare, noTalkKey, onToggle }: Props) => (
     <>
-        <MicControl call={call} onToggle={onToggle} />
+        <MicControl call={call} noTalkKey={noTalkKey} onToggle={onToggle} />
         {!short && <CameraControl call={call} onToggle={onToggle} />}
         {!short && !noShare && canShareScreen() && (
             <ShareControl call={call} onToggle={onToggle} />

@@ -60,7 +60,9 @@ const Screens = ({ call }: { call: Call }) => {
         setAllow(device);
     };
 
-    useCallKeys((device) => void onToggle(device));
+    // A dialog covers the call window: meanwhile the line, which is over dialogs, is what shows.
+    const overDialog = call.window === "call" && dialogOpen;
+    useCallKeys((device) => void onToggle(device), window, call.window !== "bar" && !overDialog);
     const mutedSpeech = useMutedSpeech(call);
 
     const actions = {
@@ -68,8 +70,6 @@ const Screens = ({ call }: { call: Call }) => {
         onAllow: () => openAllow(call.problem?.device ?? "microphone"),
         onToggle: (device: DeviceName) => void onToggle(device),
     };
-    // A dialog covers the call window: meanwhile the line, which is over dialogs, is what shows.
-    const overDialog = call.window === "call" && dialogOpen;
 
     return (
         <>

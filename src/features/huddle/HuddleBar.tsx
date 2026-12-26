@@ -54,7 +54,12 @@ export const HuddleBar = ({
     const words = t.huddle;
     const isMobile = useIsMobile();
     const now = useNow(true);
-    const message = useCallMessage(call, now, { mutedSpeech, onAllow, onToggle });
+    const message = useCallMessage(call, now, {
+        mutedSpeech,
+        onAllow,
+        onToggle,
+        noTalkKey: true,
+    });
     const line = useRef<HTMLDivElement>(null);
     const openButton = useRef<HTMLButtonElement>(null);
     // Before the measuring below: the line has to be in the page to have a height.
@@ -70,7 +75,7 @@ export const HuddleBar = ({
 
     const controls = isMoved ? null : (
         <>
-            <DeviceControls call={call} short={isMobile} onToggle={onToggle} />
+            <DeviceControls call={call} short={isMobile} noTalkKey onToggle={onToggle} />
             {!overDialog && (
                 <>
                     <MiniWindowControl />

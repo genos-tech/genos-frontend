@@ -1,6 +1,6 @@
 /**
- * The keys of a running call (MIP-3963): hold Space to talk while muted, Alt+Shift+M for the
- * microphone and Alt+Shift+V for the camera.
+ * The keys of a running call (MIP-3963): hold Space to talk while muted and the call window or
+ * the mini window is shown, Alt+Shift+M for the microphone and Alt+Shift+V for the camera.
  */
 import { useEffect, useRef } from "react";
 
@@ -69,7 +69,9 @@ const toggle = (device: "microphone" | "camera", onToggle: (device: DeviceName) 
 /** `host`: the window whose keys are heard; null while there is none, as for a closed mini window. */
 export const useCallKeys = (
     onToggle: (device: DeviceName) => void,
-    host: Window | null = window
+    host: Window | null = window,
+    /** Off while the call is only the line at the top: there Space is the page's. */
+    canTalk = true
 ): void => {
     const latest = useRef(onToggle);
     latest.current = onToggle;
@@ -90,7 +92,7 @@ export const useCallKeys = (
                 if (!event.repeat) toggle(device, latest.current);
                 return;
             }
-            if (event.code !== "Space") return;
+            if (event.code !== "Space" || !canTalk) return;
             // Held on: the page must not scroll under it.
             if (held) return event.preventDefault();
             if (event.repeat || event.defaultPrevented || usesSpace(event.target)) return;
@@ -117,5 +119,5 @@ export const useCallKeys = (
             shown.removeEventListener("visibilitychange", release);
             release();
         };
-    }, [host]);
+    }, [host, canTalk]);
 };

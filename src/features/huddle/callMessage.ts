@@ -27,6 +27,8 @@ export type CallActions = {
     onToggle: (device: DeviceName) => void;
     /** I am speaking with the microphone off. */
     mutedSpeech?: boolean;
+    /** Said on the line at the top, where Space is not held to talk. */
+    noTalkKey?: boolean;
 };
 
 /** "Ringing Ann…", then "Ann didn't answer yet": I started a direct-message huddle (MIP-3895). */
@@ -39,7 +41,7 @@ export const useRingingText = (call: Call, now: number): string => {
 export const useCallMessage = (
     call: Call,
     now: number,
-    { onAllow, onToggle, mutedSpeech }: CallActions
+    { onAllow, onToggle, mutedSpeech, noTalkKey }: CallActions
 ): CallMessage | null => {
     const { messages, problems, live, controls } = useTranslation(withHuddle).t.huddle;
     const ringing = useRingingText(call, now);
@@ -83,7 +85,7 @@ export const useCallMessage = (
     }
     if (mutedSpeech) {
         return {
-            text: isTouchScreen() ? live.muted : live.mutedHold,
+            text: noTalkKey || isTouchScreen() ? live.muted : live.mutedHold,
             warn: true,
             action: { label: controls.unmute, onClick: () => onToggle("microphone") },
         };

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AvatarContextProvider } from "../../../components/ui/avatars/AvatarContext";
 import { chooseDevice, startTalking, stopTalking, toggleDevice } from "../callController";
 import { raiseHand, resetSignals, signalsConnected, signalsReceived } from "../callSignals";
-import { resetCallState, setCallState } from "../callStore";
+import { patchCall, resetCallState, setCallState } from "../callStore";
 import { HuddleCall } from "../HuddleCall";
 import type { Call, CallPerson } from "../types";
 
@@ -22,6 +22,9 @@ vi.mock("../callController", () => ({
     microphoneTrack: vi.fn(() => null),
     chooseDevice: vi.fn(),
 }));
+
+const speech = vi.hoisted(() => ({ muted: false }));
+vi.mock("../useMutedSpeech", () => ({ useMutedSpeech: () => speech.muted }));
 
 const person = (id: string, patch: Partial<CallPerson> = {}): CallPerson => ({
     id,
@@ -81,6 +84,7 @@ const bytes = (message: unknown) => new TextEncoder().encode(JSON.stringify(mess
 
 beforeEach(() => {
     localStorage.clear();
+    speech.muted = false;
     vi.stubGlobal(
         "ResizeObserver",
         class {
@@ -99,7 +103,7 @@ afterEach(() => {
 
 describe("the keys of a call (MIP-3963)", () => {
     it("talks while Space is held, and the page does not scroll", () => {
-        show();
+        show({ window: "call" });
         expect(fireEvent.keyDown(document.body, { code: "Space" })).toBe(false);
         expect(startTalking).toHaveBeenCalledTimes(1);
         fireEvent.keyDown(document.body, { code: "Space", repeat: true });
@@ -110,21 +114,21 @@ describe("the keys of a call (MIP-3963)", () => {
     });
 
     it("mutes again when the window loses the keyboard", () => {
-        show();
+        show({ window: "call" });
         fireEvent.keyDown(document.body, { code: "Space" });
         fireEvent.blur(window);
         expect(stopTalking).toHaveBeenCalled();
     });
 
     it("mutes again when the call screens go away", () => {
-        const view = show();
+        const view = show({ window: "call" });
         fireEvent.keyDown(document.body, { code: "Space" });
         view.unmount();
         expect(stopTalking).toHaveBeenCalled();
     });
 
     it("never while typing, or on a button", () => {
-        show();
+        show({ window: "call" });
         space(screen.getByRole("textbox", { name: "message" }));
         space(screen.getByRole("button", { name: "card" }));
         space(screen.getByRole("button", { name: "Leave" }));
@@ -132,29 +136,90 @@ describe("the keys of a call (MIP-3963)", () => {
     });
 
     it("leaves Space with a modifier alone", () => {
-        show();
+        show({ window: "call" });
         fireEvent.keyDown(document.body, { code: "Space", ctrlKey: true });
         expect(startTalking).not.toHaveBeenCalled();
     });
 
     it("Alt+Shift+M and Alt+Shift+V switch the microphone and the camera", () => {
-        show();
+        show({ window: "call" });
         fireEvent.keyDown(document.body, { code: "KeyM", altKey: true, shiftKey: true });
         fireEvent.keyDown(document.body, { code: "KeyV", altKey: true, shiftKey: true });
         expect(vi.mocked(toggleDevice).mock.calls).toEqual([["microphone"], ["camera"]]);
     });
 
     it("switches nothing on while connecting", () => {
-        show({ phase: "connecting" });
+        show({ window: "call", phase: "connecting" });
         fireEvent.keyDown(document.body, { code: "KeyM", altKey: true, shiftKey: true });
         expect(toggleDevice).not.toHaveBeenCalled();
     });
 
     it("names the keys on the button", () => {
-        show();
+        show({ window: "call" });
         expect(
             screen.getByRole("button", { name: "Unmute" }).getAttribute("aria-keyshortcuts")
         ).toBe(["Alt", "Shift", "M"].join("+"));
+    });
+
+    it("leaves Space to the page while the call is minimized to the line", () => {
+        show();
+        expect(fireEvent.keyDown(document.body, { code: "Space" })).toBe(true);
+        expect(startTalking).not.toHaveBeenCalled();
+    });
+
+    it("mutes again when the call is minimized with Space held", () => {
+        show({ window: "call" });
+        fireEvent.keyDown(document.body, { code: "Space" });
+        act(() => patchCall({ window: "bar" }));
+        expect(stopTalking).toHaveBeenCalledTimes(1);
+        expect(fireEvent.keyDown(document.body, { code: "Space", repeat: true })).toBe(true);
+    });
+
+    it("leaves Space to a dialog that covers the call window", async () => {
+        show({ window: "call" });
+        const dialog = document.createElement("div");
+        dialog.innerHTML = '<div data-testid="sentinelStart"></div><div></div><div></div>';
+        await act(async () => {
+            document.body.appendChild(dialog);
+        });
+        expect(fireEvent.keyDown(document.body, { code: "Space" })).toBe(true);
+        expect(startTalking).not.toHaveBeenCalled();
+        dialog.remove();
+    });
+
+    it("still switches the microphone by its chord on the line", () => {
+        show();
+        fireEvent.keyDown(document.body, { code: "KeyM", altKey: true, shiftKey: true });
+        expect(toggleDevice).toHaveBeenCalledWith("microphone");
+    });
+
+    it.each([
+        ["call", "hold Space to talk"],
+        ["bar", null],
+    ] as const)("the microphone's tooltip in the %s view", async (window, hint) => {
+        show({ window });
+        await act(async () => {
+            fireEvent.mouseOver(screen.getByRole("button", { name: "Unmute" }));
+        });
+        const tooltip = await screen.findByRole("tooltip");
+        expect(tooltip.textContent).toContain("Unmute");
+        if (hint) expect(tooltip.textContent).toContain(hint);
+        else expect(tooltip.textContent).not.toContain("Space");
+    });
+});
+
+describe("what speaking while muted says (MIP-3963)", () => {
+    afterEach(() => {
+        speech.muted = false;
+    });
+
+    it.each([
+        ["call", "You are muted. Hold Space to talk"],
+        ["bar", "You are muted"],
+    ] as const)("in the %s view", (window, text) => {
+        speech.muted = true;
+        show({ window });
+        expect(screen.getByText(text)).toBeTruthy();
     });
 });
 
