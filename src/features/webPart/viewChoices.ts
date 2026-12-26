@@ -34,7 +34,7 @@ export const restoreViewChoices = (): void => {
 export const keepViewChoice = (key: string): void => {
     if (!isKept(key) || !inWebPart()) return;
     const value = localStorage.getItem(key);
-    if (value === null || value.length <= LONGEST) {
-        tellApp({ type: "view-choice", key, value });
-    }
+    // Too long to keep: the app is told to drop what it has, or an older choice would come back.
+    const tooLong = value !== null && value.length > LONGEST;
+    tellApp({ type: "view-choice", key, value: tooLong ? null : value });
 };

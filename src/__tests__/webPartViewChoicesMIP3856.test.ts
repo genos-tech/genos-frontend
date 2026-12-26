@@ -62,3 +62,10 @@ test("what the app kept is where the board reads it, and nothing else is taken",
         "taskFilters:board:7",
     ]);
 });
+
+test("a choice too long to keep takes the older one away", () => {
+    enterWebPart("board");
+    const many = { ...filters, memberKeys: Array.from({ length: 200 }, () => "x".repeat(36)) };
+    writeStoredFilters("taskFilters:board:7", many);
+    expect(said).toEqual([{ type: "view-choice", key: "taskFilters:board:7", value: null }]);
+});
