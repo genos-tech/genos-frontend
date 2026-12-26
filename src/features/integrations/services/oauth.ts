@@ -30,8 +30,10 @@ const apiBase = (): string => (import.meta.env.VITE_API_BASE_URL as string).repl
 // `acceptedTerms` is the sign-up screen's consent checkbox. The server carries
 // it through the provider round trip and needs it to create a NEW account;
 // signing in to an existing one never asks. Only the sign-up screen sets it.
+//
+// Apple is a sign-in only: it opens an account made with Apple and makes none (MIP-3967).
 export const oauthLoginUrl = (
-    provider: "google" | "github",
+    provider: "google" | "github" | "apple",
     next = "/jointeam",
     acceptedTerms = false
 ): string =>
@@ -39,7 +41,7 @@ export const oauthLoginUrl = (
     (acceptedTerms ? "&accepted_terms=true" : "");
 
 export const redirectToOAuthLogin = (
-    provider: "google" | "github",
+    provider: "google" | "github" | "apple",
     next?: string,
     acceptedTerms?: boolean
 ): void => {

@@ -248,6 +248,16 @@ jobs:
                   cache-dependency-path: package-lock.json
             - run: npm ci --ignore-scripts
             - run: npx patch-package
+            # What `main` loads first, saved by the last build of a push to main, so that a pull
+            # request's build can say what the change itself adds (MIP-4007, bundleGuard). With
+            # none saved yet, the build says nothing about it.
+            - name: Fetch main's first-load size
+              if: github.event_name == 'pull_request'
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: first-load.json
+                  key: first-load-${{ github.event.pull_request.base.sha }}
+                  restore-keys: first-load-
             # Mirrors Railway's build (`tsc -b && vite build`). CI=true so the
             # rollup-plugin-visualizer does not try to open a browser (see
             # vite.config.ts). Confirm Railway's Nixpacks Node major == 22 or
@@ -271,6 +281,15 @@ jobs:
                   # nowhere else, so Railway's build of the same code only warns and an
                   # over-budget main can still be deployed.
                   ENFORCE_BUNDLE_BUDGET: "1"
+                  FIRST_LOAD_BASE: first-load.json
+                  FIRST_LOAD_BASE_COMMIT: ${{ github.event.pull_request.base.sha }}
+                  FIRST_LOAD_OUT: first-load.json
+            - name: Keep main's first-load size
+              if: github.event_name == 'push' && !cancelled() && hashFiles('first-load.json') != ''
+              uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: first-load.json
+                  key: first-load-${{ github.sha }}
 
     # Type-checks the TESTS (MIP-1315). `frontend-build` (`tsc -b`) excludes
     # `src/__tests__` and `*.test.ts(x)` on purpose, so that stale test-fixture type

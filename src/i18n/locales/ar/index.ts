@@ -8244,6 +8244,7 @@ export const ar: DeepPartial<FullMessages> = {
                     "يتم حذف حساب التجربة الخاص بك تلقائيًا بعد 24 ساعة (أو عند تسجيل الخروج).",
                 continueWithGoogle: "المتابعة باستخدام Google",
                 continueWithGithub: "المتابعة باستخدام GitHub",
+                continueWithApple: "الاستمرار باستخدام Apple",
                 emailNotVerified: {
                     message:
                         "لم يتم التحقق من بريدك الإلكتروني بعد. تحقق من صندوق الوارد الخاص بك للحصول على الرابط.",
@@ -8385,6 +8386,8 @@ export const ar: DeepPartial<FullMessages> = {
                     invalid_state:
                         "رمز حالة OAuth كان غير صالح أو منتهي الصلاحية. يرجى بدء تدفق تسجيل الدخول مرة أخرى.",
                     provider_error: "أرجع موفر OAuth خطأً. يرجى المحاولة مرة أخرى.",
+                    no_account:
+                        "لا يوجد حساب Genos يسجّل الدخول بحساب Apple هذا. سجّل الدخول بالطريقة التي أنشأت بها حسابك، أو أنشئ حسابًا بالبريد الإلكتروني أو Google أو GitHub.",
                     account_inactive:
                         "هذا الحساب موقوف، لذلك لا يمكنه تسجيل الدخول. اسأل الشخص الذي يدير فريقك.",
                     not_authenticated: "يجب عليك تسجيل الدخول لتوصيل حساب جهة خارجية.",
@@ -8416,6 +8419,7 @@ export const ar: DeepPartial<FullMessages> = {
                     email: "البريد الإلكتروني الخاص بك وكلمة المرور",
                     google: "Google",
                     github: "GitHub",
+                    apple: "Apple",
                     fallback: "الطريقة التي قمت بالتسجيل بها في الأصل",
                 },
                 useAnotherMethod:

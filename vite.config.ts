@@ -11,6 +11,11 @@ import { importMapGuard } from "./scripts/importMapGuard";
 import { lpSeo } from "./scripts/lpSeo";
 import { resourceHints } from "./scripts/resourceHints";
 
+// Libraries the app's first screens and its later ones share. Their pinned chunk takes only what
+// startup loads; a module that only an `import()` reaches stays with the screen that asks for it.
+// Without this, one icon used by a lazy screen was downloaded by the sign-in page (MIP-4007).
+const STARTUP_ONLY = new Set(["vendor-markdown", "vendor-mui-icons", "vendor-mui"]);
+
 const CHUNK_NAMES = [
     "vite-runtime",
     "vendor-react",
@@ -180,14 +185,27 @@ export default defineConfig({
                 codeSplitting: {
                     // Vite 8 bundles with Rolldown: the Rollup `manualChunks` function became
                     // `codeSplitting` groups, one per chunk name.
-                    groups: CHUNK_NAMES.map((name) => ({
-                        name,
-                        test: (id: string) => chunkFor(id) === name,
-                        // Keep each group to the modules chunkFor names (Rollup's manualChunks
-                        // did not drag in the rest of their dependency trees); pulling them in
-                        // attached the lazy chunks to the entry (bundle-guard).
-                        includeDependenciesRecursively: false,
-                    })),
+                    groups: [
+                        ...CHUNK_NAMES.map((name) => ({
+                            name,
+                            test: (id: string) => chunkFor(id) === name,
+                            // Keep each group to the modules chunkFor names (Rollup's
+                            // manualChunks did not drag in the rest of their dependency
+                            // trees); pulling them in attached the lazy chunks to the entry
+                            // (bundle-guard).
+                            includeDependenciesRecursively: false,
+                            ...(STARTUP_ONLY.has(name) ? { tags: ["$initial" as const] } : {}),
+                        })),
+                        // The rest of the same libraries: one chunk each, fetched by the first later
+                        // screen that asks, so nothing waits for it before it can draw. Left to
+                        // automatic chunking, the workspace asked for some 50 more files, and two
+                        // chunks imported each other so that the chat screen did not open.
+                        ...[...STARTUP_ONLY].map((name) => ({
+                            name: `${name}-late`,
+                            test: (id: string) => chunkFor(id) === name,
+                            includeDependenciesRecursively: false,
+                        })),
+                    ],
                 },
             },
             // The bundle visualizer builds a full-module treemap during chunk

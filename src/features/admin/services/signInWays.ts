@@ -4,7 +4,7 @@ type OAuthCopy = Messages["admin"]["auth"]["oauth"];
 
 // The order a sentence names them in. The password comes last: "your email and password or
 // Google" could be read as needing two things.
-const WAYS = ["google", "github", "email"] as const;
+const WAYS = ["google", "github", "apple", "email"] as const;
 
 // The Japanese and Chinese templates set a Latin name off with spaces. Between two of their own
 // characters a space is a mistake, and which it is depends on the name that was put in. No
@@ -26,7 +26,8 @@ export const signInInstead = (
     if (!WAYS.some((way) => way === primary)) return null;
     const added = (also ?? "").split(",");
     const [first, second, third] = WAYS.filter(
-        (way) => way === primary || (way !== "email" && added.includes(way))
+        // Apple is never an added way: no other account is joined to it.
+        (way) => way === primary || (way !== "email" && way !== "apple" && added.includes(way))
     ).map((way) => copy.methods[way]);
     const sentence = third
         ? fmt(copy.useOneOfThree, { first, second, third })
