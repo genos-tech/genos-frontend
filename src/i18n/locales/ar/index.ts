@@ -10275,6 +10275,8 @@ export const ar: DeepPartial<FullMessages> = {
             word: "كلمة غير مسموح بها",
             cropped: "صورة مقصوصة تتعذّر معالجتها (احفظها أولًا بصيغة JPEG)",
             quoted: "«{found}»",
+            taskCard: "أُنشئت المهمة، لكن بطاقتها لم تُنشَر في الموضوع: {reason}",
+            milestoneCard: "أُنشئ المعلم، لكن بطاقته لم تُنشَر في الموضوع: {reason}",
         },
         words: {
             title: "الكلمات المسموح بها",

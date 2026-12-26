@@ -10518,6 +10518,9 @@ export const es: DeepPartial<FullMessages> = {
             word: "una palabra no permitida",
             cropped: "una foto recortada que no se puede procesar (guárdala antes como JPEG)",
             quoted: "«{found}»",
+            taskCard: "La tarea se ha creado, pero su tarjeta no se publicó en el hilo: {reason}",
+            milestoneCard:
+                "El hito se ha creado, pero su tarjeta no se publicó en el hilo: {reason}",
         },
         words: {
             title: "Palabras permitidas",
