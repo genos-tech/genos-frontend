@@ -10,13 +10,13 @@ import { enter } from "../callController";
 import { callState, resetCallState, setCallState } from "../callStore";
 import { HuddlePreview } from "../HuddlePreview";
 import { HuddleSettingsSection } from "../HuddleSettingsSection";
-import { liveHuddleIn } from "../liveHuddles";
+import { liveHuddleIn, useLiveHuddle } from "../liveHuddles";
 import { DEFAULT_PREFS, huddlePrefs, saveHuddlePrefs } from "../prefs";
 import { playRing } from "../ringSound";
 
 vi.mock("../callController", () => ({ enter: vi.fn() }));
 vi.mock("../ringSound", () => ({ playRing: vi.fn().mockResolvedValue(undefined) }));
-vi.mock("../liveHuddles", () => ({ liveHuddleIn: vi.fn() }));
+vi.mock("../liveHuddles", () => ({ liveHuddleIn: vi.fn(), useLiveHuddle: vi.fn() }));
 
 const setSubCategoryEnabled = vi.fn();
 const notifications = (patch: object = {}) =>
@@ -64,14 +64,19 @@ const section = (context = notifications()) =>
     );
 const toggle = (name: string) => screen.getByRole("switch", { name });
 const settle = () => act(async () => undefined);
+beforeEach(() => {
+    // What the window reads while it is open is the same list.
+    vi.mocked(useLiveHuddle).mockImplementation((channelId) => liveHuddleIn(channelId));
+});
 
 describe("what this computer keeps", () => {
-    it("starts with the microphone on, the camera off and no check", () => {
+    it("starts with the microphone on, the camera off, the check on and 720p", () => {
         expect(huddlePrefs()).toEqual(DEFAULT_PREFS);
         expect(huddlePrefs()).toMatchObject({
             joinMicrophone: true,
             joinCamera: false,
-            preview: false,
+            checkOnJoin: true,
+            videoQuality: "standard",
             noiseRemoval: true,
         });
     });
@@ -79,7 +84,13 @@ describe("what this computer keeps", () => {
     it("takes what is stored, and only what it understands", () => {
         localStorage.setItem(
             "genos-huddle-settings",
-            JSON.stringify({ joinCamera: true, preview: "yes", ringSound: "horn", other: 1 })
+            JSON.stringify({
+                joinCamera: true,
+                checkOnJoin: "no",
+                videoQuality: "8k",
+                ringSound: "horn",
+                other: 1,
+            })
         );
         expect(huddlePrefs()).toEqual({ ...DEFAULT_PREFS, joinCamera: true });
         localStorage.setItem("genos-huddle-settings", "{not json");
@@ -94,7 +105,7 @@ describe("Settings → Huddles", () => {
         for (const [name, key] of [
             ["Join with your microphone on", "joinMicrophone"],
             ["Join with your camera on", "joinCamera"],
-            ["Check before you join", "preview"],
+            ["Check before you join", "checkOnJoin"],
             ["Remove background noise", "noiseRemoval"],
         ] as const) {
             const before = huddlePrefs()[key];
@@ -166,6 +177,14 @@ describe("Settings → Huddles", () => {
         await settle();
     });
 
+    it("video quality is chosen and kept", async () => {
+        section();
+        await settle();
+        fireEvent.click(screen.getByRole("combobox", { name: "Video quality" }));
+        fireEvent.click(screen.getByRole("option", { name: "High quality (1080p)" }));
+        expect(huddlePrefs().videoQuality).toBe("high");
+    });
+
     it("live captions are only announced: nothing to switch or press", async () => {
         section();
         await settle();
@@ -175,7 +194,7 @@ describe("Settings → Huddles", () => {
     });
 });
 
-describe("the check before joining", () => {
+describe("the window before a huddle", () => {
     const preview = () => {
         setCallState({ preview: { channelId: "c1", chatName: "Design" } });
         return render(
@@ -186,12 +205,38 @@ describe("the check before joining", () => {
     };
     const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 
+    it("says Start when nobody is in, and Join when somebody is", async () => {
+        const view = preview();
+        await settle();
+        expect(screen.getByRole("heading", { name: "Start a huddle" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Start" })).toBeTruthy();
+        view.unmount();
+        vi.mocked(liveHuddleIn).mockReturnValue({ participants: [{}] } as never);
+        preview();
+        await settle();
+        expect(screen.getByRole("heading", { name: "Join the huddle" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Join" })).toBeTruthy();
+        vi.mocked(liveHuddleIn).mockReset();
+    });
+
+    it("has the speaker test and the video quality", async () => {
+        preview();
+        await settle();
+        click("Play test sound");
+        expect(playRing).toHaveBeenCalledWith("chime", "");
+        await settle();
+        fireEvent.click(screen.getByRole("combobox", { name: "Video quality" }));
+        fireEvent.click(screen.getByRole("option", { name: "Low quality (360p)" }));
+        expect(huddlePrefs().videoQuality).toBe("low");
+        expect(enter).not.toHaveBeenCalled();
+    });
+
     it("goes in with what was chosen here", async () => {
         preview();
         await settle();
         click("Turn camera on");
         click("Mute");
-        click("Join");
+        click("Start");
         expect(enter).toHaveBeenCalledWith("c1", "Design", { microphone: false, camera: true });
     });
 
@@ -206,10 +251,11 @@ describe("the check before joining", () => {
     });
 
     it("never starts a new call in place of one that ended meanwhile", async () => {
-        vi.mocked(liveHuddleIn).mockReturnValueOnce({} as never);
+        vi.mocked(liveHuddleIn).mockReturnValue({ participants: [{}] } as never);
         const said = vi.spyOn(toast, "neutral").mockReturnValue("");
         preview();
         await settle();
+        vi.mocked(liveHuddleIn).mockReset();
         click("Join");
         expect(enter).not.toHaveBeenCalled();
         expect(said).toHaveBeenCalledWith("The huddle ended.", { id: "huddle" });

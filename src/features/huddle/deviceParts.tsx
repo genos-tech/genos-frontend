@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { Box, Option, Select } from "@mui/joy";
 
 import { g, type } from "../../theme/tokens";
+import { VIDEO_QUALITIES, type VideoQuality } from "./prefs";
 import type { DeviceKind } from "./useDevices";
 
 /** My own picture, as a mirror shows it. */
@@ -130,3 +131,36 @@ export const DeviceSelect = ({
         </Select>
     );
 };
+
+type QualityProps = {
+    label: string;
+    names: Record<VideoQuality, string>;
+    value: VideoQuality;
+    onChange: (quality: VideoQuality) => void;
+    listZIndex?: number;
+};
+
+export const VideoQualitySelect = ({
+    label,
+    names,
+    value,
+    onChange,
+    listZIndex,
+}: QualityProps) => (
+    <Select
+        size="sm"
+        sx={{ ...type("body-sm"), minWidth: 0, width: "100%" }}
+        value={value}
+        slotProps={{
+            button: { "aria-label": label },
+            ...(listZIndex !== undefined && { listbox: { sx: { zIndex: listZIndex } } }),
+        }}
+        onChange={(_, chosen) => chosen && onChange(chosen)}
+    >
+        {VIDEO_QUALITIES.map((quality) => (
+            <Option key={quality} value={quality}>
+                {names[quality]}
+            </Option>
+        ))}
+    </Select>
+);

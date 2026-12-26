@@ -1,23 +1,28 @@
-/** "Check before you join" (MIP-3896): my picture, my voice and which devices, before I am in. */
+/** The window before a huddle: my picture, my voice, my devices and the video quality. Nothing is
+ *  asked of the server until its button. */
 import { ReactNode, useState } from "react";
+import HdRoundedIcon from "@mui/icons-material/HdRounded";
 import MicOffRoundedIcon from "@mui/icons-material/MicOffRounded";
 import MicRoundedIcon from "@mui/icons-material/MicRounded";
 import VideocamOffRoundedIcon from "@mui/icons-material/VideocamOffRounded";
 import VideocamRoundedIcon from "@mui/icons-material/VideocamRounded";
+import VolumeUpRoundedIcon from "@mui/icons-material/VolumeUpRounded";
 import { Box, Button, IconButton } from "@mui/joy";
 
 import { toast } from "../../components/ui/feedback/toastStore";
 import { ModalFrame } from "../../components/ui/modal/ModalFrame";
+import { touchTargetSx } from "../../components/ui/touchTargets";
 import { useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { g, type } from "../../theme/tokens";
 import { enter } from "./callController";
 import { setCallState } from "./callStore";
-import { CameraPicture, DeviceSelect, MicLevel } from "./deviceParts";
+import { CameraPicture, DeviceSelect, MicLevel, VideoQualitySelect } from "./deviceParts";
 import { HUDDLE_BAR_Z_INDEX } from "./HuddleBar";
-import { liveHuddleIn } from "./liveHuddles";
+import { liveHuddleIn, useLiveHuddle } from "./liveHuddles";
 import { saveHuddlePrefs, useHuddlePrefs } from "./prefs";
-import { useDevices, useStream } from "./useDevices";
+import { playRing } from "./ringSound";
+import { canChooseSpeaker, useDevices, useStream } from "./useDevices";
 
 /** Under the call line, so a call that runs stays in reach; over everything else. */
 const Z_INDEX = HUDDLE_BAR_Z_INDEX - 1;
@@ -33,9 +38,16 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
     const voice = useStream("audio", microphone, prefs.microphone, prefs.noiseRemoval, refresh);
     const picture = useStream("video", camera, prefs.camera, false, refresh);
     const close = () => setCallState({ preview: null });
+    const isLive = !!useLiveHuddle(channelId)?.participants.length;
     // Came to join a call that runs: if it ends meanwhile, "Join" does not start a new one.
-    const [wasLive] = useState(() => liveHuddleIn(channelId) !== undefined);
-    const join = () => {
+    const [wasLive] = useState(() => !!liveHuddleIn(channelId)?.participants.length);
+    const [testing, setTesting] = useState(false);
+    const testSpeaker = async () => {
+        setTesting(true);
+        await playRing("chime", prefs.speaker).catch(() => {});
+        setTesting(false);
+    };
+    const go = () => {
         if (wasLive && !liveHuddleIn(channelId)) {
             toast.neutral(words.over.ended, { id: "huddle" });
             close();
@@ -43,36 +55,45 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
         }
         void enter(channelId, chatName, { microphone, camera });
     };
-    const trouble =
-        (microphone && voice.trouble && words.problems.microphone[voice.trouble]) ||
-        (camera && picture.trouble && words.problems.camera[picture.trouble]);
+    const troubles = [
+        microphone && voice.trouble && words.problems.microphone[voice.trouble],
+        camera && picture.trouble && words.problems.camera[picture.trouble],
+    ].filter((message) => !!message);
 
-    const toggle = (isOn: boolean, label: string, icon: ReactNode, flip: () => void) => (
+    /** A button at the start of a row, as tall as the list beside it, and a finger wide. */
+    const rowButton = (
+        label: string,
+        icon: ReactNode,
+        onClick: () => void,
+        { isOn = false, loading = false } = {}
+    ) => (
         <IconButton
             aria-label={label}
             color={isOn ? "primary" : "neutral"}
-            size="md"
-            sx={{ flexShrink: 0 }}
+            loading={loading}
+            size="sm"
+            sx={{ flexShrink: 0, ...touchTargetSx("&") }}
             title={label}
             variant={isOn ? "soft" : "outlined"}
-            onClick={flip}
+            onClick={onClick}
         >
             {icon}
         </IconButton>
     );
+    const row = { display: "flex", alignItems: "center", gap: 1 };
 
     return (
         <ModalFrame
-            size="sm"
-            title={words.preview.title}
+            size="md"
+            title={isLive ? words.preview.joinTitle : words.preview.startTitle}
             zIndex={Z_INDEX}
             actions={
                 <>
                     <Button color="neutral" size="sm" variant="plain" onClick={close}>
                         {words.preview.cancel}
                     </Button>
-                    <Button size="sm" onClick={join}>
-                        {words.preview.join}
+                    <Button size="sm" onClick={go}>
+                        {isLive ? words.preview.join : words.preview.start}
                     </Button>
                 </>
             }
@@ -86,6 +107,7 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
                 <Box
                     sx={{
                         aspectRatio: "16 / 9",
+                        flexShrink: 0,
                         borderRadius: g.radius.lg,
                         background: g.hover,
                         overflow: "hidden",
@@ -101,23 +123,59 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
                         !camera && words.preview.cameraOff
                     )}
                 </Box>
-                {voice.stream ? (
-                    <MicLevel label={words.settings.micLevel} stream={voice.stream} />
-                ) : (
-                    <Box sx={{ ...type("body-xs"), color: g.text.secondary }}>
-                        {!microphone && words.preview.micOff}
-                    </Box>
-                )}
                 <Box aria-live="polite" sx={{ ...type("body-sm"), color: g.danger.text }}>
-                    {trouble}
+                    {troubles.map((message) => (
+                        <div key={String(message)}>{message}</div>
+                    ))}
                 </Box>
-                {/* Each device beside its own on and off, so the two lists are told apart. */}
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                    {toggle(
-                        microphone,
+                {/* Each device beside its own button, so the lists are told apart. */}
+                <Box sx={row}>
+                    {rowButton(
+                        camera ? words.controls.cameraOff : words.controls.cameraOn,
+                        camera ? <VideocamRoundedIcon /> : <VideocamOffRoundedIcon />,
+                        () => setCamera(!camera),
+                        { isOn: camera }
+                    )}
+                    <DeviceSelect
+                        devices={devices}
+                        kind="videoinput"
+                        label={words.settings.camera}
+                        listZIndex={Z_INDEX + 1}
+                        systemDefault={words.settings.systemDefault}
+                        value={prefs.camera}
+                        onChange={(id) => saveHuddlePrefs({ camera: id })}
+                    />
+                </Box>
+                {/* The settings of the picture I send, under the camera they belong to. */}
+                <Box sx={row}>
+                    {/* As wide as the buttons of the other rows, so the lists line up. */}
+                    <Box
+                        aria-hidden="true"
+                        sx={{
+                            width: 32,
+                            flexShrink: 0,
+                            display: "grid",
+                            placeItems: "center",
+                            color: g.text.secondary,
+                            "@media (pointer: coarse)": { width: 44 },
+                        }}
+                    >
+                        <HdRoundedIcon />
+                    </Box>
+                    <VideoQualitySelect
+                        label={words.settings.videoQuality}
+                        listZIndex={Z_INDEX + 1}
+                        names={words.settings.qualities}
+                        value={prefs.videoQuality}
+                        onChange={(videoQuality) => saveHuddlePrefs({ videoQuality })}
+                    />
+                </Box>
+                <Box sx={row}>
+                    {rowButton(
                         microphone ? words.controls.mute : words.controls.unmute,
                         microphone ? <MicRoundedIcon /> : <MicOffRoundedIcon />,
-                        () => setMicrophone(!microphone)
+                        () => setMicrophone(!microphone),
+                        { isOn: microphone }
                     )}
                     <DeviceSelect
                         devices={devices}
@@ -129,22 +187,45 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
                         onChange={(id) => saveHuddlePrefs({ microphone: id })}
                     />
                 </Box>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                    {toggle(
-                        camera,
-                        camera ? words.controls.cameraOff : words.controls.cameraOn,
-                        camera ? <VideocamRoundedIcon /> : <VideocamOffRoundedIcon />,
-                        () => setCamera(!camera)
+                {voice.stream ? (
+                    <Box
+                        sx={{
+                            flexShrink: 0,
+                            paddingInlineStart: "40px",
+                            "@media (pointer: coarse)": { paddingInlineStart: "52px" },
+                        }}
+                    >
+                        <MicLevel label={words.settings.micLevel} stream={voice.stream} />
+                    </Box>
+                ) : (
+                    !microphone && (
+                        <Box sx={{ ...type("body-xs"), color: g.text.secondary }}>
+                            {words.preview.micOff}
+                        </Box>
+                    )
+                )}
+                <Box sx={row}>
+                    {rowButton(
+                        words.settings.testSpeaker,
+                        <VolumeUpRoundedIcon />,
+                        () => void testSpeaker(),
+                        { loading: testing }
                     )}
-                    <DeviceSelect
-                        devices={devices}
-                        kind="videoinput"
-                        label={words.settings.camera}
-                        listZIndex={Z_INDEX + 1}
-                        systemDefault={words.settings.systemDefault}
-                        value={prefs.camera}
-                        onChange={(id) => saveHuddlePrefs({ camera: id })}
-                    />
+                    {canChooseSpeaker() ? (
+                        <DeviceSelect
+                            devices={devices}
+                            kind="audiooutput"
+                            label={words.settings.speaker}
+                            listZIndex={Z_INDEX + 1}
+                            systemDefault={words.settings.systemDefault}
+                            value={prefs.speaker}
+                            onChange={(speaker) => saveHuddlePrefs({ speaker })}
+                        />
+                    ) : (
+                        <Box sx={{ ...type("body-xs"), color: g.text.secondary }}>
+                            {words.settings.speakerByBrowser}
+                        </Box>
+                    )}
                 </Box>
             </Box>
         </ModalFrame>
