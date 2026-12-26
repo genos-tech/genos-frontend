@@ -12,6 +12,7 @@ import { __resetToasts } from "../components/ui/feedback/toastStore";
 import { UserProfile } from "../features/admin/components/modals/ModalUserProfile";
 import { BubbleMoreMenu } from "../features/chat/components/bubbles/BubbleMoreMenu";
 import { BubbleThreadMoreMenu } from "../features/chat/components/bubbles/BubbleThreadMoreMenu";
+import { resetBlocks } from "../features/safety/blockStore";
 import { ReportHost } from "../features/safety/ReportHost";
 import { closeReport, openReport, type ReportTarget } from "../features/safety/reportStore";
 import { runtimeConfigService } from "../services/runtimeConfig/runtimeConfigService";
@@ -114,6 +115,7 @@ let requests: { method: string; path: string; body: unknown }[] = [];
 
 beforeEach(() => {
     requests = [];
+    resetBlocks();
     const log = async (request: Request) => {
         const text = await request.text();
         requests.push({
@@ -323,6 +325,18 @@ describe("the dialog", () => {
             "DELETE /api/v3/blocks/u-2/",
         ]);
         expect(requests[1].body).toEqual({ userId: "u-2" });
+    });
+
+    it("does not offer to block somebody who is already blocked", async () => {
+        const blocked = { person: { id: "u-2", name: "Viktor Hale" }, blockedAt: "2026-12-24" };
+        server.use(http.get("*/api/v3/blocks/", () => HttpResponse.json({ blocks: [blocked] })));
+        const dialog = await openDialog();
+        await waitFor(() =>
+            expect(within(dialog).queryByRole("switch", { name: /Also block/ })).toBeNull()
+        );
+        fireEvent.click(within(dialog).getByRole("radio", { name: "Spam or scam" }));
+        fireEvent.click(within(dialog).getByRole("button", { name: "Send report" }));
+        await waitFor(() => expect(requests.map((r) => r.path)).toEqual(["/api/v3/reports/"]));
     });
 
     it("says so when the report went through but the block did not", async () => {

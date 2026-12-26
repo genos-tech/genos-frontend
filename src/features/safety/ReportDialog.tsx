@@ -20,6 +20,7 @@ import { withSafety } from "../../i18n/sections/safety";
 import { g, type } from "../../theme/tokens";
 import { extractYYYYMMDDHHMM } from "../../utils/dateUtils";
 import { deriveBodyText } from "../channel/components/messageComposerV3Helpers";
+import { useBlockList } from "./blockStore";
 import { ReportIcon } from "./ReportIcon";
 import { ReportQuote } from "./ReportQuote";
 import type { ReportSubject, ReportTarget } from "./reportStore";
@@ -50,6 +51,7 @@ export const ReportDialog = ({ target, onClose }: Props) => {
     const r = t.safety.report;
     const { accessToken } = useAuth();
     const { block } = useBlockActions();
+    const blocks = useBlockList();
     const [reason, setReason] = useState<ReportReason | null>(null);
     const [note, setNote] = useState("");
     const [toSupport, setToSupport] = useState(false);
@@ -63,6 +65,8 @@ export const ReportDialog = ({ target, onClose }: Props) => {
     const { person, quote, item } = target;
     const name = person?.userName ?? "";
     const isAnswer = item.kind === "assistant_answer";
+    // Somebody the reader already blocks is not offered a second block.
+    const blockable = !!person && !blocks.people.has(person.userId);
     const forcedSupport = reason !== null && reasonsForSupport().includes(reason);
     // An answer of the assistant is the one item whose reader is fixed before a reason is picked.
     const supportOnly = isAnswer || forcedSupport;
@@ -80,7 +84,7 @@ export const ReportDialog = ({ target, onClose }: Props) => {
         }
         onClose();
         const sent = res.data.report.goesTo === "support" ? r.sentSupport : r.sentTeam;
-        if (!alsoBlock || !person) {
+        if (!alsoBlock || !blockable || !person) {
             toast.success(sent);
             return;
         }
@@ -194,7 +198,7 @@ export const ReportDialog = ({ target, onClose }: Props) => {
                     onChange={setIncludeQuestion}
                 />
             )}
-            {person && (
+            {blockable && (
                 <SwitchRow
                     checked={alsoBlock}
                     hint={r.alsoBlockHint}
