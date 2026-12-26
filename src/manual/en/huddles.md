@@ -18,7 +18,7 @@ A huddle is a call inside a chat: voice, and your camera or your screen if you w
 ## Ringing and notices
 
 - **In a direct message,** starting a huddle rings the other person for 30 seconds. They see a card with **Join** and **Not now** and hear the ring. When they are not looking at Genos, they also get a notification, if they allow notifications.
-- **If they do not come,** the card says **Missed huddle**, with **Call back**.
+- **If they do not come,** the card says **Missed huddle**, with **Call back**, or **Join** while the call still runs.
 - **In a multi-person DM, group chat or project chat,** nothing rings. People get a quiet notice that a huddle started.
 - A muted chat, paused notifications or a switch you turned off keep huddles quiet. A person you blocked cannot ring you.
 - In Settings > Huddles you can turn ringing or the notices off, and choose the ring sound.
@@ -27,7 +27,7 @@ A huddle is a call inside a chat: voice, and your camera or your screen if you w
 ## While you are in a huddle
 
 - A line at the top of every page keeps the call at hand: **Mute**, **Turn camera on**, **Share screen**, **Open full view** and **Leave**. On a phone the line has **Mute**, **Open full view** and **Leave**; the camera is in the full view.
-- You can move around Genos, also to another team, and the call goes on. Closing or reloading the tab takes you out.
+- You can move around Genos, also to another team, and the call goes on. Closing or reloading the tab takes you out. In the Genos desktop app, closing the window does not end the call.
 - **Share screen** sends the picture only, not your computer's sound. Phones and tablets cannot share their screen.
 - You are in one huddle at a time: joining another takes you out of the first. If you join on a second tab or device, the call moves there, and **Move it here** brings it back.
 - A huddle with only one person in it ends after 10 minutes. After a minute alone, the line at the top shows the time left, with **Stay** to start the 10 minutes again. A huddle that has run for 12 hours ends too.
