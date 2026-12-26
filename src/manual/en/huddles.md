@@ -8,10 +8,21 @@ A huddle is a call inside a chat: voice, and your camera or your screen if you w
 
 ## Start or join
 
-- **Start:** click the headset in the chat's header. You are in at once, with your microphone on and your camera off. Your browser may ask you to allow the microphone first.
-- **Join:** while people are in a huddle, the header shows **Join** with their faces, and the chat list shows a green headset with how many are in. Nothing rings, and no notification is sent.
+- **Start:** click the headset in the chat's header. A window opens first, with your camera preview, your microphone level, a speaker test, your devices and the video quality. Set things up, then click **Start**. **Cancel** starts nothing, and nobody is rung before you click **Start**.
+- **Join:** while people are in a huddle, the header shows **Join** with their faces, and the chat list shows a green headset with how many are in. **Join** opens the same window. To go straight in, switch **Check before you join** off in Settings > Huddles.
+- **Microphone and camera:** your microphone is on and your camera off, unless you change that in the window or in Settings > Huddles. Your browser may ask you to allow them first.
+- **Video quality:** Low (360p), Standard (720p, the default) or High (1080p, which uses the most data) sets what your camera sends. Choose it in the window or in Settings > Huddles.
 - **Who:** everyone in the chat can start or join, guests and people with View only too. Huddles work in direct messages, multi-person DMs, group chats and project chats. There are none in your chat with yourself, in an archived chat or in the demo.
 - A huddle holds up to 25 people.
+
+## Ringing and notices
+
+- **In a direct message,** starting a huddle rings the other person for 30 seconds. They see a card with **Join** and **Not now** and hear the ring. When they are not looking at Genos, they also get a notification, if they allow notifications.
+- **If they do not come,** the card says **Missed huddle**, with **Call back**.
+- **In a multi-person DM, group chat or project chat,** nothing rings. People get a quiet notice that a huddle started.
+- A muted chat, paused notifications or a switch you turned off keep huddles quiet. A person you blocked cannot ring you.
+- In Settings > Huddles you can turn ringing or the notices off, and choose the ring sound.
+- The Genos phone app has no calls, so it does not ring. Use Genos in a browser to take part.
 
 ## While you are in a huddle
 
@@ -19,7 +30,7 @@ A huddle is a call inside a chat: voice, and your camera or your screen if you w
 - You can move around Genos, also to another team, and the call goes on. Closing or reloading the tab takes you out.
 - **Share screen** sends the picture only, not your computer's sound. Phones and tablets cannot share their screen.
 - You are in one huddle at a time: joining another takes you out of the first. If you join on a second tab or device, the call moves there, and **Move it here** brings it back.
-- A huddle with only one person in it ends after 10 minutes. A huddle that has run for 12 hours ends too.
+- A huddle with only one person in it ends after 10 minutes. After a minute alone, the line at the top shows the time left, with **Stay** to start the 10 minutes again. A huddle that has run for 12 hours ends too.
 - If the connection drops, Genos reconnects by itself. If that takes a while, click **Rejoin**.
 - A person who is removed from the chat, the project or the team is taken out of the call. Archiving or deleting the chat ends the call.
 
@@ -27,7 +38,7 @@ A huddle is a call inside a chat: voice, and your camera or your screen if you w
 
 - **Genos can't use your microphone:** click **How to allow** and follow the steps for your browser. Your computer or phone can also block the browser in its own privacy settings.
 - **Your browser keeps the sound off:** click **Turn on sound**.
-- **The Genos desktop app** cannot use your microphone or camera yet. Open Genos in your browser and join there.
+- **In the Genos desktop app:** on a Mac, allow Genos to use the microphone and camera when macOS asks, or turn it on in your computer's privacy settings. On Windows and Linux, open the app's Settings and set **Microphone and camera** to **Allow**, then check your computer's privacy settings. If Genos is not listed there, update the app.
 - **The call does not connect:** try another network. Some office networks block calls.
 
 ## Monthly minutes

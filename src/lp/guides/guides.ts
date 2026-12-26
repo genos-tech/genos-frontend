@@ -113,20 +113,20 @@ export const GUIDES: Record<string, GuideStep[]> = {
         {
             en: {
                 title: "A call inside a chat",
-                line: "Click the headset in the chat's header. Nothing rings.",
+                line: "Click the headset in the chat's header, check yourself, then start.",
                 flow: [
                     "Click the headset",
-                    "You are in, microphone on",
+                    "Check camera and microphone, then Start",
                     "Camera or screen if you want",
                     "Leave",
                 ],
             },
             ja: {
                 title: "チャットの中で通話",
-                line: "チャットのヘッダーのヘッドセットをクリックします。着信音は鳴りません。",
+                line: "チャットのヘッダーのヘッドセットをクリックし、確認してから始めます。",
                 flow: [
                     "ヘッドセットをクリック",
-                    "マイクがオンで参加",
+                    "カメラとマイクを確認して開始",
                     "必要ならカメラや画面共有",
                     "退出",
                 ],
