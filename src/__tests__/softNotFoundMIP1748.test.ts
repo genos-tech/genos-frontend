@@ -39,6 +39,8 @@ describe("route list vs router", () => {
         // Written with a constant there; the phone app opens only this part of it.
         expect(src).toContain("path={`${WEB_PART_PREFIX}/*`}");
         expect(APP_PREFIXES).toContain(`${WEB_PART_PREFIX}/workspace`);
+        // Where the phone app's view waits: it takes a page with an error status for a failure.
+        expect(APP_ROUTES).toContain(`${WEB_PART_PREFIX}/idle`);
         const lp = new Set(LP_ROUTES.map((r) => r.path));
         for (const p of paths) {
             if (p === "*" || p.includes(":")) continue;
