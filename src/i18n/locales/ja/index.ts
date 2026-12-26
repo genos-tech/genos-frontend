@@ -3261,6 +3261,8 @@ export const ja: DeepPartial<FullMessages> = {
             openFull: "全画面で開く",
             closeFull: "Genos に戻る",
             leave: "退出",
+            openMini: "ミニウィンドウを開く",
+            closeMini: "ミニウィンドウを閉じる",
         },
         people: {
             you: "あなた",
@@ -3335,6 +3337,7 @@ export const ja: DeepPartial<FullMessages> = {
         messages: {
             ringing: "{name}さんを呼び出し中…",
             noAnswer: "{name}さんはまだ応答していません",
+            miniFailed: "ミニウィンドウを開けませんでした。",
             connecting: "接続中…",
             alone: "参加者はあなただけです。あと{minutes}分で終了します",
             stay: "続ける",

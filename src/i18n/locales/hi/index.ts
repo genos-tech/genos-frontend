@@ -7209,6 +7209,8 @@ export const hi: DeepPartial<FullMessages> = {
             openFull: "पूरा व्यू खोलें",
             closeFull: "Genos पर वापस जाएँ",
             leave: "छोड़ें",
+            openMini: "मिनी विंडो खोलें",
+            closeMini: "मिनी विंडो बंद करें",
         },
         people: {
             you: "आप",
@@ -7283,6 +7285,7 @@ export const hi: DeepPartial<FullMessages> = {
         messages: {
             ringing: "{name} को घंटी जा रही है…",
             noAnswer: "{name} ने अभी जवाब नहीं दिया",
+            miniFailed: "मिनी विंडो नहीं खुली।",
             connecting: "कनेक्ट हो रहा है…",
             alone: "यहाँ सिर्फ़ आप हैं। {minutes} मिनट में खत्म होगा",
             stay: "बने रहें",
