@@ -472,6 +472,20 @@ export const MCP_TOOLS: McpTool[] = [
         meaning:
             "Saves an HTML page as a read-only note: a dashboard, a report, a diagram, an explainer. It creates a note of any kind create_note does, or with note_id replaces the page of an HTML note you can edit (the earlier page is kept as a revision). HTML notes are a Core plan feature, and the number of them is not limited. The save is refused, saying why, when the page is over the plan's size, the owner's HTML storage is full or the saves per hour are used.",
     },
+    {
+        name: "upload_html_note",
+        type: "write",
+        taskRef: true,
+        meaning: (
+            <>
+                Saves an HTML note from a file, so the page is not copied into the conversation.
+                The call saves nothing: it answers with a one-time address, good for 10 minutes,
+                and a <Code>curl</Code> command that sends the file there. The saved note is the
+                file, under the same plan limits and rights as <Code>save_html_note</Code>. For an
+                agent that can run a command which reaches the network.
+            </>
+        ),
+    },
     { name: "update_note", type: "write", meaning: "A note's title or body, or its folder." },
     {
         name: "create_todo_item",

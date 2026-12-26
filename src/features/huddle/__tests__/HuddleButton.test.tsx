@@ -1,5 +1,5 @@
 import { CssVarsProvider } from "@mui/joy/styles";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NoteModalHostZIndexProvider } from "../../../components/modals/noteModalHostZIndex";
@@ -140,5 +140,18 @@ describe("the headset", () => {
         setCallState({ call: { channelId: "c1", phase: "moved" } as Call });
         show();
         expect(buttons()).toEqual(["Join huddle, 2 people in it"]);
+    });
+});
+
+describe("when the window closes without a call", () => {
+    it.each([
+        ["starting", [], "Start huddle"],
+        ["joining", [live(2)], "Join huddle, 2 people in it"],
+    ] as const)("%s: focus is back on the button", async (_name, huddles, label) => {
+        await server([...huddles]);
+        show();
+        act(() => setCallState({ preview: { channelId: "c1", chatName: "general" } }));
+        act(() => setCallState({ preview: null }));
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: label }));
     });
 });

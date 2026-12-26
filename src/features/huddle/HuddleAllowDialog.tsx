@@ -40,7 +40,7 @@ export const HuddleAllowDialog = ({ open, onClose, onDone }: Props) => {
                     </Box>
                     <li>{steps.allow}</li>
                 </Box>
-                {kind !== "desktop" && (
+                {kind !== "desktop" && kind !== "desktopAsks" && (
                     <Box sx={{ ...type("body-sm"), color: g.text.secondary }}>{words.system}</Box>
                 )}
             </Box>

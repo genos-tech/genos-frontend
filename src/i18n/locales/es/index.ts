@@ -7277,10 +7277,18 @@ export const es: DeepPartial<FullMessages> = {
             joinMicrophone: "Unirte con el micrófono activado",
             joinCamera: "Unirte con la cámara activada",
             preview: "Comprobar antes de unirte",
-            previewHelp: "Mira tu imagen y elige los dispositivos antes de entrar.",
+            previewHelp:
+                "Muestra la ventana con tu imagen y tus dispositivos al unirte. Al iniciar siempre se muestra.",
             noiseRemoval: "Quitar el ruido de fondo",
             devices: "Micrófono, cámara y altavoz",
             devicesHelp: "Se guardan en este ordenador. Un cambio vale desde tu próximo huddle.",
+            videoQuality: "Calidad de vídeo",
+            videoQualityHelp: "Lo que envía tu cámara. Más calidad gasta más datos.",
+            qualities: {
+                low: "Calidad baja (360p)",
+                standard: "Calidad estándar (720p)",
+                high: "Calidad alta (1080p)",
+            },
             speakerHelp:
                 "Se usa en las llamadas. El tono suena en el altavoz predeterminado del ordenador.",
             microphone: "Micrófono",
@@ -7307,7 +7315,9 @@ export const es: DeepPartial<FullMessages> = {
             coming: "Próximamente",
         },
         preview: {
-            title: "Comprueba antes de unirte",
+            startTitle: "Iniciar un huddle",
+            joinTitle: "Unirse al huddle",
+            start: "Iniciar",
             join: "Unirse",
             cancel: "Cancelar",
             cameraOff: "Tu cámara está apagada",
@@ -7374,6 +7384,10 @@ export const es: DeepPartial<FullMessages> = {
             desktop: {
                 open: "Abre los ajustes de privacidad de tu ordenador para el micrófono y la cámara.",
                 allow: "Activa Genos y vuelve a intentarlo. ¿No aparece? Actualiza la app de Genos.",
+            },
+            desktopAsks: {
+                open: "En la app de Genos, abre «Settings» y pon «Microphone and camera» en «Allow».",
+                allow: "Después vuelve a intentarlo. ¿Sigue bloqueado? Revisa los ajustes de privacidad de tu ordenador para el micrófono y la cámara.",
             },
             system: "¿Sigue bloqueado? Tu ordenador o teléfono puede bloquear el navegador en sus propios ajustes de privacidad.",
         },

@@ -268,7 +268,7 @@ export const SETTINGS_MAP = {
         items: {
             joinMicrophone: { name: "Join with your microphone on", ...SELF, default: "On" },
             joinCamera: { name: "Join with your camera on", ...SELF, default: "Off" },
-            preview: { name: "Check before you join", ...SELF, default: "Off" },
+            preview: { name: "Check before you join", ...SELF, default: "On" },
             noiseRemoval: { name: "Remove background noise", ...SELF, default: "On" },
             microphone: {
                 name: "Microphone",
@@ -277,6 +277,12 @@ export const SETTINGS_MAP = {
                 default: "Computer's default",
             },
             camera: { name: "Camera", ...SELF, who: "browser", default: "Computer's default" },
+            videoQuality: {
+                name: "Video quality",
+                ...SELF,
+                who: "browser",
+                default: "Standard (720p)",
+            },
             speaker: { name: "Speaker", ...SELF, who: "browser", default: "Computer's default" },
             ring: { name: "Ring for direct messages", ...SELF, default: "On" },
             ringSound: { name: "Ring sound", ...SELF, who: "browser", default: "Chime" },

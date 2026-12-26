@@ -1,7 +1,7 @@
 ---
 id: settings
 title: Settings: every option, and where to find it
-settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, huddles, huddles.joinMicrophone, huddles.joinCamera, huddles.preview, huddles.noiseRemoval, huddles.microphone, huddles.camera, huddles.speaker, huddles.ring, huddles.ringSound, huddles.groupNotice, mentionGroups, mentionGroups.membersPolicy, customEmoji, shortcuts, security, account, integrations, developer]
+settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, huddles, huddles.joinMicrophone, huddles.joinCamera, huddles.preview, huddles.noiseRemoval, huddles.microphone, huddles.camera, huddles.videoQuality, huddles.speaker, huddles.ring, huddles.ringSound, huddles.groupNotice, mentionGroups, mentionGroups.membersPolicy, customEmoji, shortcuts, security, account, integrations, developer]
 ---
 
 ## Opening Settings
@@ -57,8 +57,8 @@ The main switch, Pause notifications, browser permission, notification groups, E
 
 Only when your Genos has huddles turned on. Not in the phone app.
 
-- **Joining:** join with your microphone on (on by default) and with your camera on (off by default). **Check before you join** (off by default) shows your picture, your voice level and your devices before you are in. **Remove background noise** (on by default).
-- **Microphone, camera and speaker:** pick a device and test it: a level bar for the microphone, your picture for the camera, a test sound for the speaker. The choices are kept on this computer, and a change counts from your next huddle. The speaker is used in calls; the ring plays on the computer's default speaker. Safari does not let a page pick the speaker.
+- **Joining:** join with your microphone on (on by default) and with your camera on (off by default). Starting a huddle always opens a window first, with your picture, your voice level, a speaker test, your devices and the video quality, and **Start** and **Cancel**. **Check before you join** (on by default) opens the same window when you join one. **Remove background noise** (on by default).
+- **Microphone, camera and speaker:** pick a device and test it: a level bar for the microphone, your picture for the camera, a test sound for the speaker. **Video quality** sets what your camera sends: Low (360p), Standard (720p, the default) or High (1080p, which uses the most data). The choices are kept on this computer, and a change counts from your next huddle. The speaker is used in calls; the ring plays on the computer's default speaker. Safari does not let a page pick the speaker.
 - **Ringing and notices:** ring when someone calls you in a direct message, the ring sound (Chime, Bell or Pulse), and a notice when a huddle starts in a group or channel. With the ring off, the call still shows in Genos, with no sound and no notification. After you choose **Not now** on a call, or leave 3 calls from one person unanswered within 10 minutes, that person's calls in that chat show quietly for 10 minutes: no sound and no ringing, and you can still join. Turning notifications, or chat notifications, off turns these off too.
 - **Live captions** are coming, as a paid plan feature. They cannot be turned on yet.
 
