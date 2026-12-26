@@ -29,6 +29,7 @@ const EXPECTED_PROCESSORS = [
     "PostHog",
     "GIPHY",
     "Google（サインイン・カレンダー）",
+    "Apple（サインイン）",
     "GitHub",
     "ブラウザ提供元のプッシュ通知サービス（Apple・Google・Mozilla）",
     "Apple（iPhone アプリの通知）",
@@ -66,8 +67,8 @@ describe("PrivacyPage", () => {
 
     it("says when it was last updated, in both languages, under the title", () => {
         renderPage();
-        const ja = screen.getByText("最終更新日：2026年12月26日");
-        const en = screen.getByText("Last updated: December 26, 2026");
+        const ja = screen.getByText("最終更新日：2026年12月27日");
+        const en = screen.getByText("Last updated: December 27, 2026");
         const header = screen.getByRole("heading", { level: 1 }).closest("header");
         expect(header).toContainElement(ja);
         expect(header).toContainElement(en);

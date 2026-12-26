@@ -62,11 +62,11 @@ import { useDocumentMeta } from "./useDocumentMeta";
  *   at account deletion (2026-11-02, MIP-874).
  *
  * Ken approved on 2026-12-24: the sentence on when a chat draft left by a connected app is
- * deleted (MIP-3522).
+ * deleted (MIP-3522). Ken approved on 2026-12-27: the Sign in with Apple entry (MIP-3968).
  */
 
-const LAST_UPDATED_JA = "最終更新日：2026年12月26日";
-const LAST_UPDATED_EN = "Last updated: December 26, 2026";
+const LAST_UPDATED_JA = "最終更新日：2026年12月27日";
+const LAST_UPDATED_EN = "Last updated: December 27, 2026";
 
 // Approved by Ken on 2026-12-24 (MIP-3663). The two periods are those of
 // `prune_housekeeping` in genos-api (sets `skill_report_notes`, `skill_reports`). In one string so
