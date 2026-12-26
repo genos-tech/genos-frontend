@@ -18,6 +18,8 @@ import { AppWaiting } from "./AppWaiting";
 import { askContentFirst, askProjectRowsFirst } from "./askContentFirst";
 import { tellCodeFiles } from "./keptCode";
 import { preloadWebPartScreens } from "./preloadScreen";
+import { putStoredNote, takeStoredNoteAway } from "./storedNote";
+import { stopTellingEdits, tellWhenEdited } from "./tellWhenEdited";
 import { restoreViewChoices } from "./viewChoices";
 import {
     enterWebPart,
@@ -126,6 +128,9 @@ const signIn = async (wantedTeam: string | null, target?: WebPartAddress): Promi
     if (target) askProjectRowsFirst(target, team.teamId, me.id, token);
 };
 
+const isNotePage = (target: WebPartAddress): boolean =>
+    target.address.startsWith("/workspace/notes/");
+
 /** The workspace starts on the last project opened: here that is the one in the address. */
 const openProjectFirst = (address: string) => {
     const projectId = /^\/workspace\/tasks\/project\/([1-9]\d*)/.exec(address)?.[1];
@@ -142,6 +147,9 @@ const Entry = () => {
         async (isCurrent: () => boolean = () => true) => {
             setFailed(false);
             const target = readWebPartAddress(pathname, search, hash);
+            // The copy of the note before goes with its page.
+            takeStoredNoteAway();
+            stopTellingEdits();
             try {
                 // Here the page before is gone, with all that it writes as it goes.
                 freshStorage();
@@ -152,6 +160,11 @@ const Entry = () => {
                     return;
                 }
                 if (!target) throw new Error("Not a page for the app");
+                // A note the phone keeps is drawn from there while the page loads (MIP-4015).
+                if (isNotePage(target)) {
+                    putStoredNote();
+                    tellWhenEdited();
+                }
                 await signIn(target.team, target);
                 if (!isCurrent()) return;
                 enterWebPart(target.view, target.appBar);
@@ -161,7 +174,9 @@ const Entry = () => {
             } catch (error) {
                 console.error("[webPart] could not open:", error);
                 if (!isCurrent()) return;
+                takeStoredNoteAway();
                 setFailed(true);
+                if (target && isNotePage(target)) tellApp({ type: "load-failed" });
                 // The page has something to show: this message.
                 tellApp({ type: "ready" });
             }
