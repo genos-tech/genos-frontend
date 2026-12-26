@@ -186,6 +186,16 @@ describe("telling the app that the person wrote (MIP-4016)", () => {
         expect(types().filter((one) => one === "edited")).toHaveLength(2);
     });
 
+    it("counts a tap on a button or menu item, which may change the note, and no other tap", () => {
+        startVisit(10);
+        tellWhenEdited();
+        document.body.innerHTML = '<p>Words</p><div role="menuitem"><span>Delete</span></div>';
+        document.querySelector("p")!.click();
+        expect(types()).not.toContain("edited");
+        document.querySelector("span")!.click();
+        expect(types()).toContain("edited");
+    });
+
     it("says nothing after the page was left", () => {
         startVisit(9);
         tellWhenEdited();

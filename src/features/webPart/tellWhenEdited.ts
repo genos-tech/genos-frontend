@@ -5,7 +5,9 @@
 import { keptVisit, tellApp } from "./webPart";
 
 /** The editor handles some of these itself, and then there is no `input`. */
-const WRITES = ["input", "change", "paste", "cut", "drop", "keydown"];
+const WRITES = ["input", "change", "paste", "cut", "drop", "keydown", "click"];
+/** A block is deleted or moved by tapping alone. Of the taps only those on these count. */
+const BUTTONS = 'button, [role="menuitem"]';
 
 let stop = () => {};
 
@@ -18,7 +20,8 @@ export const stopTellingEdits = (): void => {
 export const tellWhenEdited = (): void => {
     stopTellingEdits();
     if (keptVisit() === null) return;
-    const wrote = () => {
+    const wrote = (event: Event) => {
+        if (event.type === "click" && !(event.target as Element).closest?.(BUTTONS)) return;
         stopTellingEdits();
         tellApp({ type: "edited" });
     };
