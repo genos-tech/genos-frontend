@@ -52,6 +52,20 @@ export const SUPPORT_META: Record<SeoLang, Meta> = {
     },
 };
 
+/** The Mac app (MIP-3503). A DRAFT like the page's copy (copy/download.ts), behind its switch. */
+export const DOWNLOAD_META: Record<SeoLang, Meta> = {
+    ja: {
+        title: "Mac版 Genos をダウンロード | Genos",
+        description:
+            "GenosのMacアプリ（Appleシリコン版・Intel版）。専用のウィンドウと、どのアプリからでも使えるクイックキャプチャ。",
+    },
+    en: {
+        title: "Download Genos for Mac | Genos",
+        description:
+            "The Genos app for Mac, Apple silicon and Intel: a window of its own and quick capture from any app.",
+    },
+};
+
 /** The help hub (MIP-1259). Says what the page holds, not what the product promises. */
 export const DOCS_META: Record<SeoLang, Meta> = {
     ja: {

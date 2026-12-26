@@ -141,6 +141,7 @@ export const ja: DeepPartial<FullMessages> = {
                 orDivider: "または",
                 continueWithGoogle: "Google でサインイン",
                 continueWithGithub: "GitHub でサインイン",
+                continueWithApple: "Appleでサインイン",
                 demoButton: "デモユーザーで試す",
                 demoLoading: "デモを準備中…",
                 demoHint: "サインアップ不要 — すぐにアプリを試せます。",
@@ -291,6 +292,8 @@ export const ja: DeepPartial<FullMessages> = {
                         "OAuth 状態トークンが無効か期限切れでした。サインイン フローをもう一度開始してください。",
                     provider_error:
                         "OAuth プロバイダーがエラーを返しました。もう一度お試しください。",
+                    no_account:
+                        "この Apple Account でサインインできる Genos アカウントはありません。アカウントを作ったときの方法でサインインするか、メール、Google、GitHub で新規登録してください。",
                     account_inactive:
                         "このアカウントは停止されているため、サインインできません。チームの管理者にお問い合わせください。",
                     not_authenticated:
@@ -326,6 +329,7 @@ export const ja: DeepPartial<FullMessages> = {
                     email: "あなたのメールアドレスとパスワード",
                     google: "Google",
                     github: "GitHub",
+                    apple: "Apple",
                     fallback: "最初にサインアップした方法",
                 },
                 useAnotherMethod:
@@ -654,6 +658,20 @@ export const ja: DeepPartial<FullMessages> = {
             updateStatus: "ステータスを更新",
             setStatusPlaceholder: "ステータスを設定…",
             statusPresetsLabel: "ステータスのプリセット",
+            presets: {
+                zone: "集中しています",
+                afk: "席を外しています",
+                coffee: "コーヒー休憩中",
+                lunch: "昼食中",
+                holiday: "休暇中",
+                commuting: "移動中（通勤）",
+                sick: "体調不良でお休み",
+                traveling: "出張・旅行中",
+                office: "出社しています",
+                home: "在宅勤務",
+                away: "不在です",
+                quiet: "取り込み中",
+            },
             cancel: "キャンセル",
             reset: "リセット",
             set: "設定",
@@ -2555,6 +2573,7 @@ export const ja: DeepPartial<FullMessages> = {
             cancel: "キャンセル",
             nameEmpty: "名前を空にすることはできません。",
             renameError: "名前を変更できませんでした。もう一度お試しください。",
+            projectNameTaken: "この名前は、チーム内の別のプロジェクトですでに使われています。",
             transferOwner: "オーナー権限を譲渡",
             transferTitle: "オーナー権限を譲渡しますか？",
             transferTeamDescription:

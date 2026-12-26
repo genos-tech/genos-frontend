@@ -151,6 +151,7 @@ export const fr: DeepPartial<FullMessages> = {
                 orDivider: "ou",
                 continueWithGoogle: "Continuer avec Google",
                 continueWithGithub: "Continuer avec GitHub",
+                continueWithApple: "Continuer avec Apple",
                 demoButton: "Essayer avec un utilisateur démo",
                 demoLoading: "Préparation de la démo…",
                 demoHint: "Aucune inscription requise — explorez l'application immédiatement.",
@@ -304,6 +305,8 @@ export const fr: DeepPartial<FullMessages> = {
                         "Le jeton d'état OAuth n'était pas valide ou avait expiré. Veuillez relancer le processus de connexion.",
                     provider_error:
                         "Le fournisseur OAuth a renvoyé une erreur. Veuillez réessayer.",
+                    no_account:
+                        "Aucun compte Genos ne se connecte avec ce compte Apple. Connectez-vous comme vous avez créé votre compte, ou inscrivez-vous avec un e-mail, Google ou GitHub.",
                     account_inactive:
                         "Ce compte est suspendu et ne peut pas se connecter. Contactez la personne qui gère votre équipe.",
                     not_authenticated: "Vous devez être connecté pour connecter un compte tiers.",
@@ -338,6 +341,7 @@ export const fr: DeepPartial<FullMessages> = {
                     email: "votre email et votre mot de passe",
                     google: "Google",
                     github: "GitHub",
+                    apple: "Apple",
                     fallback: "la méthode avec laquelle vous vous êtes initialement inscrit",
                 },
                 useAnotherMethod:
@@ -674,6 +678,20 @@ export const fr: DeepPartial<FullMessages> = {
             updateStatus: "Mettre à jour le statut",
             setStatusPlaceholder: "Définir votre statut…",
             statusPresetsLabel: "Statuts prédéfinis",
+            presets: {
+                zone: "En pleine concentration",
+                afk: "De retour bientôt",
+                coffee: "Pause café",
+                lunch: "Pause déjeuner",
+                holiday: "En vacances",
+                commuting: "Dans les transports",
+                sick: "En arrêt maladie",
+                traveling: "En déplacement",
+                office: "Au bureau",
+                home: "En télétravail",
+                away: "Hors du bureau",
+                quiet: "Ne pas déranger",
+            },
             cancel: "ANNULER",
             reset: "RÉINITIALISER",
             set: "DÉFINIR",
@@ -2605,6 +2623,7 @@ export const fr: DeepPartial<FullMessages> = {
             cancel: "Annuler",
             nameEmpty: "Le nom ne peut pas être vide.",
             renameError: "Impossible de renommer. Veuillez réessayer.",
+            projectNameTaken: "Un autre projet de cette équipe utilise déjà ce nom.",
             transferOwner: "Transférer la propriété",
             transferTitle: "Transférer la propriété ?",
             transferTeamDescription:

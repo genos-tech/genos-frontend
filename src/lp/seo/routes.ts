@@ -1,4 +1,5 @@
 import { APP_URL } from "../kit/links";
+import { DESKTOP_DOWNLOAD_ON } from "./desktopDownload";
 
 /**
  * The public marketing routes, in one place: what the sitemap lists, which of
@@ -54,6 +55,7 @@ export const LP_ROUTES: readonly LpRoute[] = [
     { path: "/features-guide", langs: "toggle" },
     { path: "/demo-guide", langs: "toggle" },
     { path: "/plans", langs: "toggle" },
+    ...(DESKTOP_DOWNLOAD_ON ? [{ path: "/download", langs: "toggle" as const }] : []),
     { path: "/blog", langs: "toggle" },
     { path: "/developers", langs: "en-only" },
     { path: "/contact", langs: "toggle" },

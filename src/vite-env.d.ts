@@ -27,6 +27,9 @@ interface ImportMetaEnv {
      * Production stays off until the v3 rewrite is fully wired.
      */
     readonly VITE_USE_V3_CHAT?: string;
+    /** "true" shows the Mac app's download page, `/download` (MIP-3503). Unset = the page does
+     *  not exist (`lp/seo/desktopDownload.ts`). */
+    readonly VITE_DESKTOP_DOWNLOAD?: string;
     /** "off" = every project load asks for all task statuses (MIP-2000 kill switch). */
     readonly VITE_TASK_STATUS_SCOPE?: string;
     /**

@@ -395,6 +395,7 @@ export const hi: DeepPartial<FullMessages> = {
             cancel: "रद्द करना",
             nameEmpty: "नाम खाली नहीं हो सकता.",
             renameError: "नाम परिवर्तित नहीं किया जा सका. कृपया पुन: प्रयास करें।",
+            projectNameTaken: "इस टीम का कोई दूसरा प्रोजेक्ट पहले से यही नाम इस्तेमाल कर रहा है।",
             transferOwner: "स्थानांतरण स्वामित्व",
             transferTitle: "स्थानांतरण स्वामित्व?",
             transferTeamDescription:
@@ -8734,6 +8735,7 @@ export const hi: DeepPartial<FullMessages> = {
                 orDivider: "या",
                 continueWithGoogle: "Google के साथ जारी रखें",
                 continueWithGithub: "GitHub के साथ जारी रखें",
+                continueWithApple: "Apple से जारी रखें",
                 demoButton: "डेमो यूज़र के साथ आज़माएँ",
                 demoLoading: "डेमो सेट किया जा रहा है…",
                 demoHint: "साइनअप की ज़रूरत नहीं — एप्लिकेशन तुरंत एक्सप्लोर करें।",
@@ -8878,6 +8880,8 @@ export const hi: DeepPartial<FullMessages> = {
                     invalid_state:
                         "OAuth राज्य टोकन अमान्य या समाप्त हो गया था। कृपया साइन-इन प्रवाह फिर से शुरू करें।",
                     provider_error: "OAuth प्रदाता ने एक त्रुटि लौटाई. कृपया पुन: प्रयास करें।",
+                    no_account:
+                        "कोई भी Genos खाता इस Apple खाते से साइन इन नहीं करता। जिस तरीके से आपने खाता बनाया था उसी से साइन इन करें, या ईमेल, Google या GitHub से साइन अप करें।",
                     account_inactive:
                         "यह खाता निलंबित है, इसलिए साइन इन नहीं हो सकता। अपनी टीम के व्यवस्थापक से पूछें।",
                     not_authenticated:
@@ -8912,6 +8916,7 @@ export const hi: DeepPartial<FullMessages> = {
                     email: "अपने ईमेल और पासवर्ड",
                     google: "Google",
                     github: "GitHub",
+                    apple: "Apple",
                     fallback: "जिस विधि से आपने मूल रूप से साइन अप किया था",
                 },
                 useAnotherMethod:
@@ -9239,6 +9244,20 @@ export const hi: DeepPartial<FullMessages> = {
             updateStatus: "स्थिति अपडेट करें",
             setStatusPlaceholder: "अपनी स्थिति सेट करें…",
             statusPresetsLabel: "स्थिति प्रीसेट",
+            presets: {
+                zone: "पूरे ध्यान से काम में",
+                afk: "थोड़ी देर के लिए बाहर",
+                coffee: "कॉफ़ी ब्रेक",
+                lunch: "लंच ब्रेक",
+                holiday: "छुट्टी पर",
+                commuting: "रास्ते में",
+                sick: "बीमारी की छुट्टी पर",
+                traveling: "यात्रा पर",
+                office: "ऑफ़िस से काम",
+                home: "घर से काम",
+                away: "ऑफ़िस से बाहर",
+                quiet: "परेशान न करें",
+            },
             cancel: "रद्द करें",
             reset: "रीसेट",
             set: "सेट",

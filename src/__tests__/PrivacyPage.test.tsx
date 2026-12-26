@@ -29,6 +29,7 @@ const EXPECTED_PROCESSORS = [
     "PostHog",
     "GIPHY",
     "Google（サインイン・カレンダー）",
+    "Apple（サインイン）",
     "GitHub",
     "ブラウザ提供元のプッシュ通知サービス（Apple・Google・Mozilla）",
     "Apple（iPhone アプリの通知）",
@@ -66,8 +67,8 @@ describe("PrivacyPage", () => {
 
     it("says when it was last updated, in both languages, under the title", () => {
         renderPage();
-        const ja = screen.getByText("最終更新日：2026年12月26日");
-        const en = screen.getByText("Last updated: December 26, 2026");
+        const ja = screen.getByText("最終更新日：2026年12月27日");
+        const en = screen.getByText("Last updated: December 27, 2026");
         const header = screen.getByRole("heading", { level: 1 }).closest("header");
         expect(header).toContainElement(ja);
         expect(header).toContainElement(en);
@@ -127,12 +128,21 @@ describe("PrivacyPage", () => {
         // Cohere only when configured.
         expect(ja).toMatch(/Cohere：検索結果の並べ替え.*設定した場合のみ/);
         expect(en).toMatch(/Cohere: Used only when it is configured/);
-        // GIPHY media is loaded by the browser from GIPHY directly.
-        expect(ja).toMatch(/GIPHY.*ブラウザが直接読み込む/);
-        expect(en).toMatch(/GIPHY.*loaded by your browser directly/);
+        // GIPHY media is loaded by the browser or the app from GIPHY directly.
+        expect(ja).toMatch(/GIPHY.*ブラウザやアプリが直接読み込む/);
+        expect(en).toMatch(/GIPHY.*loaded by your browser or the iPhone app directly/);
         // Google sign-in and calendar.
         expect(ja).toMatch(/Google（サインイン・カレンダー）.*カレンダー/);
         expect(en).toMatch(/Signing in with Google.*calendar/);
+    });
+
+    it("says what the iPhone app's question before AI covers, and what it does not", () => {
+        const { container } = renderPage();
+        const { ja, en } = splitText(container.textContent ?? "");
+        expect(ja).toContain("アプリで AI 機能を初めて使う前に許可を確認します");
+        expect(ja).toContain("回答にかかわらず、すべてのコンテンツについて");
+        expect(en).toContain("asks for your permission before you first use an AI feature");
+        expect(en).toContain("the search index is built with Google's AI for all content");
     });
 
     it("describes the analytics truthfully: team ID, not the team name, and not anonymous", () => {

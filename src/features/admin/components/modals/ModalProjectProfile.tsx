@@ -67,6 +67,7 @@ import { resolveLegacyChatId } from "../../../chat/utils/channelIdResolvers";
 import { useCloseOnLeaveForChat } from "../../services/leaveForChat";
 import { leaveProject } from "../../services/leaveProject";
 import { loadOpenWork, removeMember } from "../../services/removeMember";
+import { renameProblem } from "../../services/renameProblem";
 import { setProjectMemberRole } from "../../services/setProjectMemberRole";
 import { updateProjectProfile } from "../../services/updateProjectProfile";
 import { ModalManageProjectLabels } from "../projectLabels/ModalManageProjectLabels";
@@ -251,7 +252,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
         return true;
     };
 
-    // Inline rename + transfer-ownership flow (owner-only). Rename goes
+    // Inline rename (owner and editors) + transfer-ownership (owner only). Rename goes
     // over the v3 socket rail (see handleNameSave) so every member's
     // sidebar syncs live; owner transfer still PUTs through
     // `updateProjectProfile`. Local profile state is updated on success
@@ -277,8 +278,8 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
         setNameSaving(true);
         setNameError(null);
         // Rename over the v3 socket rail (mirrors ModalGMProfile). A PM
-        // title patch DELEGATES to the project rename server-side (owner
-        // + collision rules unchanged), and the sockets proxy broadcasts
+        // title patch DELEGATES to the project rename server-side (same
+        // rules: owner or editor, a free name), and the sockets proxy broadcasts
         // `channel.updated` to the PM channel room — so every member's
         // sidebar picks up the new name live. The previous REST
         // PUT /project/ path updated the DB but broadcast nothing: other
@@ -291,7 +292,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
             ok = true;
         } catch (e) {
             console.error("[ModalProjectProfile] rename failed:", e);
-            setNameError(t.common.profileEdit.renameError);
+            setNameError(renameProblem(e, t.common.profileEdit));
         }
         setNameSaving(false);
         if (ok) {

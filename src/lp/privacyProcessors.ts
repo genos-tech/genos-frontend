@@ -74,13 +74,18 @@ export const PROCESSORS: Processor[] = [
     },
     {
         name: "GIPHY",
-        ja: "GIF ピッカー。入力した検索語が当サービスのサーバーから GIPHY に送信されます。表示される GIF は GIPHY の配信サーバーからお使いのブラウザが直接読み込むため、その際に IP アドレスやブラウザ情報が GIPHY に届きます。",
-        en: "The GIF picker. The search term you type is sent from our server to GIPHY. GIFs are loaded by your browser directly from GIPHY's servers, so your IP address and browser details reach GIPHY when one is shown.",
+        ja: "GIF ピッカー。入力した検索語が当サービスのサーバーから GIPHY に送信されます。表示される GIF は GIPHY の配信サーバーからお使いのブラウザやアプリが直接読み込むため、その際に IP アドレスやブラウザ・端末の情報が GIPHY に届きます。",
+        en: "The GIF picker. The search term you type is sent from our server to GIPHY. GIFs are loaded by your browser or the iPhone app directly from GIPHY's servers, so your IP address and browser or device details reach GIPHY when one is shown.",
     },
     {
         name: "Google（サインイン・カレンダー）",
         ja: "Google アカウントでのサインインでは、基本プロフィールとメールアドレスを受け取ります。「カレンダー連携」を有効にした場合は、お客様のカレンダーの予定を読み取り、機能の利用に応じて作成・更新する予定（タイトル・日時・参加者）を Google に送信します。連携を解除または削除すると、保存しているトークンを削除し、Google 側の許可も取り消します。",
         en: "Signing in with Google gives us your basic profile and email address. If you connect your calendar, we read your calendar events and send the events we create or update through the features you use (title, time, attendees) to Google. If you disconnect or delete your account, we delete the token we store and also revoke the access at Google.",
+    },
+    {
+        name: "Apple（サインイン）",
+        ja: "Apple でサインイン：Apple からはアカウントの識別子と、初回の登録時にお名前とメールアドレス（メールを非公開にした場合は Apple の中継用アドレス）を受け取ります。アカウントを削除すると、保存しているトークンを削除し、Apple 側でも無効にします。",
+        en: "Sign in with Apple: Apple gives us an identifier for your account and, when you first sign up, your name and email address (or a private relay address if you hide your email). If you delete your account, we delete the token we keep and revoke it at Apple.",
     },
     {
         name: "GitHub",

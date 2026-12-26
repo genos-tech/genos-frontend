@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { APP_PREFIXES, APP_ROUTES, createSpaServer } from "../../scripts/serve-spa.mjs";
 import { WEB_PART_PREFIX } from "../features/webPart/webPart";
+import { DESKTOP_DOWNLOAD_ON } from "../lp/seo/desktopDownload";
 import { LP_ROUTES } from "../lp/seo/routes";
 
 const root = resolve(__dirname, "../..");
@@ -44,6 +45,8 @@ describe("route list vs router", () => {
         const lp = new Set(LP_ROUTES.map((r) => r.path));
         for (const p of paths) {
             if (p === "*" || p.includes(":")) continue;
+            // Registered only when its switch is on (MIP-3503); off, a 404 is the right answer.
+            if (p === "/download" && !DESKTOP_DOWNLOAD_ON) continue;
             const base = p.replace(/\/\*$/, "");
             const covered =
                 lp.has(p) ||

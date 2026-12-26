@@ -108,3 +108,21 @@
         animation: none;
     }
 }
+
+/* The note editor's phone toolbar lies on the page just above the keyboard (MIP-4030): the page
+   ends above it, so the line being written is never under it. 46px is the bar with its 40px
+   buttons, which do not grow with the text. */
+:root[data-web-part]:has(.bn-mobile-formatting-toolbar) {
+    --mobile-bottom-inset: calc(var(--keyboard-inset) + 46px);
+    --app-screen-bottom-inset: calc(var(--keyboard-inset) + 46px);
+}
+
+/* A task's description lies in the overlay, which makes its own room for the keyboard. */
+:root[data-web-part]:has(.bn-mobile-formatting-toolbar) :has(> .mobile-overlay-bar) {
+    padding-bottom: calc(var(--keyboard-inset) + 46px);
+}
+
+/* The library leaves room for the home indicator under the bar; the keyboard covers that. */
+:root[data-web-part] .bn-mobile-formatting-toolbar {
+    padding-bottom: 0;
+}
