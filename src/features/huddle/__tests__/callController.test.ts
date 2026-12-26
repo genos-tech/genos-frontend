@@ -10,7 +10,7 @@ import {
     stayAlone,
     toggleDevice,
 } from "../callController";
-import { callState, resetCallState } from "../callStore";
+import { callState, patchCall, resetCallState } from "../callStore";
 import { fetchLiveHuddles, HuddleRefused, requestJoin, requestStay } from "../huddleApi";
 import { createHuddleRoom, DeviceFailed, type RoomEvents, type RoomPerson } from "../huddleRoom";
 import { noteHuddle, noteHuddleEnded, resetLiveHuddles, setHuddleSession } from "../liveHuddles";
@@ -134,7 +134,7 @@ describe("joining", () => {
         expect(room().connect).toHaveBeenCalledWith("wss://media", "secret");
         expect(room().setMicrophone).toHaveBeenCalledWith(true);
         expect(room().setCamera).not.toHaveBeenCalled();
-        expect(call()).toMatchObject({ phase: "connected", chatName: "general", fullView: false });
+        expect(call()).toMatchObject({ phase: "connected", chatName: "general", window: "call" });
         expect(call()?.people.map((p) => p.userId)).toEqual(["ann", "me"]);
     });
 
@@ -260,6 +260,36 @@ describe("joining", () => {
         await joining;
         expect(rooms).toHaveLength(0);
         expect(call()).toBeNull();
+    });
+});
+
+describe("which window the call has (MIP-3973)", () => {
+    beforeEach(async () => {
+        await goIn("c1", "general");
+        patchCall({ window: "mini" });
+    });
+
+    it("a reconnect keeps what was showing", async () => {
+        room().events.onClosed("lost");
+        expect(call()).toMatchObject({ phase: "lost", window: "mini" });
+        await vi.advanceTimersByTimeAsync(2_000);
+        expect(call()).toMatchObject({ phase: "connected", window: "mini" });
+    });
+
+    it("moved to another device: the line says so", () => {
+        room().events.onClosed("moved");
+        expect(call()).toMatchObject({ phase: "moved", window: "bar" });
+    });
+
+    it("'Move it here' shows the call window", () => {
+        room().events.onClosed("moved");
+        rejoin();
+        expect(call()?.window).toBe("call");
+    });
+
+    it("another chat's huddle starts in the call window", async () => {
+        await goIn("c2", "design");
+        expect(call()).toMatchObject({ channelId: "c2", window: "call" });
     });
 });
 

@@ -2,19 +2,20 @@
  * The small window of the call that stays on top of other tabs and apps (MIP-3961): the browser's
  * Document Picture-in-Picture, in Chrome and Edge. It is a second document of this page, so it
  * starts empty: it gets the page's styles here, and the call screens draw into it.
+ *
+ * Which window the call shows is `call.window` alone: the browser's window is open while that says
+ * "mini", and closes as soon as it says anything else or the call is gone.
  */
-import { useSyncExternalStore } from "react";
-
 import { toast } from "../../components/ui/feedback/toastStore";
 import { getMessages } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
-import { callState } from "./callStore";
+import { callState, patchCall, subscribeCall } from "./callStore";
 
 type PictureInPicture = {
     requestWindow: (size: { width: number; height: number }) => Promise<Window>;
 };
 
-const SIZE = { width: 300, height: 220 };
+const SIZE = { width: 320, height: 280 };
 
 const browserWindows = (): PictureInPicture | undefined =>
     (window as unknown as { documentPictureInPicture?: PictureInPicture })
@@ -26,22 +27,9 @@ export const canOpenMiniWindow = (): boolean => !window.genosDesktop && !!browse
 let current: Window | null = null;
 let opening = false;
 let stopFollowing = () => {};
-const listeners = new Set<() => void>();
 
-const set = (next: Window | null) => {
-    current = next;
-    for (const listener of listeners) listener();
-};
-
-const subscribe = (listener: () => void) => {
-    listeners.add(listener);
-    return () => {
-        listeners.delete(listener);
-    };
-};
-
-/** The window that is open, or null. */
-export const useMiniWindow = (): Window | null => useSyncExternalStore(subscribe, () => current);
+/** The browser's window while it is open, to draw into. */
+export const miniWindow = (): Window | null => current;
 
 const copyStyles = (target: Document) => {
     for (const sheet of Array.from(document.styleSheets)) {
@@ -84,7 +72,7 @@ const followAttributes = (target: Document): (() => void) => {
 const forget = (which: Window) => {
     if (current !== which) return;
     stopFollowing();
-    set(null);
+    current = null;
 };
 
 export const closeMiniWindow = (): void => {
@@ -110,12 +98,27 @@ export const openMiniWindow = async (): Promise<void> => {
         }
         copyStyles(next.document);
         stopFollowing = followAttributes(next.document);
-        // Closed with the browser's own button: the call goes on.
-        next.addEventListener("pagehide", () => forget(next), { once: true });
-        set(next);
+        // Closed with the browser's own button: the call goes on, on the line.
+        next.addEventListener(
+            "pagehide",
+            () => {
+                if (current !== next) return;
+                forget(next);
+                if (callState().call?.window === "mini") patchCall({ window: "bar" });
+            },
+            { once: true }
+        );
+        current = next;
+        // Only now: when the browser refuses, what was showing stays.
+        patchCall({ window: "mini" });
     } catch {
         toast.error(withHuddle(getMessages()).huddle.messages.miniFailed, { id: "huddle" });
     } finally {
         opening = false;
     }
 };
+
+// The call window, the line, or the end of the call takes the mini window's place.
+subscribeCall(() => {
+    if (current && callState().call?.window !== "mini") closeMiniWindow();
+});

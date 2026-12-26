@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useContext, type ReactElement, type Ref } from "react";
 import CallEndRoundedIcon from "@mui/icons-material/CallEndRounded";
 import MicOffRoundedIcon from "@mui/icons-material/MicOffRounded";
 import MicRoundedIcon from "@mui/icons-material/MicRounded";
@@ -7,7 +7,7 @@ import VideocamOffRoundedIcon from "@mui/icons-material/VideocamOffRounded";
 import VideocamRoundedIcon from "@mui/icons-material/VideocamRounded";
 import { IconButton } from "@mui/joy";
 
-import { AppTooltip } from "../../components/ui/AppTooltip";
+import { AppTooltip, TooltipHoldContext } from "../../components/ui/AppTooltip";
 import { TOUCH_TARGET } from "../../components/ui/touchTargets";
 import { useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
@@ -22,9 +22,10 @@ type ControlProps = {
     onClick: () => void;
     /** `on`: running now. `off`: the others do not hear me. `end`: leaves the call. */
     look?: "plain" | "on" | "off" | "end";
-    /** The big round ones under the full view. */
+    /** The big round ones under the call window. */
     round?: boolean;
     disabled?: boolean;
+    ref?: Ref<HTMLButtonElement>;
 };
 
 const LOOKS = {
@@ -41,47 +42,56 @@ export const Control = ({
     look = "plain",
     round,
     disabled,
-}: ControlProps) => (
-    <AppTooltip size="sm" title={label}>
-        <IconButton
-            aria-label={label}
-            disabled={disabled}
-            size="sm"
-            variant="plain"
-            sx={{
-                "--Icon-color": "currentColor",
-                "--Icon-fontSize": round ? "22px" : "18px",
-                flexShrink: 0,
-                width: round ? 48 : 32,
-                height: round ? 48 : 32,
-                borderRadius: round ? g.radius.full : g.radius.sm,
-                border: round && look !== "end" ? `1px solid ${g.border.default}` : "none",
-                ...LOOKS[look],
-                "&:hover": {
+    ref,
+}: ControlProps) => {
+    // Held where a tooltip would open in another document (the mini window): the browser's own.
+    const held = useContext(TooltipHoldContext);
+    return (
+        <AppTooltip size="sm" title={label}>
+            <IconButton
+                ref={ref}
+                aria-label={label}
+                disabled={disabled}
+                size="sm"
+                title={held ? label : undefined}
+                variant="plain"
+                sx={{
+                    "--Icon-color": "currentColor",
+                    "--Icon-fontSize": round ? "22px" : "18px",
+                    flexShrink: 0,
+                    width: round ? 48 : 32,
+                    height: round ? 48 : 32,
+                    borderRadius: round ? g.radius.full : g.radius.sm,
+                    border: round && look !== "end" ? `1px solid ${g.border.default}` : "none",
                     ...LOOKS[look],
-                    ...(look === "end" ? { filter: "brightness(0.92)" } : { background: g.hover }),
-                },
-                "&:focus-visible": focusRing,
-                ...(round
-                    ? {}
-                    : {
-                          "@media (pointer: coarse)": {
-                              width: TOUCH_TARGET,
-                              height: TOUCH_TARGET,
-                          },
-                      }),
-            }}
-            onClick={onClick}
-        >
-            {icon}
-        </IconButton>
-    </AppTooltip>
-);
+                    "&:hover": {
+                        ...LOOKS[look],
+                        ...(look === "end"
+                            ? { filter: "brightness(0.92)" }
+                            : { background: g.hover }),
+                    },
+                    "&:focus-visible": focusRing,
+                    ...(round
+                        ? {}
+                        : {
+                              "@media (pointer: coarse)": {
+                                  width: TOUCH_TARGET,
+                                  height: TOUCH_TARGET,
+                              },
+                          }),
+                }}
+                onClick={onClick}
+            >
+                {icon}
+            </IconButton>
+        </AppTooltip>
+    );
+};
 
 type Props = {
     call: Call;
     round?: boolean;
-    /** A phone's line keeps the microphone and "Leave"; the rest is in the full view. */
+    /** A phone's line keeps the microphone and "Leave"; the rest is in the call window. */
     short?: boolean;
     /** The mini window: a screen is shared from the page itself. */
     noShare?: boolean;
