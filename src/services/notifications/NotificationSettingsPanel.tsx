@@ -15,6 +15,7 @@ import {
 } from "@mui/joy";
 
 import { AppTooltip } from "../../components/ui/AppTooltip";
+import { EmojiText } from "../../components/ui/emoji/EmojiText";
 import { EmptyState } from "../../components/ui/feedback/EmptyState";
 import { SettingRow } from "../../components/ui/settings/SettingRow";
 import { chatDisplayName } from "../../features/chat/utils/chatDisplayName";
@@ -570,7 +571,7 @@ export const NotificationSettingsPanel = ({
                                                 sx={{ fontWeight: 600 }}
                                                 noWrap
                                             >
-                                                {displayName}
+                                                <EmojiText text={displayName} />
                                             </Typography>
                                         </AppTooltip>
                                     </Stack>
@@ -643,7 +644,7 @@ export const NotificationSettingsPanel = ({
                                             sx={{ fontWeight: 600, minWidth: 0 }}
                                             noWrap
                                         >
-                                            {displayName}
+                                            <EmojiText text={displayName} />
                                         </Typography>
                                     </AppTooltip>
                                     {/* Optional category scope. Absent = all. */}

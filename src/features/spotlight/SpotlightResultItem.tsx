@@ -3,7 +3,7 @@
 // button — clicking calls `onSelect(result, …)`, which the parent maps to
 // a preview modal or to navigation depending on the held modifier.
 
-import { memo } from "react";
+import { Fragment, memo } from "react";
 import AssignmentRoundedIcon from "@mui/icons-material/AssignmentRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import EventRoundedIcon from "@mui/icons-material/EventRounded";
@@ -24,6 +24,7 @@ import {
     TODO_PALETTE,
     type MentionPalette,
 } from "../../components/editors/mentionPalettes";
+import { EmojiText } from "../../components/ui/emoji/EmojiText";
 import { useTranslation, type Messages } from "../../i18n";
 import { withSafety } from "../../i18n/sections/safety";
 import { focusRing, g } from "../../theme/tokens";
@@ -152,6 +153,9 @@ function escapeRegex(s: string): string {
     return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+// The whole code as a group. It needs a letter, so that a time of day is none.
+const CUSTOM_EMOJI_SHORTCODE_GROUP_RE = /(:(?=[0-9_+-]*[a-z])[a-z0-9_+-]{1,50}:)/;
+
 function buildTokens(query: string, extraTerms?: string[]): string[] {
     const set = new Set<string>();
     for (const t of query.trim().toLowerCase().split(/\s+/)) {
@@ -178,18 +182,30 @@ export const HighlightedText = ({
     boldColor?: string;
 }) => {
     const tokens = buildTokens(query, extraTerms);
-    if (tokens.length === 0) return <>{text}</>;
+    if (tokens.length === 0) return <EmojiText text={text} />;
     const pattern = new RegExp(`(${tokens.map(escapeRegex).join("|")})`, "gi");
-    const parts = text.split(pattern);
+    // A ":name:" is one picture, so a found word inside it does not cut it in two.
     return (
         <>
-            {parts.map((part, i) =>
-                i % 2 === 1 ? (
-                    <Box key={i} component="span" sx={{ fontWeight: 600, color: boldColor }}>
-                        {part}
-                    </Box>
+            {text.split(CUSTOM_EMOJI_SHORTCODE_GROUP_RE).map((piece, at) =>
+                at % 2 === 1 ? (
+                    <EmojiText key={at} text={piece} />
                 ) : (
-                    part
+                    <Fragment key={at}>
+                        {piece.split(pattern).map((part, i) =>
+                            i % 2 === 1 ? (
+                                <Box
+                                    key={i}
+                                    component="span"
+                                    sx={{ fontWeight: 600, color: boldColor }}
+                                >
+                                    {part}
+                                </Box>
+                            ) : (
+                                part
+                            )
+                        )}
+                    </Fragment>
                 )
             )}
         </>
