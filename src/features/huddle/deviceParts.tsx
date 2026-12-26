@@ -1,10 +1,13 @@
 /** How those devices show: my picture, my voice as a bar, and the list to choose one from. */
-import { useEffect, useRef } from "react";
-import { Box, Option, Select } from "@mui/joy";
+import { useEffect, useRef, type ReactNode } from "react";
+import BlurOnRoundedIcon from "@mui/icons-material/BlurOnRounded";
+import { Box, FormControl, FormLabel, Option, Select } from "@mui/joy";
 
+import { fmt } from "../../i18n";
 import { g, type } from "../../theme/tokens";
-import { VIDEO_QUALITIES, type VideoQuality } from "./prefs";
-import type { DeviceKind } from "./useDevices";
+import { PICTURE_COLORS } from "./backgrounds";
+import { BACKGROUNDS, VIDEO_QUALITIES, type Background, type VideoQuality } from "./prefs";
+import { defaultDeviceName, realDevices, type DeviceKind } from "./useDevices";
 
 /** My own picture, as a mirror shows it. */
 export const CameraPicture = ({ stream, label }: { stream: MediaStream; label: string }) => {
@@ -88,6 +91,8 @@ type SelectProps = {
     /** What the select is called, and a device the browser gives no name. */
     label: string;
     systemDefault: string;
+    /** The default, said with its name: "{name} (default)". */
+    defaultNamed: string;
     value: string;
     devices: readonly MediaDeviceInfo[];
     onChange: (deviceId: string) => void;
@@ -100,16 +105,15 @@ export const DeviceSelect = ({
     kind,
     label,
     systemDefault,
+    defaultNamed,
     value,
     devices,
     onChange,
     listZIndex,
 }: SelectProps) => {
     // The browser's own "default" entries say what ours says.
-    const ofKind = devices.filter(
-        (device) =>
-            device.kind === kind && !["", "default", "communications"].includes(device.deviceId)
-    );
+    const ofKind = realDevices(devices, kind);
+    const name = defaultDeviceName(devices, kind);
     const isThere = ofKind.some((device) => device.deviceId === value);
     return (
         <Select
@@ -122,7 +126,7 @@ export const DeviceSelect = ({
             }}
             onChange={(_, chosen) => chosen !== null && onChange(chosen)}
         >
-            <Option value="">{systemDefault}</Option>
+            <Option value="">{name ? fmt(defaultNamed, { name }) : systemDefault}</Option>
             {ofKind.map((device, index) => (
                 <Option key={device.deviceId} value={device.deviceId}>
                     {device.label || `${label} ${index + 1}`}
@@ -160,6 +164,74 @@ export const VideoQualitySelect = ({
         {VIDEO_QUALITIES.map((quality) => (
             <Option key={quality} value={quality}>
                 {names[quality]}
+            </Option>
+        ))}
+    </Select>
+);
+
+/** A list with its name above it. */
+export const Field = ({ label, children }: { label: string; children: ReactNode }) => (
+    <FormControl sx={{ minWidth: 0, width: "100%" }}>
+        <FormLabel sx={{ ...type("body-xs"), fontWeight: 600, color: g.text.secondary }}>
+            {label}
+        </FormLabel>
+        {children}
+    </FormControl>
+);
+
+/** A small square beside each name, so the choices are told apart before any is loaded. */
+export const Swatch = ({ background }: { background: Background }) => (
+    <Box
+        aria-hidden="true"
+        sx={{
+            width: 14,
+            height: 14,
+            flexShrink: 0,
+            display: "grid",
+            placeItems: "center",
+            borderRadius: g.radius.sm,
+            ...(background === "none" || background === "blur"
+                ? { border: `1px solid ${g.border.default}` }
+                : { background: PICTURE_COLORS[background] }),
+        }}
+    >
+        {background === "blur" && <BlurOnRoundedIcon sx={{ fontSize: 12 }} />}
+    </Box>
+);
+
+type BackgroundProps = {
+    label: string;
+    names: Record<Background, string>;
+    value: Background;
+    disabled?: boolean;
+    onChange: (background: Background) => void;
+    listZIndex?: number;
+};
+
+/** What shows behind me. */
+export const BackgroundSelect = ({
+    label,
+    names,
+    value,
+    disabled,
+    onChange,
+    listZIndex,
+}: BackgroundProps) => (
+    <Select
+        disabled={disabled}
+        size="sm"
+        sx={{ ...type("body-sm"), minWidth: 0, width: "100%" }}
+        value={value}
+        slotProps={{
+            button: { "aria-label": label },
+            ...(listZIndex !== undefined && { listbox: { sx: { zIndex: listZIndex } } }),
+        }}
+        onChange={(_, chosen) => chosen && onChange(chosen)}
+    >
+        {BACKGROUNDS.map((background) => (
+            <Option key={background} label={names[background]} value={background}>
+                <Swatch background={background} />
+                {names[background]}
             </Option>
         ))}
     </Select>

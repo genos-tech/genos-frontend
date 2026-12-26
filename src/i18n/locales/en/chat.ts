@@ -476,7 +476,7 @@ export const chat = {
         start: "Start huddle",
         join: "Join",
         joinAria: "Join huddle, {count, plural, one {# person} other {# people}} in it",
-        inThis: "You are in this huddle",
+        openCall: "Open call window",
         full: "This huddle is full ({count, plural, one {# person} other {# people}})",
         live: "Huddle, {count, plural, one {# person} other {# people}} in it",
         reload: "Genos was updated. Reload the page to open a huddle.",

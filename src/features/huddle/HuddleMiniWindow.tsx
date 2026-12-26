@@ -11,15 +11,22 @@ import { TooltipHoldContext } from "../../components/ui/AppTooltip";
 import { useResolvedUserName } from "../../components/ui/avatars/AvatarContext";
 import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
+import { channelService } from "../../services/channel/channelService";
 import { focusRing, g, type } from "../../theme/tokens";
 import { callTime, useNow } from "./callClock";
+import { useCallKeys } from "./callKeys";
 import { useCallMessage, type CallActions } from "./callMessage";
+import { useHandUp } from "./callSignals";
 import { patchCall } from "./callStore";
+import { joinHuddle } from "./huddle";
 import { Control, DeviceControls, LeaveControl } from "./HuddleControls";
 import { HuddleFace } from "./HuddleFace";
 import { HuddleMessage } from "./HuddleMessage";
 import { Video } from "./HuddleVideo";
+import { huddleSession } from "./liveHuddles";
 import { miniWindow } from "./miniWindow";
+import { closeRing, dismissRing, useRings, type Ring } from "./ringing";
+import { SignalMarks } from "./SignalMarks";
 import type { Call, CallPerson } from "./types";
 
 const MAX_FACES = 6;
@@ -34,7 +41,8 @@ const facesToShow = (people: readonly CallPerson[]): CallPerson[] => {
 };
 
 const Face = ({ person, small }: { person: CallPerson; small: boolean }) => {
-    const { people } = useTranslation(withHuddle).t.huddle;
+    const { people, live } = useTranslation(withHuddle).t.huddle;
+    const handUp = useHandUp(person);
     const resolved = useResolvedUserName(person.userId, people.someone);
     const name = person.isMe ? people.you : resolved;
     const said = person.speaking
@@ -44,7 +52,7 @@ const Face = ({ person, small }: { person: CallPerson; small: boolean }) => {
           : fmt(people.muted, { name });
     return (
         <Box
-            aria-label={said}
+            aria-label={handUp ? fmt(live.handUp, { name: said }) : said}
             component="li"
             title={name}
             sx={{
@@ -68,6 +76,7 @@ const Face = ({ person, small }: { person: CallPerson; small: boolean }) => {
                     userId={person.userId}
                 />
             )}
+            <SignalMarks person={person} />
         </Box>
     );
 };
@@ -149,15 +158,68 @@ const InWindow = ({ target, children }: { target: Window; children: ReactNode })
 
 type Props = CallActions & { call: Call };
 
-const Content = ({ call, onAllow, onToggle }: Props) => {
+/** Somebody calls me meanwhile: said here too, since the page may be behind other apps. */
+const Ringing = ({ ring }: { ring: Ring }) => {
+    const { ring: words, people } = useTranslation(withHuddle).t.huddle;
+    const name = useResolvedUserName(ring.callerId, people.someone);
+    // Outside a direct message the line, and the call, carry the chat's name.
+    const chat =
+        ring.channelKind === 1
+            ? ""
+            : (channelService.getSnapshot().channels.get(ring.channelId)?.title ?? "");
+    const join = () => {
+        closeRing(ring.huddleId);
+        // What joining asks, it asks in the page.
+        window.focus();
+        void joinHuddle(ring.channelId, chat || name);
+    };
+    return (
+        <Box
+            sx={{
+                flexShrink: 0,
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "flex-end",
+                gap: 0.75,
+                p: 0.75,
+                borderRadius: g.radius.sm,
+                border: `1px solid ${g.accent.solid}`,
+                background: g.surface.raised,
+            }}
+        >
+            <Box role="alert" sx={{ ...type("body-xs"), flex: "1 1 100%", minWidth: 0 }}>
+                <Box component="bdi" sx={{ fontWeight: 600 }}>
+                    {name}
+                </Box>{" "}
+                {chat ? fmt(words.isCallingInto, { chat }) : words.isCalling}
+            </Box>
+            <Button
+                color="neutral"
+                size="sm"
+                variant="outlined"
+                onClick={() => dismissRing(ring.huddleId, huddleSession()?.accessToken ?? null)}
+            >
+                {words.notNow}
+            </Button>
+            <Button size="sm" onClick={join}>
+                {words.join}
+            </Button>
+        </Box>
+    );
+};
+
+const Content = ({ call, mutedSpeech, onAllow, onToggle }: Props) => {
     const words = useTranslation(withHuddle).t.huddle;
     const now = useNow(true);
-    const message = useCallMessage(call, now, { onAllow, onToggle });
+    const message = useCallMessage(call, now, { mutedSpeech, onAllow, onToggle });
     const faces = facesToShow(call.people);
     const more = call.people.length - faces.length;
     const sharing = [...call.people]
         .sort((a, b) => Number(a.isMe) - Number(b.isMe))
         .find((person) => person.screen);
+    // A direct message's ringing call; a quiet one asks for nothing here either.
+    const ringing = useRings().rings.find((ring) => ring.state === "ringing" && !ring.quiet);
     const main = useRef<HTMLElement>(null);
     // The keyboard comes with the call.
     useEffect(() => main.current?.focus({ preventScroll: true }), []);
@@ -240,6 +302,7 @@ const Content = ({ call, onAllow, onToggle }: Props) => {
                     <Face key={person.id} person={person} small={Boolean(sharing)} />
                 ))}
             </Box>
+            {ringing && <Ringing ring={ringing} />}
             <Box
                 aria-live="polite"
                 role="status"
@@ -271,6 +334,7 @@ const Content = ({ call, onAllow, onToggle }: Props) => {
 /** The call in its small window, which stays on top of other tabs and apps (MIP-3961). */
 export const HuddleMiniWindow = (props: Props) => {
     const target = miniWindow();
+    useCallKeys(props.onToggle, target);
     const { chatName } = props.call;
     useEffect(() => {
         if (target) target.document.title = chatName;

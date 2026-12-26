@@ -10,14 +10,20 @@ import {
     stayAlone,
     toggleDevice,
 } from "../callController";
-import { callState, patchCall, resetCallState } from "../callStore";
+import { callState, patchCall, resetCallState, setCallState } from "../callStore";
 import { fetchLiveHuddles, HuddleRefused, requestJoin, requestStay } from "../huddleApi";
 import { createHuddleRoom, DeviceFailed, type RoomEvents, type RoomPerson } from "../huddleRoom";
 import { noteHuddle, noteHuddleEnded, resetLiveHuddles, setHuddleSession } from "../liveHuddles";
 import { huddlePrefs, saveHuddlePrefs } from "../prefs";
 import type { JoinAnswer, LiveHuddle } from "../types";
 
-const listed = (huddles: LiveHuddle[]) => ({ huddles, missed: [], dismissed: [], quiet: [] });
+const listed = (huddles: LiveHuddle[]) => ({
+    huddles,
+    missed: [],
+    dismissed: [],
+    quiet: [],
+    rings: [],
+});
 
 vi.mock("../huddleRoom", () => ({
     createHuddleRoom: vi.fn(),
@@ -52,6 +58,8 @@ type FakeRoom = {
     setCamera: ReturnType<typeof vi.fn>;
     setScreen: ReturnType<typeof vi.fn>;
     leave: ReturnType<typeof vi.fn>;
+    canSend: () => boolean;
+    send: ReturnType<typeof vi.fn>;
 };
 let rooms: FakeRoom[] = [];
 let connects: () => Promise<void> = async () => undefined;
@@ -111,6 +119,8 @@ beforeEach(() => {
             setCamera: vi.fn(async () => undefined),
             setScreen: vi.fn(async () => undefined),
             leave: vi.fn(),
+            canSend: () => false,
+            send: vi.fn(),
             people: () => fake.inRoom,
             startSound: async () => undefined,
         };
@@ -303,6 +313,12 @@ describe("when the connection closes", () => {
         await settle();
         expect(call()).toMatchObject({ phase: "moved", people: [] });
         expect(ask).toHaveBeenCalledTimes(1);
+    });
+
+    it("moved while the camera was starting: nothing is left spinning", async () => {
+        setCallState({ call: { ...call()!, backgroundStarting: true } });
+        room().events.onClosed("moved");
+        expect(call()?.backgroundStarting).toBe(false);
     });
 
     it("'Move it here' brings it back, but starts no new huddle once it ended", async () => {
@@ -525,6 +541,8 @@ describe("devices", () => {
                 people: () => [place("p-ann"), place("p-me", true)],
                 setMicrophone: vi.fn().mockRejectedValue(new DeviceFailed("blocked")),
                 leave: vi.fn(),
+                canSend: () => false,
+                send: vi.fn(),
             };
             rooms.push(fake as never);
             return fake as never;
@@ -698,6 +716,8 @@ describe("trying again", () => {
                     events.onPeople();
                 }),
                 leave: vi.fn(),
+                canSend: () => false,
+                send: vi.fn(),
             };
             rooms.push(fake as never);
             return fake as never;

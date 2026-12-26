@@ -41,6 +41,14 @@ Hold Ctrl and Cmd together on a Mac (Ctrl and Alt on Windows/Linux), then press 
 
 On Windows and Linux these letter shortcuts do nothing while you type in an editor or text field. That way the editor keeps its own Ctrl+Alt keys (Ctrl+Alt+C makes a code block).
 
+## In a huddle
+
+Where huddles are on, and while you are in one:
+
+- Hold Space: talk while your microphone is muted, in the call window or the mini window. Not while you type or are on a button.
+- Alt+Shift+M (Option and Shift on a Mac): mute or unmute your microphone.
+- Alt+Shift+V: turn your camera on or off.
+
 ## In the Spotlight / Genos box
 
 - Up and Down: move through the results.

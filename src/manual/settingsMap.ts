@@ -277,6 +277,7 @@ export const SETTINGS_MAP = {
                 default: "Computer's default",
             },
             camera: { name: "Camera", ...SELF, who: "browser", default: "Computer's default" },
+            background: { name: "Background", ...SELF, who: "browser", default: "None" },
             videoQuality: {
                 name: "Video quality",
                 ...SELF,

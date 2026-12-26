@@ -47,6 +47,7 @@
         "@fontsource-variable/noto-sans-jp": "^5.3.2",
         "@hello-pangea/dnd": "^18.0.1",
         "@hocuspocus/provider": "^2.15.3",
+        "@livekit/track-processors": "0.9.1",
         "@mantine/core": "^8.3.11",
         "@mantine/hooks": "^8.3.11",
         "@mui/icons-material": "^7.3.11",

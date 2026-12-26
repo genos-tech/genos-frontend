@@ -11,9 +11,18 @@ import { withHuddle } from "../../i18n/sections/huddle";
 import type { SettingGuideId } from "../../manual/settingsMap";
 import { useNotificationsContext } from "../../services/notifications/notificationsContextState";
 import { g } from "../../theme/tokens";
-import { CameraPicture, DeviceSelect, MicLevel, VideoQualitySelect } from "./deviceParts";
+import { PICTURE_URLS } from "./backgrounds";
+import { canBlur } from "./browserKind";
+import {
+    BackgroundSelect,
+    CameraPicture,
+    DeviceSelect,
+    MicLevel,
+    VideoQualitySelect,
+} from "./deviceParts";
 import { RING_SOUNDS, saveHuddlePrefs, useHuddlePrefs, type RingSound } from "./prefs";
 import { playRing } from "./ringSound";
+import type { DeviceTrouble } from "./types";
 import { canChooseSpeaker, useDevices, useStream } from "./useDevices";
 
 const Card = ({
@@ -128,7 +137,8 @@ export const HuddleSettingsSection = () => {
         prefs.noiseRemoval,
         refresh
     );
-    const picture = useStream("video", testCamera, prefs.camera, false, refresh);
+    const background = canBlur() ? prefs.background : "none";
+    const picture = useStream("video", testCamera, prefs.camera, false, refresh, background);
 
     const play = async (what: "ring" | "speaker", sound: RingSound, speaker = "") => {
         setPlaying(what);
@@ -199,6 +209,7 @@ export const HuddleSettingsSection = () => {
                     )}
                     select={
                         <DeviceSelect
+                            defaultNamed={text.defaultNamed}
                             devices={devices}
                             kind="audioinput"
                             label={text.microphone}
@@ -209,7 +220,10 @@ export const HuddleSettingsSection = () => {
                     }
                 >
                     {voice.stream && <MicLevel label={text.micLevel} stream={voice.stream} />}
-                    {trouble(!!voice.trouble && words.problems.microphone[voice.trouble])}
+                    {trouble(
+                        !!voice.trouble &&
+                            words.problems.microphone[voice.trouble as DeviceTrouble]
+                    )}
                 </DeviceRow>
                 <DeviceRow
                     guideId="huddles.camera"
@@ -219,6 +233,7 @@ export const HuddleSettingsSection = () => {
                     )}
                     select={
                         <DeviceSelect
+                            defaultNamed={text.defaultNamed}
                             devices={devices}
                             kind="videoinput"
                             label={text.camera}
@@ -242,7 +257,43 @@ export const HuddleSettingsSection = () => {
                             <CameraPicture label={text.camera} stream={picture.stream} />
                         </Box>
                     )}
-                    {trouble(!!picture.trouble && words.problems.camera[picture.trouble])}
+                    {trouble(
+                        !!picture.trouble &&
+                            (picture.trouble === "background"
+                                ? words.problems.backgroundFailed
+                                : words.problems.camera[picture.trouble])
+                    )}
+                </DeviceRow>
+                <DeviceRow
+                    guideId="huddles.background"
+                    title={text.background}
+                    select={
+                        <BackgroundSelect
+                            disabled={!canBlur()}
+                            label={text.background}
+                            names={text.backgrounds}
+                            value={background}
+                            onChange={(background) => saveHuddlePrefs({ background })}
+                        />
+                    }
+                >
+                    <Typography level="body-xs">
+                        {canBlur() ? text.backgroundHelp : text.backgroundCannot}
+                    </Typography>
+                    {/* The chosen picture, while the camera test does not show it. */}
+                    {background !== "none" && background !== "blur" && !testCamera && (
+                        <Box
+                            alt={text.backgrounds[background]}
+                            component="img"
+                            src={PICTURE_URLS[background]}
+                            sx={{
+                                width: "100%",
+                                maxWidth: 160,
+                                aspectRatio: "16 / 9",
+                                borderRadius: g.radius.sm,
+                            }}
+                        />
+                    )}
                 </DeviceRow>
                 <DeviceRow
                     guideId="huddles.videoQuality"
@@ -269,6 +320,7 @@ export const HuddleSettingsSection = () => {
                     select={
                         canChooseSpeaker() ? (
                             <DeviceSelect
+                                defaultNamed={text.defaultNamed}
                                 devices={devices}
                                 kind="audiooutput"
                                 label={text.speaker}

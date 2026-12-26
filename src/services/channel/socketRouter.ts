@@ -25,7 +25,12 @@ import {
     installTaskCardSignals,
     noteCardMessageUpdated,
 } from "../../features/chat/taskCards/installTaskCardSignals";
-import { noteHuddle, noteHuddleEnded, noteHuddleStarted } from "../../features/huddle/liveHuddles";
+import {
+    noteHuddle,
+    noteHuddleEnded,
+    noteHuddleStarted,
+    noteRung,
+} from "../../features/huddle/liveHuddles";
 import { noteDismissed } from "../../features/huddle/ringing";
 import type { LiveHuddle } from "../../features/huddle/types";
 import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
@@ -173,6 +178,7 @@ export function registerSocketRouter(socket: Socket): () => void {
     on<LiveHuddle>("huddle.updated", noteHuddle);
     on<LiveHuddle>("huddle.ended", noteHuddleEnded);
     on<{ huddleId: string }>("huddle.dismissed", ({ huddleId }) => noteDismissed([huddleId]));
+    on("huddle.ring", noteRung);
     on<MembershipRemovedNotice>("membership.removed", (n) => handleMembershipRemoved(n));
     // The mirror of the removal above (MIP-1719): a chat became visible to this person with no
     // `channel.created` (a restored group, a group made over REST). The notice names no chat

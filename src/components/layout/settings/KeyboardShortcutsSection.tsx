@@ -3,6 +3,7 @@ import KeyboardRoundedIcon from "@mui/icons-material/KeyboardRounded";
 import RestartAltRoundedIcon from "@mui/icons-material/RestartAltRounded";
 import { Box, Button, Chip, Divider, IconButton, Sheet, Stack, Typography } from "@mui/joy";
 
+import { useHuddlesOn } from "../../../features/huddle/liveHuddles";
 import { useUiSettings } from "../../../hooks/common/uiSettingsState";
 import { fmt, useTranslation } from "../../../i18n";
 import {
@@ -96,6 +97,7 @@ const GROUP_ORDER: readonly ShortcutGroup[] = [
     "table",
     "board",
     "calendar",
+    "huddle",
 ];
 
 /** Keys dropped into a translated sentence keep their left-to-right order (Arabic). */
@@ -117,6 +119,7 @@ export const KeyboardShortcutsSection = () => {
     const platform = currentPlatform();
     const { loaded, set } = useUiSettings();
     useShortcutsVersion();
+    const huddlesOn = useHuddlesOn();
     const overrides = getOverrides(platform);
     const hasCustom = Object.keys(overrides).length > 0;
 
@@ -254,7 +257,9 @@ export const KeyboardShortcutsSection = () => {
         return shortcutParts(id);
     };
 
-    const groups = GROUP_ORDER.map((group) => ({
+    // Huddles are a server switch: their keys are listed where they are on.
+    const offered = GROUP_ORDER.filter((group) => group !== "huddle" || huddlesOn);
+    const groups = offered.map((group) => ({
         group,
         title: copy[group].title,
         description: copy[group].description,

@@ -10,7 +10,13 @@ import { resetLiveHuddles } from "../liveHuddles";
 import type { LiveHuddle } from "../types";
 import { useHuddles } from "../useHuddles";
 
-const listed = (huddles: LiveHuddle[]) => ({ huddles, missed: [], dismissed: [], quiet: [] });
+const listed = (huddles: LiveHuddle[]) => ({
+    huddles,
+    missed: [],
+    dismissed: [],
+    quiet: [],
+    rings: [],
+});
 
 vi.mock("../huddleRoom", () => ({
     createHuddleRoom: vi.fn(),
@@ -65,7 +71,13 @@ beforeEach(() => {
         setMicrophone: vi.fn(async () => undefined),
         setCamera: vi.fn(async () => undefined),
         setScreen: vi.fn(async () => undefined),
+        matchBackground: vi.fn(async () => undefined),
         startSound: vi.fn(async () => undefined),
+        talk: vi.fn(async () => undefined),
+        microphoneTrack: () => null,
+        switchDevice: vi.fn(async () => undefined),
+        canSend: () => false,
+        send: vi.fn(async () => undefined),
         people: () => [],
         leave: dropped,
     });

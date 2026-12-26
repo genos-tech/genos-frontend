@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { toast } from "../../../components/ui/feedback/toastStore";
 import { NotificationsContext } from "../../../services/notifications/notificationsContextState";
+import * as browser from "../browserKind";
 import { enter } from "../callController";
 import { callState, resetCallState, setCallState } from "../callStore";
 import { HuddlePreview } from "../HuddlePreview";
@@ -231,6 +232,34 @@ describe("the window before a huddle", () => {
         expect(enter).not.toHaveBeenCalled();
     });
 
+    it("offers none, blur and the pictures, and keeps the choice", async () => {
+        vi.spyOn(browser, "canBlur").mockReturnValue(true);
+        preview();
+        await settle();
+        fireEvent.click(screen.getByRole("combobox", { name: "Background" }));
+        expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+            "None",
+            "Blurred background",
+            "Bookshelves",
+            "Window",
+            "Hills at dusk",
+            "Soft colors",
+        ]);
+        fireEvent.click(screen.getByRole("option", { name: "Hills at dusk" }));
+        expect(huddlePrefs().background).toBe("hills");
+        vi.restoreAllMocks();
+    });
+
+    it("says so where the browser cannot change the background", async () => {
+        saveHuddlePrefs({ background: "hills" });
+        preview();
+        await settle();
+        const list = screen.getByRole("combobox", { name: "Background" });
+        expect(list).toHaveProperty("disabled", true);
+        expect(list.textContent).toBe("None");
+        expect(screen.getByText("This browser can't change your background.")).toBeTruthy();
+    });
+
     it("goes in with what was chosen here", async () => {
         preview();
         await settle();
@@ -260,5 +289,39 @@ describe("the window before a huddle", () => {
         expect(enter).not.toHaveBeenCalled();
         expect(said).toHaveBeenCalledWith("The huddle ended.", { id: "huddle" });
         expect(callState().preview).toBeNull();
+    });
+});
+
+/** MIP-3897, MIP-3956. jsdom has no WebGL, so what the browser can do is told here. */
+describe("Settings → Huddles: background", () => {
+    const list = () => screen.getByRole("combobox", { name: "Background" });
+    const pictures = () => document.querySelectorAll("img");
+
+    it("says so where the browser cannot do it", async () => {
+        section();
+        await settle();
+        expect(list()).toHaveProperty("disabled", true);
+        expect(screen.getByText("This browser can't change your background.")).toBeTruthy();
+    });
+
+    it("is none until chosen, and no picture is loaded before", async () => {
+        vi.spyOn(browser, "canBlur").mockReturnValue(true);
+        section();
+        await settle();
+        expect(list().textContent).toBe("None");
+        fireEvent.click(list());
+        expect(pictures()).toHaveLength(0);
+        fireEvent.click(screen.getByRole("option", { name: "Window" }));
+        expect(huddlePrefs().background).toBe("window");
+        expect(pictures()).toHaveLength(1);
+        expect(pictures()[0].getAttribute("src")).toContain("window");
+        vi.restoreAllMocks();
+    });
+
+    it("keeps a blur that was chosen as a switch", () => {
+        localStorage.setItem("genos-huddle-settings", JSON.stringify({ blur: true }));
+        expect(huddlePrefs().background).toBe("blur");
+        saveHuddlePrefs({ background: "none" });
+        expect(huddlePrefs().background).toBe("none");
     });
 });
