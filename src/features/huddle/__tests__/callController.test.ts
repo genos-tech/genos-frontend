@@ -17,7 +17,13 @@ import { noteHuddle, noteHuddleEnded, resetLiveHuddles, setHuddleSession } from 
 import { huddlePrefs, saveHuddlePrefs } from "../prefs";
 import type { JoinAnswer, LiveHuddle } from "../types";
 
-const listed = (huddles: LiveHuddle[]) => ({ huddles, missed: [], dismissed: [], quiet: [] });
+const listed = (huddles: LiveHuddle[]) => ({
+    huddles,
+    missed: [],
+    dismissed: [],
+    quiet: [],
+    rings: [],
+});
 
 vi.mock("../huddleRoom", () => ({
     createHuddleRoom: vi.fn(),

@@ -14,7 +14,13 @@ import { HuddleListMarker } from "../HuddleListMarker";
 import { refreshLiveHuddles, resetLiveHuddles, setHuddleSession } from "../liveHuddles";
 import type { Call, LiveHuddle } from "../types";
 
-const listed = (huddles: LiveHuddle[]) => ({ huddles, missed: [], dismissed: [], quiet: [] });
+const listed = (huddles: LiveHuddle[]) => ({
+    huddles,
+    missed: [],
+    dismissed: [],
+    quiet: [],
+    rings: [],
+});
 
 vi.mock("../huddleApi", () => ({ fetchLiveHuddles: vi.fn() }));
 vi.mock("../huddle", () => ({ joinHuddle: vi.fn() }));

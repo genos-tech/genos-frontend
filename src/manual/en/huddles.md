@@ -25,6 +25,13 @@ A huddle is a call inside a chat: voice, and your camera or your screen if you w
 - In Settings > Huddles you can turn ringing or the notices off, and choose the ring sound.
 - The Genos phone app has no calls, so it does not ring. Use Genos in a browser to take part.
 
+## Ring someone into a call
+
+- In the full view, click **People**. It shows who is in the call and which members of the chat are not.
+- **Ring** beside a name rings that one person, in any kind of chat. They see a card with **Join** and **Not now**, and get a notification when they are not looking at Genos. The button reads **Ringing…** for 30 seconds.
+- Only somebody who is in the call can ring, and only members of that chat.
+- A muted chat, paused notifications, a switched-off ring and a block keep it quiet, and you are not told. Repeated ringing is limited as for calls: after **Not now**, or 3 unanswered rings in 10 minutes, your rings show quietly to that person for a while.
+
 ## While you are in a huddle
 
 - A line at the top of every page keeps the call at hand: **Mute**, **Turn camera on**, **Share screen**, **Open full view** and **Leave**. On a phone the line has **Mute**, **Open full view** and **Leave**; the camera is in the full view.

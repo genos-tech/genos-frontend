@@ -9,6 +9,7 @@ import { Box, Button } from "@mui/joy";
 
 import { AvatarContext, useResolvedUserName } from "../../components/ui/avatars/AvatarContext";
 import { fmt, useTranslation } from "../../i18n";
+import { compareText } from "../../i18n/collate";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { focusRing, g, type } from "../../theme/tokens";
 import { fetchRingable, requestRing } from "./huddleApi";
@@ -101,7 +102,8 @@ const Away = ({ userId, onRing }: AwayProps) => {
 };
 
 export const HuddlePeople = ({ call }: { call: Call }) => {
-    const words = useTranslation(withHuddle).t.huddle;
+    const { t, locale } = useTranslation(withHuddle);
+    const words = t.huddle;
     const profiles = useContext(AvatarContext)?.teamMemberProfiles;
     const token = huddleSession()?.accessToken ?? null;
     const live = useLiveHuddle(call.channelId);
@@ -147,7 +149,7 @@ export const HuddlePeople = ({ call }: { call: Call }) => {
     const nameOf = (userId: string) => profiles?.[userId]?.userName ?? "";
     const away = (ids ?? [])
         .filter((userId) => !here.has(userId))
-        .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+        .sort((a, b) => compareText(nameOf(a), nameOf(b), { locale }));
 
     return (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
