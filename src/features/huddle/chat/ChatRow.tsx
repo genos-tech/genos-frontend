@@ -44,8 +44,9 @@ export const ChatRow = memo(({ message, folded, projectId, app }: Props) => {
             ) : (
                 <>
                     {!message.sender?.isSystemUser && (
-                        <Box component="bdi" sx={{ fontWeight: 600, marginInlineEnd: "6px" }}>
-                            {name}
+                        // The gap is the row's: the name's own direction must not move it.
+                        <Box component="span" sx={{ fontWeight: 600, marginInlineEnd: "6px" }}>
+                            <bdi>{name}</bdi>
                         </Box>
                     )}
                     {lines.map((line, i) => (
