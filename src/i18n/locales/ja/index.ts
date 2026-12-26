@@ -10312,6 +10312,9 @@ export const ja: DeepPartial<FullMessages> = {
             word: "使用できない言葉",
             cropped: "処理できないトリミングされた写真（先にJPEGで書き出してください）",
             quoted: "「{found}」",
+            taskCard: "タスクは作成されましたが、カードはスレッドに投稿されませんでした：{reason}",
+            milestoneCard:
+                "マイルストーンは作成されましたが、カードはスレッドに投稿されませんでした：{reason}",
         },
         words: {
             title: "許可する単語",

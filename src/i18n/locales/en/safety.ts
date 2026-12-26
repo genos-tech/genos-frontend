@@ -108,6 +108,9 @@ export const safety = {
         word: "a word that isn't allowed",
         cropped: "a cropped photo that can't be processed (save it as a JPEG first)",
         quoted: "“{found}”",
+        taskCard: "The task was created, but its card was not posted in the thread: {reason}",
+        milestoneCard:
+            "The milestone was created, but its card was not posted in the thread: {reason}",
     },
     words: {
         title: "Allowed words",

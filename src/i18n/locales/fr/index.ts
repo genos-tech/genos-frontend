@@ -10503,6 +10503,10 @@ export const fr: DeepPartial<FullMessages> = {
             word: "un mot non autorisé",
             cropped: "une photo recadrée impossible à traiter (enregistrez-la d’abord en JPEG)",
             quoted: "« {found} »",
+            taskCard:
+                "La tâche a été créée, mais sa carte n’a pas été publiée dans le fil : {reason}",
+            milestoneCard:
+                "Le jalon a été créé, mais sa carte n’a pas été publiée dans le fil : {reason}",
         },
         words: {
             title: "Mots autorisés",
