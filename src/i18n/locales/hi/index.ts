@@ -10286,6 +10286,8 @@ export const hi: DeepPartial<FullMessages> = {
             cropped:
                 "क्रॉप की हुई फ़ोटो जिसे प्रोसेस नहीं किया जा सकता (पहले इसे JPEG में सेव करें)",
             quoted: "“{found}”",
+            taskCard: "टास्क बन गया, लेकिन उसका कार्ड थ्रेड में पोस्ट नहीं हुआ: {reason}",
+            milestoneCard: "माइलस्टोन बन गया, लेकिन उसका कार्ड थ्रेड में पोस्ट नहीं हुआ: {reason}",
         },
         words: {
             title: "अनुमत शब्द",

@@ -8,6 +8,7 @@ import { channelService } from "../../../services/channel/channelService";
 import { trackProductEvent } from "../../../services/productEvents";
 import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
+import { reportCardRefused } from "../../safety/filterLine/cardRefused";
 import { filterLineText } from "../../safety/filterLine/filterLineText";
 import { refusalFrom } from "../../safety/filterLine/textRefusal";
 import { ASSIGNEE_NOT_ON_DESTINATION } from "../utils/moveRefusal";
@@ -32,10 +33,11 @@ type uploadTaskProps = {
  *  settles on the realtime socket's ack, and while the socket is down it
  *  stays queued (flushed on reconnect) and never resolves. The task is
  *  already saved by the PUT, so finishing the create must not wait on it.
- *  Failures are logged, never thrown. */
+ *  Failures are logged, never thrown; a card the filter refuses is also said to the person. */
 const postCardWithoutWaiting = (sent: Promise<unknown>, errorLabel: string): void => {
     sent.catch((e) => {
         console.error(errorLabel, e);
+        reportCardRefused(e, "task");
     });
 };
 

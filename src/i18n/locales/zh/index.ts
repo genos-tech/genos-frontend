@@ -9884,6 +9884,8 @@ export const zh: DeepPartial<FullMessages> = {
             word: "不允许使用的词语",
             cropped: "无法处理的裁剪照片（请先另存为 JPEG）",
             quoted: "“{found}”",
+            taskCard: "任务已创建，但其卡片未发布到话题中：{reason}",
+            milestoneCard: "里程碑已创建，但其卡片未发布到话题中：{reason}",
         },
         words: {
             title: "允许的词语",

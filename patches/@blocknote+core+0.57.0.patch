@@ -1,0 +1,52 @@
+diff --git a/node_modules/@blocknote/core/dist/yjs.js b/node_modules/@blocknote/core/dist/yjs.js
+index bc50eb6..ef017cb 100644
+--- a/node_modules/@blocknote/core/dist/yjs.js
++++ b/node_modules/@blocknote/core/dist/yjs.js
+@@ -319,7 +319,7 @@ function q(e) {
+ 	};
+ }
+ function J(e) {
+-	return [...e.values()].map((e) => q(e)).reduce((e, t) => {
++	return (e instanceof E.Map ? [...e.values()] : []).filter((e) => e instanceof E.Map).map((e) => q(e)).reduce((e, t) => {
+ 		let n = e.find((e) => e.emoji === t.emoji);
+ 		return n ? (n.userIds.push(t.userId), n.createdAt = new Date(Math.min(n.createdAt.getTime(), t.createdAt.getTime()))) : e.push({
+ 			emoji: t.emoji,
+@@ -338,7 +338,8 @@ function Y(e) {
+ 		deletedAt: e.get("deletedAt") ? new Date(e.get("deletedAt")) : void 0,
+ 		reactions: J(e.get("reactionsByUser")),
+ 		metadata: e.get("metadata"),
+-		body: e.get("body")
++		// genos patch (MIP-3739): the editor cannot draw anything but a list of blocks.
++		body: Array.isArray(e.get("body")) && e.get("body").length ? e.get("body") : void 0
+ 	};
+ }
+ function X(e) {
+@@ -347,7 +348,9 @@ function X(e) {
+ 		id: e.get("id"),
+ 		createdAt: new Date(e.get("createdAt")),
+ 		updatedAt: new Date(e.get("updatedAt")),
+-		comments: (e.get("comments") || []).map((e) => Y(e)),
++		// genos patch (MIP-3739): browsers write the threads, so an entry can be no comment. It is
++		// left out here and stays in the document; read as one it threw and took the page down.
++		comments: (e.get("comments") instanceof E.Array ? e.get("comments").toArray() : []).filter((e) => e instanceof E.Map).map((e) => Y(e)),
+ 		resolved: e.get("resolved"),
+ 		resolvedUpdatedAt: new Date(e.get("resolvedUpdatedAt")),
+ 		resolvedBy: e.get("resolvedBy"),
+@@ -491,7 +494,7 @@ var Z = class extends s {
+ 		let r = t.get("comments").get(n);
+ 		if (!this.auth.canDeleteComment(Y(r))) throw Error("Not authorized");
+ 		if (r.get("deletedAt")) throw Error("Comment already deleted");
+-		e.softDelete ? (r.set("deletedAt", (/* @__PURE__ */ new Date()).getTime()), r.set("body", void 0)) : t.get("comments").delete(n), t.get("comments").toArray().every((e) => e.get("deletedAt")) && (e.softDelete ? t.set("deletedAt", (/* @__PURE__ */ new Date()).getTime()) : this.threadsYMap.delete(e.threadId)), t.set("updatedAt", (/* @__PURE__ */ new Date()).getTime());
++		e.softDelete ? (r.set("deletedAt", (/* @__PURE__ */ new Date()).getTime()), r.set("body", void 0)) : t.get("comments").delete(n), t.get("comments").toArray().filter((e) => e instanceof E.Map).every((e) => e.get("deletedAt")) && (e.softDelete ? t.set("deletedAt", (/* @__PURE__ */ new Date()).getTime()) : this.threadsYMap.delete(e.threadId)), t.set("updatedAt", (/* @__PURE__ */ new Date()).getTime());
+ 	});
+ 	deleteThread = this.transact((e) => {
+ 		if (!this.auth.canDeleteThread(X(this.threadsYMap.get(e.threadId)))) throw Error("Not authorized");
+@@ -534,7 +537,7 @@ var Z = class extends s {
+ 	});
+ };
+ function Q(e, t) {
+-	for (let n = 0; n < e.length; n++) if (t(e.get(n))) return n;
++	for (let n = 0; n < e.length; n++) if (e.get(n) instanceof E.Map && t(e.get(n))) return n;
+ 	return -1;
+ }
+ // src/yjs/extensions/Versioning.ts
