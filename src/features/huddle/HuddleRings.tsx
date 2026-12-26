@@ -15,6 +15,7 @@ import { channelService } from "../../services/channel/channelService";
 import { useNotificationsContext } from "../../services/notifications/notificationsContextState";
 import { isWindowInUse } from "../../services/notifications/windowInUse";
 import { focusRing, g, type } from "../../theme/tokens";
+import { chatTypeCodeToSlug } from "../../utils/entityHref";
 import { useCallState } from "./callStore";
 import { joinHuddle } from "./huddle";
 import { HuddleFace } from "./HuddleFace";
@@ -70,6 +71,8 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
     const isRinging = ring.state === "ringing";
     // A quiet call shows, and can be joined, without asking for attention.
     const isLoud = isRinging && !ring.quiet;
+    // Outside a direct message the card, and the call, carry the chat's name.
+    const chat = ring.channelKind === DIRECT ? "" : chatTitle(ring.channelId);
 
     // The computer's own notification, when Genos is not what the person looks at. The manager
     // holds back a muted chat, paused notifications and a switched-off category, and leaves the
@@ -79,15 +82,15 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
         if (!isLoud || told.current || !manager || isWindowInUse()) return;
         told.current = true;
         manager.notify({
-            id: `huddle:${ring.huddleId}`,
+            id: `huddle:${ring.huddleId}${ring.ringId ? `:${ring.ringId}` : ""}`,
             category: "huddle_ring",
             title: fmt(words.ring.calling, { name }),
-            body: "",
-            source: { chatType: DIRECT, chatId: ring.channelId },
+            body: chat,
+            source: { chatType: ring.channelKind, chatId: ring.channelId },
             senderId: ring.callerId,
-            url: `/workspace/chat/dm/${ring.channelId}`,
+            url: `/workspace/chat/${chatTypeCodeToSlug(ring.channelKind)}/${ring.channelId}`,
         });
-    }, [isLoud, manager, name, ring.callerId, ring.channelId, ring.huddleId, words]);
+    }, [chat, isLoud, manager, name, ring, words]);
 
     useEffect(() => {
         if (!isRinging) return undefined;
@@ -98,7 +101,7 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
         // A missed notice is done for good; a ringing one ends by my being in the call.
         if (ring.state === "missed" && !ring.live) dismissRing(ring.huddleId, accessToken);
         else closeRing(ring.huddleId);
-        void joinHuddle(ring.channelId, name);
+        void joinHuddle(ring.channelId, chat || name);
     };
 
     return (
@@ -133,7 +136,11 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
                         <bdi>{name}</bdi>
                     </Box>
                     <Box sx={{ ...type("body-sm"), color: g.text.secondary }}>
-                        {isRinging ? words.ring.isCalling : words.ring.missed}
+                        {!isRinging
+                            ? words.ring.missed
+                            : chat
+                              ? fmt(words.ring.isCallingInto, { chat })
+                              : words.ring.isCalling}
                     </Box>
                 </Box>
                 {!isRinging && (
@@ -191,15 +198,16 @@ const useRingSound = (ringing: Ring | undefined) => {
     const inCall = useCallState((s) => s.call !== null || s.joining !== null);
     const huddleId = ringing?.huddleId;
     const channelId = ringing?.channelId;
+    const channelKind = ringing?.channelKind ?? DIRECT;
     const until = ringing?.until ?? 0;
     useEffect(() => {
         if (!huddleId || !channelId || !manager || inCall) return undefined;
         const isQuiet =
-            manager.isMuted(DIRECT, channelId) ||
+            manager.isMuted(channelKind, channelId) ||
             manager.getIsSnoozedNow() ||
             !manager.isCategoryEnabled("huddle_ring");
         return isQuiet ? undefined : startRinging(until - Date.now());
-    }, [huddleId, channelId, until, manager, inCall]);
+    }, [huddleId, channelId, channelKind, until, manager, inCall]);
 };
 
 /** How long a "Join" waits for the name of the call, on a page that has only just opened. */
@@ -271,7 +279,11 @@ export const HuddleRings = ({ accessToken }: { accessToken: string | null }) => 
                         }}
                     >
                         {cards.slice(0, MAX_CARDS).map((ring) => (
-                            <Card key={ring.huddleId} accessToken={accessToken} ring={ring} />
+                            <Card
+                                key={`${ring.huddleId}:${ring.ringId ?? ""}`}
+                                accessToken={accessToken}
+                                ring={ring}
+                            />
                         ))}
                     </Box>,
                     host

@@ -7244,6 +7244,7 @@ export const hi: DeepPartial<FullMessages> = {
         ring: {
             region: "हडल कॉल",
             isCalling: "आपको कॉल कर रहे हैं",
+            isCallingInto: "आपको {chat} में बुला रहे हैं",
             calling: "{name} आपको कॉल कर रहे हैं",
             missed: "छूटा हुआ हडल",
             join: "शामिल हों",
@@ -7251,6 +7252,20 @@ export const hi: DeepPartial<FullMessages> = {
             callBack: "वापस कॉल करें",
             close: "बंद करें",
             started: "{name} ने हडल शुरू किया",
+        },
+        invite: {
+            title: "लोग",
+            inCall: "कॉल में",
+            notHere: "अभी नहीं आए",
+            ring: "रिंग करें",
+            ringName: "{name} को रिंग करें",
+            ringing: "रिंग हो रही है…",
+            everyoneHere: "इस चैट के सभी लोग यहाँ हैं।",
+            loadFailed: "सूची लोड नहीं हो सकी।",
+            tryAgain: "फिर से कोशिश करें",
+            ringFailed: "रिंग नहीं हो सकी। फिर से कोशिश करें।",
+            tooMany: "बहुत ज़्यादा रिंग। एक मिनट रुकें।",
+            close: "बंद करें",
         },
         settings: {
             joining: "शामिल होते समय",

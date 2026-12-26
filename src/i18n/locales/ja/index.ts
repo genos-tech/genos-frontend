@@ -3277,6 +3277,7 @@ export const ja: DeepPartial<FullMessages> = {
         ring: {
             region: "ハドルの着信",
             isCalling: "ハドルの着信中",
+            isCallingInto: "{chat}の通話に呼んでいます",
             calling: "{name}さんから着信中",
             missed: "ハドルに出られませんでした",
             join: "参加",
@@ -3284,6 +3285,20 @@ export const ja: DeepPartial<FullMessages> = {
             callBack: "かけ直す",
             close: "閉じる",
             started: "{name}さんがハドルを開始しました",
+        },
+        invite: {
+            title: "参加者",
+            inCall: "通話中",
+            notHere: "まだ参加していない人",
+            ring: "呼び出す",
+            ringName: "{name}さんを呼び出す",
+            ringing: "呼び出し中…",
+            everyoneHere: "このチャットの全員が参加しています。",
+            loadFailed: "一覧を読み込めませんでした。",
+            tryAgain: "再試行",
+            ringFailed: "呼び出せませんでした。もう一度お試しください。",
+            tooMany: "呼び出しが多すぎます。1分ほどお待ちください。",
+            close: "閉じる",
         },
         settings: {
             joining: "参加",

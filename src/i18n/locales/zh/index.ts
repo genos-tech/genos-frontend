@@ -3140,6 +3140,7 @@ export const zh: DeepPartial<FullMessages> = {
         ring: {
             region: "抱团通话来电",
             isCalling: "正在呼叫你",
+            isCallingInto: "邀请你加入 {chat} 的通话",
             calling: "{name} 正在呼叫你",
             missed: "未接的抱团通话",
             join: "加入",
@@ -3147,6 +3148,20 @@ export const zh: DeepPartial<FullMessages> = {
             callBack: "回拨",
             close: "关闭",
             started: "{name} 发起了抱团通话",
+        },
+        invite: {
+            title: "成员",
+            inCall: "通话中",
+            notHere: "尚未加入",
+            ring: "呼叫",
+            ringName: "呼叫 {name}",
+            ringing: "呼叫中…",
+            everyoneHere: "此聊天中的所有人都在。",
+            loadFailed: "无法加载列表。",
+            tryAgain: "重试",
+            ringFailed: "无法呼叫，请重试。",
+            tooMany: "呼叫次数过多，请稍等一分钟。",
+            close: "关闭",
         },
         settings: {
             joining: "加入",

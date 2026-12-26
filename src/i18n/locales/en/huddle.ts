@@ -67,6 +67,7 @@ export const huddle = {
     ring: {
         region: "Huddle calls",
         isCalling: "is calling you",
+        isCallingInto: "is calling you into {chat}",
         calling: "{name} is calling you",
         missed: "Missed huddle",
         join: "Join",
@@ -74,6 +75,20 @@ export const huddle = {
         callBack: "Call back",
         close: "Close",
         started: "{name} started a huddle",
+    },
+    invite: {
+        title: "People",
+        inCall: "In the call",
+        notHere: "Not here yet",
+        ring: "Ring",
+        ringName: "Ring {name}",
+        ringing: "Ringing…",
+        everyoneHere: "Everyone in this chat is here.",
+        loadFailed: "Couldn't load the list.",
+        tryAgain: "Try again",
+        ringFailed: "Couldn't ring. Try again.",
+        tooMany: "Too many rings. Wait a minute.",
+        close: "Close",
     },
     settings: {
         joining: "Joining",
