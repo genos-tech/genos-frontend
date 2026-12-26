@@ -34,6 +34,7 @@
 import { clipSelectionText } from "../features/agentQA/askSelection";
 import { asSkillsList, type SkillsList } from "../features/genos/skills/openSkillsList";
 import type { SpotlightResult } from "../features/spotlight/types";
+import { fetchAskingFirst, isAiConsentRefusal } from "../features/webPart/aiConsent";
 import { canBuyHere } from "../features/webPart/webPart";
 import { fmt, getMessages, resolveInitialLocale } from "../i18n";
 import { cleanRejectReason } from "./agentRejectReason";
@@ -885,7 +886,7 @@ export async function fetchNoteSummary(args: {
     if (!args.accessToken) {
         throw new Error(getMessages().services.agent.notSignedIn);
     }
-    const resp = await fetch(`${API_BASE}/agent/note-summary/`, {
+    const resp = await fetchAskingFirst(`${API_BASE}/agent/note-summary/`, {
         method: "POST",
         signal: args.signal,
         headers: {
@@ -904,6 +905,9 @@ export async function fetchNoteSummary(args: {
         try {
             const data = await resp.json();
             if (data?.error) msg = data.error;
+            if (isAiConsentRefusal(resp.status, data)) {
+                msg = getMessages().services.agent.aiNotAllowed;
+            }
             msg = dailyLimitRefusal(resp.status, data) ?? msg;
             if (isMonthlyLimitRefusal(resp.status, data)) {
                 msg = getMessages().services.agent.monthlyLimit;
@@ -933,7 +937,7 @@ export async function fetchThreadSummary(args: {
     if (!args.accessToken) {
         throw new Error(getMessages().services.agent.notSignedIn);
     }
-    const resp = await fetch(`${API_BASE}/agent/thread-summary/`, {
+    const resp = await fetchAskingFirst(`${API_BASE}/agent/thread-summary/`, {
         method: "POST",
         signal: args.signal,
         headers: {
@@ -953,6 +957,9 @@ export async function fetchThreadSummary(args: {
         try {
             const data = await resp.json();
             if (data?.error) msg = data.error;
+            if (isAiConsentRefusal(resp.status, data)) {
+                msg = getMessages().services.agent.aiNotAllowed;
+            }
             msg = dailyLimitRefusal(resp.status, data) ?? msg;
             if (isMonthlyLimitRefusal(resp.status, data)) {
                 msg = getMessages().services.agent.monthlyLimit;
@@ -1772,7 +1779,7 @@ async function runNdjsonStream(
 ): Promise<void> {
     let resp: Response;
     try {
-        resp = await fetch(url, {
+        resp = await fetchAskingFirst(url, {
             method: "POST",
             signal,
             headers: {
@@ -1818,6 +1825,9 @@ async function runNdjsonStream(
             message = dailyLimitRefusal(resp.status, data) ?? message;
             message = pausedRefusal(resp.status, data) ?? message;
             platformError = typeof data?.error === "string";
+            if (isAiConsentRefusal(resp.status, data)) {
+                message = getMessages().services.agent.aiNotAllowed;
+            }
             if (data?.code === "install_required" && typeof data.slug === "string") {
                 skillList = asSkillsList(data.where);
                 if (skillList) {

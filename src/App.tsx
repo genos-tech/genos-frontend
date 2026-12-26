@@ -94,6 +94,7 @@ import { useStartTaskFromShortcut } from "./features/tasks/hooks/useStartTaskFro
 import { loadProjectTasks } from "./features/tasks/services/loadProjectTasks";
 import { loadTeamProjects } from "./features/tasks/services/loadTeamProjects";
 import { projectAvatarSrcMap } from "./features/tasks/utils/projectAvatar";
+import { AiConsentHost } from "./features/webPart/AiConsentHost";
 import { useAskWhen } from "./features/webPart/askWhen";
 import { sayReady } from "./features/webPart/firstShow";
 import { sectionScreen } from "./features/webPart/sectionScreen";
@@ -1752,6 +1753,7 @@ const AppBody = () => {
                                                             open={idleReloadPending}
                                                         />
                                                         <RequestErrorSnackbar />
+                                                        <AiConsentHost />
                                                         <SyncStatusBanner hidden={showApiDown} />
                                                         {!webPart && (
                                                             <DemoWorkspaceSetupBanner
