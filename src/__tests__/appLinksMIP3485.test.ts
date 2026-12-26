@@ -106,9 +106,13 @@ describe("the pages that open the phone app", () => {
         expect(details.flatMap((one) => one.appIDs)).toEqual([...APPS, MAC_APP]);
     });
 
-    it("gives the Mac app the same pages (MIP-3503)", () => {
+    // Not the invitation: the Mac app opens only pages of the workspace (`parseGenosLink` in
+    // genos-desktop), so a link it was handed would open nothing. It stays in the browser.
+    it("gives the Mac app the same pages (MIP-3503), except the invitation", () => {
         const [phone, desktop] = details;
-        expect(desktop.components).toEqual(phone.components);
+        expect(desktop.components).toEqual(
+            phone.components.filter((one) => one["/"] !== "/accept-invite")
+        );
     });
 });
 
