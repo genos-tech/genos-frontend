@@ -77,6 +77,8 @@ export const APP_ROUTES = [
     "/verify-email",
     "/accept-invite",
     "/jointeam",
+    // Where the phone app's web view waits (MIP-3847). With a 404 the app throws the view away.
+    "/app/idle",
 ];
 /** `/app/workspace`: what a screen of the phone app opens (MIP-3500). Its web view shows no page with an error status. */
 export const APP_PREFIXES = ["/workspace", "/app/workspace"];
