@@ -1,7 +1,8 @@
 // @vitest-environment node
 /**
- * MIP-3485: a link of genosai.dev to one chat, task or note opens the installed phone app. iOS
- * takes the list of such pages from `/.well-known/apple-app-site-association`.
+ * MIP-3485: a link of genosai.dev to one chat, task or note, or an invitation to a team, opens the
+ * installed phone app. iOS takes the list of such pages from
+ * `/.well-known/apple-app-site-association`.
  */
 import {
     copyFileSync,
@@ -61,13 +62,20 @@ describe("the pages that open the phone app", () => {
         expect(opensTheApp(path)).toBe(true);
     });
 
+    // The app shows the team and joins it only by a tap (MIP-4020). In a browser, and for who has no
+    // app, the page is as it was: the file says nothing to them.
+    it("an invitation from its email, and no page under it", () => {
+        expect(opensTheApp("/accept-invite")).toBe(true);
+        expect(opensTheApp("/accept-invite/more")).toBe(false);
+    });
+
     it.each([
         "/",
         "/plans",
         "/signin",
         "/oauth/app",
         "/oauth/success",
-        "/accept-invite",
+        "/jointeam",
         "/reset-password",
         // The pages the phone app itself shows in its web views.
         "/app/idle",
