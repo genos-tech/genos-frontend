@@ -1,14 +1,14 @@
 /** The view the phone app keeps names the code files it has (MIP-3847). */
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+import { tellCodeFiles } from "../features/webPart/keptCode";
+
 const told = vi.fn();
 let visit: number | null = 1;
 vi.mock("../features/webPart/webPart", () => ({
     keptVisit: () => visit,
     tellApp: (message: unknown) => told(message),
 }));
-
-import { tellCodeFiles } from "../features/webPart/keptCode";
 
 const stored = (paths: string[]) =>
     vi.stubGlobal("caches", {

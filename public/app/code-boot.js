@@ -42,7 +42,10 @@
         if (!kind) return;
         const bytes = new TextEncoder().encode(text);
         if (hex(await crypto.subtle.digest("SHA-256", bytes)) !== sha256) return;
-        await cache.put(path, new Response(bytes, { headers: { "Content-Type": TYPES[kind[1]] } }));
+        await cache.put(
+            path,
+            new Response(bytes, { headers: { "Content-Type": TYPES[kind[1]] } })
+        );
     };
 
     let work = Promise.resolve();

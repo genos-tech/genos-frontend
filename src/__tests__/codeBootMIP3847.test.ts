@@ -30,7 +30,9 @@ const open = ({ search = "", inApp = true, worker = true }: Setup = {}) => {
         ? { serviceWorker: { register, ready: Promise.resolve({}) } }
         : ({} as object);
     const window = {
-        ...(inApp && { ReactNativeWebView: { postMessage: (m: string) => said.push(JSON.parse(m)) } }),
+        ...(inApp && {
+            ReactNativeWebView: { postMessage: (m: string) => said.push(JSON.parse(m)) },
+        }),
         caches,
         addEventListener: (_: string, heard: (event: { data: string }) => void) =>
             listeners.push(heard),
