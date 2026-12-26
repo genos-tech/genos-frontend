@@ -1,7 +1,7 @@
 ---
 id: settings
 title: 設定: すべてのオプションと、その場所
-settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, huddles, huddles.joinMicrophone, huddles.joinCamera, huddles.preview, huddles.noiseRemoval, huddles.microphone, huddles.camera, huddles.blur, huddles.videoQuality, huddles.speaker, huddles.ring, huddles.ringSound, huddles.groupNotice, mentionGroups, mentionGroups.membersPolicy, customEmoji, shortcuts, security, account, integrations, developer]
+settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, huddles, huddles.joinMicrophone, huddles.joinCamera, huddles.preview, huddles.noiseRemoval, huddles.microphone, huddles.camera, huddles.background, huddles.videoQuality, huddles.speaker, huddles.ring, huddles.ringSound, huddles.groupNotice, mentionGroups, mentionGroups.membersPolicy, customEmoji, shortcuts, security, account, integrations, developer]
 ---
 
 ## 設定を開く
@@ -60,7 +60,7 @@ AI の設定です(このタブは以前、スポットライトという名前�
 - **参加:** マイクをオンにして参加(初期値はオン)、カメラをオンにして参加(初期値はオフ)。ハドルを開始するときは、必ず先に確認の画面が開き、自分の映像、声の大きさ、スピーカーのテスト、使う機器、映像の画質と、**開始**・**キャンセル**が表示されます。**参加する前に確認**(初期値はオン)をオンにすると、参加するときも同じ画面が開きます。**周囲の雑音を除去**(初期値はオン)。
 - **マイク・カメラ・スピーカー:** 機器を選んで試せます。マイクは音量のバー、カメラは自分の映像、スピーカーはテスト音です。**映像の画質**は、カメラから送る映像を決めます。低画質(360p)、標準画質(720p、初期値)、高画質(1080p、通信量が最も多い)があります。選んだ内容はこのパソコンに保存され、次のハドルから反映されます。選んだスピーカーは通話で使います。着信音はパソコンの既定のスピーカーで鳴ります。Safari では、ページからスピーカーを選べません。
 - **通話中:** 全画面表示のマイクまたはカメラのボタンの横にある矢印で、使う機器をその場で切り替えられます。ミュート中はスペースキーを押している間だけ話せます。Alt+Shift+M でミュートの切り替え、Alt+Shift+V でカメラのオン・オフができます(Mac では Option と Shift)。全画面表示にはリアクションと「手を挙げる」もあります。通話中の人にだけ表示され、保存されません。
-- **背景をぼかす**(初期設定はオフ): カメラの映像で、背後をぼかします。お使いのパソコンの中で処理するため、映像が別のサービスに送られることはありません。通話中のハドルにもすぐ反映され、通話ではカメラのボタンの横に同じボタンがあり、ハドル前の確認画面には**背景**の一覧があります。ブラウザが対応していない場合は表示されません。ぼかしを開始できなかったときは映像を送りません。カメラを使うには、ぼかしをオフにしてください。
+- **背景**(初期設定は「なし」): カメラの映像で、相手に見える背後を選びます。そのままの部屋、ぼかした部屋、または 4 種類の画像(本棚、窓辺、夕暮れの丘、やわらかい色)です。お使いのパソコンの中で処理するため、あなたの映像が別のサービスに送られることはありません。通話中のハドルにもすぐ反映され、ハドル前の確認画面にも同じ一覧があります。通話では、カメラのボタンの横のボタンでぼかしのオンとオフを切り替えられます。ブラウザーが対応していない場合は、一覧にそう表示されます。背景を開始できなかったときは映像を送りません。カメラを使うには「なし」を選んでください。
 - **着信と通知:** ダイレクトメッセージで呼ばれたときの着信、着信音(チャイム、ベル、パルス)、グループやチャンネルでハドルが始まったときの通知を設定します。着信をオフにしても、通話は Genos 内に表示されます(音と通知はありません)。着信で**あとで**を選んだあと、または同じ人からの呼び出し 3 回に 10 分以内に出なかったあとは、そのチャットでのその人の呼び出しは 10 分間、音も着信もなく静かに表示されます。参加はできます。通知、またはチャットの通知をオフにすると、これらもオフになります。
 - **ライブ字幕**は、有料プランの機能として今後提供します。まだオンにはできません。
 

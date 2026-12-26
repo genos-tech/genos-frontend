@@ -1,13 +1,13 @@
 /** The window before a huddle: my picture, my voice, my devices and the video quality. Nothing is
  *  asked of the server until its button. */
 import { ReactNode, useState } from "react";
-import BlurOnRoundedIcon from "@mui/icons-material/BlurOnRounded";
 import HdRoundedIcon from "@mui/icons-material/HdRounded";
 import MicOffRoundedIcon from "@mui/icons-material/MicOffRounded";
 import MicRoundedIcon from "@mui/icons-material/MicRounded";
 import VideocamOffRoundedIcon from "@mui/icons-material/VideocamOffRounded";
 import VideocamRoundedIcon from "@mui/icons-material/VideocamRounded";
 import VolumeUpRoundedIcon from "@mui/icons-material/VolumeUpRounded";
+import WallpaperRoundedIcon from "@mui/icons-material/WallpaperRounded";
 import { Box, Button, IconButton } from "@mui/joy";
 
 import { Spinner } from "../../components/ui/feedback/Skeleton";
@@ -52,7 +52,7 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
         prefs.camera,
         false,
         refresh,
-        prefs.blur && canBlur()
+        canBlur() ? prefs.background : "none"
     );
     const close = () => setCallState({ preview: null });
     const isLive = !!useLiveHuddle(channelId)?.participants.length;
@@ -76,8 +76,8 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
         microphone && voice.trouble && words.problems.microphone[voice.trouble as DeviceTrouble],
         camera &&
             picture.trouble &&
-            (picture.trouble === "blur"
-                ? words.problems.blurFailed
+            (picture.trouble === "background"
+                ? words.problems.backgroundFailed
                 : words.problems.camera[picture.trouble]),
     ].filter((message) => !!message);
 
@@ -196,16 +196,20 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
                         onChange={(videoQuality) => saveHuddlePrefs({ videoQuality })}
                     />
                 </Box>
-                {canBlur() && (
-                    <Box sx={row}>
-                        {rowMark(<BlurOnRoundedIcon />)}
-                        <BackgroundSelect
-                            blur={prefs.blur}
-                            label={words.settings.background}
-                            listZIndex={Z_INDEX + 1}
-                            names={words.settings.backgrounds}
-                            onChange={(blur) => saveHuddlePrefs({ blur })}
-                        />
+                <Box sx={row}>
+                    {rowMark(<WallpaperRoundedIcon />)}
+                    <BackgroundSelect
+                        disabled={!canBlur()}
+                        label={words.settings.background}
+                        listZIndex={Z_INDEX + 1}
+                        names={words.settings.backgrounds}
+                        value={canBlur() ? prefs.background : "none"}
+                        onChange={(background) => saveHuddlePrefs({ background })}
+                    />
+                </Box>
+                {!canBlur() && (
+                    <Box sx={{ ...type("body-xs"), color: g.text.secondary }}>
+                        {words.settings.backgroundCannot}
                     </Box>
                 )}
                 <Box sx={row}>

@@ -70,8 +70,8 @@ export const useCallMessage = (
         const { device, trouble } = call.problem;
         return {
             text:
-                call.problem.trouble === "blur"
-                    ? problems.blurFailed
+                call.problem.trouble === "background"
+                    ? problems.backgroundFailed
                     : problems[device][call.problem.trouble],
             warn: true,
             action:

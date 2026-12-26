@@ -132,7 +132,7 @@ export const JA_SETTINGS_TEXT: Record<SettingGuideId, JaSettingText> = {
     "huddles.noiseRemoval": { name: "周囲の雑音を除去", default: "オン" },
     "huddles.microphone": { name: "マイク", default: "パソコンの既定" },
     "huddles.camera": { name: "カメラ", default: "パソコンの既定" },
-    "huddles.blur": { name: "背景をぼかす", default: "オフ" },
+    "huddles.background": { name: "背景", default: "なし" },
     "huddles.videoQuality": { name: "映像の画質", default: "標準(720p)" },
     "huddles.speaker": { name: "スピーカー", default: "パソコンの既定" },
     "huddles.ring": { name: "ダイレクトメッセージの着信音", default: "オン" },

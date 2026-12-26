@@ -1,9 +1,11 @@
 /** How those devices show: my picture, my voice as a bar, and the list to choose one from. */
 import { useEffect, useRef } from "react";
+import BlurOnRoundedIcon from "@mui/icons-material/BlurOnRounded";
 import { Box, Option, Select } from "@mui/joy";
 
 import { g, type } from "../../theme/tokens";
-import { VIDEO_QUALITIES, type VideoQuality } from "./prefs";
+import { PICTURE_COLORS } from "./backgrounds";
+import { BACKGROUNDS, VIDEO_QUALITIES, type Background, type VideoQuality } from "./prefs";
 import type { DeviceKind } from "./useDevices";
 
 /** My own picture, as a mirror shows it. */
@@ -165,11 +167,32 @@ export const VideoQualitySelect = ({
     </Select>
 );
 
+/** A small square beside each name, so the choices are told apart before any is loaded. */
+const Swatch = ({ background }: { background: Background }) => (
+    <Box
+        aria-hidden="true"
+        sx={{
+            width: 14,
+            height: 14,
+            flexShrink: 0,
+            display: "grid",
+            placeItems: "center",
+            borderRadius: g.radius.sm,
+            ...(background === "none" || background === "blur"
+                ? { border: `1px solid ${g.border.default}` }
+                : { background: PICTURE_COLORS[background] }),
+        }}
+    >
+        {background === "blur" && <BlurOnRoundedIcon sx={{ fontSize: 12 }} />}
+    </Box>
+);
+
 type BackgroundProps = {
     label: string;
-    names: { none: string; blur: string };
-    blur: boolean;
-    onChange: (blur: boolean) => void;
+    names: Record<Background, string>;
+    value: Background;
+    disabled?: boolean;
+    onChange: (background: Background) => void;
     listZIndex?: number;
 };
 
@@ -177,21 +200,27 @@ type BackgroundProps = {
 export const BackgroundSelect = ({
     label,
     names,
-    blur,
+    value,
+    disabled,
     onChange,
     listZIndex,
 }: BackgroundProps) => (
     <Select
+        disabled={disabled}
         size="sm"
         sx={{ ...type("body-sm"), minWidth: 0, width: "100%" }}
-        value={blur ? "blur" : "none"}
+        value={value}
         slotProps={{
             button: { "aria-label": label },
             ...(listZIndex !== undefined && { listbox: { sx: { zIndex: listZIndex } } }),
         }}
-        onChange={(_, chosen) => chosen && onChange(chosen === "blur")}
+        onChange={(_, chosen) => chosen && onChange(chosen)}
     >
-        <Option value="none">{names.none}</Option>
-        <Option value="blur">{names.blur}</Option>
+        {BACKGROUNDS.map((background) => (
+            <Option key={background} label={names[background]} value={background}>
+                <Swatch background={background} />
+                {names[background]}
+            </Option>
+        ))}
     </Select>
 );

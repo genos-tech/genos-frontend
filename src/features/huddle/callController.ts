@@ -222,7 +222,7 @@ const isElsewhere = () => {
         problem: null,
         aloneSince: null,
         soundBlocked: false,
-        blurStarting: false,
+        backgroundStarting: false,
     });
 };
 
@@ -247,7 +247,7 @@ const lose = (since = Date.now()) => {
         people: call.people.map((p) => ({ ...p, camera: null, screen: null, speaking: false })),
         aloneSince: null,
         soundBlocked: false,
-        blurStarting: false,
+        backgroundStarting: false,
     });
     retryLater();
 };
@@ -473,8 +473,8 @@ const setDevice = async (device: DeviceName, on: boolean): Promise<DeviceProblem
     const used = line;
     if (!used) return null;
     if (device !== "screen") wanted[device] = on;
-    if (device === "camera" && on && huddlePrefs().blur && canBlur())
-        patchCall({ blurStarting: true });
+    if (device === "camera" && on && huddlePrefs().background !== "none" && canBlur())
+        patchCall({ backgroundStarting: true });
     const set = {
         microphone: used.room.setMicrophone,
         camera: used.room.setCamera,
@@ -487,10 +487,10 @@ const setDevice = async (device: DeviceName, on: boolean): Promise<DeviceProblem
         const trouble = error instanceof DeviceFailed ? error.trouble : "other";
         // Closing the browser's "choose a screen" window is an answer, not a problem.
         if (device === "screen" && trouble === "blocked") return null;
-        problem = trouble === "blur" ? { device: "camera", trouble } : { device, trouble };
+        problem = trouble === "background" ? { device: "camera", trouble } : { device, trouble };
     }
     if (mine !== turn) return null;
-    if (device === "camera") patchCall({ blurStarting: false });
+    if (device === "camera") patchCall({ backgroundStarting: false });
     if (problem && device !== "screen") wanted[device] = false;
     const shown = callState().call?.problem;
     if (problem || shown?.device === device) patchCall({ problem });
@@ -556,29 +556,29 @@ export const chooseDevice = async (kind: MediaDeviceKind, deviceId: string): Pro
     saveHuddlePrefs({ [device]: deviceId });
 };
 
-/** The blur was switched, here, in Settings or in another tab, while a call runs. */
-let blurWanted = huddlePrefs().blur;
-const onBlurChanged = async () => {
-    const { blur } = huddlePrefs();
-    if (blur === blurWanted) return;
-    blurWanted = blur;
+/** The background was changed, here, in Settings or in another tab, while a call runs. */
+let backgroundWanted = huddlePrefs().background;
+const onBackgroundChanged = async () => {
+    const { background } = huddlePrefs();
+    if (background === backgroundWanted) return;
+    backgroundWanted = background;
     const used = line;
     if (!used || !canBlur()) return;
     const mine = turn;
-    // Off: what was said about a blur that did not start has nothing left to say.
-    if (!blur && callState().call?.problem?.trouble === "blur") patchCall({ problem: null });
-    if (blur) patchCall({ blurStarting: true });
+    // What was said about one that did not start has nothing left to say.
+    if (callState().call?.problem?.trouble === "background") patchCall({ problem: null });
+    if (background !== "none") patchCall({ backgroundStarting: true });
     try {
-        await used.room.matchBlur();
-        if (mine === turn) patchCall({ blurStarting: false });
+        await used.room.matchBackground();
+        if (mine === turn) patchCall({ backgroundStarting: false });
     } catch (error) {
         if (mine !== turn) return;
         const trouble = error instanceof DeviceFailed ? error.trouble : "other";
         wanted.camera = false;
-        patchCall({ blurStarting: false, problem: { device: "camera", trouble } });
+        patchCall({ backgroundStarting: false, problem: { device: "camera", trouble } });
     }
 };
-subscribeHuddlePrefs(() => void onBlurChanged());
+subscribeHuddlePrefs(() => void onBackgroundChanged());
 
 // A place whose person we did not know is named by the list we asked for.
 subscribeLiveHuddles(() => {

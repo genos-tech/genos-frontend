@@ -114,7 +114,8 @@ type Props = {
 export const DeviceControls = ({ call, round, short, noShare, onToggle }: Props) => {
     const { controls: words, live } = useTranslation(withHuddle).t.huddle;
     const me = call.people.find((person) => person.isMe);
-    const { blur } = useHuddlePrefs();
+    const { background } = useHuddlePrefs();
+    const blur = background === "blur";
     // Nothing to switch before the others can hear me, nor while the connection is gone. While it is
     // mended they may still hear and see me: what is on can be turned off.
     const isLocked = (isOn: boolean) =>

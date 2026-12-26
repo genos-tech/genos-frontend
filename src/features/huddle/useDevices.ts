@@ -4,6 +4,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 
+import type { Background } from "./prefs";
 import type { CameraTrouble, DeviceTrouble } from "./types";
 
 export type DeviceKind = "audioinput" | "videoinput" | "audiooutput";
@@ -39,8 +40,8 @@ const troubleOf = (error: unknown): DeviceTrouble => {
 
 /**
  * The microphone or the camera while `on`, let go when it is not. `onOpen` runs when the browser
- * gave it: the devices have names from then on. With `blur`, what is shown is the camera's
- * picture blurred, or nothing when the blur does not start.
+ * gave it: the devices have names from then on. With a `background`, what is shown is the
+ * camera's picture with it, or nothing when it does not start.
  */
 export const useStream = (
     kind: "audio" | "video",
@@ -48,7 +49,7 @@ export const useStream = (
     deviceId: string,
     noiseRemoval: boolean,
     onOpen?: () => void,
-    blur = false
+    background: Background = "none"
 ) => {
     const [stream, setStream] = useState<MediaStream | null>(null);
     const [trouble, setTrouble] = useState<CameraTrouble | null>(null);
@@ -58,9 +59,9 @@ export const useStream = (
         if (!on) return undefined;
         let isOver = false;
         let opened: MediaStream | null = null;
-        let stopBlur: (() => void) | undefined;
+        let stopEffect: (() => void) | undefined;
         const stop = () => {
-            stopBlur?.();
+            stopEffect?.();
             opened?.getTracks().forEach((track) => track.stop());
         };
         const chosen = deviceId ? { deviceId } : {};
@@ -79,18 +80,18 @@ export const useStream = (
                 // Given after it was no longer wanted: let go at once.
                 if (isOver) return stop();
                 onOpen?.();
-                if (!blur) return setStream(given);
-                void import("./blur")
-                    .then(({ blurStream }) => blurStream(given))
+                if (background === "none") return setStream(given);
+                void import("./background")
+                    .then(({ backgroundStream }) => backgroundStream(given, background))
                     .then(
-                        (blurred) => {
-                            stopBlur = blurred.stop;
+                        (shown) => {
+                            stopEffect = shown.stop;
                             if (isOver) return stop();
-                            setStream(blurred.stream);
+                            setStream(shown.stream);
                         },
                         () => {
                             stop();
-                            if (!isOver) setTrouble("blur");
+                            if (!isOver) setTrouble("background");
                         }
                     );
             },
@@ -100,6 +101,6 @@ export const useStream = (
             isOver = true;
             stop();
         };
-    }, [kind, on, deviceId, noiseRemoval, onOpen, blur]);
+    }, [kind, on, deviceId, noiseRemoval, onOpen, background]);
     return { stream, trouble };
 };

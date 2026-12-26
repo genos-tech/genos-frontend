@@ -316,9 +316,9 @@ describe("when the connection closes", () => {
     });
 
     it("moved while the camera was starting: nothing is left spinning", async () => {
-        setCallState({ call: { ...call()!, blurStarting: true } });
+        setCallState({ call: { ...call()!, backgroundStarting: true } });
         room().events.onClosed("moved");
-        expect(call()?.blurStarting).toBe(false);
+        expect(call()?.backgroundStarting).toBe(false);
     });
 
     it("'Move it here' brings it back, but starts no new huddle once it ended", async () => {
