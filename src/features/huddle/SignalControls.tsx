@@ -2,8 +2,9 @@
 import AddReactionOutlinedIcon from "@mui/icons-material/AddReactionOutlined";
 import BackHandOutlinedIcon from "@mui/icons-material/BackHandOutlined";
 import BackHandRoundedIcon from "@mui/icons-material/BackHandRounded";
-import { Dropdown, IconButton, Menu, MenuButton, MenuItem } from "@mui/joy";
+import { Dropdown, IconButton, MenuButton } from "@mui/joy";
 
+import { MenuRow, MenuSurface } from "../../components/ui/menu/MenuParts";
 import { useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { focusRing, g } from "../../theme/tokens";
@@ -41,20 +42,21 @@ export const SignalControls = ({ disabled }: { disabled: boolean }) => {
                 >
                     <AddReactionOutlinedIcon sx={{ fontSize: 22 }} />
                 </MenuButton>
-                <Menu
+                <MenuSurface
                     placement="top"
-                    sx={{ zIndex: LIST_Z_INDEX, flexDirection: "row", "--List-padding": "4px" }}
+                    sx={{ flexDirection: "row", "--List-padding": "4px" }}
+                    zIndex={LIST_Z_INDEX}
                 >
                     {REACTIONS.map((emoji) => (
-                        <MenuItem
+                        <MenuRow
                             key={emoji}
                             sx={{ fontSize: 22, minWidth: 44, minHeight: 44, px: 1 }}
                             onClick={() => react(emoji)}
                         >
                             {emoji}
-                        </MenuItem>
+                        </MenuRow>
                     ))}
-                </Menu>
+                </MenuSurface>
             </Dropdown>
             <Control
                 disabled={disabled}

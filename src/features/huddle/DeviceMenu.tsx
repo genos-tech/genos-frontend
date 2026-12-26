@@ -1,11 +1,16 @@
 /** The list beside the microphone and camera buttons of a running call (MIP-3962). */
-import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
-import { Box, Dropdown, IconButton, ListDivider, Menu, MenuButton, MenuItem } from "@mui/joy";
+import { Dropdown, IconButton, MenuButton } from "@mui/joy";
 
+import {
+    MenuDivider,
+    MenuGroupLabel,
+    MenuRow,
+    MenuSurface,
+} from "../../components/ui/menu/MenuParts";
 import { useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
-import { focusRing, g, type } from "../../theme/tokens";
+import { focusRing, g } from "../../theme/tokens";
 import { chooseDevice } from "./callController";
 import { useHuddlePrefs } from "./prefs";
 import { canChooseSpeaker, useDevices, type DeviceKind } from "./useDevices";
@@ -33,37 +38,22 @@ const Devices = ({ kind, devices }: { kind: DeviceKind; devices: readonly MediaD
         })),
     ];
     return (
-        <Box component="li" role="none">
-            <Box
-                sx={{ ...type("body-xs"), color: g.text.secondary, px: 1.5, py: 0.5 }}
-                aria-hidden
-            >
-                {name}
-            </Box>
-            <Box aria-label={name} component="ul" role="group" sx={{ m: 0, p: 0 }}>
-                {options.map((option) => (
-                    <MenuItem
-                        key={option.id}
-                        aria-checked={option.id === current}
-                        role="menuitemradio"
-                        onClick={() => void chooseDevice(kind, option.id)}
-                    >
-                        <CheckRoundedIcon
-                            sx={{
-                                fontSize: 16,
-                                visibility: option.id === current ? "visible" : "hidden",
-                            }}
-                        />
-                        <Box
-                            component="span"
-                            sx={{ ...type("body-sm"), minWidth: 0, overflowWrap: "anywhere" }}
-                        >
-                            <bdi>{option.label}</bdi>
-                        </Box>
-                    </MenuItem>
-                ))}
-            </Box>
-        </Box>
+        <>
+            <MenuGroupLabel>{name}</MenuGroupLabel>
+            {options.map((option) => (
+                <MenuRow
+                    key={option.id}
+                    aria-checked={option.id === current}
+                    aria-label={option.label}
+                    role="menuitemradio"
+                    selected={option.id === current}
+                    sx={{ overflowWrap: "anywhere" }}
+                    onClick={() => void chooseDevice(kind, option.id)}
+                >
+                    <bdi>{option.label}</bdi>
+                </MenuRow>
+            ))}
+        </>
     );
 };
 
@@ -93,17 +83,17 @@ export const DeviceMenu = ({ device }: { device: "microphone" | "camera" }) => {
             >
                 <ExpandLessRoundedIcon sx={{ fontSize: 18 }} />
             </MenuButton>
-            <Menu
+            <MenuSurface
                 placement="top"
-                size="sm"
-                sx={{ zIndex: LIST_Z_INDEX, maxHeight: "60vh", overflow: "auto", maxWidth: 300 }}
+                sx={{ maxHeight: "60vh", overflow: "auto", maxWidth: 300 }}
+                zIndex={LIST_Z_INDEX}
             >
                 {device === "microphone" ? (
                     <>
                         <Devices devices={devices} kind="audioinput" />
                         {canChooseSpeaker() && (
                             <>
-                                <ListDivider />
+                                <MenuDivider />
                                 <Devices devices={devices} kind="audiooutput" />
                             </>
                         )}
@@ -111,7 +101,7 @@ export const DeviceMenu = ({ device }: { device: "microphone" | "camera" }) => {
                 ) : (
                     <Devices devices={devices} kind="videoinput" />
                 )}
-            </Menu>
+            </MenuSurface>
         </Dropdown>
     );
 };

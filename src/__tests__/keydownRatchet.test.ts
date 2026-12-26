@@ -60,6 +60,10 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
         count: 1,
         why: "Escape closes a huddle's full view (MIP-3532): the focus can fall back to the page when a control goes away, so the view's own onKeyDown would miss it; not a shortcut anyone looks up, and the listener exists only while the view is open",
     },
+    "features/huddle/callKeys.ts": {
+        count: 2,
+        why: "the keys of a running huddle (MIP-3963): hold Space to talk has its own state (keydown + keyup), and the two Alt+Shift chords of the same listener are named in their buttons' tooltips. They exist only during a call",
+    },
     "features/huddle/lineBesideDialogs.ts": {
         count: 2,
         why: "not shortcuts: Tab and Escape between an open dialog and the call line (MIP-3556). One only notes which way Tab goes; the other sits on the line's own box, outside the dialog's React tree. They exist only during a call",
