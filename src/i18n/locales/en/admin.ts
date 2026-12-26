@@ -20,6 +20,7 @@ export const admin = {
             orDivider: "or",
             continueWithGoogle: "Continue with Google",
             continueWithGithub: "Continue with GitHub",
+            continueWithApple: "Continue with Apple",
             demoButton: "Try with Demo User",
             demoLoading: "Setting up demo…",
             demoHint: "No signup needed — explore the app instantly.",
@@ -160,6 +161,8 @@ export const admin = {
                 invalid_state:
                     "OAuth state token was invalid or expired. Please start the sign-in flow again.",
                 provider_error: "The OAuth provider returned an error. Please try again.",
+                no_account:
+                    "No Genos account signs in with this Apple Account. Sign in the way you made your account, or sign up with email, Google, or GitHub.",
                 account_inactive:
                     "This account is suspended, so it can't sign in. Ask the person who runs your team.",
                 not_authenticated: "You need to be signed in to connect a third-party account.",
@@ -197,6 +200,7 @@ export const admin = {
                 email: "your email and password",
                 google: "Google",
                 github: "GitHub",
+                apple: "Apple",
                 fallback: "the method you originally signed up with",
             },
             useAnotherMethod:

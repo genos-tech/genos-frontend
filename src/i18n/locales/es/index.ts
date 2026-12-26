@@ -8335,6 +8335,7 @@ export const es: DeepPartial<FullMessages> = {
                     "Tu cuenta de demo se elimina automáticamente al cabo de 24 horas (o al cerrar sesión).",
                 continueWithGoogle: "Continuar con Google",
                 continueWithGithub: "Continuar con GitHub",
+                continueWithApple: "Continuar con Apple",
                 emailNotVerified: {
                     message:
                         "Tu correo electrónico aún no está verificado. Revisa tu bandeja de entrada para ver el enlace.",
@@ -8485,6 +8486,8 @@ export const es: DeepPartial<FullMessages> = {
                         "El token de estado de OAuth no era válido o caducó. Inicie el flujo de inicio de sesión nuevamente.",
                     provider_error:
                         "El proveedor de OAuth devolvió un error. Por favor inténtalo de nuevo.",
+                    no_account:
+                        "Ninguna cuenta de Genos inicia sesión con esta cuenta de Apple. Inicia sesión como creaste tu cuenta, o regístrate con correo electrónico, Google o GitHub.",
                     account_inactive:
                         "Esta cuenta está suspendida, así que no puede iniciar sesión. Pregunta a quien administra tu equipo.",
                     not_authenticated: "Debe iniciar sesión para conectar una cuenta de terceros.",
@@ -8519,6 +8522,7 @@ export const es: DeepPartial<FullMessages> = {
                     email: "tu correo electrónico y contraseña",
                     google: "Google",
                     github: "GitHub",
+                    apple: "Apple",
                     fallback: "el método con el que te registraste originalmente",
                 },
                 useAnotherMethod:

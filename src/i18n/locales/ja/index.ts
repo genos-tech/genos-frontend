@@ -141,6 +141,7 @@ export const ja: DeepPartial<FullMessages> = {
                 orDivider: "または",
                 continueWithGoogle: "Google でサインイン",
                 continueWithGithub: "GitHub でサインイン",
+                continueWithApple: "Appleでサインイン",
                 demoButton: "デモユーザーで試す",
                 demoLoading: "デモを準備中…",
                 demoHint: "サインアップ不要 — すぐにアプリを試せます。",
@@ -291,6 +292,8 @@ export const ja: DeepPartial<FullMessages> = {
                         "OAuth 状態トークンが無効か期限切れでした。サインイン フローをもう一度開始してください。",
                     provider_error:
                         "OAuth プロバイダーがエラーを返しました。もう一度お試しください。",
+                    no_account:
+                        "この Apple Account でサインインできる Genos アカウントはありません。アカウントを作ったときの方法でサインインするか、メール、Google、GitHub で新規登録してください。",
                     account_inactive:
                         "このアカウントは停止されているため、サインインできません。チームの管理者にお問い合わせください。",
                     not_authenticated:
@@ -326,6 +329,7 @@ export const ja: DeepPartial<FullMessages> = {
                     email: "あなたのメールアドレスとパスワード",
                     google: "Google",
                     github: "GitHub",
+                    apple: "Apple",
                     fallback: "最初にサインアップした方法",
                 },
                 useAnotherMethod:

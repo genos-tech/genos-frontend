@@ -46,15 +46,20 @@ import type { SignInResponse } from "../../../types/admin";
 import { hasDemoIntent, takeDemoIntent } from "../../../utils/demoIntent";
 import { takeReturn } from "../../../utils/pendingReturn";
 import { OAUTH_INTEGRATIONS_ENABLED } from "../../integrations/featureFlags";
-import { rememberOAuthProvider } from "../../integrations/oauthProvider";
+import {
+    forgetRememberedOAuthProvider,
+    rememberOAuthProvider,
+} from "../../integrations/oauthProvider";
 import { redirectToOAuthLogin } from "../../integrations/services/oauth";
 import type { PasskeySignInRefusal } from "../../security/services/passkeySignIn";
+import { useAppleSignIn } from "../hooks/useAppleSignIn";
 import { usePasskeySignIn } from "../hooks/usePasskeySignIn";
 import { demoSignIn } from "../services/demoSignin";
 import { resendVerificationEmail } from "../services/emailVerification";
 import { requestPasswordReset } from "../services/passwordReset";
 import { signIn } from "../services/signin";
 import { turnstileSiteKey } from "../utils/turnstile";
+import { AppleSignInButton } from "./AppleSignInButton";
 import { DemoStarting } from "./DemoStarting";
 import { GoogleIcon } from "./icons/GoogleIcon";
 import { LanguageSwitchButton } from "./LanguageSwitchButton";
@@ -99,6 +104,7 @@ export const SignInForm = () => {
     const theme = useTheme();
     const forgotFormId = useId();
     const isDark = mode === "dark";
+    const appleSignIn = useAppleSignIn();
     const styles = isDark ? SignInFormStyles.dark : SignInFormStyles.light;
     const palette = isDark ? purplePalette.dark : purplePalette.light;
 
@@ -528,6 +534,20 @@ export const SignInForm = () => {
                                                 >
                                                     {t.admin.auth.signIn.continueWithGithub}
                                                 </Button>
+                                                {appleSignIn && (
+                                                    <AppleSignInButton
+                                                        dark={isDark}
+                                                        label={
+                                                            t.admin.auth.signIn.continueWithApple
+                                                        }
+                                                        onClick={() => {
+                                                            // Never signs anyone up, so there
+                                                            // is nothing to carry to that page.
+                                                            forgetRememberedOAuthProvider();
+                                                            redirectToOAuthLogin("apple");
+                                                        }}
+                                                    />
+                                                )}
                                             </Stack>
 
                                             <Divider sx={{ mb: 2.5, color: styles.subtitleColor }}>
