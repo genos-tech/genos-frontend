@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { toast } from "../../../components/ui/feedback/toastStore";
 import { NotificationsContext } from "../../../services/notifications/notificationsContextState";
+import * as browser from "../browserKind";
 import { enter } from "../callController";
 import { callState, resetCallState, setCallState } from "../callStore";
 import { HuddlePreview } from "../HuddlePreview";
@@ -231,6 +232,22 @@ describe("the window before a huddle", () => {
         expect(enter).not.toHaveBeenCalled();
     });
 
+    it("has a background list where the browser can blur, and keeps the choice", async () => {
+        vi.spyOn(browser, "canBlur").mockReturnValue(true);
+        preview();
+        await settle();
+        fireEvent.click(screen.getByRole("combobox", { name: "Background" }));
+        fireEvent.click(screen.getByRole("option", { name: "Blurred background" }));
+        expect(huddlePrefs().blur).toBe(true);
+        vi.restoreAllMocks();
+    });
+
+    it("has no background list where the browser cannot", async () => {
+        preview();
+        await settle();
+        expect(screen.queryByRole("combobox", { name: "Background" })).toBeNull();
+    });
+
     it("goes in with what was chosen here", async () => {
         preview();
         await settle();
@@ -260,5 +277,26 @@ describe("the window before a huddle", () => {
         expect(enter).not.toHaveBeenCalled();
         expect(said).toHaveBeenCalledWith("The huddle ended.", { id: "huddle" });
         expect(callState().preview).toBeNull();
+    });
+});
+
+/** MIP-3897. jsdom has no WebGL, so what the browser can do is told here. */
+describe("Settings → Huddles: blur my background", () => {
+    const blur = () => screen.queryByRole("switch", { name: "Blur my background" });
+
+    it("is not offered where the browser cannot do it", async () => {
+        section();
+        await settle();
+        expect(blur()).toBeNull();
+    });
+
+    it("is off until chosen, and kept on this computer", async () => {
+        vi.spyOn(browser, "canBlur").mockReturnValue(true);
+        section();
+        await settle();
+        expect((blur() as HTMLInputElement).checked).toBe(false);
+        fireEvent.click(blur()!);
+        expect(huddlePrefs().blur).toBe(true);
+        vi.restoreAllMocks();
     });
 });

@@ -7,6 +7,8 @@ export const huddle = {
         unmute: "Unmute",
         cameraOn: "Turn camera on",
         cameraOff: "Turn camera off",
+        blurOn: "Blur my background",
+        blurOff: "Stop blurring my background",
         share: "Share screen",
         stopShare: "Stop sharing",
         openCall: "Open call window",
@@ -98,6 +100,10 @@ export const huddle = {
         previewHelp:
             "Show the window with your picture and devices when you join. Starting a huddle always shows it.",
         noiseRemoval: "Remove background noise",
+        blur: "Blur my background",
+        blurHelp: "Done on this computer: no picture goes to another service. Changes at once.",
+        background: "Background",
+        backgrounds: { none: "None", blur: "Blurred background" },
         devices: "Microphone, camera and speaker",
         devicesHelp: "Kept on this computer. A change counts from your next huddle.",
         videoQuality: "Video quality",
@@ -160,6 +166,8 @@ export const huddle = {
         close: "Close message",
     },
     problems: {
+        blurFailed:
+            "Background blur did not start, so your picture is not shown. Turn blur off to use your camera.",
         microphone: {
             blocked: "Genos can't use your microphone",
             missing: "No microphone found",

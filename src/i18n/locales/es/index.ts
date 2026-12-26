@@ -7308,6 +7308,8 @@ export const es: DeepPartial<FullMessages> = {
             unmute: "Activar el micrófono",
             cameraOn: "Activar la cámara",
             cameraOff: "Desactivar la cámara",
+            blurOn: "Desenfocar mi fondo",
+            blurOff: "Dejar de desenfocar mi fondo",
             share: "Compartir pantalla",
             stopShare: "Dejar de compartir",
             openCall: "Abrir la ventana de la llamada",
@@ -7358,6 +7360,11 @@ export const es: DeepPartial<FullMessages> = {
             previewHelp:
                 "Muestra la ventana con tu imagen y tus dispositivos al unirte. Al iniciar siempre se muestra.",
             noiseRemoval: "Quitar el ruido de fondo",
+            blur: "Desenfocar mi fondo",
+            blurHelp:
+                "Se hace en este ordenador: ninguna imagen va a otro servicio. El cambio se aplica al momento.",
+            background: "Fondo",
+            backgrounds: { none: "Sin efecto", blur: "Fondo desenfocado" },
             devices: "Micrófono, cámara y altavoz",
             devicesHelp: "Se guardan en este ordenador. Un cambio vale desde tu próximo huddle.",
             videoQuality: "Calidad de vídeo",
@@ -7421,6 +7428,8 @@ export const es: DeepPartial<FullMessages> = {
             close: "Cerrar el mensaje",
         },
         problems: {
+            blurFailed:
+                "El desenfoque de fondo no se pudo iniciar, así que tu imagen no se muestra. Desactívalo para usar la cámara.",
             microphone: {
                 blocked: "Genos no puede usar tu micrófono",
                 missing: "No se encontró ningún micrófono",

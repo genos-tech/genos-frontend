@@ -12,7 +12,7 @@ import { TOUCH_TARGET } from "../../components/ui/touchTargets";
 import { useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { focusRing, g } from "../../theme/tokens";
-import { canShareScreen } from "./browserKind";
+import { canBlur, canShareScreen } from "./browserKind";
 import { leave } from "./callController";
 import { CAMERA_SHORTCUT, isTouchScreen, MIC_SHORTCUT, shortcutLabel } from "./callKeys";
 import { DeviceMenu } from "./DeviceMenu";
@@ -32,6 +32,7 @@ type ControlProps = {
     keys?: string;
     /** Said after the keys in the tooltip. */
     hint?: string;
+    loading?: boolean;
 };
 
 const LOOKS = {
@@ -51,6 +52,7 @@ export const Control = ({
     ref,
     keys,
     hint,
+    loading,
 }: ControlProps) => {
     // Held where a tooltip would open in another document (the mini window): the browser's own.
     const held = useContext(TooltipHoldContext);
@@ -62,6 +64,7 @@ export const Control = ({
                 aria-keyshortcuts={keys}
                 aria-label={label}
                 disabled={disabled}
+                loading={loading}
                 size="sm"
                 title={held ? title : undefined}
                 variant="plain"
@@ -111,6 +114,7 @@ type Props = {
 export const DeviceControls = ({ call, round, short, noShare, onToggle }: Props) => {
     const { controls: words, live } = useTranslation(withHuddle).t.huddle;
     const me = call.people.find((person) => person.isMe);
+    const { blur } = useHuddlePrefs();
     // Nothing to switch before the others can hear me, nor while the connection is gone. While it is
     // mended they may still hear and see me: what is on can be turned off.
     const isLocked = (isOn: boolean) =>

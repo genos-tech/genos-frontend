@@ -8,10 +8,11 @@ A huddle is a call inside a chat: voice, and your camera or your screen if you w
 
 ## Start or join
 
-- **Start:** click the headset in the chat's header. A window opens first, with your camera preview, your microphone level, a speaker test, your devices and the video quality. Set things up, then click **Start**. **Cancel** starts nothing, and nobody is rung before you click **Start**.
+- **Start:** click the headset in the chat's header. A window opens first, with your camera preview, your microphone level, a speaker test, your devices, the video quality and your background. Set things up, then click **Start**. **Cancel** starts nothing, and nobody is rung before you click **Start**.
 - **Join:** while people are in a huddle, the header shows **Join** with their faces, and the chat list shows a green headset with how many are in. **Join** opens the same window. To go straight in, switch **Check before you join** off in Settings > Huddles.
 - **Microphone and camera:** your microphone is on and your camera off, unless you change that in the window or in Settings > Huddles. Your browser may ask you to allow them first.
 - **Video quality:** Low (360p), Standard (720p, the default) or High (1080p, which uses the most data) sets what your camera sends. Choose it in the window or in Settings > Huddles.
+- **Blur my background:** off by default. Choose **Blurred background** in the window, use the button beside the camera button in the call, or switch it on in Settings > Huddles. It is worked out on your computer, applies at once, and is not shown where the browser cannot do it. If the blur does not start, your picture is not sent.
 - **Who:** everyone in the chat can start or join, guests and people with View only too. Huddles work in direct messages, multi-person DMs, group chats and project chats. There are none in your chat with yourself, in an archived chat or in the demo.
 - A huddle holds up to 25 people.
 

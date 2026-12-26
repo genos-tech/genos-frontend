@@ -11,9 +11,11 @@ import { withHuddle } from "../../i18n/sections/huddle";
 import type { SettingGuideId } from "../../manual/settingsMap";
 import { useNotificationsContext } from "../../services/notifications/notificationsContextState";
 import { g } from "../../theme/tokens";
+import { canBlur } from "./browserKind";
 import { CameraPicture, DeviceSelect, MicLevel, VideoQualitySelect } from "./deviceParts";
 import { RING_SOUNDS, saveHuddlePrefs, useHuddlePrefs, type RingSound } from "./prefs";
 import { playRing } from "./ringSound";
+import type { DeviceTrouble } from "./types";
 import { canChooseSpeaker, useDevices, useStream } from "./useDevices";
 
 const Card = ({
@@ -128,7 +130,14 @@ export const HuddleSettingsSection = () => {
         prefs.noiseRemoval,
         refresh
     );
-    const picture = useStream("video", testCamera, prefs.camera, false, refresh);
+    const picture = useStream(
+        "video",
+        testCamera,
+        prefs.camera,
+        false,
+        refresh,
+        prefs.blur && canBlur()
+    );
 
     const play = async (what: "ring" | "speaker", sound: RingSound, speaker = "") => {
         setPlaying(what);
@@ -209,7 +218,10 @@ export const HuddleSettingsSection = () => {
                     }
                 >
                     {voice.stream && <MicLevel label={text.micLevel} stream={voice.stream} />}
-                    {trouble(!!voice.trouble && words.problems.microphone[voice.trouble])}
+                    {trouble(
+                        !!voice.trouble &&
+                            words.problems.microphone[voice.trouble as DeviceTrouble]
+                    )}
                 </DeviceRow>
                 <DeviceRow
                     guideId="huddles.camera"
@@ -242,8 +254,22 @@ export const HuddleSettingsSection = () => {
                             <CameraPicture label={text.camera} stream={picture.stream} />
                         </Box>
                     )}
-                    {trouble(!!picture.trouble && words.problems.camera[picture.trouble])}
+                    {trouble(
+                        !!picture.trouble &&
+                            (picture.trouble === "blur"
+                                ? words.problems.blurFailed
+                                : words.problems.camera[picture.trouble])
+                    )}
                 </DeviceRow>
+                {canBlur() && (
+                    <SwitchRow
+                        checked={prefs.blur}
+                        guideId="huddles.blur"
+                        help={text.blurHelp}
+                        title={text.blur}
+                        onChange={(blur) => saveHuddlePrefs({ blur })}
+                    />
+                )}
                 <DeviceRow
                     guideId="huddles.videoQuality"
                     title={text.videoQuality}

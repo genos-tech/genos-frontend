@@ -69,7 +69,10 @@ export const useCallMessage = (
     if (call.problem) {
         const { device, trouble } = call.problem;
         return {
-            text: problems[device][trouble],
+            text:
+                call.problem.trouble === "blur"
+                    ? problems.blurFailed
+                    : problems[device][call.problem.trouble],
             warn: true,
             action:
                 trouble === "blocked"

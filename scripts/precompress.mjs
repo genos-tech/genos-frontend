@@ -11,7 +11,16 @@ import { promisify } from "node:util";
 import { brotliCompress, constants } from "node:zlib";
 
 const brotli = promisify(brotliCompress);
-const EXTENSIONS = new Set([".js", ".mjs", ".css", ".json", ".svg", ".webmanifest", ".xml"]);
+const EXTENSIONS = new Set([
+    ".js",
+    ".mjs",
+    ".css",
+    ".json",
+    ".svg",
+    ".webmanifest",
+    ".xml",
+    ".wasm",
+]);
 /** Smaller than this, the server sends the file as it is. */
 const MIN_BYTES = 1024;
 

@@ -7144,6 +7144,8 @@ export const ar: DeepPartial<FullMessages> = {
             unmute: "إلغاء كتم الصوت",
             cameraOn: "تشغيل الكاميرا",
             cameraOff: "إيقاف الكاميرا",
+            blurOn: "طمس الخلفية",
+            blurOff: "إيقاف طمس الخلفية",
             share: "مشاركة الشاشة",
             stopShare: "إيقاف المشاركة",
             openCall: "فتح نافذة المكالمة",
@@ -7194,6 +7196,11 @@ export const ar: DeepPartial<FullMessages> = {
             preview: "التحقق قبل الانضمام",
             previewHelp: "إظهار نافذة صورتك وأجهزتك عند الانضمام. تظهر دائمًا عند بدء مكالمة هدل.",
             noiseRemoval: "إزالة ضوضاء الخلفية",
+            blur: "طمس الخلفية",
+            blurHelp:
+                "يتم ذلك على هذا الكمبيوتر: لا تُرسل أي صورة إلى خدمة أخرى. يسري التغيير فورًا.",
+            background: "الخلفية",
+            backgrounds: { none: "بدون تأثير", blur: "خلفية مطموسة" },
             devices: "الميكروفون والكاميرا ومكبر الصوت",
             devicesHelp: "تُحفظ على هذا الحاسوب. يسري التغيير من مكالمة الهدل التالية.",
             videoQuality: "جودة الفيديو",
@@ -7256,6 +7263,7 @@ export const ar: DeepPartial<FullMessages> = {
             close: "إغلاق الرسالة",
         },
         problems: {
+            blurFailed: "تعذر بدء طمس الخلفية، لذلك لا تظهر صورتك. أوقف الطمس لاستخدام الكاميرا.",
             microphone: {
                 blocked: "لا يستطيع Genos استخدام الميكروفون",
                 missing: "لم يُعثر على ميكروفون",

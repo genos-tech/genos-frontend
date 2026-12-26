@@ -3121,6 +3121,8 @@ export const zh: DeepPartial<FullMessages> = {
             unmute: "取消静音",
             cameraOn: "打开摄像头",
             cameraOff: "关闭摄像头",
+            blurOn: "模糊我的背景",
+            blurOff: "取消背景模糊",
             share: "共享屏幕",
             stopShare: "停止共享",
             openCall: "打开通话窗口",
@@ -3170,6 +3172,10 @@ export const zh: DeepPartial<FullMessages> = {
             preview: "加入前先检查",
             previewHelp: "加入时显示画面和设备的检查窗口。发起抱团通话时始终显示。",
             noiseRemoval: "消除背景噪音",
+            blur: "模糊我的背景",
+            blurHelp: "在这台电脑上处理，画面不会发送到其他服务。更改立即生效。",
+            background: "背景",
+            backgrounds: { none: "无", blur: "模糊背景" },
             devices: "麦克风、摄像头和扬声器",
             devicesHelp: "保存在这台电脑上。更改从下一次抱团通话起生效。",
             videoQuality: "视频画质",
@@ -3232,6 +3238,7 @@ export const zh: DeepPartial<FullMessages> = {
             close: "关闭消息",
         },
         problems: {
+            blurFailed: "背景模糊未能启动，因此不显示你的画面。要使用摄像头，请关闭模糊。",
             microphone: {
                 blocked: "Genos 无法使用你的麦克风",
                 missing: "未找到麦克风",

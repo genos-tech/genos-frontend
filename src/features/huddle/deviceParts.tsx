@@ -164,3 +164,34 @@ export const VideoQualitySelect = ({
         ))}
     </Select>
 );
+
+type BackgroundProps = {
+    label: string;
+    names: { none: string; blur: string };
+    blur: boolean;
+    onChange: (blur: boolean) => void;
+    listZIndex?: number;
+};
+
+/** What shows behind me. */
+export const BackgroundSelect = ({
+    label,
+    names,
+    blur,
+    onChange,
+    listZIndex,
+}: BackgroundProps) => (
+    <Select
+        size="sm"
+        sx={{ ...type("body-sm"), minWidth: 0, width: "100%" }}
+        value={blur ? "blur" : "none"}
+        slotProps={{
+            button: { "aria-label": label },
+            ...(listZIndex !== undefined && { listbox: { sx: { zIndex: listZIndex } } }),
+        }}
+        onChange={(_, chosen) => chosen && onChange(chosen === "blur")}
+    >
+        <Option value="none">{names.none}</Option>
+        <Option value="blur">{names.blur}</Option>
+    </Select>
+);

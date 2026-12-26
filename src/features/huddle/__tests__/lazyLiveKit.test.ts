@@ -29,8 +29,9 @@ describe("LiveKit stays off the first download", () => {
             "features/huddle/HuddleCall.tsx",
             "features/huddle/HuddleControls.tsx",
             "features/huddle/HuddlePreview.tsx",
-<<<<<<< HEAD
+            "features/huddle/callKeys.ts",
             "features/huddle/callMessage.ts",
+            "features/huddle/useMutedSpeech.ts",
         ]);
         // What draws the call's windows, and so comes with it.
         expect(importers(/from "\.\/(callMessage|HuddleMessage|HuddleCallHeader)"/)).toEqual([
@@ -39,11 +40,6 @@ describe("LiveKit stays off the first download", () => {
             "features/huddle/HuddleFullView.tsx",
             "features/huddle/HuddleMessage.tsx",
             "features/huddle/HuddleMiniWindow.tsx",
-||||||| b12a0c6b6
-=======
-            "features/huddle/callKeys.ts",
-            "features/huddle/useMutedSpeech.ts",
->>>>>>> origin/huddle-controls
         ]);
         expect(importers(/from ".*\/(HuddleCall|HuddleBar|HuddleControls)"/)).toEqual([
             "features/huddle/HuddleAllowDialog.tsx",
@@ -58,5 +54,16 @@ describe("LiveKit stays off the first download", () => {
             "features/huddle/SignalControls.tsx",
         ]);
         expect(importers(/import\("\.\/callController"\)/)).toEqual(["features/huddle/huddle.ts"]);
+    });
+
+    it("the blur and its package are fetched only when somebody blurs (MIP-3897)", () => {
+        expect(importers(/from "@livekit\/track-processors"/)).toEqual([
+            "features/huddle/blur.ts",
+        ]);
+        expect(importers(/from ".*\/blur"/)).toEqual([]);
+        expect(importers(/import\("\.\/blur"\)/)).toEqual([
+            "features/huddle/huddleRoom.ts",
+            "features/huddle/useDevices.ts",
+        ]);
     });
 });

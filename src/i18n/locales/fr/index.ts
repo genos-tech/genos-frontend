@@ -3309,6 +3309,8 @@ export const fr: DeepPartial<FullMessages> = {
             unmute: "Activer le micro",
             cameraOn: "Activer la caméra",
             cameraOff: "Désactiver la caméra",
+            blurOn: "Flouter mon arrière-plan",
+            blurOff: "Ne plus flouter mon arrière-plan",
             share: "Partager l'écran",
             stopShare: "Arrêter le partage",
             openCall: "Ouvrir la fenêtre d’appel",
@@ -3359,6 +3361,11 @@ export const fr: DeepPartial<FullMessages> = {
             previewHelp:
                 "Affiche la fenêtre avec votre image et vos appareils quand vous rejoignez. Au démarrage, elle s'affiche toujours.",
             noiseRemoval: "Supprimer le bruit de fond",
+            blur: "Flouter mon arrière-plan",
+            blurHelp:
+                "Fait sur cet ordinateur : aucune image n'est envoyée à un autre service. Le changement s'applique aussitôt.",
+            background: "Arrière-plan",
+            backgrounds: { none: "Aucun effet", blur: "Arrière-plan flouté" },
             devices: "Micro, caméra et haut-parleur",
             devicesHelp:
                 "Conservés sur cet ordinateur. Un changement vaut dès votre prochain huddle.",
@@ -3424,6 +3431,8 @@ export const fr: DeepPartial<FullMessages> = {
             close: "Fermer le message",
         },
         problems: {
+            blurFailed:
+                "Le floutage de l'arrière-plan n'a pas démarré : votre image n'est pas montrée. Désactivez-le pour utiliser la caméra.",
             microphone: {
                 blocked: "Genos ne peut pas utiliser votre micro",
                 missing: "Aucun micro trouvé",
