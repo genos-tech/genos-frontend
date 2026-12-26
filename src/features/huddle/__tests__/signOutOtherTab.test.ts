@@ -10,7 +10,7 @@ import { resetLiveHuddles } from "../liveHuddles";
 import type { LiveHuddle } from "../types";
 import { useHuddles } from "../useHuddles";
 
-const listed = (huddles: LiveHuddle[]) => ({ huddles, missed: [], dismissed: [] });
+const listed = (huddles: LiveHuddle[]) => ({ huddles, missed: [], dismissed: [], quiet: [] });
 
 vi.mock("../huddleRoom", () => ({
     createHuddleRoom: vi.fn(),

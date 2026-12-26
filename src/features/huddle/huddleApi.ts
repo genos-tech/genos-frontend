@@ -67,6 +67,7 @@ export const fetchLiveHuddles = async (accessToken: string | null): Promise<Live
             huddles: data.huddles ?? [],
             missed: data.missed ?? [],
             dismissed: data.dismissed ?? [],
+            quiet: data.quiet ?? [],
         };
     } catch (error) {
         if ((error as AxiosError)?.response?.status === 404) return "off";
