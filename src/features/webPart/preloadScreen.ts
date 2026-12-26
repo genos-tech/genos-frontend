@@ -9,10 +9,11 @@ const SCREENS = {
 };
 
 /** A failure is met again, and shown, where the screen is drawn. */
-const fetch = (load?: () => Promise<unknown>) => void load?.().catch(() => {});
+const fetch = (load?: () => Promise<unknown>) => load?.().then(undefined, () => {});
 
 /** For a view that the app keeps ready: which screen it will be sent to is not known yet. */
-export const preloadWebPartScreens = (): void => Object.values(SCREENS).forEach(fetch);
+export const preloadWebPartScreens = (): Promise<unknown> =>
+    Promise.all(Object.values(SCREENS).map(fetch));
 
 /**
  * Starts to fetch the code of the screen a phone app page is for, while the app is still asked for
