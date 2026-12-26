@@ -80,12 +80,12 @@ export const HuddleSidePanel = ({ call, app, open, tabs, shared, unread, onTab }
                 </TabPanel>
             )}
             <TabPanel
+                value="people"
                 sx={{
                     ...panel,
                     overflowY: "auto",
                     display: open === "people" ? "flex" : "none",
                 }}
-                value="people"
             >
                 {open === "people" && <HuddlePeople call={call} />}
             </TabPanel>

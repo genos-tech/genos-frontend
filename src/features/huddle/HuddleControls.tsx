@@ -5,14 +5,14 @@ import MicRoundedIcon from "@mui/icons-material/MicRounded";
 import PresentToAllRoundedIcon from "@mui/icons-material/PresentToAllRounded";
 import VideocamOffRoundedIcon from "@mui/icons-material/VideocamOffRounded";
 import VideocamRoundedIcon from "@mui/icons-material/VideocamRounded";
-import { Box, IconButton } from "@mui/joy";
+import { IconButton } from "@mui/joy";
 
 import { AppTooltip, TooltipHoldContext } from "../../components/ui/AppTooltip";
 import { TOUCH_TARGET } from "../../components/ui/touchTargets";
 import { useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { focusRing, g } from "../../theme/tokens";
-import { canBlur, canShareScreen } from "./browserKind";
+import { canShareScreen } from "./browserKind";
 import { leave } from "./callController";
 import { CAMERA_SHORTCUT, isTouchScreen, MIC_SHORTCUT, shortcutLabel } from "./callKeys";
 import { callState } from "./callStore";

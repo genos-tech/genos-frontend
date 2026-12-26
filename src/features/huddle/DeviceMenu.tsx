@@ -3,8 +3,9 @@
  * and what shows behind me (MIP-3897, MIP-3956). A phone has the same lists in "More".
  */
 import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
-import { Box, CircularProgress, Dropdown, IconButton, MenuButton } from "@mui/joy";
+import { Box, Dropdown, IconButton, MenuButton } from "@mui/joy";
 
+import { Spinner } from "../../components/ui/feedback/Skeleton";
 import {
     MenuDivider,
     MenuGroupLabel,
@@ -16,6 +17,7 @@ import { withHuddle } from "../../i18n/sections/huddle";
 import { focusRing, g, type } from "../../theme/tokens";
 import { canBlur } from "./browserKind";
 import { chooseDevice } from "./callController";
+import { CALL_MENU_Z_INDEX, callMenu } from "./callMenu";
 import { Swatch } from "./deviceParts";
 import { BACKGROUNDS, saveHuddlePrefs, useHuddlePrefs } from "./prefs";
 import {
@@ -25,12 +27,6 @@ import {
     useDevices,
     type DeviceKind,
 } from "./useDevices";
-
-/** Over the call window (1290). */
-export const CALL_MENU_Z_INDEX = 1300;
-
-/** Long lists scroll, and never reach down over the row of controls. */
-export const callMenu = { maxHeight: "60vh", overflow: "auto", maxWidth: 300 } as const;
 
 const PREF = { audioinput: "microphone", videoinput: "camera", audiooutput: "speaker" } as const;
 
@@ -162,7 +158,7 @@ export const DeviceMenu = ({ device, busy }: Props) => {
                 }}
             >
                 {busy ? (
-                    <CircularProgress size="sm" sx={{ "--CircularProgress-size": "16px" }} />
+                    <Spinner label={label} />
                 ) : (
                     <ExpandLessRoundedIcon sx={{ fontSize: 18 }} />
                 )}

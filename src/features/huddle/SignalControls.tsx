@@ -9,8 +9,8 @@ import { MenuDivider, MenuRow, MenuSurface } from "../../components/ui/menu/Menu
 import { useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { focusRing, g } from "../../theme/tokens";
+import { CALL_MENU_Z_INDEX } from "./callMenu";
 import { raiseHand, react, REACTIONS, useSignals } from "./callSignals";
-import { CALL_MENU_Z_INDEX } from "./DeviceMenu";
 
 /** The emoji side by side, then the hand. Both reach the people in the call only. */
 export const SignalRows = ({ disabled }: { disabled: boolean }) => {

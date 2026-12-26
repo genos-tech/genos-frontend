@@ -16,8 +16,9 @@ import { useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { focusRing, g, type } from "../../theme/tokens";
 import { canShareScreen } from "./browserKind";
+import { CALL_MENU_Z_INDEX, callMenu } from "./callMenu";
 import { useSignals } from "./callSignals";
-import { CALL_MENU_Z_INDEX, callMenu, DeviceGroups, DeviceMenu } from "./DeviceMenu";
+import { DeviceGroups, DeviceMenu } from "./DeviceMenu";
 import { CameraControl, Control, LeaveControl, MicControl, ShareControl } from "./HuddleControls";
 import { useHuddlePrefs } from "./prefs";
 import { ReactMenu, SignalRows } from "./SignalControls";
@@ -37,7 +38,6 @@ const Captioned = ({ word, children }: { word: string; children: ReactNode }) =>
     >
         <Box sx={{ display: "flex", alignItems: "center" }}>{children}</Box>
         <Box
-            aria-hidden
             sx={{
                 ...type("body-xs"),
                 color: g.text.secondary,
@@ -45,6 +45,7 @@ const Captioned = ({ word, children }: { word: string; children: ReactNode }) =>
                 maxWidth: 96,
                 overflowWrap: "anywhere",
             }}
+            aria-hidden
         >
             {word}
         </Box>
@@ -57,7 +58,6 @@ export const NewDot = ({ children, on }: { children: ReactNode; on: boolean }) =
         {children}
         {on && (
             <Box
-                aria-hidden
                 data-testid="huddle-new"
                 sx={{
                     position: "absolute",
@@ -69,6 +69,7 @@ export const NewDot = ({ children, on }: { children: ReactNode; on: boolean }) =
                     background: g.accent.solid,
                     pointerEvents: "none",
                 }}
+                aria-hidden
             />
         )}
     </Box>

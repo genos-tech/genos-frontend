@@ -66,8 +66,8 @@ const Headset = ({ chat, chatName, compact }: Props) => {
             <AppTooltip size="sm" title={words.openCall}>
                 <IconButton
                     aria-label={words.openCall}
-                    data-huddle-headset={channelId}
                     color="primary"
+                    data-huddle-headset={channelId}
                     size="sm"
                     variant="soft"
                     onClick={open}

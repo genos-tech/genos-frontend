@@ -107,11 +107,11 @@ export const HuddleCallHeader = ({ call, now, message, isSaidBelow, covered, pan
                         <NewDot on={panel.open === null && panel.hasNew}>
                             <Control
                                 icon={<ViewSidebarOutlinedIcon />}
+                                look={panel.open ? "on" : "plain"}
+                                pressed={panel.open !== null}
                                 label={
                                     panel.tabs.includes("chat") ? words.panel : words.invite.title
                                 }
-                                look={panel.open ? "on" : "plain"}
-                                pressed={panel.open !== null}
                                 onClick={() => panel.show(panel.open ? null : panel.tabs[0])}
                             />
                         </NewDot>

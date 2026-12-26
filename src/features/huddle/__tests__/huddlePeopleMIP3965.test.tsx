@@ -78,7 +78,7 @@ const call = (patch: Partial<Call> = {}): Call => ({
     people: [person("ann", { micOn: false }), person("me")],
     problem: null,
     soundBlocked: false,
-    fullView: true,
+    window: "call",
     ...patch,
 });
 
