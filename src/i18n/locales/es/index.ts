@@ -7269,11 +7269,10 @@ export const es: DeepPartial<FullMessages> = {
             cameraOff: "Desactivar la cámara",
             share: "Compartir pantalla",
             stopShare: "Dejar de compartir",
-            openFull: "Abrir la vista completa",
-            closeFull: "Volver a Genos",
+            openCall: "Abrir la ventana de la llamada",
+            minimize: "Minimizar",
             leave: "Salir",
             openMini: "Abrir la miniventana",
-            closeMini: "Cerrar la miniventana",
         },
         people: {
             you: "Tú",

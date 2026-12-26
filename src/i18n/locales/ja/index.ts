@@ -3219,11 +3219,10 @@ export const ja: DeepPartial<FullMessages> = {
             cameraOff: "カメラをオフにする",
             share: "画面を共有",
             stopShare: "共有を停止",
-            openFull: "全画面で開く",
-            closeFull: "Genos に戻る",
+            openCall: "通話ウィンドウを開く",
+            minimize: "最小化",
             leave: "退出",
             openMini: "ミニウィンドウを開く",
-            closeMini: "ミニウィンドウを閉じる",
         },
         people: {
             you: "あなた",

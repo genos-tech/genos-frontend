@@ -7105,11 +7105,10 @@ export const ar: DeepPartial<FullMessages> = {
             cameraOff: "إيقاف الكاميرا",
             share: "مشاركة الشاشة",
             stopShare: "إيقاف المشاركة",
-            openFull: "فتح العرض الكامل",
-            closeFull: "العودة إلى Genos",
+            openCall: "فتح نافذة المكالمة",
+            minimize: "تصغير النافذة",
             leave: "مغادرة",
             openMini: "فتح النافذة المصغّرة",
-            closeMini: "إغلاق النافذة المصغّرة",
         },
         people: {
             you: "أنت",

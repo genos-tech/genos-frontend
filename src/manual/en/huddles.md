@@ -27,12 +27,15 @@ A huddle is a call inside a chat: voice, and your camera or your screen if you w
 
 ## While you are in a huddle
 
-- A line at the top of every page keeps the call at hand: **Mute**, **Turn camera on**, **Share screen**, **Open full view** and **Leave**. On a phone the line has **Mute**, **Open full view** and **Leave**; the camera is in the full view.
-- **Mini window** (Chrome and Edge on a computer): **Open mini window** on the line opens a small window with the faces, mute, camera and **Leave** that stays on top of other tabs and apps. Closing it keeps the call. Other browsers and the Genos desktop app have no such button.
+A call has one window at a time: the call window, the line at the top, or the mini window.
+
+- **Call window:** it opens when you start or join, also from a ringing card or a notification. Its header shows the chat, the time and anything you need to know, and under the pictures are **Mute**, **Turn camera on**, **Share screen** and **Leave**. While you ring somebody in a direct message, it shows who you are calling until they join.
+- **The line at the top:** **Minimize** in the call window, Escape or a link to another page leaves a line at the top of every page, with **Mute**, **Turn camera on**, **Share screen**, **Open call window** and **Leave**. On a phone the line has **Mute**, **Open call window** and **Leave**; the camera is in the call window. The headset in the chat's header opens the call window too. While a dialog is open over the call window, the line shows above it, so you can still mute and leave.
+- **Mini window** (Chrome and Edge on a computer): **Open mini window** puts the call into a small window that stays on top of other tabs and apps, with the faces, a screen somebody shares, what the call has to say, mute, camera, **Open call window** and **Leave**. Closing it keeps the call, on the line. Other browsers and the Genos desktop app have no such button.
 - You can move around Genos, also to another team, and the call goes on. Closing or reloading the tab takes you out. In the Genos desktop app, closing the window does not end the call.
 - **Share screen** sends the picture only, not your computer's sound. Phones and tablets cannot share their screen.
 - You are in one huddle at a time: joining another takes you out of the first. If you join on a second tab or device, the call moves there, and **Move it here** brings it back.
-- A huddle with only one person in it ends after 10 minutes. After a minute alone, the line at the top shows the time left, with **Stay** to start the 10 minutes again. A huddle that has run for 12 hours ends too.
+- A huddle with only one person in it ends after 10 minutes. After a minute alone, the call shows the time left, with **Stay** to start the 10 minutes again. A huddle that has run for 12 hours ends too.
 - If the connection drops, Genos reconnects by itself. If that takes a while, click **Rejoin**.
 - A person who is removed from the chat, the project or the team is taken out of the call. Archiving or deleting the chat ends the call.
 

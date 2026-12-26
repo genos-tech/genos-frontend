@@ -1,21 +1,26 @@
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import createCache from "@emotion/cache";
 import { CacheProvider } from "@emotion/react";
-import { Box } from "@mui/joy";
+import OpenInFullRoundedIcon from "@mui/icons-material/OpenInFullRounded";
+import { Box, Button } from "@mui/joy";
 import { createPortal } from "react-dom";
 import { prefixer } from "stylis";
 import rtlPlugin from "stylis-plugin-rtl";
 
+import { TooltipHoldContext } from "../../components/ui/AppTooltip";
 import { useResolvedUserName } from "../../components/ui/avatars/AvatarContext";
 import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
-import { g, type } from "../../theme/tokens";
+import { focusRing, g, type } from "../../theme/tokens";
 import { callTime, useNow } from "./callClock";
-import { DeviceControls, LeaveControl } from "./HuddleControls";
+import { useCallMessage, type CallActions } from "./callMessage";
+import { patchCall } from "./callStore";
+import { Control, DeviceControls, LeaveControl } from "./HuddleControls";
 import { HuddleFace } from "./HuddleFace";
+import { HuddleMessage } from "./HuddleMessage";
 import { Video } from "./HuddleVideo";
-import { closeMiniWindow, useMiniWindow } from "./miniWindow";
-import type { Call, CallPerson, DeviceName } from "./types";
+import { miniWindow } from "./miniWindow";
+import type { Call, CallPerson } from "./types";
 
 const MAX_FACES = 6;
 
@@ -28,7 +33,7 @@ const facesToShow = (people: readonly CallPerson[]): CallPerson[] => {
     return shown;
 };
 
-const Face = ({ person }: { person: CallPerson }) => {
+const Face = ({ person, small }: { person: CallPerson; small: boolean }) => {
     const { people } = useTranslation(withHuddle).t.huddle;
     const resolved = useResolvedUserName(person.userId, people.someone);
     const name = person.isMe ? people.you : resolved;
@@ -47,7 +52,7 @@ const Face = ({ person }: { person: CallPerson }) => {
                 display: "grid",
                 placeItems: "center",
                 minWidth: 0,
-                minHeight: 56,
+                minHeight: small ? 0 : 56,
                 overflow: "hidden",
                 borderRadius: g.radius.sm,
                 background: g.surface.default,
@@ -57,21 +62,69 @@ const Face = ({ person }: { person: CallPerson }) => {
             {person.camera ? (
                 <Video fit="cover" mirrored={person.isMe} picture={person.camera} />
             ) : (
-                <HuddleFace size="md" speaking={person.speaking} userId={person.userId} />
+                <HuddleFace
+                    size={small ? "sm" : "md"}
+                    speaking={person.speaking}
+                    userId={person.userId}
+                />
             )}
         </Box>
     );
 };
 
-/** What the person in the small window has to know, in the words of the line. */
-const useStatus = (call: Call): string => {
-    const { messages, problems } = useTranslation(withHuddle).t.huddle;
-    if (call.phase === "connecting") return messages.connecting;
-    if (call.phase === "reconnecting") return messages.lost;
-    if (call.phase === "lost") return call.retriesStopped ? messages.lostStopped : messages.lost;
-    if (call.soundBlocked) return messages.soundBlocked;
-    if (call.problem) return problems[call.problem.device][call.problem.trouble];
-    return "";
+/** A shared screen as the large picture; my own is a note, not my screen inside itself. */
+const Screen = ({ person, onStop }: { person: CallPerson; onStop: () => void }) => {
+    const { people, controls } = useTranslation(withHuddle).t.huddle;
+    const name = useResolvedUserName(person.userId, people.someone);
+    return (
+        <Box
+            sx={{
+                position: "relative",
+                display: "grid",
+                placeContent: "center",
+                justifyItems: "center",
+                gap: 0.75,
+                flex: 1,
+                minHeight: 60,
+                overflow: "hidden",
+                borderRadius: g.radius.sm,
+                background: g.bg.subtle,
+                border: `1px solid ${g.border.default}`,
+            }}
+        >
+            {person.isMe ? (
+                <>
+                    <Box sx={{ ...type("body-xs"), textAlign: "center", px: 1 }}>
+                        {people.youShare}
+                    </Box>
+                    <Button size="sm" variant="outlined" onClick={onStop}>
+                        {controls.stopShare}
+                    </Button>
+                </>
+            ) : (
+                <>
+                    {person.screen && <Video fit="contain" picture={person.screen} />}
+                    <Box
+                        sx={{
+                            ...type("body-xs"),
+                            position: "absolute",
+                            insetInlineStart: 4,
+                            bottom: 4,
+                            maxWidth: "calc(100% - 8px)",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                            px: 0.5,
+                            borderRadius: g.radius.xs,
+                            background: g.surface.raised,
+                        }}
+                    >
+                        {fmt(people.screenOf, { name })}
+                    </Box>
+                </>
+            )}
+        </Box>
+    );
 };
 
 /** Styles of what is drawn in the other window go into that window. */
@@ -94,18 +147,26 @@ const InWindow = ({ target, children }: { target: Window; children: ReactNode })
     );
 };
 
-type Props = { call: Call; onToggle: (device: DeviceName) => void };
+type Props = CallActions & { call: Call };
 
-const Content = ({ call, onToggle }: Props) => {
+const Content = ({ call, onAllow, onToggle }: Props) => {
     const words = useTranslation(withHuddle).t.huddle;
     const now = useNow(true);
-    const status = useStatus(call);
+    const message = useCallMessage(call, now, { onAllow, onToggle });
     const faces = facesToShow(call.people);
     const more = call.people.length - faces.length;
+    const sharing = [...call.people]
+        .sort((a, b) => Number(a.isMe) - Number(b.isMe))
+        .find((person) => person.screen);
+    const main = useRef<HTMLElement>(null);
+    // The keyboard comes with the call.
+    useEffect(() => main.current?.focus({ preventScroll: true }), []);
     return (
         <Box
+            ref={main}
             aria-label={fmt(words.region, { chat: call.chatName })}
             component="main"
+            tabIndex={-1}
             sx={{
                 position: "fixed",
                 inset: 0,
@@ -115,6 +176,8 @@ const Content = ({ call, onToggle }: Props) => {
                 p: 1,
                 background: g.bg.default,
                 color: g.text.primary,
+                outline: "none",
+                "& button:focus-visible": focusRing,
             }}
         >
             <Box sx={{ ...type("body-xs"), display: "flex", gap: 1, minWidth: 0 }}>
@@ -146,44 +209,68 @@ const Content = ({ call, onToggle }: Props) => {
                     </Box>
                 )}
             </Box>
+            {sharing && <Screen person={sharing} onStop={() => onToggle("screen")} />}
             <Box
                 component="ul"
                 sx={{
                     listStyle: "none",
                     m: 0,
                     p: 0,
-                    flex: 1,
                     minHeight: 0,
                     overflow: "auto",
                     display: "grid",
                     gap: 0.75,
-                    gridTemplateColumns: `repeat(${Math.min(3, Math.max(1, faces.length))}, minmax(0, 1fr))`,
-                    gridAutoRows: "minmax(56px, 1fr)",
+                    ...(sharing
+                        ? // The camera's own shape, so that a face is not cut.
+                          {
+                              flexShrink: 0,
+                              gridAutoFlow: "column",
+                              gridAutoColumns: "64px",
+                              gridAutoRows: "48px",
+                              justifyContent: "center",
+                          }
+                        : {
+                              flex: 1,
+                              gridTemplateColumns: `repeat(${Math.min(3, Math.max(1, faces.length))}, minmax(0, 1fr))`,
+                              gridAutoRows: "minmax(56px, 1fr)",
+                          }),
                 }}
             >
                 {faces.map((person) => (
-                    <Face key={person.id} person={person} />
+                    <Face key={person.id} person={person} small={Boolean(sharing)} />
                 ))}
             </Box>
             <Box
                 aria-live="polite"
                 role="status"
-                sx={{ ...type("body-xs"), color: g.warning.text, textAlign: "center" }}
+                sx={{
+                    flexShrink: 0,
+                    borderRadius: g.radius.sm,
+                    ...(message?.warn && { background: g.warning.subtle, p: 0.5 }),
+                }}
             >
-                {status}
+                {message && <HuddleMessage message={message} compact />}
             </Box>
-            <Box sx={{ display: "flex", justifyContent: "center", gap: 1 }}>
+            <Box sx={{ display: "flex", justifyContent: "center", gap: 1, flexShrink: 0 }}>
                 <DeviceControls call={call} noShare onToggle={onToggle} />
+                <Control
+                    icon={<OpenInFullRoundedIcon />}
+                    label={words.controls.openCall}
+                    onClick={() => {
+                        patchCall({ window: "call" });
+                        // The tab of Genos, if the browser lets a click here bring it forward.
+                        window.focus();
+                    }}
+                />
                 <LeaveControl />
             </Box>
         </Box>
     );
 };
 
-/** The call in its small window, while that is open. It goes when the call goes (MIP-3961). */
+/** The call in its small window, which stays on top of other tabs and apps (MIP-3961). */
 export const HuddleMiniWindow = (props: Props) => {
-    const target = useMiniWindow();
-    useEffect(() => closeMiniWindow, []);
+    const target = miniWindow();
     const { chatName } = props.call;
     useEffect(() => {
         if (target) target.document.title = chatName;
@@ -191,7 +278,10 @@ export const HuddleMiniWindow = (props: Props) => {
     if (!target) return null;
     return (
         <InWindow target={target}>
-            <Content {...props} />
+            {/* A tooltip would open in the page, not in this window. */}
+            <TooltipHoldContext.Provider value>
+                <Content {...props} />
+            </TooltipHoldContext.Provider>
         </InWindow>
     );
 };

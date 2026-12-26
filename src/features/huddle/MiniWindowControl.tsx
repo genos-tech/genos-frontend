@@ -3,19 +3,17 @@ import PictureInPictureAltRoundedIcon from "@mui/icons-material/PictureInPicture
 import { useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { Control } from "./HuddleControls";
-import { canOpenMiniWindow, closeMiniWindow, openMiniWindow, useMiniWindow } from "./miniWindow";
+import { canOpenMiniWindow, openMiniWindow } from "./miniWindow";
 
-/** Opens and closes the mini window; nothing where the browser has no such window. */
+/** Puts the call into the mini window; nothing where the browser has no such window. */
 export const MiniWindowControl = () => {
     const words = useTranslation(withHuddle).t.huddle.controls;
-    const isOpen = useMiniWindow() !== null;
     if (!canOpenMiniWindow()) return null;
     return (
         <Control
             icon={<PictureInPictureAltRoundedIcon />}
-            label={isOpen ? words.closeMini : words.openMini}
-            look={isOpen ? "on" : "plain"}
-            onClick={() => (isOpen ? closeMiniWindow() : void openMiniWindow())}
+            label={words.openMini}
+            onClick={() => void openMiniWindow()}
         />
     );
 };

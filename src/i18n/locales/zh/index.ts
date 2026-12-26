@@ -3082,11 +3082,10 @@ export const zh: DeepPartial<FullMessages> = {
             cameraOff: "关闭摄像头",
             share: "共享屏幕",
             stopShare: "停止共享",
-            openFull: "打开完整视图",
-            closeFull: "返回 Genos",
+            openCall: "打开通话窗口",
+            minimize: "最小化",
             leave: "离开",
             openMini: "打开小窗口",
-            closeMini: "关闭小窗口",
         },
         people: {
             you: "你",

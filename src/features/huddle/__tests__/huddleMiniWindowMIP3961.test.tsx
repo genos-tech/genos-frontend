@@ -46,7 +46,7 @@ const show = (patch: Partial<Call> = {}) => {
             people: [person("ann"), person("me")],
             problem: null,
             soundBlocked: false,
-            fullView: false,
+            window: "bar",
             ...patch,
         },
     });
@@ -170,19 +170,12 @@ describe("the mini window", () => {
     it("closing it keeps the call, and it can be opened again", async () => {
         show();
         await open();
+        expect(button("Mute")).toBeNull();
         act(() => opened.close());
         expect(leave).not.toHaveBeenCalled();
         expect(button("Mute")).toBeTruthy();
         await open();
         expect(requestWindow).toHaveBeenCalledTimes(2);
-    });
-
-    it("the button on the line closes it too", async () => {
-        show();
-        await open();
-        fireEvent.click(screen.getByRole("button", { name: "Close mini window" }));
-        expect(opened.close).toHaveBeenCalled();
-        expect(button("Open mini window")).toBeTruthy();
     });
 
     it("is named after the chat of the call that runs", async () => {
@@ -202,7 +195,7 @@ describe("the mini window", () => {
     it("closes when the call moves to another device", async () => {
         show();
         await open();
-        act(() => patchCall({ phase: "moved", people: [] }));
+        act(() => patchCall({ phase: "moved", people: [], window: "bar" }));
         expect(opened.close).toHaveBeenCalled();
     });
 
@@ -232,7 +225,7 @@ describe("the mini window", () => {
         const said = () => inMini().getByRole("status").textContent;
         expect(said()).toBe("");
         act(() => patchCall({ problem: { device: "camera", trouble: "busy" } }));
-        expect(said()).toBe("Another app is using your camera");
+        expect(said()).toContain("Another app is using your camera");
         act(() => patchCall({ problem: null, phase: "lost", brokenAt: Date.now() }));
         expect(said()).toBe("Connection lost. Reconnecting…");
     });
@@ -277,11 +270,7 @@ describe("its words", () => {
         const locales = ["en", "ja", "zh", "es", "fr", "hi", "ar"] as const;
         for (const locale of locales) {
             const words = withHuddle(await loadLocale(locale)).huddle;
-            const said = [
-                words.controls.openMini,
-                words.controls.closeMini,
-                words.messages.miniFailed,
-            ];
+            const said = [words.controls.openMini, words.messages.miniFailed];
             for (const text of said) expect(text, locale).toBeTruthy();
             english.add(said.join("|"));
         }

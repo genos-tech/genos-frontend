@@ -20,6 +20,7 @@ import { joinHuddle } from "./huddle";
 import { HuddleFace } from "./HuddleFace";
 import { useLineHost } from "./lineBesideDialogs";
 import { liveHuddleIn, useHuddlesOn } from "./liveHuddles";
+import { CALL_HEADER_HEIGHT_VAR } from "./publishedHeight";
 import { closeRing, dismissRing, joinAsked, Ring, useRings } from "./ringing";
 import { startRinging } from "./ringSound";
 
@@ -255,8 +256,9 @@ export const HuddleRings = ({ accessToken }: { accessToken: string | null }) => 
                         component="section"
                         sx={{
                             position: "fixed",
-                            // Below the call line and the Mac app's window strip.
-                            top: "calc(var(--app-top-inset, 0px) + 8px)",
+                            // Below the call line, the call window's header and the Mac app's
+                            // window strip.
+                            top: `calc(var(--app-top-inset, 0px) + var(${CALL_HEADER_HEIGHT_VAR}, 0px) + 8px)`,
                             insetInlineEnd: { xs: 8, sm: 16 },
                             insetInlineStart: { xs: 8, sm: "auto" },
                             width: { sm: 340 },

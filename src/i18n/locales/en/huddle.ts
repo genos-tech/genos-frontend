@@ -9,11 +9,10 @@ export const huddle = {
         cameraOff: "Turn camera off",
         share: "Share screen",
         stopShare: "Stop sharing",
-        openFull: "Open full view",
-        closeFull: "Back to Genos",
+        openCall: "Open call window",
+        minimize: "Minimize",
         leave: "Leave",
         openMini: "Open mini window",
-        closeMini: "Close mini window",
     },
     people: {
         you: "You",

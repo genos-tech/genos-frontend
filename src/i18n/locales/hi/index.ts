@@ -7186,11 +7186,10 @@ export const hi: DeepPartial<FullMessages> = {
             cameraOff: "कैमरा बंद करें",
             share: "स्क्रीन शेयर करें",
             stopShare: "शेयर करना बंद करें",
-            openFull: "पूरा व्यू खोलें",
-            closeFull: "Genos पर वापस जाएँ",
+            openCall: "कॉल विंडो खोलें",
+            minimize: "छोटा करें",
             leave: "छोड़ें",
             openMini: "मिनी विंडो खोलें",
-            closeMini: "मिनी विंडो बंद करें",
         },
         people: {
             you: "आप",

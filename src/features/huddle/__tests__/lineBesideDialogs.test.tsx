@@ -44,7 +44,7 @@ const joinCall = () =>
             people: [person("ann"), person("me")],
             problem: null,
             soundBlocked: false,
-            fullView: false,
+            window: "bar",
         },
     });
 
@@ -323,7 +323,7 @@ describe("the steps to allow a microphone", () => {
 
     it("open over the full view", async () => {
         show();
-        act(() => patchCall({ fullView: true }));
+        act(() => patchCall({ window: "call" }));
         const steps = await openSteps();
         expect(layer(steps)).toBeGreaterThan(layer(screen.getByTestId("huddle-full-view")));
     });

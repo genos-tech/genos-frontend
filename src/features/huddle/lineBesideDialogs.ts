@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 
 /**
  * Keeps the call line usable while a dialog is open (MIP-3556). A dialog hides everything else
@@ -23,6 +23,21 @@ const topDialog = (): Dialog | null => {
     }
     return null;
 };
+
+const subscribeDialogs = (listener: () => void): (() => void) => {
+    const opened = new MutationObserver(listener);
+    opened.observe(document.body, { childList: true });
+    const hidden = new MutationObserver(listener);
+    hidden.observe(document.body, { subtree: true, attributeFilter: ["aria-hidden"] });
+    return () => {
+        opened.disconnect();
+        hidden.disconnect();
+    };
+};
+
+/** Is a dialog open over the page? It covers the call window too. */
+export const useDialogOpen = (): boolean =>
+    useSyncExternalStore(subscribeDialogs, () => topDialog() !== null);
 
 const stopsIn = (host: HTMLElement) =>
     Array.from(host.querySelectorAll<HTMLElement>("button, a[href], [tabindex]")).filter(
