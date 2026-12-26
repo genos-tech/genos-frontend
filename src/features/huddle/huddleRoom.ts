@@ -9,11 +9,12 @@ import {
     RoomEvent,
     setLogLevel,
     Track,
+    VideoPresets,
     type LocalTrack,
     type Participant,
 } from "livekit-client";
 
-import { huddlePrefs } from "./prefs";
+import { huddlePrefs, type VideoQuality } from "./prefs";
 import type { CallPerson, DeviceTrouble } from "./types";
 
 setLogLevel("warn");
@@ -86,6 +87,12 @@ export type HuddleRoom = {
     leave: () => void;
 };
 
+const RESOLUTIONS: Record<VideoQuality, (typeof VideoPresets)["h720"]["resolution"]> = {
+    low: VideoPresets.h360.resolution,
+    standard: VideoPresets.h720.resolution,
+    high: VideoPresets.h1080.resolution,
+};
+
 /** A blip that mends itself this fast is not worth a message. */
 const BLIP_MS = 1500;
 
@@ -96,9 +103,9 @@ const picture = (participant: Participant, source: Track.Source) => {
 
 export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
     // adaptiveStream: a picture nobody looks at is not sent. dynacast: nor made.
-    // The devices and the noise removal are this computer's choices (MIP-3896). A device that is
+    // The devices, the noise removal and the video quality are this computer's choices. A device that is
     // gone gives way to the default: a plain device id is a wish, not a demand.
-    const { microphone, camera, speaker, noiseRemoval } = huddlePrefs();
+    const { microphone, camera, speaker, noiseRemoval, videoQuality } = huddlePrefs();
     const room = new Room({
         adaptiveStream: true,
         dynacast: true,
@@ -109,7 +116,10 @@ export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
             noiseSuppression: noiseRemoval,
             voiceIsolation: noiseRemoval,
         },
-        videoCaptureDefaults: { deviceId: camera || undefined },
+        videoCaptureDefaults: {
+            deviceId: camera || undefined,
+            resolution: RESOLUTIONS[videoQuality],
+        },
         ...(speaker && { audioOutput: { deviceId: speaker } }),
     });
     const speakers = document.createElement("div");

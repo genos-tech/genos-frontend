@@ -38,10 +38,18 @@ export const huddle = {
         joinMicrophone: "Join with your microphone on",
         joinCamera: "Join with your camera on",
         preview: "Check before you join",
-        previewHelp: "See your picture and pick devices before you are in.",
+        previewHelp:
+            "Show the window with your picture and devices when you join. Starting a huddle always shows it.",
         noiseRemoval: "Remove background noise",
         devices: "Microphone, camera and speaker",
         devicesHelp: "Kept on this computer. A change counts from your next huddle.",
+        videoQuality: "Video quality",
+        videoQualityHelp: "What your camera sends. Higher uses more data.",
+        qualities: {
+            low: "Low quality (360p)",
+            standard: "Standard quality (720p)",
+            high: "High quality (1080p)",
+        },
         speakerHelp: "Used in calls. The ring plays on the computer's default.",
         microphone: "Microphone",
         camera: "Camera",
@@ -67,7 +75,9 @@ export const huddle = {
         coming: "Coming",
     },
     preview: {
-        title: "Check before you join",
+        startTitle: "Start a huddle",
+        joinTitle: "Join the huddle",
+        start: "Start",
         join: "Join",
         cancel: "Cancel",
         cameraOff: "Your camera is off",
@@ -134,6 +144,10 @@ export const huddle = {
         desktop: {
             open: "Open your computer's privacy settings for the microphone and camera.",
             allow: "Turn on Genos, then try again. Not listed there? Update the Genos app.",
+        },
+        desktopAsks: {
+            open: 'In the Genos app, open Settings. Set "Microphone and camera" to "Allow".',
+            allow: "Then try again. Still blocked? Check your computer's privacy settings for the microphone and camera.",
         },
         system: "Still blocked? Your computer or phone can block the browser in its own privacy settings.",
     },

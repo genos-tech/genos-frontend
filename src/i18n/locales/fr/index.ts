@@ -3297,11 +3297,20 @@ export const fr: DeepPartial<FullMessages> = {
             joinMicrophone: "Rejoindre avec le micro activé",
             joinCamera: "Rejoindre avec la caméra activée",
             preview: "Vérifier avant de rejoindre",
-            previewHelp: "Voyez votre image et choisissez les appareils avant d'entrer.",
+            previewHelp:
+                "Affiche la fenêtre avec votre image et vos appareils quand vous rejoignez. Au démarrage, elle s'affiche toujours.",
             noiseRemoval: "Supprimer le bruit de fond",
             devices: "Micro, caméra et haut-parleur",
             devicesHelp:
                 "Conservés sur cet ordinateur. Un changement vaut dès votre prochain huddle.",
+            videoQuality: "Qualité vidéo",
+            videoQualityHelp:
+                "Ce que votre caméra envoie. Plus la qualité est haute, plus elle consomme de données.",
+            qualities: {
+                low: "Qualité basse (360p)",
+                standard: "Qualité standard (720p)",
+                high: "Qualité haute (1080p)",
+            },
             speakerHelp:
                 "Utilisé pendant les appels. La sonnerie passe par le haut-parleur par défaut de l'ordinateur.",
             microphone: "Micro",
@@ -3328,7 +3337,9 @@ export const fr: DeepPartial<FullMessages> = {
             coming: "Bientôt",
         },
         preview: {
-            title: "Vérifiez avant de rejoindre",
+            startTitle: "Démarrer un huddle",
+            joinTitle: "Rejoindre le huddle",
+            start: "Démarrer",
             join: "Rejoindre",
             cancel: "Annuler",
             cameraOff: "Votre caméra est éteinte",
@@ -3395,6 +3406,10 @@ export const fr: DeepPartial<FullMessages> = {
             desktop: {
                 open: "Ouvrez les réglages de confidentialité de votre ordinateur pour le micro et la caméra.",
                 allow: "Activez Genos, puis réessayez. Absent de la liste ? Mettez à jour l'application Genos.",
+            },
+            desktopAsks: {
+                open: "Dans l'application Genos, ouvrez « Settings » et réglez « Microphone and camera » sur « Allow ».",
+                allow: "Puis réessayez. Toujours bloqué ? Vérifiez les réglages de confidentialité de votre ordinateur pour le micro et la caméra.",
             },
             system: "Toujours bloqué ? Votre ordinateur ou téléphone peut bloquer le navigateur dans ses propres réglages de confidentialité.",
         },

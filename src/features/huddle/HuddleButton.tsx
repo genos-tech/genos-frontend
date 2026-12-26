@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import HeadsetMicRoundedIcon from "@mui/icons-material/HeadsetMicRounded";
 import { Box, Button, IconButton } from "@mui/joy";
 
@@ -48,6 +49,15 @@ const Headset = ({ chat, chatName, compact }: Props) => {
     const isJoining = useCallState((s) => s.joining === channelId);
     const refusedAt = useCallState((s) => (s.full?.channelId === channelId ? s.full : null));
     const open = () => void joinHuddle(channelId, chatName);
+    // The window before the huddle gives focus back here when it is closed. It cannot by itself:
+    // the button was disabled while the window was on its way.
+    const button = useRef<HTMLButtonElement>(null);
+    const isChecking = useCallState((s) => s.preview?.channelId === channelId);
+    const wasChecking = useRef(false);
+    useEffect(() => {
+        if (wasChecking.current && !isChecking) button.current?.focus();
+        wasChecking.current = isChecking;
+    }, [isChecking]);
     const people = live?.participants ?? [];
     const max = live?.maxParticipants ?? refusedAt?.maxParticipants;
 
@@ -71,6 +81,7 @@ const Headset = ({ chat, chatName, compact }: Props) => {
         return (
             <AppTooltip size="sm" title={words.start}>
                 <IconButton
+                    ref={button}
                     aria-label={words.start}
                     loading={isJoining}
                     size="sm"
@@ -107,6 +118,7 @@ const Headset = ({ chat, chatName, compact }: Props) => {
 
     return (
         <Button
+            ref={button}
             aria-label={fmt(words.joinAria, { count: people.length })}
             loading={isJoining}
             size="sm"

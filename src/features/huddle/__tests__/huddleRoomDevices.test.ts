@@ -74,6 +74,18 @@ describe("this computer's devices (MIP-3896)", () => {
         });
     });
 
+    it.each([
+        ["low", 640, 360],
+        ["standard", 1280, 720],
+        ["high", 1920, 1080],
+    ] as const)("sends %s video at %s by %s", (videoQuality, width, height) => {
+        saveHuddlePrefs({ videoQuality, camera: "cam" });
+        createHuddleRoom(events);
+        expect(made.options.at(-1)).toMatchObject({
+            videoCaptureDefaults: { deviceId: "cam", resolution: { width, height } },
+        });
+    });
+
     it("leaves the speaker to the computer until one is chosen", () => {
         localStorage.clear();
         createHuddleRoom(events);

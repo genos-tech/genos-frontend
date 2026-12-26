@@ -3246,10 +3246,18 @@ export const ja: DeepPartial<FullMessages> = {
             joinMicrophone: "マイクをオンにして参加",
             joinCamera: "カメラをオンにして参加",
             preview: "参加する前に確認",
-            previewHelp: "参加する前に、自分の映像を見て機器を選びます。",
+            previewHelp:
+                "参加するときも、映像と機器を確認する画面を表示します。ハドルを開始するときは必ず表示します。",
             noiseRemoval: "周囲の雑音を除去",
             devices: "マイク・カメラ・スピーカー",
             devicesHelp: "このパソコンに保存されます。変更は次のハドルから反映されます。",
+            videoQuality: "映像の画質",
+            videoQualityHelp: "カメラから送る映像の画質です。高いほど通信量が増えます。",
+            qualities: {
+                low: "低画質（360p）",
+                standard: "標準画質（720p）",
+                high: "高画質（1080p）",
+            },
             speakerHelp: "通話で使います。着信音はパソコンの既定のスピーカーで鳴ります。",
             microphone: "マイク",
             camera: "カメラ",
@@ -3275,7 +3283,9 @@ export const ja: DeepPartial<FullMessages> = {
             coming: "近日公開",
         },
         preview: {
-            title: "参加する前に確認",
+            startTitle: "ハドルを開始",
+            joinTitle: "ハドルに参加",
+            start: "開始",
             join: "参加",
             cancel: "キャンセル",
             cameraOff: "カメラはオフです",
@@ -3342,6 +3352,10 @@ export const ja: DeepPartial<FullMessages> = {
             desktop: {
                 open: "パソコンのプライバシー設定で、マイクとカメラの項目を開いてください。",
                 allow: "Genos をオンにして、もう一度お試しください。一覧にない場合は、Genos アプリを更新してください。",
+            },
+            desktopAsks: {
+                open: "Genos アプリで「Settings」を開き、「Microphone and camera」を「Allow」にしてください。",
+                allow: "もう一度お試しください。それでも使えない場合は、パソコンのプライバシー設定でマイクとカメラの項目を確認してください。",
             },
             system: "まだ使えませんか？パソコンやスマートフォンのプライバシー設定で、ブラウザがブロックされていることがあります。",
         },
