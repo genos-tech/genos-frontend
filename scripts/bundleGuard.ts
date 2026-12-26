@@ -1,3 +1,4 @@
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import type { Plugin } from "vite";
 
@@ -10,7 +11,7 @@ import type { Plugin } from "vite";
 // silent at runtime: nothing breaks, the app just downloads three quarters of
 // a megabyte it never uses. Reviews do not catch this. A build does.
 //
-// Two checks with deliberately different severities:
+// Two checks with deliberately different severities (and one report, below them):
 //
 //   1. STRUCTURAL (hard failure). A chunk that is supposed to be lazy must not
 //      appear in the entry's transitive STATIC imports. This cannot trip
@@ -24,6 +25,11 @@ import type { Plugin } from "vite";
 //      the same `npm run build`, and a size threshold must not be what stops a
 //      production deploy (a hotfix, a rollback). It only warned everywhere until
 //      MIP-2716, and the path went from 738 to 863 kB without anyone seeing it.
+//
+// The report (MIP-4007): the path also filled up a few hundred bytes at a time, and each change
+// looked fine until the one that went over. So the build warns while there is still room, and a
+// pull request's build says what that change itself adds compared with `main` (`FIRST_LOAD_BASE`
+// and `FIRST_LOAD_OUT`, set in ci.yml). Neither fails a build.
 
 // Chunks that must never be statically reachable from the entry. Names come
 // from `manualChunks` in vite.config.ts. Add to this list when you split a
@@ -63,6 +69,10 @@ export const dialogsOnPath = (moduleIds: string[]): string[] =>
 // screen does not need off the path; English strings go in a section
 // (src/i18n/sections). Raising the number is a decision, not a fix.
 const CRITICAL_PATH_BUDGET_KB = 760;
+// With less room than this under the budget, the build warns.
+const ROOM_WARNING_KB = 10;
+// A change that adds more than this to the critical path is warned about.
+const CHANGE_WARNING_KB = 1;
 
 // Emergency override. If you ever genuinely need to ship with a guard
 // violation, set SKIP_BUNDLE_GUARD=1 — but prefer fixing the edge: every
@@ -74,7 +84,15 @@ export const judgeBudget = (
     enforce: boolean
 ): { level: "ok" | "warn" | "error"; message: string } => {
     const summary = `[bundle-guard] critical path: ${kb.toFixed(1)} kB gzip (budget ${CRITICAL_PATH_BUDGET_KB} kB)`;
-    if (kb <= CRITICAL_PATH_BUDGET_KB) return { level: "ok", message: summary };
+    if (kb <= CRITICAL_PATH_BUDGET_KB - ROOM_WARNING_KB) return { level: "ok", message: summary };
+    if (kb <= CRITICAL_PATH_BUDGET_KB) {
+        return {
+            level: "warn",
+            message:
+                `${summary}: only ${(CRITICAL_PATH_BUDGET_KB - kb).toFixed(1)} kB of room left. ` +
+                `Make room before a change goes over.`,
+        };
+    }
     return {
         level: enforce ? "error" : "warn",
         message:
@@ -82,6 +100,61 @@ export const judgeBudget = (
             `Find what joined the entry chunk and load it with the screen that needs it ` +
             `(dynamic import(), or a section in src/i18n/sections for English strings).`,
     };
+};
+
+/** The critical path of one build: its size, and the source size of every module on it. */
+export type FirstLoad = { commit: string; kb: number; modules: Record<string, number> };
+
+/** What a change adds to the critical path, and the modules that grew most. */
+export const judgeChange = (
+    base: FirstLoad,
+    now: FirstLoad,
+    baseCommit?: string
+): { level: "ok" | "warn"; message: string } => {
+    const added = now.kb - base.kb;
+    const grew = Object.entries(now.modules)
+        .map(([id, size]) => [id, size - (base.modules[id] ?? 0)] as const)
+        .filter(([, more]) => more > 0)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([id, more]) => `${id} +${more}`);
+    const against = base.commit ? ` at ${base.commit.slice(0, 9)}` : "";
+    // The size of the change's own base is not always saved yet (its build may still run).
+    const older = baseCommit && base.commit && base.commit !== baseCommit;
+    return {
+        level: added > CHANGE_WARNING_KB ? "warn" : "ok",
+        message:
+            `[bundle-guard] this change: ${added < 0 ? "" : "+"}${added.toFixed(1)} kB gzip ` +
+            `on the critical path (main${against}: ${base.kb.toFixed(1)} kB)` +
+            (grew.length ? `. Grew most, in source bytes: ${grew.join(", ")}` : "") +
+            (older
+                ? ". That is not the base of this change, so other merges may be counted too"
+                : ""),
+    };
+};
+
+/** The chunks among `files` whose own static imports lead back to them. */
+export const inImportCycle = (imports: Map<string, string[]>, files: string[]): string[] =>
+    files.filter((file) => {
+        const seen = new Set<string>();
+        const queue = [...(imports.get(file) ?? [])];
+        while (queue.length) {
+            const next = queue.pop()!;
+            if (next === file) return true;
+            if (seen.has(next)) continue;
+            seen.add(next);
+            queue.push(...(imports.get(next) ?? []));
+        }
+        return false;
+    });
+
+// On a GitHub runner a `::warning::` line is shown on the pull request's checks page, where a
+// line of the build log is not read.
+const annotate = (level: "notice" | "warning", message: string) => {
+    if (process.env.GITHUB_ACTIONS !== "true") return;
+    console.log(`::${level} title=First load::${message}`);
+    const summary = process.env.GITHUB_STEP_SUMMARY;
+    if (summary) appendFileSync(summary, `${message}\n\n`);
 };
 
 export const bundleGuard = (): Plugin => ({
@@ -157,6 +230,30 @@ export const bundleGuard = (): Plugin => ({
                 `Shiki grammars/themes are pinned into a vendor chunk:\n${pinnedShiki.join("\n")}\n\n` +
                 `They must be dynamic-import chunks of their own (see the @shikijs rule in ` +
                 `manualChunks, vite.config.ts), or every editor downloads every grammar.`;
+            if (skip()) {
+                this.warn(`[bundle-guard] SKIPPED — ${message}`);
+            } else {
+                this.error(`[bundle-guard] ${message}`);
+            }
+        }
+
+        // --- 1b2. the chunks that load apart import nobody that imports them back (MIP-4007) ---
+        // Two chunks that import each other run in an order where one reads the other's values
+        // before they exist. The build and the tests pass, and the screen does not open: it
+        // happened to vendor-editor and the code-block helper when the library chunks were split.
+        const apart = chunks
+            .filter(
+                ([, c]) => c.name && (MUST_STAY_LAZY.includes(c.name) || c.name.endsWith("-late"))
+            )
+            .map(([file]) => file);
+        const looped = inImportCycle(new Map(chunks.map(([file, c]) => [file, c.imports])), apart);
+        if (looped.length) {
+            const message =
+                `chunk(s) that load apart are in an import cycle:\n` +
+                `${looped.map((file) => `  - ${file} imports ${byFile.get(file)?.imports.join(", ")}`).join("\n")}\n\n` +
+                `Screens that need one of them can fail to open. Keep the modules of one library ` +
+                `in one chunk with no app module in it (manualChunks and codeSplitting, ` +
+                `vite.config.ts).`;
             if (skip()) {
                 this.warn(`[bundle-guard] SKIPPED — ${message}`);
             } else {
@@ -240,13 +337,47 @@ export const bundleGuard = (): Plugin => ({
         }
         // Stylesheets block first paint too, so they count. Only the entry's
         // own CSS is render-blocking; async chunks' CSS loads with them.
+        let styleBytes = 0;
         for (const [file, asset] of Object.entries(bundle)) {
             if (asset.type === "asset" && file.endsWith(".css") && file.includes("/index-")) {
                 bytes += gz(asset.source);
+                styleBytes += asset.source.length;
             }
         }
 
+        // --- 3. what this change adds (MIP-4007) ---
+        // Before the budget: an over-budget build should still say what took it over.
+        const modules = [entry[0], ...reachable].flatMap((file) =>
+            Object.entries(byFile.get(file)?.modules ?? {}).map(
+                ([id, info]) => [id.replace(`${process.cwd()}/`, ""), info.renderedLength] as const
+            )
+        );
+        const now: FirstLoad = {
+            commit: process.env.GITHUB_SHA ?? "",
+            kb: bytes / 1024,
+            modules: Object.fromEntries([...modules, ["the stylesheet", styleBytes]]),
+        };
+        const {
+            FIRST_LOAD_BASE: baseFile,
+            FIRST_LOAD_BASE_COMMIT: baseCommit,
+            FIRST_LOAD_OUT: outFile,
+        } = process.env;
+        if (baseFile && existsSync(baseFile)) {
+            try {
+                const base = JSON.parse(readFileSync(baseFile, "utf8"));
+                const change = judgeChange(base, now, baseCommit);
+                if (change.level === "warn") this.warn(change.message);
+                else console.log(change.message);
+                annotate(change.level === "warn" ? "warning" : "notice", change.message);
+            } catch (error) {
+                // A report: a saved size that cannot be read never fails a build.
+                this.warn(`[bundle-guard] could not compare with ${baseFile}: ${error}`);
+            }
+        }
+        if (outFile) writeFileSync(outFile, JSON.stringify(now));
+
         const verdict = judgeBudget(bytes / 1024, process.env.ENFORCE_BUNDLE_BUDGET === "1");
+        if (verdict.level === "warn") annotate("warning", verdict.message);
         if (verdict.level === "error" && !skip()) this.error(verdict.message);
         else if (verdict.level === "ok") console.log(verdict.message);
         else this.warn(verdict.message);
