@@ -3284,6 +3284,7 @@ export const fr: DeepPartial<FullMessages> = {
         ring: {
             region: "Appels huddle",
             isCalling: "vous appelle",
+            isCallingInto: "vous appelle dans {chat}",
             calling: "{name} vous appelle",
             missed: "Huddle manqué",
             join: "Rejoindre",
@@ -3291,6 +3292,20 @@ export const fr: DeepPartial<FullMessages> = {
             callBack: "Rappeler",
             close: "Fermer",
             started: "{name} a lancé un huddle",
+        },
+        invite: {
+            title: "Personnes",
+            inCall: "Dans l'appel",
+            notHere: "Pas encore là",
+            ring: "Appeler",
+            ringName: "Appeler {name}",
+            ringing: "Appel en cours…",
+            everyoneHere: "Tout le monde dans cette discussion est là.",
+            loadFailed: "Impossible de charger la liste.",
+            tryAgain: "Réessayer",
+            ringFailed: "Impossible d'appeler. Réessayez.",
+            tooMany: "Trop d'appels. Attendez une minute.",
+            close: "Fermer",
         },
         settings: {
             joining: "En rejoignant",

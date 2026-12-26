@@ -7101,6 +7101,7 @@ export const ar: DeepPartial<FullMessages> = {
         ring: {
             region: "مكالمات هدل",
             isCalling: "يتصل بك",
+            isCallingInto: "يدعوك إلى المكالمة في {chat}",
             calling: "{name} يتصل بك",
             missed: "مكالمة هدل فائتة",
             join: "انضمام",
@@ -7108,6 +7109,20 @@ export const ar: DeepPartial<FullMessages> = {
             callBack: "معاودة الاتصال",
             close: "إغلاق",
             started: "بدأ {name} مكالمة هدل",
+        },
+        invite: {
+            title: "الأشخاص",
+            inCall: "في المكالمة",
+            notHere: "لم ينضموا بعد",
+            ring: "رنين",
+            ringName: "الاتصال بـ {name}",
+            ringing: "يرن…",
+            everyoneHere: "كل من في هذه المحادثة موجود هنا.",
+            loadFailed: "تعذّر تحميل القائمة.",
+            tryAgain: "حاول مجددًا",
+            ringFailed: "تعذّر الاتصال. حاول مجددًا.",
+            tooMany: "محاولات اتصال كثيرة. انتظر دقيقة.",
+            close: "إغلاق",
         },
         settings: {
             joining: "عند الانضمام",

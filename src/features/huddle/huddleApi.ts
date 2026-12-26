@@ -68,6 +68,7 @@ export const fetchLiveHuddles = async (accessToken: string | null): Promise<Live
             missed: data.missed ?? [],
             dismissed: data.dismissed ?? [],
             quiet: data.quiet ?? [],
+            rings: data.rings ?? [],
         };
     } catch (error) {
         if ((error as AxiosError)?.response?.status === 404) return "off";
@@ -100,6 +101,28 @@ export const requestDismiss = async (
         { deviceId: getDeviceId() },
         { suppressErrorToast: true }
     );
+};
+
+const ringUrl = (huddleId: string) => `${v3ApiBaseURL()}/api/v3/huddles/${huddleId}/ring/`;
+
+/** The members of the chat who are not in the call and can be rung into it (MIP-3965). */
+export const fetchRingable = async (
+    accessToken: string | null,
+    huddleId: string
+): Promise<string[]> => {
+    const { data } = await client(accessToken).get<{ people: string[] }>(ringUrl(huddleId), {
+        suppressErrorToast: true,
+    });
+    return data.people;
+};
+
+/** Rings one of them. Only somebody in the call may. */
+export const requestRing = async (
+    accessToken: string | null,
+    huddleId: string,
+    userId: string
+): Promise<void> => {
+    await client(accessToken).post(ringUrl(huddleId), { userId }, { suppressErrorToast: true });
 };
 
 /** Starts the chat's huddle, or joins the one that runs. Throws `HuddleRefused`. */

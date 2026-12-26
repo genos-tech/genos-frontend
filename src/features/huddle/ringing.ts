@@ -10,7 +10,7 @@ import { useSyncExternalStore } from "react";
 
 import { isBlockedPerson } from "../safety/blockStore";
 import { requestDismiss } from "./huddleApi";
-import type { LiveHuddle, MissedHuddle } from "./types";
+import type { LiveHuddle, MissedHuddle, RingIn } from "./types";
 
 /** A direct-message huddle rings this long. genos-api holds the push as long. */
 export const RING_MS = 30_000;
@@ -34,6 +34,8 @@ export type Ring = {
     live: boolean;
     /** Shows without sound or notification: the same person called again and again (MIP-3953). */
     quiet: boolean;
+    /** Somebody rang me into a call that was running (MIP-3965). */
+    ringId?: string;
 };
 
 /** A tap on "Join" in a notification: join this chat's huddle. */
@@ -48,6 +50,8 @@ let snapshot: Snapshot = EMPTY;
 const done = new Set<string>();
 /** Huddles the server calls quiet for me. */
 const quiet = new Set<string>();
+/** Rings offered here already: every read of the list names a ring while it lasts. */
+const heard = new Set<string>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const listeners = new Set<() => void>();
 
@@ -123,6 +127,30 @@ export const offerHuddle = (
     if (state === "started" && !isNews) return;
     const isQuiet = quiet.has(huddleId);
     add({ huddleId, channelId, channelKind, callerId, state, until, live: true, quiet: isQuiet });
+};
+
+/** Somebody in the call rings me in: it rings whatever this huddle was to me before. */
+export const offerRing = (huddle: LiveHuddle, ring: RingIn, myUserId: string): void => {
+    const { huddleId, channelId, channelKind, participants } = huddle;
+    const { ringId, callerId, quiet: isQuiet } = ring;
+    const until = Date.now() + RING_MS - ring.ageSeconds * 1000;
+    if (!channelKind || heard.has(ringId) || until <= Date.now()) return;
+    heard.add(ringId);
+    if (participants.some((person) => person.userId === myUserId)) return;
+    if (isBlockedPerson(callerId)) return;
+    done.delete(huddleId);
+    stopTimer(huddleId);
+    add({
+        huddleId,
+        channelId,
+        channelKind,
+        callerId,
+        state: "ringing",
+        until,
+        live: true,
+        quiet: isQuiet,
+        ringId,
+    });
 };
 
 /** The huddles running now changed. Answered anywhere: over. Everybody gone: missed. */
@@ -202,6 +230,7 @@ export const resetRings = (): void => {
     timers.clear();
     done.clear();
     quiet.clear();
+    heard.clear();
     if (snapshot !== EMPTY) publish(EMPTY);
 };
 

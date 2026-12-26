@@ -15,6 +15,7 @@ import {
     noteMissed,
     noteQuiet,
     offerHuddle,
+    offerRing,
     resetRings,
 } from "./ringing";
 import type { LiveHuddle } from "./types";
@@ -110,6 +111,10 @@ const read = async (): Promise<void> => {
             if (huddle.ageSeconds === undefined) continue;
             offerHuddle(huddle, asked.userId, huddle.ageSeconds * 1000, false);
         }
+        for (const ring of list.rings) {
+            const huddle = [...next.values()].find((h) => h.huddleId === ring.huddleId);
+            if (huddle) offerRing(huddle, ring, asked.userId);
+        }
         noteMissed(list.missed);
     } catch {
         // The markers stay as they were; the next reconnect or team switch reads again.
@@ -177,6 +182,11 @@ export const noteHuddleStarted = (huddle: LiveHuddle): void => {
         !huddle.participants.some((person) => person.userId === asked.userId);
     if (forMe) void refreshLiveHuddles().then(offer);
     else offer();
+};
+
+/** `huddle.ring`: somebody rings me into a call. The list says who, and whether quietly. */
+export const noteRung = (): void => {
+    void refreshLiveHuddles();
 };
 
 /** `huddle.ended`. */

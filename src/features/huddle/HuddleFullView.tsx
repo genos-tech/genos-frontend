@@ -1,7 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import GroupRoundedIcon from "@mui/icons-material/GroupRounded";
 import MicOffRoundedIcon from "@mui/icons-material/MicOffRounded";
 import PresentToAllRoundedIcon from "@mui/icons-material/PresentToAllRounded";
-import { Box, Button } from "@mui/joy";
+import { Box, Button, IconButton } from "@mui/joy";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 
@@ -11,8 +13,9 @@ import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { focusRing, g, type } from "../../theme/tokens";
 import { patchCall } from "./callStore";
-import { DeviceControls, LeaveControl } from "./HuddleControls";
+import { Control, DeviceControls, LeaveControl } from "./HuddleControls";
 import { HuddleFace } from "./HuddleFace";
+import { HuddlePeople } from "./HuddlePeople";
 import type { Call, CallPerson, DeviceName, Picture } from "./types";
 
 /** Over the page and a phone's tab bar, under dialogs and menus (1300). */
@@ -189,6 +192,7 @@ export const HuddleFullView = ({ call, onToggle }: Props) => {
     const view = useRef<HTMLDivElement>(null);
     const { pathname } = useLocation();
     const openedAt = useRef(pathname);
+    const [showPeople, setShowPeople] = useState(false);
 
     // A link followed from a toast or a shortcut: the person wants to see that page.
     useEffect(() => {
@@ -286,6 +290,49 @@ export const HuddleFullView = ({ call, onToggle }: Props) => {
             >
                 {sharing && <SharedScreen person={sharing} onStop={() => onToggle("screen")} />}
                 {tiles}
+                {showPeople && (
+                    <Box
+                        aria-label={words.invite.title}
+                        component="aside"
+                        sx={{
+                            ...tile,
+                            display: "flex",
+                            flexDirection: "column",
+                            placeItems: "stretch",
+                            flexShrink: 0,
+                            ...(isMobile ? { height: "55%" } : { width: 300 }),
+                        }}
+                    >
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 1, p: 1.25 }}>
+                            <Box sx={{ ...type("title-sm"), flex: 1, color: g.text.primary }}>
+                                {words.invite.title}
+                            </Box>
+                            <IconButton
+                                aria-label={words.invite.close}
+                                size="sm"
+                                variant="plain"
+                                sx={{
+                                    "@media (pointer: coarse)": { minWidth: 44, minHeight: 44 },
+                                }}
+                                onClick={() => setShowPeople(false)}
+                            >
+                                <CloseRoundedIcon sx={{ fontSize: 18 }} />
+                            </IconButton>
+                        </Box>
+                        <Box
+                            sx={{
+                                flex: 1,
+                                minHeight: 0,
+                                overflow: "auto",
+                                overscrollBehavior: "contain",
+                                px: 1.25,
+                                pb: 1.25,
+                            }}
+                        >
+                            <HuddlePeople call={call} />
+                        </Box>
+                    </Box>
+                )}
             </Box>
             <Box
                 sx={{
@@ -299,6 +346,13 @@ export const HuddleFullView = ({ call, onToggle }: Props) => {
                 }}
             >
                 <DeviceControls call={call} round onToggle={onToggle} />
+                <Control
+                    icon={<GroupRoundedIcon />}
+                    label={words.invite.title}
+                    look={showPeople ? "on" : "plain"}
+                    round
+                    onClick={() => setShowPeople((open) => !open)}
+                />
                 <LeaveControl round />
             </Box>
         </Box>,

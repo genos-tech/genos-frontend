@@ -18,6 +18,16 @@ export type LiveHuddle = {
 /** A direct-message huddle that ended without me. */
 export type MissedHuddle = { huddleId: string; channelId: string; callerId: string };
 
+/** Somebody in a running huddle rings me into it (MIP-3965). */
+export type RingIn = {
+    huddleId: string;
+    /** New for each ring. */
+    ringId: string;
+    callerId: string;
+    ageSeconds: number;
+    quiet: boolean;
+};
+
 /** What `GET huddles/live/` answers. */
 export type LiveList = {
     huddles: LiveHuddle[];
@@ -26,6 +36,8 @@ export type LiveList = {
     dismissed: string[];
     /** Of `huddles`: the ones that show without ringing. */
     quiet: string[];
+    /** Of `huddles`: the ones somebody is ringing me into. */
+    rings: RingIn[];
 };
 
 export type JoinAnswer = {
