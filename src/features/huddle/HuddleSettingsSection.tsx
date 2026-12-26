@@ -11,7 +11,7 @@ import { withHuddle } from "../../i18n/sections/huddle";
 import type { SettingGuideId } from "../../manual/settingsMap";
 import { useNotificationsContext } from "../../services/notifications/notificationsContextState";
 import { g } from "../../theme/tokens";
-import { CameraPicture, DeviceSelect, MicLevel } from "./deviceParts";
+import { CameraPicture, DeviceSelect, MicLevel, VideoQualitySelect } from "./deviceParts";
 import { RING_SOUNDS, saveHuddlePrefs, useHuddlePrefs, type RingSound } from "./prefs";
 import { playRing } from "./ringSound";
 import { canChooseSpeaker, useDevices, useStream } from "./useDevices";
@@ -176,11 +176,11 @@ export const HuddleSettingsSection = () => {
                     onChange={(joinCamera) => saveHuddlePrefs({ joinCamera })}
                 />
                 <SwitchRow
-                    checked={prefs.preview}
+                    checked={prefs.checkOnJoin}
                     guideId="huddles.preview"
                     help={text.previewHelp}
                     title={text.preview}
-                    onChange={(preview) => saveHuddlePrefs({ preview })}
+                    onChange={(checkOnJoin) => saveHuddlePrefs({ checkOnJoin })}
                 />
                 <SwitchRow
                     checked={prefs.noiseRemoval}
@@ -243,6 +243,20 @@ export const HuddleSettingsSection = () => {
                         </Box>
                     )}
                     {trouble(!!picture.trouble && words.problems.camera[picture.trouble])}
+                </DeviceRow>
+                <DeviceRow
+                    guideId="huddles.videoQuality"
+                    title={text.videoQuality}
+                    select={
+                        <VideoQualitySelect
+                            label={text.videoQuality}
+                            names={text.qualities}
+                            value={prefs.videoQuality}
+                            onChange={(videoQuality) => saveHuddlePrefs({ videoQuality })}
+                        />
+                    }
+                >
+                    <Typography level="body-xs">{text.videoQualityHelp}</Typography>
                 </DeviceRow>
                 <DeviceRow
                     guideId="huddles.speaker"
