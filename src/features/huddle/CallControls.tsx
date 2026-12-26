@@ -12,7 +12,7 @@ import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import { Box, Dropdown, IconButton, ListItemDecorator, MenuButton } from "@mui/joy";
 
 import { MenuDivider, MenuRow, MenuSurface } from "../../components/ui/menu/MenuParts";
-import { useTranslation } from "../../i18n";
+import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { focusRing, g, type } from "../../theme/tokens";
 import { canShareScreen } from "./browserKind";
@@ -102,6 +102,8 @@ const MoreMenu = ({ call, panel, onToggle }: Props) => {
     const me = call.people.find((person) => person.isMe);
     const sharing = Boolean(me?.screen);
     const isConnected = call.phase === "connected";
+    // As the button of a computer: what is on can be turned off while the call reconnects.
+    const canToggleShare = isConnected || (call.phase === "reconnecting" && sharing);
     return (
         <Dropdown onOpenChange={(_, open) => open && refresh()}>
             <MenuButton
@@ -149,7 +151,7 @@ const MoreMenu = ({ call, panel, onToggle }: Props) => {
                     </MenuRow>
                 )}
                 {canShareScreen() && (
-                    <MenuRow disabled={!isConnected} onClick={() => onToggle("screen")}>
+                    <MenuRow disabled={!canToggleShare} onClick={() => onToggle("screen")}>
                         <ListItemDecorator>
                             <PresentToAllRoundedIcon sx={{ fontSize: 18 }} />
                         </ListItemDecorator>
@@ -186,7 +188,9 @@ export const PhoneControls = ({ call, panel, onToggle }: Props) => {
     const words = useTranslation(withHuddle).t.huddle;
     // The chat, where there is one; else the people.
     const first = panel.tabs[0];
-    const label = first === "chat" ? words.chat.tab : words.invite.title;
+    const name = first === "chat" ? words.chat.tab : words.invite.title;
+    const isNew = panel.open === null && panel.hasNew;
+    const label = isNew ? fmt(words.withNew, { name }) : name;
     return (
         <Box
             data-testid="huddle-controls"
@@ -194,7 +198,7 @@ export const PhoneControls = ({ call, panel, onToggle }: Props) => {
         >
             <MicControl call={call} round onToggle={onToggle} />
             <CameraControl call={call} round onToggle={onToggle} />
-            <NewDot on={panel.open === null && panel.hasNew}>
+            <NewDot on={isNew}>
                 <Control
                     icon={first === "chat" ? <ForumOutlinedIcon /> : <GroupRoundedIcon />}
                     label={label}

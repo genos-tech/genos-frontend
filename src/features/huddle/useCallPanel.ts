@@ -22,7 +22,8 @@ export const useCallPanel = (call: Call, app: HuddleApp | null, isMobile: boolea
     const shared = useShared(call);
     const unread = useUnread(call.channelId);
     const tabs: PanelTab[] = app ? ["chat", "people"] : ["people"];
-    if (app && shared.items !== null) tabs.push("together");
+    // The tab I chose stays while its list is on its way, so the chat is not read in its place.
+    if (app && (shared.items !== null || call.panel === "together")) tabs.push("together");
     const wanted = call.panel !== undefined ? call.panel : isMobile || !app ? null : "chat";
     const open = wanted === null ? null : tabs.includes(wanted) ? wanted : tabs[0];
 
@@ -39,6 +40,7 @@ export const useCallPanel = (call: Call, app: HuddleApp | null, isMobile: boolea
     return {
         shared,
         unread,
+        newThing: hasNewThing && !isLooking,
         control: {
             open,
             tabs,

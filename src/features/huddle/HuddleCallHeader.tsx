@@ -5,7 +5,7 @@ import { Box } from "@mui/joy";
 
 import { visuallyHidden } from "../../components/ui/a11y/visuallyHidden";
 import { useIsMobile } from "../../hooks/common/useIsMobile";
-import { useTranslation } from "../../i18n";
+import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { g, type } from "../../theme/tokens";
 import { callTime } from "./callClock";
@@ -33,6 +33,8 @@ type Props = {
 /** The top of the call window: whose call, how long, what it has to say, and the ways out. */
 export const HuddleCallHeader = ({ call, now, message, isSaidBelow, covered, panel }: Props) => {
     const words = useTranslation(withHuddle).t.huddle;
+    const isNew = panel?.open === null && panel.hasNew;
+    const panelName = panel?.tabs.includes("chat") ? words.panel : words.invite.title;
     const isMobile = useIsMobile();
     const said = message && !(isSaidBelow && message.kind === "ringing") ? message : null;
     const status = (
@@ -104,14 +106,12 @@ export const HuddleCallHeader = ({ call, now, message, isSaidBelow, covered, pan
                 {!isBelow && status}
                 <Box sx={{ display: "flex", gap: 0.5, flexShrink: 0 }}>
                     {panel && (
-                        <NewDot on={panel.open === null && panel.hasNew}>
+                        <NewDot on={isNew}>
                             <Control
                                 icon={<ViewSidebarOutlinedIcon />}
                                 look={panel.open ? "on" : "plain"}
                                 pressed={panel.open !== null}
-                                label={
-                                    panel.tabs.includes("chat") ? words.panel : words.invite.title
-                                }
+                                label={isNew ? fmt(words.withNew, { name: panelName }) : panelName}
                                 onClick={() => panel.show(panel.open ? null : panel.tabs[0])}
                             />
                         </NewDot>

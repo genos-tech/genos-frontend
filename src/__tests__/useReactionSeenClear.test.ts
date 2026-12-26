@@ -677,6 +677,34 @@ describe("a page that something covers", () => {
         expect(markFilteredAsRead).not.toHaveBeenCalled();
     });
 
+    it("sees a reaction that came while it was covered", async () => {
+        const onMessageSeen = vi.fn();
+        const { result, rerender } = renderHook(
+            ({ store }) =>
+                useReactionSeenClear({ isThread: false, useCM: cm(store), onMessageSeen }),
+            { initialProps: { store: [] as ReturnType<typeof reaction>[] } }
+        );
+        const page = document.body.appendChild(document.createElement("div"));
+        const scroller = page.appendChild(document.createElement("div"));
+        const rowEl = scroller.appendChild(row("m1"));
+        act(() => {
+            result.current.registerScroller(scroller);
+            result.current.rowRef(rowEl);
+        });
+        act(() =>
+            MockIntersectionObserver.latest().fire([{ target: rowEl, isIntersecting: true }])
+        );
+        page.setAttribute("inert", "");
+        act(() => rerender({ store: [reaction({ activityId: "r1", messageUniqueKey: "m1" })] }));
+        await settle();
+        expect(markFilteredAsRead).not.toHaveBeenCalled();
+        page.removeAttribute("inert");
+        await settle();
+        expect(markFilteredAsRead).toHaveBeenCalledTimes(1);
+        // The message itself was seen before the page was covered.
+        expect(onMessageSeen).toHaveBeenCalledTimes(1);
+    });
+
     it("sees what is on screen once it is uncovered", async () => {
         const { page, see, onMessageSeen } = view();
         page.setAttribute("inert", "");

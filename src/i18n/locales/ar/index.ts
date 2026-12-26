@@ -7099,6 +7099,7 @@ export const ar: DeepPartial<FullMessages> = {
     huddle: {
         region: "مكالمة في {chat}",
         panel: "الدردشة والأشخاص والعناصر المشتركة",
+        withNew: "{name}، هناك جديد",
         chat: {
             tab: "الدردشة",
             messages: "الرسائل",

@@ -3213,6 +3213,7 @@ export const ja: DeepPartial<FullMessages> = {
     huddle: {
         region: "{chat} のハドル",
         panel: "チャット・参加者・共有アイテム",
+        withNew: "{name}、新着あり",
         chat: {
             tab: "チャット",
             messages: "メッセージ",

@@ -25,6 +25,8 @@ import type { Call, CallPerson } from "../types";
 import { defaultDeviceName } from "../useDevices";
 
 const phone = vi.hoisted(() => ({ is: false }));
+// What is put on the call; null while the list is on its way.
+const shared = vi.hoisted(() => ({ items: [] as unknown[] | null }));
 vi.mock("../../../hooks/common/useIsMobile", () => ({ useIsMobile: () => phone.is }));
 vi.mock("../callController", () => ({
     ALONE_ENDS_MS: 600_000,
@@ -51,7 +53,7 @@ vi.mock("../chat/ChatTab", () => ({ ChatTab: () => <div>the chat</div> }));
 vi.mock("../together/TogetherTab", () => ({ TogetherTab: () => <div>put on the call</div> }));
 vi.mock("../HuddlePeople", () => ({ HuddlePeople: () => <div>the people</div> }));
 vi.mock("../together/useShared", () => ({
-    useShared: () => ({ items: [], put: vi.fn(), takeOff: vi.fn() }),
+    useShared: () => ({ items: shared.items, put: vi.fn(), takeOff: vi.fn() }),
 }));
 
 const person = (id: string, patch: Partial<CallPerson> = {}): CallPerson => ({
@@ -123,6 +125,7 @@ beforeEach(async () => {
     await loadLocale("en");
     withHuddle({} as never);
     phone.is = false;
+    shared.items = [];
     localStorage.clear();
     vi.stubGlobal(
         "ResizeObserver",
@@ -235,7 +238,7 @@ describe("on a phone", () => {
         vi.spyOn(channelService, "getSnapshot").mockReturnValue({ channels } as never);
         show();
         expect(within(row()).getByTestId("huddle-new")).toBeTruthy();
-        fireEvent.click(screen.getByRole("button", { name: "Chat" }));
+        fireEvent.click(screen.getByRole("button", { name: "Chat, something new" }));
         expect(within(row()).queryByTestId("huddle-new")).toBeNull();
     });
 });
@@ -268,6 +271,48 @@ describe("a button's tooltip", () => {
 
     it("says what it does, and no keys, on a touch screen", () => {
         expect(tooltip(true)).toBe("Mute");
+    });
+});
+
+describe("something new", () => {
+    const fromAnn = { kind: "task", taskId: 7, sharedBy: "ann" };
+
+    it("is dotted on the tab it came to", () => {
+        shared.items = [fromAnn];
+        show();
+        const tab = screen.getByRole("tab", { name: /Together/ });
+        expect(within(tab).getByTestId("huddle-new")).toBeTruthy();
+        fireEvent.click(tab);
+        expect(screen.queryByTestId("huddle-new")).toBeNull();
+    });
+
+    it("is said by the button that leads to it, not only shown", () => {
+        phone.is = true;
+        shared.items = [fromAnn];
+        show();
+        expect(names()).toContain("Chat, something new");
+    });
+
+    it("keeps the tab I chose while the list is on its way", () => {
+        shared.items = null;
+        show({ panel: "together" });
+        expect(screen.getByText("put on the call")).toBeTruthy();
+        expect(screen.queryByText("the chat")).toBeNull();
+    });
+});
+
+describe("stop sharing from More", () => {
+    it("stays open to me while the call reconnects", async () => {
+        phone.is = true;
+        show({
+            phase: "reconnecting",
+            people: [person("ann"), person("me", { screen: {} as never })],
+        });
+        await open("More");
+        const stop = screen.getByRole("menuitem", { name: "Stop sharing" });
+        expect(stop.getAttribute("aria-disabled")).not.toBe("true");
+        fireEvent.click(stop);
+        expect(toggleDevice).toHaveBeenCalledWith("screen");
     });
 });
 

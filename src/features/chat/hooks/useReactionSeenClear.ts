@@ -199,6 +199,12 @@ export const useReactionSeenClear = ({
                 coveredRowsRef.current.delete(row);
                 if (visibleRowsRef.current.has(row)) see(row);
             }
+            // A reaction may have come to a row that was on screen before the page was covered.
+            // Its message was seen then: only the reaction is left.
+            for (const row of visibleRowsRef.current) {
+                const key = row.dataset.msgKey;
+                if (key && !isCovered(row)) onSeenRef.current(key);
+            }
         });
         uncovered.observe(document.body, {
             attributeFilter: ["inert"],

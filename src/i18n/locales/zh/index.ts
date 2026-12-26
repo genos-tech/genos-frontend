@@ -3076,6 +3076,7 @@ export const zh: DeepPartial<FullMessages> = {
     huddle: {
         region: "{chat} 的语音会话",
         panel: "聊天、成员和共享内容",
+        withNew: "{name}，有新内容",
         chat: {
             tab: "聊天",
             messages: "消息",

@@ -418,6 +418,7 @@ export const HuddleFullView = ({
                             open={panel.control.open}
                             shared={panel.shared}
                             tabs={panel.control.tabs}
+                            newThing={panel.newThing}
                             unread={panel.unread}
                             onTab={panel.control.show}
                         />

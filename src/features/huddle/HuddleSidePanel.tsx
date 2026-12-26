@@ -2,7 +2,7 @@
  *  people (MIP-3965) and what is put on the call (MIP-3966). */
 import { Box, Tab, TabList, TabPanel, Tabs } from "@mui/joy";
 
-import { useTranslation } from "../../i18n";
+import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { g } from "../../theme/tokens";
 import { NewDot } from "./CallControls";
@@ -24,10 +24,21 @@ type Props = {
     shared: Shared;
     /** Messages of the chat that I have not read. */
     unread: boolean;
+    /** Something somebody else put on the call that I have not looked at. */
+    newThing: boolean;
     onTab: (tab: PanelTab) => void;
 };
 
-export const HuddleSidePanel = ({ call, app, open, tabs, shared, unread, onTab }: Props) => {
+export const HuddleSidePanel = ({
+    call,
+    app,
+    open,
+    tabs,
+    shared,
+    unread,
+    newThing,
+    onTab,
+}: Props) => {
     const words = useTranslation(withHuddle).t.huddle;
     const names = {
         chat: words.chat.tab,
@@ -35,6 +46,7 @@ export const HuddleSidePanel = ({ call, app, open, tabs, shared, unread, onTab }
         together: words.together.tab,
     };
     const counts = { chat: 0, people: call.people.length, together: shared.items?.length ?? 0 };
+    const dotted = { chat: open !== "chat" && unread, people: false, together: newThing };
 
     return (
         <Tabs
@@ -44,10 +56,26 @@ export const HuddleSidePanel = ({ call, app, open, tabs, shared, unread, onTab }
             value={open}
             onChange={(_, value) => onTab(value as PanelTab)}
         >
-            <TabList sx={{ flexShrink: 0, "& button": { flex: 1, minHeight: 36, px: 0.5 } }}>
+            <TabList
+                sx={{
+                    flexShrink: 0,
+                    "& button": {
+                        flex: 1,
+                        minHeight: 36,
+                        px: 0.5,
+                        "@media (pointer: coarse)": { minHeight: 44 },
+                    },
+                }}
+            >
                 {tabs.map((tab) => (
-                    <Tab key={tab} value={tab}>
-                        <NewDot beside on={tab === "chat" && open !== "chat" && unread}>
+                    <Tab
+                        key={tab}
+                        aria-label={
+                            dotted[tab] ? fmt(words.withNew, { name: names[tab] }) : undefined
+                        }
+                        value={tab}
+                    >
+                        <NewDot beside on={dotted[tab]}>
                             <Box component="span" sx={{ px: 0.5 }}>
                                 {names[tab]}
                                 {counts[tab] > 0 && (

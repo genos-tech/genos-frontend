@@ -7180,6 +7180,7 @@ export const hi: DeepPartial<FullMessages> = {
     huddle: {
         region: "{chat} में हडल",
         panel: "चैट, लोग और साझा आइटम",
+        withNew: "{name}, कुछ नया है",
         chat: {
             tab: "चैट",
             messages: "संदेश",

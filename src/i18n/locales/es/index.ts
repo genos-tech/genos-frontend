@@ -7263,6 +7263,7 @@ export const es: DeepPartial<FullMessages> = {
     huddle: {
         region: "Llamada en {chat}",
         panel: "Chat, personas y elementos compartidos",
+        withNew: "{name}, hay novedades",
         chat: {
             tab: "Chat",
             messages: "Mensajes",

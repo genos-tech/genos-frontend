@@ -3264,6 +3264,7 @@ export const fr: DeepPartial<FullMessages> = {
     huddle: {
         region: "Appel dans {chat}",
         panel: "Discussion, personnes et éléments partagés",
+        withNew: "{name}, du nouveau",
         chat: {
             tab: "Discussion",
             messages: "Messages",

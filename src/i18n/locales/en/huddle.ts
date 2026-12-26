@@ -24,6 +24,7 @@ export const huddle = {
         stopShare: "Stop",
     },
     panel: "Chat, people and shared items",
+    withNew: "{name}, something new",
     chat: {
         tab: "Chat",
         messages: "Messages",
