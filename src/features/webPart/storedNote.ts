@@ -1,6 +1,6 @@
 /**
  * The phone app keeps copies of notes. Of the note whose page is opened it is asked for one, which
- * is drawn read-only over the page while that loads (MIP-4015, `StoredNote.tsx`). Only a view that
+ * is drawn read-only over the page while that loads (MIP-4015, `StoredNoteView.tsx`). Only a view that
  * the app keeps asks, and an app without this never answers.
  */
 import { isDrawnNow } from "./tellWhenDrawn";

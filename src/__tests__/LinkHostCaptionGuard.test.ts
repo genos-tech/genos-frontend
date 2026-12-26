@@ -125,7 +125,7 @@ describe("link host caption in every editable editor", () => {
             "components/editors/bnChatPreview.tsx",
             "features/notes/templates/NoteTemplatePreview.tsx",
             // The phone's stored copy of a note, shown while its page loads (MIP-4015).
-            "features/webPart/StoredNote.tsx",
+            "features/webPart/StoredNoteView.tsx",
         ]);
 
         // ...and the only surface without editing rules is the one those previews use.
@@ -136,7 +136,7 @@ describe("link host caption in every editable editor", () => {
             .map(({ file }) => file);
         expect(users).toEqual([
             "components/editors/bnChatPreview.tsx",
-            "features/webPart/StoredNote.tsx",
+            "features/webPart/StoredNoteView.tsx",
         ]);
     });
 });

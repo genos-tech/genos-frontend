@@ -2,8 +2,8 @@ import { createRoot } from "react-dom/client";
 
 import { I18nProvider } from "../../i18n";
 import { ColorThemeProvider } from "../../theme/ColorThemeProvider";
-import { StoredNote } from "./StoredNote";
 import type { NoteCopy } from "./storedNote";
+import { StoredNote } from "./StoredNoteView";
 
 /** Draws it over everything, outside the routes: it outlives the entry page. Returns how to end. */
 export const mountStoredNote = (copy: NoteCopy): (() => void) => {
