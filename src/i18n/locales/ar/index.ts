@@ -7087,6 +7087,8 @@ export const ar: DeepPartial<FullMessages> = {
             openFull: "فتح العرض الكامل",
             closeFull: "العودة إلى Genos",
             leave: "مغادرة",
+            openMini: "فتح النافذة المصغّرة",
+            closeMini: "إغلاق النافذة المصغّرة",
         },
         people: {
             you: "أنت",
@@ -7176,6 +7178,7 @@ export const ar: DeepPartial<FullMessages> = {
         messages: {
             ringing: "جارٍ الاتصال بـ {name}…",
             noAnswer: "لم يرد {name} بعد",
+            miniFailed: "لم تُفتح النافذة المصغّرة.",
             connecting: "جارٍ الاتصال…",
             alone: "لا أحد هنا سواك. تنتهي خلال {minutes} د",
             stay: "البقاء",

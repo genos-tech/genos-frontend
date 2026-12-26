@@ -3083,6 +3083,8 @@ export const zh: DeepPartial<FullMessages> = {
             openFull: "打开完整视图",
             closeFull: "返回 Genos",
             leave: "离开",
+            openMini: "打开小窗口",
+            closeMini: "关闭小窗口",
         },
         people: {
             you: "你",
@@ -3171,6 +3173,7 @@ export const zh: DeepPartial<FullMessages> = {
         messages: {
             ringing: "正在呼叫 {name}…",
             noAnswer: "{name} 尚未接听",
+            miniFailed: "小窗口未能打开。",
             connecting: "正在连接…",
             alone: "只有你一人。{minutes} 分钟后结束",
             stay: "继续",
