@@ -7186,6 +7186,8 @@ export const hi: DeepPartial<FullMessages> = {
             note: "नोट",
             taskBy: "टास्क · {name} ने कॉल पर रखा",
             noteBy: "नोट · {name} ने कॉल पर रखा",
+            taskByYou: "टास्क · आपने कॉल पर रखा",
+            noteByYou: "नोट · आपने कॉल पर रखा",
             open: "खोलें",
             openNamed: "{title} खोलें",
             remove: "कॉल से हटाएँ",

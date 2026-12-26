@@ -41,6 +41,8 @@ export const huddle = {
         note: "Note",
         taskBy: "Task · put on the call by {name}",
         noteBy: "Note · put on the call by {name}",
+        taskByYou: "Task · you put it on the call",
+        noteByYou: "Note · you put it on the call",
         open: "Open",
         openNamed: "Open {title}",
         remove: "Take off the call",

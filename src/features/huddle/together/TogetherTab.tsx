@@ -32,7 +32,7 @@ const Card = ({
     const { together: words, people } = useTranslation(withHuddle).t.huddle;
     const { thing, retry } = useThing(item, app.myself);
     const other = useResolvedUserName(item.sharedBy, people.someone);
-    const name = item.sharedBy === huddleSession()?.userId ? people.you : other;
+    const isMine = item.sharedBy === huddleSession()?.userId;
     const isTask = item.kind === "task";
     const Icon =
         thing.state === "closed"
@@ -75,7 +75,11 @@ const Card = ({
                     <bdi>{title}</bdi>
                 </Box>
                 <Box sx={{ ...type("body-xs"), color: g.text.secondary }}>
-                    {fmt(isTask ? words.taskBy : words.noteBy, { name })}
+                    {isMine
+                        ? isTask
+                            ? words.taskByYou
+                            : words.noteByYou
+                        : fmt(isTask ? words.taskBy : words.noteBy, { name: other })}
                 </Box>
                 {thing.state === "ready" && (
                     <Button

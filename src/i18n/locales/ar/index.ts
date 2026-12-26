@@ -7105,6 +7105,8 @@ export const ar: DeepPartial<FullMessages> = {
             note: "ملاحظة",
             taskBy: "مهمة · وضعها {name} في المكالمة",
             noteBy: "ملاحظة · وضعها {name} في المكالمة",
+            taskByYou: "مهمة · أنت وضعتها في المكالمة",
+            noteByYou: "ملاحظة · أنت وضعتها في المكالمة",
             open: "فتح",
             openNamed: "فتح {title}",
             remove: "إزالة من المكالمة",

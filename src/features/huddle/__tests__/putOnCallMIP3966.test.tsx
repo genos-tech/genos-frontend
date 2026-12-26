@@ -55,6 +55,13 @@ describe("a task or note on the call", () => {
         });
     });
 
+    it("speaks to the person who put it there", async () => {
+        vi.mocked(loadSpecificNote).mockResolvedValue({ title: "Plan" });
+        show([note]);
+        await settle();
+        expect(screen.getByText("Note · you put it on the call")).toBeTruthy();
+    });
+
     it("says so, with no title, to somebody who cannot open the task", async () => {
         vi.mocked(loadSpecificTask).mockImplementation(async (_me, _project, id) => {
             recordTaskLoadFailure(id, "refused");
@@ -71,6 +78,8 @@ describe("a task or note on the call", () => {
         show([note]);
         await settle();
         expect(screen.getByText("You can't open this note.")).toBeTruthy();
+        // The card says it, so no other message does.
+        expect(loadSpecificNote).toHaveBeenCalledWith(app.myself, 2, 7, "t", { quiet: true });
     });
 
     it("opens a task's note on its page", async () => {

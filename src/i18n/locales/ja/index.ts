@@ -3238,6 +3238,8 @@ export const ja: DeepPartial<FullMessages> = {
             note: "ノート",
             taskBy: "タスク · {name} が通話に出しました",
             noteBy: "ノート · {name} が通話に出しました",
+            taskByYou: "タスク · あなたが通話に出しました",
+            noteByYou: "ノート · あなたが通話に出しました",
             open: "開く",
             openNamed: "{title} を開く",
             remove: "通話から外す",

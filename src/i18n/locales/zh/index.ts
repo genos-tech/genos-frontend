@@ -3101,6 +3101,8 @@ export const zh: DeepPartial<FullMessages> = {
             note: "笔记",
             taskBy: "任务 · 由 {name} 放到通话中",
             noteBy: "笔记 · 由 {name} 放到通话中",
+            taskByYou: "任务 · 由你放到通话中",
+            noteByYou: "笔记 · 由你放到通话中",
             open: "打开",
             openNamed: "打开 {title}",
             remove: "从通话中移除",

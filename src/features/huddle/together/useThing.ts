@@ -82,7 +82,9 @@ export const loadThing = async (
         myself,
         thing.noteType,
         thing.id,
-        token
+        token,
+        // The card says what cannot be opened.
+        { quiet: true }
     );
     if (!note) return { state: "failed" };
     if (note.error) return { state: "closed" };

@@ -36,7 +36,10 @@ export const HuddleSidePanel = ({ call, app }: { call: Call; app: HuddleApp }) =
                     <Tab value="together">
                         {words.together.tab}
                         {count > 0 && (
-                            <Box component="span" sx={{ color: g.accent.text, ms: 0.5 }}>
+                            <Box
+                                component="span"
+                                sx={{ color: g.accent.text, marginInlineStart: "4px" }}
+                            >
                                 {count}
                             </Box>
                         )}

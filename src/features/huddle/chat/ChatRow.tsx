@@ -44,7 +44,7 @@ export const ChatRow = memo(({ message, folded, projectId, app }: Props) => {
             ) : (
                 <>
                     {!message.sender?.isSystemUser && (
-                        <Box component="bdi" sx={{ fontWeight: 600, me: 0.75 }}>
+                        <Box component="bdi" sx={{ fontWeight: 600, marginInlineEnd: "6px" }}>
                             {name}
                         </Box>
                     )}

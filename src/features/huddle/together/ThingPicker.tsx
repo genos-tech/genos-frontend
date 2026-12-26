@@ -122,7 +122,7 @@ export const ThingPicker = ({ open, app, onClose, onPick }: Props) => {
                                 {code && (
                                     <Box
                                         component="bdi"
-                                        sx={{ color: g.text.secondary, me: 0.75 }}
+                                        sx={{ color: g.text.secondary, marginInlineEnd: "6px" }}
                                     >
                                         {code}
                                     </Box>

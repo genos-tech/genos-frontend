@@ -3289,6 +3289,8 @@ export const fr: DeepPartial<FullMessages> = {
             note: "Note",
             taskBy: "Tâche · mise dans l'appel par {name}",
             noteBy: "Note · mise dans l'appel par {name}",
+            taskByYou: "Tâche · vous l'avez mise dans l'appel",
+            noteByYou: "Note · vous l'avez mise dans l'appel",
             open: "Ouvrir",
             openNamed: "Ouvrir {title}",
             remove: "Retirer de l'appel",
