@@ -7163,6 +7163,16 @@ export const fr: DeepPartial<FullMessages> = {
                     open: "Ouvrir les événements du jour ou l'événement ; un jour vide crée un nouvel événement",
                 },
             },
+            huddle: {
+                title: "Huddles",
+                description:
+                    "Actif pendant un huddle : dans la fenêtre d’appel, sur la barre en haut et dans la mini-fenêtre.",
+                rows: {
+                    talk: "Maintenir pour parler quand le micro est coupé (fenêtre d’appel et mini-fenêtre)",
+                    microphone: "Couper ou réactiver le micro",
+                    camera: "Activer ou désactiver la caméra",
+                },
+            },
             editing: {
                 title: "Pendant la rédaction",
                 description:

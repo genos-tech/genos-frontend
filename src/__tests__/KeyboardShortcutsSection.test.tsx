@@ -13,6 +13,11 @@ import { SHORTCUT_IDS } from "../shortcuts";
 
 let mac = true;
 vi.mock("../utils/platform", () => ({ isMac: () => mac }));
+// Huddles on, so their group is listed too.
+vi.mock("../features/huddle/liveHuddles", async (original) => ({
+    ...(await original<typeof import("../features/huddle/liveHuddles")>()),
+    useHuddlesOn: () => true,
+}));
 
 const view = () =>
     render(

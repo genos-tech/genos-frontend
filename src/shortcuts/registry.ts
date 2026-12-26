@@ -64,10 +64,18 @@ export type ShortcutScope =
     | "taskCreate"
     | "taskTable"
     | "taskBoard"
-    | "calendar";
+    | "calendar"
+    | "huddle";
 
 /** The Settings group a shortcut is listed under. */
-export type ShortcutGroup = "global" | "chat" | "editing" | "table" | "board" | "calendar";
+export type ShortcutGroup =
+    | "global"
+    | "chat"
+    | "editing"
+    | "table"
+    | "board"
+    | "calendar"
+    | "huddle";
 
 /** What a handler may do when the key is pressed inside a text field. */
 export type EditablePolicy = "allow" | "skip";
@@ -494,6 +502,36 @@ export const SHORTCUTS = {
         keys: NONE,
         parts: ["Enter"],
         label: (t) => t.settings?.shortcuts?.calendar?.rows?.open,
+        editable: "allow",
+    },
+    // The keys of a running huddle (MIP-3963). Their code is `features/huddle/callKeys.ts`; they
+    // are listed here so Settings can show them, not matched through the registry. Same keys on
+    // both platforms. A test pins them to the ones the call names on its buttons.
+    "huddle.talk": {
+        kind: "gesture",
+        scope: "huddle",
+        group: "huddle",
+        keys: NONE,
+        parts: ["Space"],
+        label: (t) => t.settings?.shortcuts?.huddle?.rows?.talk,
+        editable: "allow",
+    },
+    "huddle.microphone": {
+        kind: "gesture",
+        scope: "huddle",
+        group: "huddle",
+        keys: NONE,
+        parts: ["Alt", "Shift", "M"],
+        label: (t) => t.settings?.shortcuts?.huddle?.rows?.microphone,
+        editable: "allow",
+    },
+    "huddle.camera": {
+        kind: "gesture",
+        scope: "huddle",
+        group: "huddle",
+        keys: NONE,
+        parts: ["Alt", "Shift", "V"],
+        label: (t) => t.settings?.shortcuts?.huddle?.rows?.camera,
         editable: "allow",
     },
 } as const satisfies Record<string, ShortcutDef>;

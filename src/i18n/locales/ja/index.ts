@@ -7014,6 +7014,16 @@ export const ja: DeepPartial<FullMessages> = {
                     open: "その日の予定または予定を開く。予定のない日では新しい予定を作成",
                 },
             },
+            huddle: {
+                title: "ハドル",
+                description:
+                    "ハドルに参加している間、通話ウィンドウ、画面上部のバー、ミニウィンドウで使えます。",
+                rows: {
+                    talk: "ミュート中、押している間だけ話す(通話ウィンドウとミニウィンドウ)",
+                    microphone: "マイクのミュートを切り替える",
+                    camera: "カメラのオン・オフを切り替える",
+                },
+            },
             editing: {
                 title: "入力中",
                 description:

@@ -2402,6 +2402,16 @@ export const es: DeepPartial<FullMessages> = {
                     open: "Abrir los eventos del día o el evento; un día vacío crea un evento nuevo",
                 },
             },
+            huddle: {
+                title: "Huddles",
+                description:
+                    "Activo mientras estás en un huddle: en la ventana de la llamada, en la barra superior y en la miniventana.",
+                rows: {
+                    talk: "Mantener pulsado para hablar mientras estás silenciado (ventana de la llamada y miniventana)",
+                    microphone: "Silenciar o activar el micrófono",
+                    camera: "Encender o apagar la cámara",
+                },
+            },
             editing: {
                 title: "Al escribir",
                 description:

@@ -6734,6 +6734,15 @@ export const zh: DeepPartial<FullMessages> = {
                     open: "打开当天的日程或该日程；没有日程的一天会新建日程",
                 },
             },
+            huddle: {
+                title: "抱团通话",
+                description: "抱团通话期间，在通话窗口、顶部通话栏和小窗口中可用。",
+                rows: {
+                    talk: "静音时按住说话（通话窗口和小窗口）",
+                    microphone: "开启或关闭麦克风静音",
+                    camera: "开启或关闭摄像头",
+                },
+            },
             editing: {
                 title: "编写时",
                 description: "在撰写消息或填写新建任务表单时可用。",
