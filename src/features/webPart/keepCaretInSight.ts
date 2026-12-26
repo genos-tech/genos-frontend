@@ -1,11 +1,14 @@
 /**
- * Scrolls the line being written back into sight when the keyboard takes more room (MIP-4030): it
- * comes up, the Japanese suggestions or the emoji make it taller. A browser follows the caret while
- * the person types, not when the box around it gets shorter.
+ * Scrolls the line being written into sight above the keyboard and the toolbar (MIP-4030): after a
+ * tap on it, and when the keyboard takes more room (Japanese suggestions, emoji). A browser follows
+ * the caret while the person types, not when the box around it gets shorter.
  */
 const CLEAR_PX = 8;
-/** The page has taken its new height, and the editor's toolbar is in place. */
-const SETTLE_MS = 150;
+/**
+ * When to look: once the keyboard has started, when it is up and the toolbar is in place, and once
+ * more for a slow phone. A look that finds the line in sight does nothing.
+ */
+const LOOKS_MS = [150, 450, 900];
 
 const scrolls = (box: Element): boolean =>
     box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY);
@@ -29,16 +32,21 @@ export const revealCaret = (): void => {
 };
 
 export const keepCaretInSight = (): (() => void) => {
-    const viewport = window.visualViewport;
-    if (!viewport) return () => {};
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timers: ReturnType<typeof setTimeout>[] = [];
+    const stopLooking = () => timers.forEach(clearTimeout);
     const later = () => {
-        clearTimeout(timer);
-        timer = setTimeout(revealCaret, SETTLE_MS);
+        stopLooking();
+        timers = LOOKS_MS.map((ms) => setTimeout(revealCaret, ms));
     };
-    viewport.addEventListener("resize", later);
+    // A tap on a line, a move of the caret, and a keyboard that takes more room.
+    const events: [EventTarget | null | undefined, string][] = [
+        [window.visualViewport, "resize"],
+        [document, "focusin"],
+        [document, "selectionchange"],
+    ];
+    events.forEach(([of, type]) => of?.addEventListener(type, later));
     return () => {
-        clearTimeout(timer);
-        viewport.removeEventListener("resize", later);
+        stopLooking();
+        events.forEach(([of, type]) => of?.removeEventListener(type, later));
     };
 };

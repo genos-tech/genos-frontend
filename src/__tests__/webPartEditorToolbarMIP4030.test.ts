@@ -19,7 +19,8 @@ const note = (lineBottom: number, bottom = 300) => {
     Object.defineProperty(box, "scrollHeight", { value: 2000 });
     Object.defineProperty(box, "clientHeight", { value: bottom });
     box.getBoundingClientRect = () => ({ bottom }) as DOMRect;
-    line.getBoundingClientRect = () => ({ bottom: lineBottom }) as DOMRect;
+    // As on a real page, the line goes up as its box is scrolled.
+    line.getBoundingClientRect = () => ({ bottom: lineBottom - box.scrollTop }) as DOMRect;
     window.getSelection()!.collapse(line.firstChild, 2);
     return box;
 };
@@ -47,6 +48,26 @@ describe("keepCaretInSight", () => {
     it("scrolls a line under the bottom of its box back up, with a little room", () => {
         const box = note(340);
         keyboardChanges();
+        expect(box.scrollTop).toBe(48);
+    });
+
+    it("scrolls after a tap on a line, with no change of the page's height", () => {
+        const box = note(340);
+        document.dispatchEvent(new Event("focusin"));
+        vi.advanceTimersByTime(200);
+        expect(box.scrollTop).toBe(48);
+    });
+
+    it("looks again when the box gets its room only after the keyboard is up", () => {
+        const box = note(340);
+        let room = 300;
+        box.getBoundingClientRect = () => ({ bottom: room }) as DOMRect;
+        room = 400;
+        document.dispatchEvent(new Event("selectionchange"));
+        vi.advanceTimersByTime(200);
+        expect(box.scrollTop).toBe(0);
+        room = 300;
+        vi.advanceTimersByTime(800);
         expect(box.scrollTop).toBe(48);
     });
 
