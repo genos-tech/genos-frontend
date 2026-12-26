@@ -503,7 +503,9 @@ export const SignInForm = () => {
                                                         fontSize: "15px",
                                                         borderColor: styles.inputBorder,
                                                         // Black on a light page, as Apple's button must be.
-                                                        color: isDark ? styles.labelColor : "black",
+                                                        color: isDark
+                                                            ? styles.labelColor
+                                                            : "black",
                                                         background: styles.inputBg,
                                                         "&:hover": {
                                                             borderColor: styles.accentColor,
@@ -529,7 +531,9 @@ export const SignInForm = () => {
                                                         fontWeight: 600,
                                                         fontSize: "15px",
                                                         borderColor: styles.inputBorder,
-                                                        color: isDark ? styles.labelColor : "black",
+                                                        color: isDark
+                                                            ? styles.labelColor
+                                                            : "black",
                                                         background: styles.inputBg,
                                                         "&:hover": {
                                                             borderColor: styles.accentColor,
