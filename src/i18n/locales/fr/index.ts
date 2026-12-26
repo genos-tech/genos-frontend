@@ -2609,6 +2609,7 @@ export const fr: DeepPartial<FullMessages> = {
             cancel: "Annuler",
             nameEmpty: "Le nom ne peut pas être vide.",
             renameError: "Impossible de renommer. Veuillez réessayer.",
+            projectNameTaken: "Un autre projet de cette équipe utilise déjà ce nom.",
             transferOwner: "Transférer la propriété",
             transferTitle: "Transférer la propriété ?",
             transferTeamDescription:

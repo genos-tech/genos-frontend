@@ -405,6 +405,7 @@ export const common = {
         cancel: "Cancel",
         nameEmpty: "Name cannot be empty.",
         renameError: "Couldn't rename. Please try again.",
+        projectNameTaken: "Another project in this team already uses that name.",
         transferOwner: "Transfer ownership",
         transferTitle: "Transfer ownership?",
         transferTeamDescription:

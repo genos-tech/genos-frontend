@@ -18,6 +18,8 @@ import WebPartEntry from "../features/webPart/WebPartEntry";
 
 const apiGet = vi.hoisted(() => vi.fn());
 const preloaded = vi.hoisted(() => vi.fn());
+const first = vi.hoisted(() => ({ askContentFirst: vi.fn(), askProjectRowsFirst: vi.fn() }));
+vi.mock("../features/webPart/askContentFirst", () => first);
 vi.mock("../services/api", async (original) => ({
     ...(await original<typeof import("../services/api")>()),
     authApi: (token: string | null) => (token ? { get: apiGet } : undefined),
@@ -63,6 +65,8 @@ beforeEach(() => {
     apiGet.mockReset();
     apiGet.mockResolvedValue({ data: { id: "u1" } });
     preloaded.mockReset();
+    first.askContentFirst.mockReset();
+    first.askProjectRowsFirst.mockReset();
     startApp();
 });
 afterEach(() => {
@@ -218,6 +222,37 @@ describe("sent from page to page", () => {
         act(() => void say({ type: "open", path: "/app/workspace/notes/my/1?team=t4&kept=2" }));
         await waitFor(() => expect(localStorage.getItem("teamId")).toBe("t4"));
         expect(apiGet.mock.calls.length).toBeGreaterThan(asked);
+    });
+
+    it("asks for what a page draws before the page is there, in a view that waited too", async () => {
+        open(`${WEB_PART_IDLE}?team=t1&kept=0`);
+        await waitFor(() => expect(preloaded).toHaveBeenCalled());
+        expect(first.askContentFirst).not.toHaveBeenCalled();
+        const pageThere: boolean[] = [];
+        first.askProjectRowsFirst.mockImplementation(() =>
+            pageThere.push(screen.queryByTestId("page") !== null)
+        );
+        const board = "/app/workspace/tasks/project/1?team=t1&view=board&kept=1";
+        act(() => void say({ type: "open", path: board }));
+        await screen.findByTestId("page");
+        const target = expect.objectContaining({ view: "board" });
+        expect(first.askContentFirst).toHaveBeenCalledWith(target, "t1", "short");
+        expect(first.askProjectRowsFirst).toHaveBeenCalledWith(target, "t1", "u1", "short");
+        expect(pageThere).toEqual([false]);
+    });
+
+    it("goes on without a token: the page then says itself what it cannot fetch", async () => {
+        open(`${WEB_PART_IDLE}?team=t1&kept=0`);
+        await waitFor(() => expect(preloaded).toHaveBeenCalled());
+        window.ReactNativeWebView = {
+            postMessage: (message) => {
+                if (JSON.parse(message).type === "need-token") say({ type: "token-unavailable" });
+            },
+        };
+        act(() => void say({ type: "open", path: "/app/workspace/tasks?team=t1&kept=1" }));
+        await screen.findByTestId("page");
+        expect(first.askContentFirst).not.toHaveBeenCalled();
+        expect(first.askProjectRowsFirst).not.toHaveBeenCalled();
     });
 
     it("goes only to a page of the entry, and only when the app says open", async () => {

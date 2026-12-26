@@ -2559,6 +2559,7 @@ export const ja: DeepPartial<FullMessages> = {
             cancel: "キャンセル",
             nameEmpty: "名前を空にすることはできません。",
             renameError: "名前を変更できませんでした。もう一度お試しください。",
+            projectNameTaken: "この名前は、チーム内の別のプロジェクトですでに使われています。",
             transferOwner: "オーナー権限を譲渡",
             transferTitle: "オーナー権限を譲渡しますか？",
             transferTeamDescription:

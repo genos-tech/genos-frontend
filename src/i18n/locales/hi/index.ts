@@ -395,6 +395,7 @@ export const hi: DeepPartial<FullMessages> = {
             cancel: "रद्द करना",
             nameEmpty: "नाम खाली नहीं हो सकता.",
             renameError: "नाम परिवर्तित नहीं किया जा सका. कृपया पुन: प्रयास करें।",
+            projectNameTaken: "इस टीम का कोई दूसरा प्रोजेक्ट पहले से यही नाम इस्तेमाल कर रहा है।",
             transferOwner: "स्थानांतरण स्वामित्व",
             transferTitle: "स्थानांतरण स्वामित्व?",
             transferTeamDescription:

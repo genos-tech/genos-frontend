@@ -581,6 +581,7 @@ export const es: DeepPartial<FullMessages> = {
             cancel: "Cancelar",
             nameEmpty: "El nombre no puede estar vacío.",
             renameError: "No se pudo cambiar el nombre. Inténtalo de nuevo.",
+            projectNameTaken: "Otro proyecto de este equipo ya usa ese nombre.",
             transferOwner: "Transferir propiedad",
             transferTitle: "¿Transferir propiedad?",
             transferTeamDescription:
