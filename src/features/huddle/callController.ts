@@ -127,7 +127,7 @@ export const stayAlone = async (): Promise<void> => {
         if (now?.huddleId !== call.huddleId || now.phase === "moved") return;
         if (now.phase === "connected" && now.aloneSince === null) return;
         toast.error(words().messages.stayFailed, { id: "huddle" });
-        // Not after a reconnect: the count that runs then is a newer one.
+        // Only while it is still this count: a newer one is left to run.
         if (now.aloneSince === since) countAlone(before);
     }
 };
@@ -300,12 +300,15 @@ const open = async (answer: JoinAnswer, wants: Wants) => {
             if (mine !== turn || noticeSleep()) return;
             clearTimeout(alone);
             const brokenAt = breakBegan(Date.now());
-            patchCall({ phase: "reconnecting", brokenAt, aloneSince: null });
+            // `aloneSince` stays: the server counts on through a break that is mended.
+            patchCall({ phase: "reconnecting", brokenAt });
         },
         onReconnected: () => {
             if (mine !== turn) return;
             patchCall({ phase: "connected", brokenAt: null });
             showPeople();
+            const since = callState().call?.aloneSince;
+            if (since) countAlone(since);
         },
         onClosed: (reason) => mine === turn && onClosed(reason),
         onSoundBlocked: (soundBlocked) => mine === turn && patchCall({ soundBlocked }),

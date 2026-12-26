@@ -384,12 +384,14 @@ describe("alone", () => {
     it("a 'Stay' that fails while the connection is broken is still said", async () => {
         let fail: (error: Error) => void = () => undefined;
         stay.mockReturnValue(new Promise((_, reject) => (fail = reject)));
+        const since = call()?.aloneSince;
+        await vi.advanceTimersByTimeAsync(60_000);
         const pressed = stayAlone();
         room().events.onReconnecting();
         fail(new Error("Network Error"));
         await pressed;
         expect(toast.error).toHaveBeenCalledOnce();
-        expect(call()).toMatchObject({ phase: "reconnecting", aloneSince: null });
+        expect(call()).toMatchObject({ phase: "reconnecting", aloneSince: since });
     });
 
     it("a failed 'Stay' after I left says nothing", async () => {
@@ -401,6 +403,40 @@ describe("alone", () => {
         await pressed;
         expect(toast.error).not.toHaveBeenCalled();
         expect(call()).toBeNull();
+    });
+
+    it("a short break does not start the ten minutes again", async () => {
+        const since = call()?.aloneSince;
+        await vi.advanceTimersByTimeAsync(4 * 60_000);
+        room().events.onReconnecting();
+        await vi.advanceTimersByTimeAsync(5_000);
+        room().events.onReconnected();
+        expect(call()?.aloneSince).toBe(since);
+        await vi.advanceTimersByTimeAsync(ALONE_ENDS_MS - 4 * 60_000 - 5_000 - 1);
+        expect(call()?.phase).toBe("connected");
+        await vi.advanceTimersByTimeAsync(1);
+        expect(call()).toBeNull();
+    });
+
+    it("ten minutes that ran out during a break end the call once it is mended", async () => {
+        await vi.advanceTimersByTimeAsync(ALONE_ENDS_MS - 2_000);
+        room().events.onReconnecting();
+        await vi.advanceTimersByTimeAsync(5_000);
+        expect(call()?.phase).toBe("reconnecting"); // somebody may have come meanwhile
+        room().events.onReconnected();
+        await settle();
+        expect(call()).toBeNull();
+        expect(toast.neutral).toHaveBeenCalledOnce();
+    });
+
+    it("somebody who came during a break: no end", async () => {
+        room().events.onReconnecting();
+        room().inRoom = [place("p-ann"), place("p-me", true)];
+        room().events.onPeople();
+        room().events.onReconnected();
+        expect(call()?.aloneSince).toBeNull();
+        await vi.advanceTimersByTimeAsync(ALONE_ENDS_MS * 2);
+        expect(call()?.phase).toBe("connected");
     });
 
     it("somebody comes: no end", async () => {
