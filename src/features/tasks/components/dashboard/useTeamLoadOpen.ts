@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { keepViewChoice } from "../../../webPart/viewChoices";
+
 const storageKey = (userId: string) => `genos.taskStats.teamLoad.${userId}`;
 
 const read = (userId: string): boolean => {
@@ -21,6 +23,7 @@ export const useTeamLoadOpen = (userId: string) => {
         setOpen(next);
         try {
             window.localStorage.setItem(storageKey(userId), next ? "1" : "0");
+            keepViewChoice(storageKey(userId));
         } catch {
             // Private window or blocked storage: it stays collapsed next time.
         }
