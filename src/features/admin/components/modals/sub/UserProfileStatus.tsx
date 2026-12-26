@@ -519,7 +519,13 @@ export const UserProfileStatus = ({
                         )}
 
                         {openEditor && (
-                            <Stack direction="row" justifyContent="center" spacing={0.5}>
+                            <Stack
+                                direction="row"
+                                justifyContent="center"
+                                // It wraps: in a narrow window "Clear after…" takes the next line
+                                // instead of running out of it.
+                                sx={{ flexWrap: "wrap", gap: 0.5, minWidth: 0 }}
+                            >
                                 <IconButton
                                     variant="outlined"
                                     onClick={() => setShowEmojiPicker(true)}
@@ -553,7 +559,7 @@ export const UserProfileStatus = ({
                                 <Input
                                     placeholder={t.admin.status.setStatusPlaceholder}
                                     size="sm"
-                                    sx={{ width: 200 }}
+                                    sx={{ flex: "1 1 140px", maxWidth: 200, minWidth: 0 }}
                                     value={newStatus}
                                     variant="outlined"
                                     onChange={(e) => setNewStatus(e.target.value)}
