@@ -14,6 +14,8 @@ export const huddle = {
         openFull: "Open full view",
         closeFull: "Back to Genos",
         leave: "Leave",
+        openMini: "Open mini window",
+        closeMini: "Close mini window",
     },
     people: {
         you: "You",
@@ -92,6 +94,7 @@ export const huddle = {
     messages: {
         ringing: "Ringing {name}…",
         noAnswer: "{name} didn't answer yet",
+        miniFailed: "The mini window did not open.",
         connecting: "Connecting…",
         alone: "Only you are here. Ends in {minutes} min",
         stay: "Stay",

@@ -16,6 +16,7 @@ import { patchCall } from "./callStore";
 import { Control, DeviceControls, LeaveControl } from "./HuddleControls";
 import { HuddleFace } from "./HuddleFace";
 import { useLineHost } from "./lineBesideDialogs";
+import { MiniWindowControl } from "./MiniWindowControl";
 import type { Call, DeviceName } from "./types";
 
 /** Over every page and dialog, so nobody is in a call they cannot leave; under toasts (13500). */
@@ -172,6 +173,7 @@ export const HuddleBar = ({ call, onAllow, onToggle }: Props): ReactElement => {
     const controls = isMoved ? null : (
         <>
             {!call.fullView && <DeviceControls call={call} short={isMobile} onToggle={onToggle} />}
+            <MiniWindowControl />
             <Control
                 icon={call.fullView ? <CloseFullscreenRoundedIcon /> : <OpenInFullRoundedIcon />}
                 label={call.fullView ? words.controls.closeFull : words.controls.openFull}

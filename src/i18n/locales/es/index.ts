@@ -7253,6 +7253,8 @@ export const es: DeepPartial<FullMessages> = {
             openFull: "Abrir la vista completa",
             closeFull: "Volver a Genos",
             leave: "Salir",
+            openMini: "Abrir la miniventana",
+            closeMini: "Cerrar la miniventana",
         },
         people: {
             you: "Tú",
@@ -7333,6 +7335,7 @@ export const es: DeepPartial<FullMessages> = {
         messages: {
             ringing: "Llamando a {name}…",
             noAnswer: "{name} aún no contesta",
+            miniFailed: "La miniventana no se abrió.",
             connecting: "Conectando…",
             alone: "Solo estás tú. Termina en {minutes} min",
             stay: "Seguir",
