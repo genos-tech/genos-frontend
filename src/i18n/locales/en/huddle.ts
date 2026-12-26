@@ -233,4 +233,17 @@ export const huddle = {
         unreachable: "Genos can't be reached. Check your connection, then try again.",
         failed: "The huddle did not open. Try again.",
     },
+    live: {
+        chooseMicrophone: "Choose microphone and speaker",
+        chooseCamera: "Choose camera",
+        speakerFailed: "The speaker did not change.",
+        holdSpace: "hold Space to talk",
+        muted: "You are muted",
+        mutedHold: "You are muted. Hold Space to talk",
+        react: "React",
+        raiseHand: "Raise hand",
+        lowerHand: "Lower hand",
+        handUp: "{name}, hand raised",
+        raised: "{name} raised a hand",
+    },
 } as const;

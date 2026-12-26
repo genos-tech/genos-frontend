@@ -24,9 +24,12 @@ describe("LiveKit stays off the first download", () => {
         expect(importers(/from "\.\/huddleRoom"/)).toEqual(["features/huddle/callController.ts"]);
         // These are fetched with the call itself.
         expect(importers(/from ".*\/callController"/)).toEqual([
+            "features/huddle/DeviceMenu.tsx",
+            "features/huddle/HuddleBar.tsx",
             "features/huddle/HuddleCall.tsx",
             "features/huddle/HuddleControls.tsx",
             "features/huddle/HuddlePreview.tsx",
+<<<<<<< HEAD
             "features/huddle/callMessage.ts",
         ]);
         // What draws the call's windows, and so comes with it.
@@ -36,6 +39,11 @@ describe("LiveKit stays off the first download", () => {
             "features/huddle/HuddleFullView.tsx",
             "features/huddle/HuddleMessage.tsx",
             "features/huddle/HuddleMiniWindow.tsx",
+||||||| b12a0c6b6
+=======
+            "features/huddle/callKeys.ts",
+            "features/huddle/useMutedSpeech.ts",
+>>>>>>> origin/huddle-controls
         ]);
         expect(importers(/from ".*\/(HuddleCall|HuddleBar|HuddleControls)"/)).toEqual([
             "features/huddle/HuddleAllowDialog.tsx",
@@ -47,6 +55,7 @@ describe("LiveKit stays off the first download", () => {
             "features/huddle/HuddleMiniWindow.tsx",
             "features/huddle/HuddlePreview.tsx",
             "features/huddle/MiniWindowControl.tsx",
+            "features/huddle/SignalControls.tsx",
         ]);
         expect(importers(/import\("\.\/callController"\)/)).toEqual(["features/huddle/huddle.ts"]);
     });

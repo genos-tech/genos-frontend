@@ -17,6 +17,7 @@ import { useLineHost } from "./lineBesideDialogs";
 import { takeLineFocus } from "./lineFocus";
 import { MiniWindowControl } from "./MiniWindowControl";
 import { usePublishedHeight } from "./publishedHeight";
+import { SignalMarks } from "./SignalMarks";
 import type { Call } from "./types";
 
 /** Over every page and dialog, so nobody is in a call they cannot leave; under toasts (13500). */
@@ -42,12 +43,18 @@ type Props = CallActions & {
  * The line at the top of every page while my call is minimized (MIP-3532). It is fixed there and
  * measured: `--app-top-inset` grows by its height, so pages, sheets and dialogs move below it.
  */
-export const HuddleBar = ({ call, overDialog, onAllow, onToggle }: Props): ReactElement => {
+export const HuddleBar = ({
+    call,
+    overDialog,
+    mutedSpeech,
+    onAllow,
+    onToggle,
+}: Props): ReactElement => {
     const { t } = useTranslation(withHuddle);
     const words = t.huddle;
     const isMobile = useIsMobile();
     const now = useNow(true);
-    const message = useCallMessage(call, now, { onAllow, onToggle });
+    const message = useCallMessage(call, now, { mutedSpeech, onAllow, onToggle });
     const line = useRef<HTMLDivElement>(null);
     const openButton = useRef<HTMLButtonElement>(null);
     // Before the measuring below: the line has to be in the page to have a height.
@@ -87,12 +94,10 @@ export const HuddleBar = ({ call, overDialog, onAllow, onToggle }: Props): React
                 sx={{ display: "flex", "& > * + *": { marginInlineStart: "-6px" } }}
             >
                 {faces.slice(0, MAX_FACES).map((person) => (
-                    <HuddleFace
-                        key={person.id}
-                        size="sm"
-                        speaking={person.speaking}
-                        userId={person.userId}
-                    />
+                    <Box key={person.id} sx={{ position: "relative", display: "flex" }}>
+                        <HuddleFace size="sm" speaking={person.speaking} userId={person.userId} />
+                        <SignalMarks person={person} small />
+                    </Box>
                 ))}
             </Box>
             {more > 0 && (

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { toggleDevice } from "./callController";
+import { useCallKeys } from "./callKeys";
 import { callState, patchCall, useCallState } from "./callStore";
 import { HuddleAllowDialog } from "./HuddleAllowDialog";
 import { HuddleBar } from "./HuddleBar";
@@ -9,7 +10,9 @@ import { HuddleMiniWindow } from "./HuddleMiniWindow";
 import { HuddlePreview } from "./HuddlePreview";
 import { useDialogOpen } from "./lineBesideDialogs";
 import { closeMiniWindow } from "./miniWindow";
-import type { DeviceName } from "./types";
+import { HandAnnouncer } from "./SignalMarks";
+import type { Call, DeviceName } from "./types";
+import { useMutedSpeech } from "./useMutedSpeech";
 
 /** The check before joining, and the call that runs: its one window, and the steps to allow a
  *  microphone. */
@@ -26,12 +29,21 @@ export const HuddleCall = () => {
 
 const RunningCall = () => {
     const call = useCallState((s) => s.call);
+    return call && <Screens call={call} />;
+};
+
+const Screens = ({ call }: { call: Call }) => {
+    // The device the steps are about; null while they are closed.
+    const [allow, setAllow] = useState<DeviceName | null>(null);
+    // The app's screens go: so does the window drawn from them.
+    useEffect(() => closeMiniWindow, []);
+    return call && <Screens call={call} />;
+};
+
+const Screens = ({ call }: { call: Call }) => {
     // The device the steps are about; null while they are closed.
     const [allow, setAllow] = useState<DeviceName | null>(null);
     const dialogOpen = useDialogOpen();
-    // The app's screens go: so does the window drawn from them.
-    useEffect(() => closeMiniWindow, []);
-    if (!call) return null;
 
     const onToggle = async (device: DeviceName) => {
         const wasBlocked = call.problem?.device === device && call.problem.trouble === "blocked";
@@ -54,7 +66,11 @@ const RunningCall = () => {
         setAllow(device);
     };
 
+    useCallKeys((device) => void onToggle(device));
+    const mutedSpeech = useMutedSpeech(call);
+
     const actions = {
+        mutedSpeech,
         onAllow: () => openAllow(call.problem?.device ?? "microphone"),
         onToggle: (device: DeviceName) => void onToggle(device),
     };
@@ -63,6 +79,7 @@ const RunningCall = () => {
 
     return (
         <>
+            <HandAnnouncer people={call.people} />
             {(call.window === "bar" || overDialog) && (
                 <HuddleBar call={call} overDialog={overDialog} {...actions} />
             )}

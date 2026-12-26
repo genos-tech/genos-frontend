@@ -6,6 +6,14 @@
 import { toast } from "../../components/ui/feedback/toastStore";
 import { getMessages } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
+import {
+    resetSignals,
+    signalsArrived,
+    signalsConnected,
+    signalsGone,
+    signalsLost,
+    signalsReceived,
+} from "./callSignals";
 import { callState, patchCall, setCallState } from "./callStore";
 import { fetchLiveHuddles, HuddleRefused, requestJoin, requestStay } from "./huddleApi";
 import { createHuddleRoom, DeviceFailed, type CloseReason, type HuddleRoom } from "./huddleRoom";
@@ -18,7 +26,7 @@ import {
     refreshLiveHuddles,
     subscribeLiveHuddles,
 } from "./liveHuddles";
-import { huddlePrefs } from "./prefs";
+import { huddlePrefs, saveHuddlePrefs } from "./prefs";
 import { RING_MS } from "./ringing";
 import type { CallPerson, DeviceName, DeviceProblem, HuddlePerson, JoinAnswer } from "./types";
 
@@ -64,6 +72,8 @@ let clock: ReturnType<typeof setInterval> | undefined;
 let retry: ReturnType<typeof setTimeout> | undefined;
 let alone: ReturnType<typeof setTimeout> | undefined;
 let askedWho = 0;
+/** Muted, and talking for as long as a key is held. */
+let holding = false;
 
 const words = () => withHuddle(getMessages()).huddle;
 
@@ -133,6 +143,8 @@ export const stayAlone = async (): Promise<void> => {
 };
 
 const dropLine = () => {
+    holding = false;
+    signalsLost();
     clearTimeout(retry);
     clearTimeout(alone);
     line?.room.leave();
@@ -163,6 +175,7 @@ const finish = (why?: string) => {
     turn += 1;
     dropLine();
     clearInterval(clock);
+    resetSignals();
     setCallState({ call: null });
     if (call && call.phase !== "moved") noteILeft(call.channelId);
     if (why) toast.neutral(why, { id: "huddle" });
@@ -199,6 +212,7 @@ const onClosed = (reason: CloseReason) => {
 const isElsewhere = () => {
     turn += 1;
     dropLine();
+    resetSignals();
     clearInterval(clock);
     patchCall({
         phase: "moved",
@@ -306,12 +320,16 @@ const open = async (answer: JoinAnswer, wants: Wants) => {
         onReconnected: () => {
             if (mine !== turn) return;
             patchCall({ phase: "connected", brokenAt: null });
+            signalsConnected(room);
             showPeople();
             const since = callState().call?.aloneSince;
             if (since) countAlone(since);
         },
         onClosed: (reason) => mine === turn && onClosed(reason),
         onSoundBlocked: (soundBlocked) => mine === turn && patchCall({ soundBlocked }),
+        onMessage: (from, data) => mine === turn && signalsReceived(from, data),
+        onArrived: (id) => mine === turn && signalsArrived(id),
+        onGone: (id) => mine === turn && signalsGone(id),
     });
     line = { room, owners: new Map() };
     learn(line.owners, answer.huddle.participants);
@@ -333,6 +351,7 @@ const open = async (answer: JoinAnswer, wants: Wants) => {
     wantedHere = false;
     const joinedAt = callState().call?.joinedAt ?? Date.now();
     patchCall({ phase: "connected", joinedAt, brokenAt: null });
+    signalsConnected(room);
     showPeople();
     if (wants.microphone) await setDevice("microphone", true);
     // Asked again: it may have been turned off while the microphone started.
@@ -474,6 +493,8 @@ const setDevice = async (device: DeviceName, on: boolean): Promise<DeviceProblem
 
 /** Turns it on or off. Answers the problem, if there was one. */
 export const toggleDevice = (device: DeviceName): Promise<DeviceProblem | null> => {
+    // A click on the microphone decides, whatever a held key says later.
+    if (device === "microphone") holding = false;
     const me = callState().call?.people.find((person) => person.isMe);
     if (!me) return Promise.resolve(null);
     const isOn = { microphone: me.micOn, camera: me.camera, screen: me.screen }[device];
@@ -481,6 +502,53 @@ export const toggleDevice = (device: DeviceName): Promise<DeviceProblem | null> 
 };
 
 export const startSound = () => line?.room.startSound();
+
+/**
+ * Hold to talk (MIP-3963). `wanted` is left alone, so a call that joins again is muted. False when
+ * there is nothing to talk into: not in, or the microphone is on already.
+ */
+export const startTalking = (): boolean => {
+    const { call } = callState();
+    const me = call?.people.find((person) => person.isMe);
+    if (holding || !line || call?.phase !== "connected" || !me || me.micOn) return false;
+    holding = true;
+    const mine = turn;
+    void line.room.talk(true).catch((error) => {
+        if (mine !== turn) return;
+        holding = false;
+        const trouble = error instanceof DeviceFailed ? error.trouble : "other";
+        patchCall({ problem: { device: "microphone", trouble } });
+    });
+    return true;
+};
+
+export const stopTalking = (): void => {
+    if (!holding) return;
+    holding = false;
+    void line?.room.talk(false).catch((error) => console.warn("[huddle] could not mute", error));
+};
+
+/** My open microphone, for the hint only; null before it was ever on. */
+export const microphoneTrack = (): MediaStreamTrack | null => line?.room.microphoneTrack() ?? null;
+
+const PREF = { audioinput: "microphone", videoinput: "camera", audiooutput: "speaker" } as const;
+
+/** Changes the device of the running call, and keeps the choice as Settings does (MIP-3962). */
+export const chooseDevice = async (kind: MediaDeviceKind, deviceId: string): Promise<void> => {
+    const mine = turn;
+    const device = PREF[kind];
+    try {
+        // Between two connections there is nothing to switch: the next one reads the choice.
+        await line?.room.switchDevice(kind, deviceId);
+    } catch (error) {
+        if (mine !== turn) return;
+        const trouble = error instanceof DeviceFailed ? error.trouble : "other";
+        if (device === "speaker") toast.error(words().live.speakerFailed, { id: "huddle" });
+        else patchCall({ problem: { device, trouble } });
+        return;
+    }
+    saveHuddlePrefs({ [device]: deviceId });
+};
 
 // A place whose person we did not know is named by the list we asked for.
 subscribeLiveHuddles(() => {

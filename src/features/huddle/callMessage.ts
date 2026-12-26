@@ -5,6 +5,7 @@
 import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { ALONE_ENDS_MS, leave, rejoin, startSound, stayAlone } from "./callController";
+import { isTouchScreen } from "./callKeys";
 import { patchCall } from "./callStore";
 import type { Call, DeviceName } from "./types";
 
@@ -24,6 +25,8 @@ export type CallActions = {
     /** Opens the steps to allow a microphone or camera. */
     onAllow: () => void;
     onToggle: (device: DeviceName) => void;
+    /** I am speaking with the microphone off. */
+    mutedSpeech?: boolean;
 };
 
 /** "Ringing Ann…", then "Ann didn't answer yet": I started a direct-message huddle (MIP-3895). */
@@ -36,9 +39,9 @@ export const useRingingText = (call: Call, now: number): string => {
 export const useCallMessage = (
     call: Call,
     now: number,
-    { onAllow, onToggle }: CallActions
+    { onAllow, onToggle, mutedSpeech }: CallActions
 ): CallMessage | null => {
-    const { messages, problems } = useTranslation(withHuddle).t.huddle;
+    const { messages, problems, live, controls } = useTranslation(withHuddle).t.huddle;
     const ringing = useRingingText(call, now);
     if (call.phase === "moved") {
         return {
@@ -73,6 +76,13 @@ export const useCallMessage = (
                     ? { label: messages.howToAllow, onClick: onAllow }
                     : { label: messages.tryAgain, onClick: () => onToggle(device) },
             onClose: () => patchCall({ problem: null }),
+        };
+    }
+    if (mutedSpeech) {
+        return {
+            text: isTouchScreen() ? live.muted : live.mutedHold,
+            warn: true,
+            action: { label: controls.unmute, onClick: () => onToggle("microphone") },
         };
     }
     const isAlone = call.aloneSince !== null && now - call.aloneSince < ALONE_SAID_AFTER_MS;

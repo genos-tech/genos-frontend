@@ -58,6 +58,8 @@ type FakeRoom = {
     setCamera: ReturnType<typeof vi.fn>;
     setScreen: ReturnType<typeof vi.fn>;
     leave: ReturnType<typeof vi.fn>;
+    canSend: () => boolean;
+    send: ReturnType<typeof vi.fn>;
 };
 let rooms: FakeRoom[] = [];
 let connects: () => Promise<void> = async () => undefined;
@@ -117,6 +119,8 @@ beforeEach(() => {
             setCamera: vi.fn(async () => undefined),
             setScreen: vi.fn(async () => undefined),
             leave: vi.fn(),
+            canSend: () => false,
+            send: vi.fn(),
             people: () => fake.inRoom,
             startSound: async () => undefined,
         };
@@ -531,6 +535,8 @@ describe("devices", () => {
                 people: () => [place("p-ann"), place("p-me", true)],
                 setMicrophone: vi.fn().mockRejectedValue(new DeviceFailed("blocked")),
                 leave: vi.fn(),
+                canSend: () => false,
+                send: vi.fn(),
             };
             rooms.push(fake as never);
             return fake as never;
@@ -704,6 +710,8 @@ describe("trying again", () => {
                     events.onPeople();
                 }),
                 leave: vi.fn(),
+                canSend: () => false,
+                send: vi.fn(),
             };
             rooms.push(fake as never);
             return fake as never;

@@ -72,6 +72,11 @@ beforeEach(() => {
         setCamera: vi.fn(async () => undefined),
         setScreen: vi.fn(async () => undefined),
         startSound: vi.fn(async () => undefined),
+        talk: vi.fn(async () => undefined),
+        microphoneTrack: () => null,
+        switchDevice: vi.fn(async () => undefined),
+        canSend: () => false,
+        send: vi.fn(async () => undefined),
         people: () => [],
         leave: dropped,
     });
