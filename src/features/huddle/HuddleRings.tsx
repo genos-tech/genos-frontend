@@ -2,7 +2,7 @@
  * The cards of the huddles that ring or were missed (MIP-3895), over every page, with their sound
  * and the computer's notification. Fetched when there is something to say (`HuddleHost`).
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import HeadsetMicRoundedIcon from "@mui/icons-material/HeadsetMicRounded";
 import { Box, Button, IconButton, Sheet } from "@mui/joy";
@@ -241,6 +241,32 @@ const JoinFromNotice = ({ channelId }: { channelId: string }) => {
     return null;
 };
 
+/**
+ * How far down the chat's header reaches where the page shows one with a headset, so that the
+ * cards stand under it and not on its headset or "Join". Looked at again while cards show: pages
+ * change under them.
+ */
+const useBelowHeadset = (isShown: boolean): number => {
+    const [below, setBelow] = useState(0);
+    useEffect(() => {
+        if (!isShown) return undefined;
+        const measure = () => {
+            const headsets = document.querySelectorAll<HTMLElement>("[data-huddle-headset]");
+            const bottoms = Array.from(headsets, (headset) => {
+                // Under the call window it is out of reach, whatever stands over it.
+                if (headset.closest("[inert]")) return 0;
+                const { width, top, bottom } = headset.getBoundingClientRect();
+                return width && top < window.innerHeight / 3 ? Math.round(bottom) + 8 : 0;
+            });
+            setBelow(Math.max(0, ...bottoms));
+        };
+        measure();
+        const timer = setInterval(measure, 500);
+        return () => clearInterval(timer);
+    }, [isShown]);
+    return below;
+};
+
 export const HuddleRings = ({ accessToken }: { accessToken: string | null }) => {
     const words = useTranslation(withHuddle).t.huddle;
     const { rings, join } = useRings();
@@ -248,6 +274,7 @@ export const HuddleRings = ({ accessToken }: { accessToken: string | null }) => 
     const host = useLineHost();
     const cards = rings.filter((ring) => ring.state !== "started");
     useRingSound(cards.find((ring) => ring.state === "ringing" && !ring.quiet));
+    const below = useBelowHeadset(cards.length > 0);
 
     return (
         <>
@@ -262,11 +289,12 @@ export const HuddleRings = ({ accessToken }: { accessToken: string | null }) => 
                     <Box
                         aria-label={words.ring.region}
                         component="section"
+                        style={{ "--huddle-below": `${below}px` } as CSSProperties}
                         sx={{
                             position: "fixed",
-                            // Below the call line, the call window's header and the Mac app's
-                            // window strip.
-                            top: `calc(var(--app-top-inset, 0px) + var(${CALL_HEADER_HEIGHT_VAR}, 0px) + 8px)`,
+                            // Below the call line, the call window's header, the Mac app's
+                            // window strip and the chat's own header.
+                            top: `max(calc(var(--app-top-inset, 0px) + var(${CALL_HEADER_HEIGHT_VAR}, 0px) + 8px), var(--huddle-below, 0px))`,
                             insetInlineEnd: { xs: 8, sm: 16 },
                             insetInlineStart: { xs: 8, sm: "auto" },
                             width: { sm: 340 },

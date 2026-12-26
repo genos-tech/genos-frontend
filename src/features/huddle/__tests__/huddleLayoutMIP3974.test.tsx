@@ -14,8 +14,11 @@ import { channelService } from "../../../services/channel/channelService";
 import { leave, toggleDevice } from "../callController";
 import { resetSignals, signalsConnected } from "../callSignals";
 import { callState, patchCall, resetCallState, setCallState } from "../callStore";
+import { joinHuddle } from "../huddle";
 import { HuddleAppContext, type HuddleApp } from "../huddleApp";
 import { HuddleCall } from "../HuddleCall";
+import { HuddleRings } from "../HuddleRings";
+import { offerHuddle, resetRings, ringState } from "../ringing";
 import type { Call, CallPerson } from "../types";
 import { defaultDeviceName } from "../useDevices";
 
@@ -33,6 +36,9 @@ vi.mock("../callController", () => ({
     stayAlone: vi.fn(),
     toggleDevice: vi.fn().mockResolvedValue(null),
 }));
+vi.mock("../huddle", () => ({ joinHuddle: vi.fn() }));
+vi.mock("../huddleApi", () => ({ requestDismiss: vi.fn().mockResolvedValue(undefined) }));
+vi.mock("../ringSound", () => ({ startRinging: vi.fn(() => vi.fn()) }));
 vi.mock("../browserKind", async (original) => ({
     ...(await original<typeof import("../browserKind")>()),
     canBlur: () => true,
@@ -130,7 +136,9 @@ afterEach(() => {
     cleanup();
     resetCallState();
     resetSignals();
+    resetRings();
     vi.restoreAllMocks();
+    document.querySelectorAll("iframe").forEach((frame) => frame.remove());
     vi.unstubAllGlobals();
 });
 
@@ -261,5 +269,79 @@ describe("the computer's default device", () => {
     it("keeps the browser's words where no device matches, without its own 'Default'", () => {
         const devices = [device("audiooutput", "default", "Default - Speakers", "g9")];
         expect(defaultDeviceName(devices, "audiooutput")).toBe("Speakers");
+    });
+});
+
+const annCalls = () =>
+    act(() =>
+        offerHuddle(
+            {
+                huddleId: "h2",
+                channelId: "c2",
+                channelKind: 1,
+                participants: [{ id: "p-ann", userId: "ann" }],
+            },
+            "me",
+            0,
+            true
+        )
+    );
+
+describe("somebody calls while the call is in the mini window", () => {
+    let opened: Window;
+    beforeEach(() => {
+        vi.stubGlobal("documentPictureInPicture", {
+            requestWindow: () => {
+                const frame = document.body.appendChild(document.createElement("iframe"));
+                opened = frame.contentWindow as Window;
+                return Promise.resolve(opened);
+            },
+        });
+    });
+
+    const openMini = async () => {
+        show();
+        await open("Open mini window");
+        annCalls();
+        return within(opened.document.body);
+    };
+
+    it("says who, there too, with Join", async () => {
+        const mini = await openMini();
+        expect(mini.getByRole("alert").textContent).toContain("Ann is calling you");
+        fireEvent.click(mini.getByRole("button", { name: "Join" }));
+        expect(joinHuddle).toHaveBeenCalledWith("c2", "Ann");
+    });
+
+    it("Not now ends it", async () => {
+        const mini = await openMini();
+        fireEvent.click(mini.getByRole("button", { name: "Not now" }));
+        expect(ringState().rings).toEqual([]);
+        expect(mini.queryByRole("alert")).toBeNull();
+    });
+});
+
+describe("the card of a ringing call", () => {
+    it("stands under the chat's header, clear of its headset", () => {
+        vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+            width: 32,
+            top: 90,
+            bottom: 122,
+        } as DOMRect);
+        render(
+            <CssVarsProvider>
+                <AvatarContextProvider
+                    value={{ myself: { userId: "me" }, teamMemberProfiles: {} } as never}
+                >
+                    <button data-huddle-headset="c2" type="button">
+                        headset
+                    </button>
+                    <HuddleRings accessToken="t" />
+                </AvatarContextProvider>
+            </CssVarsProvider>
+        );
+        annCalls();
+        const cards = screen.getByRole("region", { name: "Huddle calls" });
+        expect(cards.style.getPropertyValue("--huddle-below")).toBe("130px");
     });
 });

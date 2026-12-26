@@ -640,3 +640,51 @@ describe("useReactionSeenClear", () => {
         });
     });
 });
+
+describe("a page that something covers", () => {
+    const view = () => {
+        const onMessageSeen = vi.fn();
+        const { result } = renderHook(() =>
+            useReactionSeenClear({
+                isThread: false,
+                useCM: cm([reaction({ activityId: "r1", messageUniqueKey: "m1" })]),
+                onMessageSeen,
+            })
+        );
+        const page = document.body.appendChild(document.createElement("div"));
+        const scroller = page.appendChild(document.createElement("div"));
+        const rowEl = scroller.appendChild(row("m1"));
+        act(() => {
+            result.current.registerScroller(scroller);
+            result.current.rowRef(rowEl);
+        });
+        const see = () =>
+            act(() =>
+                MockIntersectionObserver.latest().fire([{ target: rowEl, isIntersecting: true }])
+            );
+        return { page, see, onMessageSeen };
+    };
+    const settle = () => act(async () => void (await vi.advanceTimersByTimeAsync(1000)));
+
+    afterEach(() => document.body.replaceChildren());
+
+    it("has seen nothing: not the message, not its reaction", async () => {
+        const { page, see, onMessageSeen } = view();
+        page.setAttribute("inert", "");
+        see();
+        await settle();
+        expect(onMessageSeen).not.toHaveBeenCalled();
+        expect(markFilteredAsRead).not.toHaveBeenCalled();
+    });
+
+    it("sees what is on screen once it is uncovered", async () => {
+        const { page, see, onMessageSeen } = view();
+        page.setAttribute("inert", "");
+        see();
+        await settle();
+        page.removeAttribute("inert");
+        await settle();
+        expect(onMessageSeen).toHaveBeenCalledWith("m1");
+        expect(markFilteredAsRead).toHaveBeenCalledTimes(1);
+    });
+});

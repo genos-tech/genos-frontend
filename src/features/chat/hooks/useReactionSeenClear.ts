@@ -51,6 +51,10 @@ const THREAD_FLUSH_MS = 1000;
 // zero-area edge touch. Tunable if product wants a stricter "seen".
 const SEEN_THRESHOLD = 0.01;
 
+/** Behind something that shuts the page off (the call window makes it `inert`): a row there is
+ *  inside the scroller and still nobody sees it. */
+const isCovered = (row: Element): boolean => row.closest("[inert]") !== null;
+
 interface UseReactionSeenClearParams {
     useCM: ChatManagementState;
     isThread: boolean;
@@ -102,7 +106,7 @@ export const useReactionSeenClear = ({
         // lookup that no-ops unless that bubble has an unread reaction.
         for (const rowEl of visibleRowsRef.current) {
             const key = rowEl.dataset.msgKey;
-            if (key) onSeenRef.current(key);
+            if (key && !isCovered(rowEl)) onSeenRef.current(key);
         }
     }, [useCM.activityMessages]);
 
@@ -175,50 +179,74 @@ export const useReactionSeenClear = ({
     // already-visible bubble emits no callback, and the row (stable key, no
     // remount) is never re-observed. See the index-rebuild replay below.
     const visibleRowsRef = useRef<Set<HTMLElement>>(new Set());
+    // Rows that came on screen while the page was covered: seen when it is uncovered.
+    const coveredRowsRef = useRef<Set<HTMLElement>>(new Set());
 
-    const registerScroller = useCallback((el: HTMLElement | null) => {
-        // Same scroller as last time → nothing to do. Guards against a host
-        // that re-invokes the scroller ref with an unchanged element (e.g.
-        // Virtuoso republishing an inline-arrow `scrollerRef` on every
-        // render): rebuilding here would drop every observation until the
-        // next row remount.
-        if (el === scrollerElRef.current) return;
-        // Tear down the previous chat's observer (also unobserves everything).
-        observerRef.current?.disconnect();
-        observerRef.current = null;
-        // The old observer's visibility reports are void now; the new observer
-        // re-fires an initial callback per observed row and repopulates this.
-        visibleRowsRef.current.clear();
-        scrollerElRef.current = el;
-        if (!el) return;
-        const io = new IntersectionObserver(
-            (entries) => {
-                for (const entry of entries) {
-                    const target = entry.target as HTMLElement;
-                    if (!entry.isIntersecting) {
-                        visibleRowsRef.current.delete(target);
-                        continue;
-                    }
-                    visibleRowsRef.current.add(target);
-                    const key = target.dataset.msgKey;
-                    if (key) {
-                        onSeenRef.current(key);
-                        // Advance the read cursor for this genuinely-seen row.
-                        // Only fired here (real viewport entry), never in the
-                        // index-rebuild replay below — that replay exists to
-                        // clear reactions on already-visible bubbles and must
-                        // not re-mark rows the cursor already passed.
-                        onMessageSeenRef.current?.(key);
-                    }
-                }
-            },
-            { root: el, threshold: SEEN_THRESHOLD }
-        );
-        observerRef.current = io;
-        // Re-observe every currently-mounted row (not just ones that queued
-        // before this observer existed) — this is what makes a rebuild safe.
-        for (const rowEl of liveRowsRef.current) io.observe(rowEl);
+    const see = useCallback((row: HTMLElement) => {
+        const key = row.dataset.msgKey;
+        if (!key) return;
+        onSeenRef.current(key);
+        // Advance the read cursor for this genuinely-seen row. Only here (real viewport entry),
+        // never in the index-rebuild replay above: that replay exists to clear reactions on
+        // already-visible bubbles and must not re-mark rows the cursor already passed.
+        onMessageSeenRef.current?.(key);
     }, []);
+
+    useEffect(() => {
+        const uncovered = new MutationObserver(() => {
+            for (const row of coveredRowsRef.current) {
+                if (isCovered(row)) continue;
+                coveredRowsRef.current.delete(row);
+                if (visibleRowsRef.current.has(row)) see(row);
+            }
+        });
+        uncovered.observe(document.body, {
+            attributeFilter: ["inert"],
+            attributes: true,
+            subtree: true,
+        });
+        return () => uncovered.disconnect();
+    }, [see]);
+
+    const registerScroller = useCallback(
+        (el: HTMLElement | null) => {
+            // Same scroller as last time → nothing to do. Guards against a host
+            // that re-invokes the scroller ref with an unchanged element (e.g.
+            // Virtuoso republishing an inline-arrow `scrollerRef` on every
+            // render): rebuilding here would drop every observation until the
+            // next row remount.
+            if (el === scrollerElRef.current) return;
+            // Tear down the previous chat's observer (also unobserves everything).
+            observerRef.current?.disconnect();
+            observerRef.current = null;
+            // The old observer's visibility reports are void now; the new observer
+            // re-fires an initial callback per observed row and repopulates this.
+            visibleRowsRef.current.clear();
+            coveredRowsRef.current.clear();
+            scrollerElRef.current = el;
+            if (!el) return;
+            const io = new IntersectionObserver(
+                (entries) => {
+                    for (const entry of entries) {
+                        const target = entry.target as HTMLElement;
+                        if (!entry.isIntersecting) {
+                            visibleRowsRef.current.delete(target);
+                            continue;
+                        }
+                        visibleRowsRef.current.add(target);
+                        if (isCovered(target)) coveredRowsRef.current.add(target);
+                        else see(target);
+                    }
+                },
+                { root: el, threshold: SEEN_THRESHOLD }
+            );
+            observerRef.current = io;
+            // Re-observe every currently-mounted row (not just ones that queued
+            // before this observer existed) — this is what makes a rebuild safe.
+            for (const rowEl of liveRowsRef.current) io.observe(rowEl);
+        },
+        [see]
+    );
 
     const rowRef = useCallback((el: HTMLElement | null) => {
         if (!el) return;
@@ -227,6 +255,7 @@ export const useReactionSeenClear = ({
         return () => {
             liveRowsRef.current.delete(el);
             visibleRowsRef.current.delete(el);
+            coveredRowsRef.current.delete(el);
             observerRef.current?.unobserve(el);
         };
     }, []);
