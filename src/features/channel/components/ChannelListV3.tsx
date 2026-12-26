@@ -26,6 +26,7 @@ import { Fragment, useMemo, useState, useSyncExternalStore } from "react";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { Clickable } from "../../../components/ui/Clickable";
+import { EmojiText } from "../../../components/ui/emoji/EmojiText";
 import { DataState } from "../../../components/ui/feedback/DataState";
 import { EmptyState } from "../../../components/ui/feedback/EmptyState";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
@@ -327,7 +328,9 @@ export function ChannelListV3({ selectedChannelId, onSelect, fullWidth }: Channe
                                                         whiteSpace: "nowrap",
                                                     }}
                                                 >
-                                                    {c.latestMessage?.bodyText || "—"}
+                                                    <EmojiText
+                                                        text={c.latestMessage?.bodyText || "—"}
+                                                    />
                                                 </div>
                                             </span>
                                             {c.unreadCount > 0 && (
