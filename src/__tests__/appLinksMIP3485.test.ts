@@ -26,8 +26,11 @@ interface Details {
     appIDs: string[];
     components: { "/": string; exclude?: boolean }[];
 }
-const details = (JSON.parse(readFileSync(FILE, "utf8")) as { applinks: { details: Details[] } })
-    .applinks.details;
+const { applinks, webcredentials } = JSON.parse(readFileSync(FILE, "utf8")) as {
+    applinks: { details: Details[] };
+    webcredentials: { apps: string[] };
+};
+const details = applinks.details;
 
 /** As Apple reads a pattern: `*` is any run of characters, `?` is one; the whole path must match. */
 const matches = (pattern: string, path: string) => {
@@ -40,6 +43,7 @@ const matches = (pattern: string, path: string) => {
 const opensTheApp = (path: string) =>
     details.some((one) => one.components.some((c) => !c.exclude && matches(c["/"], path)));
 
+const APPS = ["HN92WGGGN3.dev.genosai.app", "HN92WGGGN3.dev.genosai.app.dev"];
 const CHAT = "0f8b7c52-1a44-4f0e-9c5a-3f2d1b6e7a10";
 
 describe("the pages that open the phone app", () => {
@@ -90,10 +94,14 @@ describe("the pages that open the phone app", () => {
     });
 
     it("names the release app and the development app of the one team", () => {
-        expect(details.flatMap((one) => one.appIDs)).toEqual([
-            "HN92WGGGN3.dev.genosai.app",
-            "HN92WGGGN3.dev.genosai.app.dev",
-        ]);
+        expect(details.flatMap((one) => one.appIDs)).toEqual(APPS);
+    });
+});
+
+describe("the apps that may use the passkeys and saved passwords of genosai.dev (MIP-3569)", () => {
+    // Whoever is on this list can ask for a sign-in to Genos: our own two apps, and nobody else.
+    it("names our two apps and no other", () => {
+        expect(webcredentials).toEqual({ apps: APPS });
     });
 });
 
