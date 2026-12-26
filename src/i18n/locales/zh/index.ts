@@ -2444,6 +2444,7 @@ export const zh: DeepPartial<FullMessages> = {
             cancel: "取消",
             nameEmpty: "名称不能为空。",
             renameError: "无法重命名。请再试一次。",
+            projectNameTaken: "此团队中已有其他项目使用该名称。",
             transferOwner: "转让所有权",
             transferTitle: "转让所有权？",
             transferTeamDescription: "你将成为普通成员。之后只有所有者能重命名或再次转让所有权。",
