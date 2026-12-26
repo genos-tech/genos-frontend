@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import { ErrorState } from "../../components/ui/feedback/ErrorState";
 import { DEVICE_PREFERENCE_LOCAL_STORAGE_KEYS } from "../../context/authState";
+import { ThemePreferenceProvider } from "../../hooks/common/useThemePreference";
 import { I18nProvider, useTranslation } from "../../i18n";
 import { authApi } from "../../services/api";
 import { handOverToken } from "../../services/refreshSession";
@@ -31,7 +32,12 @@ import {
 import { readWebPartAddress, type WebPartAddress } from "./webPartAddress";
 
 /** Who the view that the app keeps has signed in as (MIP-3847). */
-let signedIn: { wanted: string | null; teamId: string; teamName: string } | null = null;
+let signedIn: {
+    wanted: string | null;
+    teamId: string;
+    teamName: string;
+    userId: string;
+} | null = null;
 
 const rememberTeam = ({ teamId, teamName }: { teamId: string; teamName: string }) => {
     localStorage.setItem("teamId", teamId);
@@ -84,8 +90,17 @@ const freshStorage = (): void => {
 /** Signs the page in as the person of the app. Throws when it cannot now. */
 const signIn = async (wantedTeam: string | null, target?: WebPartAddress): Promise<void> => {
     // A kept view asks once: the app builds a new one for another person, team or language.
-    if (keptVisit() !== null && signedIn && signedIn.wanted === wantedTeam) {
-        rememberTeam(signedIn);
+    const known = signedIn;
+    if (keptVisit() !== null && known && known.wanted === wantedTeam) {
+        rememberTeam(known);
+        if (!target) return;
+        // The workspace would ask the app for a token next: asked here, what the screen draws can
+        // be on its way while the workspace starts. Without one it starts as it always did.
+        const token = await tokenFromApp();
+        if (!token) return;
+        handOverToken(token);
+        askContentFirst(target, known.teamId, token);
+        askProjectRowsFirst(target, known.teamId, known.userId, token);
         return;
     }
     const token = await tokenFromApp();
@@ -103,7 +118,12 @@ const signIn = async (wantedTeam: string | null, target?: WebPartAddress): Promi
     if (!team) throw new Error("Not a member of the team");
     rememberMyself(me);
     rememberTeam(team);
-    signedIn = { wanted: wantedTeam, teamId: team.teamId, teamName: team.teamName };
+    signedIn = {
+        wanted: wantedTeam,
+        teamId: team.teamId,
+        teamName: team.teamName,
+        userId: me.id,
+    };
     if (target) askProjectRowsFirst(target, team.teamId, me.id, token);
 };
 
@@ -191,10 +211,13 @@ const Entry = () => {
 export default function WebPartEntry() {
     return (
         <ColorThemeProvider>
-            <CssBaseline />
-            <I18nProvider>
-                <Entry />
-            </I18nProvider>
+            {/* Light or dark, as the phone: the workspace brings its own only once it opens. */}
+            <ThemePreferenceProvider>
+                <CssBaseline />
+                <I18nProvider>
+                    <Entry />
+                </I18nProvider>
+            </ThemePreferenceProvider>
         </ColorThemeProvider>
     );
 }

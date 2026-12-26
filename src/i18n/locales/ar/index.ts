@@ -569,6 +569,7 @@ export const ar: DeepPartial<FullMessages> = {
             cancel: "إلغاء",
             nameEmpty: "لا يمكن أن يكون الاسم فارغًا.",
             renameError: "تعذرت إعادة التسمية. يرجى المحاولة مرة أخرى.",
+            projectNameTaken: "يستخدم مشروع آخر في هذا الفريق هذا الاسم بالفعل.",
             transferOwner: "نقل الملكية",
             transferTitle: "هل تريد نقل الملكية؟",
             transferTeamDescription:
