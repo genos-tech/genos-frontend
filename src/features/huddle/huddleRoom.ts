@@ -11,11 +11,13 @@ import {
     Track,
     VideoPresets,
     type LocalTrack,
+    type LocalVideoTrack,
     type Participant,
 } from "livekit-client";
 
+import { canBlur } from "./browserKind";
 import { huddlePrefs, type VideoQuality } from "./prefs";
-import type { CallPerson, DeviceTrouble } from "./types";
+import type { CallPerson, CameraTrouble, DeviceTrouble } from "./types";
 
 setLogLevel("warn");
 
@@ -44,7 +46,7 @@ export const closeReasonOf = (reason: DisconnectReason | undefined): CloseReason
 };
 
 export class DeviceFailed extends Error {
-    constructor(readonly trouble: DeviceTrouble) {
+    constructor(readonly trouble: CameraTrouble) {
         super(trouble);
         this.name = "DeviceFailed";
     }
@@ -61,6 +63,13 @@ const troubleOf = (error: unknown): DeviceTrouble => {
         default:
             return "other";
     }
+};
+
+const wantsBlur = (): boolean => huddlePrefs().blur && canBlur();
+
+const blurTrack = async (track: LocalVideoTrack) => {
+    const { createBlur } = await import("./blur");
+    await track.setProcessor(createBlur());
 };
 
 export type RoomPerson = Omit<CallPerson, "userId">;
@@ -82,6 +91,11 @@ export type HuddleRoom = {
     setMicrophone: (on: boolean) => Promise<void>;
     setCamera: (on: boolean) => Promise<void>;
     setScreen: (on: boolean) => Promise<void>;
+    /**
+     * Puts the blur on the running camera, or takes it off, as the setting says now. A blur that
+     * does not start turns the camera off and throws `DeviceFailed`.
+     */
+    matchBlur: () => Promise<void>;
     /** Call it from a click: some browsers play nothing before one. */
     startSound: () => Promise<void>;
     leave: () => void;
@@ -139,7 +153,7 @@ export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
         try {
             await change;
         } catch (error) {
-            throw new DeviceFailed(troubleOf(error));
+            throw error instanceof DeviceFailed ? error : new DeviceFailed(troubleOf(error));
         } finally {
             if (!left) events.onPeople();
         }
@@ -157,14 +171,33 @@ export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
         const running = starting.get(source);
         if (running) return running;
         const work = async () => {
-            if (room.localParticipant.getTrackPublication(source)) {
-                await again();
-                return;
+            // A blur on its way to this camera is there before the camera is looked at.
+            if (source === Track.Source.Camera && fitting) await fitting.catch(() => undefined);
+            const publication = room.localParticipant.getTrackPublication(source);
+            if (publication) {
+                const isCamera = source === Track.Source.Camera;
+                const isBlurred = Boolean(publication.videoTrack?.getProcessor?.());
+                if (!isCamera || isBlurred === wantsBlur()) {
+                    await again();
+                    return;
+                }
+                // Switched back on it would send a frame before the blur changed: opened anew.
+                await room.localParticipant.unpublishTrack(publication.track as LocalTrack);
             }
             const tracks = await ask();
             try {
                 for (const track of tracks) {
                     waiting.add(track);
+                    // Before it is sent, so that no frame goes out unblurred.
+                    if (source === Track.Source.Camera && !left && wantsBlur()) {
+                        await blurTrack(track as LocalVideoTrack).catch((error) => {
+                            // Leaving stops the track under the blur, and a blur that was
+                            // switched off meanwhile is no longer asked for.
+                            if (left || !wantsBlur()) return;
+                            console.warn("[huddle] the background blur did not start", error);
+                            throw new DeviceFailed("blur");
+                        });
+                    }
                     if (!left) await room.localParticipant.publishTrack(track);
                 }
             } catch (error) {
@@ -179,6 +212,43 @@ export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
         starting.set(source, started);
         return started;
     };
+    const fitBlur = async () => {
+        await starting.get(Track.Source.Camera)?.catch(() => undefined);
+        const me = room.localParticipant;
+        const publication = me.getTrackPublication(Track.Source.Camera);
+        const track = publication?.videoTrack as LocalVideoTrack | undefined;
+        // A camera that is off gets it when it is switched on again.
+        if (left || !track || publication?.isMuted) return;
+        const wanted = wantsBlur();
+        if (Boolean(track.getProcessor()) === wanted) return;
+        if (!wanted) {
+            await track.stopProcessor();
+            return;
+        }
+        // Nothing is sent while the blur loads, which can take a while.
+        await track.pauseUpstream();
+        try {
+            fitting = blurTrack(track);
+            await fitting;
+        } catch (error) {
+            // Left, or the camera was turned off meanwhile: switching it on again starts over.
+            if (left || publication?.isMuted) return;
+            if (!wantsBlur()) {
+                await track.resumeUpstream();
+                return;
+            }
+            console.warn("[huddle] the background blur did not start", error);
+            await me.setCameraEnabled(false);
+            throw new DeviceFailed("blur");
+        } finally {
+            fitting = null;
+        }
+        await track.resumeUpstream();
+    };
+    /** The blur being put on the camera that is sent. */
+    let fitting: Promise<unknown> | null = null;
+    /** One change of the blur at a time, so that the last choice is the one that stands. */
+    let blurring: Promise<void> = Promise.resolve();
     /** Turns it off, also when it is only starting. */
     const stop = async (source: Track.Source, off: () => Promise<unknown>) => {
         await starting.get(source)?.catch(() => undefined);
@@ -256,6 +326,10 @@ export const createHuddleRoom = (events: RoomEvents): HuddleRoom => {
                     ? start(Track.Source.ScreenShare, ask, set)
                     : stop(Track.Source.ScreenShare, set)
             );
+        },
+        matchBlur: () => {
+            blurring = blurring.catch(() => undefined).then(fitBlur);
+            return device(blurring);
         },
         startSound: () => room.startAudio(),
         leave: () => {

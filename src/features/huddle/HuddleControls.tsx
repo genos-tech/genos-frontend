@@ -1,4 +1,6 @@
 import type { ReactElement } from "react";
+import BlurOffRoundedIcon from "@mui/icons-material/BlurOffRounded";
+import BlurOnRoundedIcon from "@mui/icons-material/BlurOnRounded";
 import CallEndRoundedIcon from "@mui/icons-material/CallEndRounded";
 import MicOffRoundedIcon from "@mui/icons-material/MicOffRounded";
 import MicRoundedIcon from "@mui/icons-material/MicRounded";
@@ -12,8 +14,9 @@ import { TOUCH_TARGET } from "../../components/ui/touchTargets";
 import { useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { focusRing, g } from "../../theme/tokens";
-import { canShareScreen } from "./browserKind";
+import { canBlur, canShareScreen } from "./browserKind";
 import { leave } from "./callController";
+import { saveHuddlePrefs, useHuddlePrefs } from "./prefs";
 import type { Call, DeviceName } from "./types";
 
 type ControlProps = {
@@ -25,6 +28,7 @@ type ControlProps = {
     /** The big round ones under the full view. */
     round?: boolean;
     disabled?: boolean;
+    loading?: boolean;
 };
 
 const LOOKS = {
@@ -41,11 +45,13 @@ export const Control = ({
     look = "plain",
     round,
     disabled,
+    loading,
 }: ControlProps) => (
     <AppTooltip size="sm" title={label}>
         <IconButton
             aria-label={label}
             disabled={disabled}
+            loading={loading}
             size="sm"
             variant="plain"
             sx={{
@@ -89,6 +95,7 @@ type Props = {
 export const DeviceControls = ({ call, round, short, onToggle }: Props) => {
     const words = useTranslation(withHuddle).t.huddle.controls;
     const me = call.people.find((person) => person.isMe);
+    const { blur } = useHuddlePrefs();
     // Nothing to switch before the others can hear me, nor while the connection is gone. While it is
     // mended they may still hear and see me: what is on can be turned off.
     const isLocked = (isOn: boolean) =>
@@ -114,6 +121,16 @@ export const DeviceControls = ({ call, round, short, onToggle }: Props) => {
                     look={camera ? "on" : "plain"}
                     round={round}
                     onClick={() => onToggle("camera")}
+                />
+            )}
+            {!short && canBlur() && (
+                <Control
+                    icon={blur ? <BlurOnRoundedIcon /> : <BlurOffRoundedIcon />}
+                    label={blur ? words.blurOff : words.blurOn}
+                    loading={blur && call.blurStarting}
+                    look={blur ? "on" : "plain"}
+                    round={round}
+                    onClick={() => saveHuddlePrefs({ blur: !blur })}
                 />
             )}
             {!short && canShareScreen() && (

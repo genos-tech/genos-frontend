@@ -38,4 +38,15 @@ describe("LiveKit stays off the first download", () => {
         ]);
         expect(importers(/import\("\.\/callController"\)/)).toEqual(["features/huddle/huddle.ts"]);
     });
+
+    it("the blur and its package are fetched only when somebody blurs (MIP-3897)", () => {
+        expect(importers(/from "@livekit\/track-processors"/)).toEqual([
+            "features/huddle/blur.ts",
+        ]);
+        expect(importers(/from ".*\/blur"/)).toEqual([]);
+        expect(importers(/import\("\.\/blur"\)/)).toEqual([
+            "features/huddle/huddleRoom.ts",
+            "features/huddle/useDevices.ts",
+        ]);
+    });
 });

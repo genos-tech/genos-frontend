@@ -20,3 +20,18 @@ export const browserKind = (
 export const canShareScreen = (): boolean =>
     typeof navigator.mediaDevices?.getDisplayMedia === "function" &&
     !window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
+let canBlurHere: boolean | undefined;
+
+/** Whether this browser can blur what is behind me (MIP-3897): asked once. */
+export const canBlur = (): boolean =>
+    (canBlurHere ??=
+        typeof WebAssembly === "object" &&
+        typeof OffscreenCanvas !== "undefined" &&
+        typeof VideoFrame !== "undefined" &&
+        typeof createImageBitmap !== "undefined" &&
+        // A processed picture is made from the stream itself, or drawn on a canvas and read back.
+        (typeof (window as { MediaStreamTrackProcessor?: unknown }).MediaStreamTrackProcessor !==
+            "undefined" ||
+            "captureStream" in HTMLCanvasElement.prototype) &&
+        Boolean(document.createElement("canvas").getContext("webgl2")));

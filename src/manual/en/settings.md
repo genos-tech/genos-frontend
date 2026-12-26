@@ -1,7 +1,7 @@
 ---
 id: settings
 title: Settings: every option, and where to find it
-settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, huddles, huddles.joinMicrophone, huddles.joinCamera, huddles.preview, huddles.noiseRemoval, huddles.microphone, huddles.camera, huddles.videoQuality, huddles.speaker, huddles.ring, huddles.ringSound, huddles.groupNotice, mentionGroups, mentionGroups.membersPolicy, customEmoji, shortcuts, security, account, integrations, developer]
+settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, huddles, huddles.joinMicrophone, huddles.joinCamera, huddles.preview, huddles.noiseRemoval, huddles.microphone, huddles.camera, huddles.blur, huddles.videoQuality, huddles.speaker, huddles.ring, huddles.ringSound, huddles.groupNotice, mentionGroups, mentionGroups.membersPolicy, customEmoji, shortcuts, security, account, integrations, developer]
 ---
 
 ## Opening Settings
@@ -59,6 +59,7 @@ Only when your Genos has huddles turned on. Not in the phone app.
 
 - **Joining:** join with your microphone on (on by default) and with your camera on (off by default). Starting a huddle always opens a window first, with your picture, your voice level, a speaker test, your devices and the video quality, and **Start** and **Cancel**. **Check before you join** (on by default) opens the same window when you join one. **Remove background noise** (on by default).
 - **Microphone, camera and speaker:** pick a device and test it: a level bar for the microphone, your picture for the camera, a test sound for the speaker. **Video quality** sets what your camera sends: Low (360p), Standard (720p, the default) or High (1080p, which uses the most data). The choices are kept on this computer, and a change counts from your next huddle. The speaker is used in calls; the ring plays on the computer's default speaker. Safari does not let a page pick the speaker.
+- **Blur my background** (off by default) blurs what is behind you in your camera's picture. It is worked out on your computer: no picture goes to another service. It applies at once, also in a running huddle, the same button is beside the camera button in the call, and the window before a huddle has a **Background** list. It is not shown where the browser cannot do it. If the blur does not start, your picture is not sent: turn blur off to use your camera.
 - **Ringing and notices:** ring when someone calls you in a direct message, the ring sound (Chime, Bell or Pulse), and a notice when a huddle starts in a group or channel. With the ring off, the call still shows in Genos, with no sound and no notification. Turning notifications, or chat notifications, off turns these off too.
 - **Live captions** are coming, as a paid plan feature. They cannot be turned on yet.
 

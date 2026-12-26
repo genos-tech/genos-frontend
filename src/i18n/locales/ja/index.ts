@@ -3215,6 +3215,8 @@ export const ja: DeepPartial<FullMessages> = {
             unmute: "ミュートを解除",
             cameraOn: "カメラをオンにする",
             cameraOff: "カメラをオフにする",
+            blurOn: "背景をぼかす",
+            blurOff: "背景のぼかしをやめる",
             share: "画面を共有",
             stopShare: "共有を停止",
             openFull: "全画面で開く",
@@ -3249,6 +3251,11 @@ export const ja: DeepPartial<FullMessages> = {
             previewHelp:
                 "参加するときも、映像と機器を確認する画面を表示します。ハドルを開始するときは必ず表示します。",
             noiseRemoval: "周囲の雑音を除去",
+            blur: "背景をぼかす",
+            blurHelp:
+                "このパソコンの中で処理します。映像が別のサービスに送られることはありません。切り替えはすぐに反映されます。",
+            background: "背景",
+            backgrounds: { none: "なし", blur: "背景をぼかす" },
             devices: "マイク・カメラ・スピーカー",
             devicesHelp: "このパソコンに保存されます。変更は次のハドルから反映されます。",
             videoQuality: "映像の画質",
@@ -3310,6 +3317,8 @@ export const ja: DeepPartial<FullMessages> = {
             close: "メッセージを閉じる",
         },
         problems: {
+            blurFailed:
+                "背景のぼかしを開始できなかったため、映像は表示されません。カメラを使うには、ぼかしをオフにしてください。",
             microphone: {
                 blocked: "Genos がマイクを使用できません",
                 missing: "マイクが見つかりません",

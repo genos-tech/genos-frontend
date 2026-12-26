@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 
-import type { DeviceTrouble } from "./types";
+import type { CameraTrouble, DeviceTrouble } from "./types";
 
 export type DeviceKind = "audioinput" | "videoinput" | "audiooutput";
 
@@ -39,24 +39,30 @@ const troubleOf = (error: unknown): DeviceTrouble => {
 
 /**
  * The microphone or the camera while `on`, let go when it is not. `onOpen` runs when the browser
- * gave it: the devices have names from then on.
+ * gave it: the devices have names from then on. With `blur`, what is shown is the camera's
+ * picture blurred, or nothing when the blur does not start.
  */
 export const useStream = (
     kind: "audio" | "video",
     on: boolean,
     deviceId: string,
     noiseRemoval: boolean,
-    onOpen?: () => void
+    onOpen?: () => void,
+    blur = false
 ) => {
     const [stream, setStream] = useState<MediaStream | null>(null);
-    const [trouble, setTrouble] = useState<DeviceTrouble | null>(null);
+    const [trouble, setTrouble] = useState<CameraTrouble | null>(null);
     useEffect(() => {
         setStream(null);
         setTrouble(null);
         if (!on) return undefined;
         let isOver = false;
         let opened: MediaStream | null = null;
-        const stop = () => opened?.getTracks().forEach((track) => track.stop());
+        let stopBlur: (() => void) | undefined;
+        const stop = () => {
+            stopBlur?.();
+            opened?.getTracks().forEach((track) => track.stop());
+        };
         const chosen = deviceId ? { deviceId } : {};
         const wanted =
             kind === "video"
@@ -72,8 +78,21 @@ export const useStream = (
                 opened = given;
                 // Given after it was no longer wanted: let go at once.
                 if (isOver) return stop();
-                setStream(given);
                 onOpen?.();
+                if (!blur) return setStream(given);
+                void import("./blur")
+                    .then(({ blurStream }) => blurStream(given))
+                    .then(
+                        (blurred) => {
+                            stopBlur = blurred.stop;
+                            if (isOver) return stop();
+                            setStream(blurred.stream);
+                        },
+                        () => {
+                            stop();
+                            if (!isOver) setTrouble("blur");
+                        }
+                    );
             },
             (error) => !isOver && setTrouble(troubleOf(error))
         );
@@ -81,6 +100,6 @@ export const useStream = (
             isOver = true;
             stop();
         };
-    }, [kind, on, deviceId, noiseRemoval, onOpen]);
+    }, [kind, on, deviceId, noiseRemoval, onOpen, blur]);
     return { stream, trouble };
 };

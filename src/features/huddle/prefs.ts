@@ -19,6 +19,8 @@ export type HuddlePrefs = {
     checkOnJoin: boolean;
     videoQuality: VideoQuality;
     noiseRemoval: boolean;
+    /** Blur what is behind me in the camera's picture. */
+    blur: boolean;
     ringSound: RingSound;
     /** Device ids; empty: the computer's default. */
     microphone: string;
@@ -32,6 +34,7 @@ export const DEFAULT_PREFS: HuddlePrefs = {
     checkOnJoin: true,
     videoQuality: "standard",
     noiseRemoval: true,
+    blur: false,
     ringSound: "chime",
     microphone: "",
     camera: "",
@@ -90,7 +93,7 @@ export const saveHuddlePrefs = (patch: Partial<HuddlePrefs>): void => {
     for (const listener of listeners) listener();
 };
 
-const subscribe = (listener: () => void): (() => void) => {
+export const subscribeHuddlePrefs = (listener: () => void): (() => void) => {
     listeners.add(listener);
     window.addEventListener("storage", listener);
     return () => {
@@ -99,4 +102,5 @@ const subscribe = (listener: () => void): (() => void) => {
     };
 };
 
-export const useHuddlePrefs = (): HuddlePrefs => useSyncExternalStore(subscribe, huddlePrefs);
+export const useHuddlePrefs = (): HuddlePrefs =>
+    useSyncExternalStore(subscribeHuddlePrefs, huddlePrefs);

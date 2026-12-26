@@ -1,6 +1,7 @@
 /** The window before a huddle: my picture, my voice, my devices and the video quality. Nothing is
  *  asked of the server until its button. */
 import { ReactNode, useState } from "react";
+import BlurOnRoundedIcon from "@mui/icons-material/BlurOnRounded";
 import HdRoundedIcon from "@mui/icons-material/HdRounded";
 import MicOffRoundedIcon from "@mui/icons-material/MicOffRounded";
 import MicRoundedIcon from "@mui/icons-material/MicRounded";
@@ -9,19 +10,28 @@ import VideocamRoundedIcon from "@mui/icons-material/VideocamRounded";
 import VolumeUpRoundedIcon from "@mui/icons-material/VolumeUpRounded";
 import { Box, Button, IconButton } from "@mui/joy";
 
+import { Spinner } from "../../components/ui/feedback/Skeleton";
 import { toast } from "../../components/ui/feedback/toastStore";
 import { ModalFrame } from "../../components/ui/modal/ModalFrame";
 import { touchTargetSx } from "../../components/ui/touchTargets";
 import { useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { g, type } from "../../theme/tokens";
+import { canBlur } from "./browserKind";
 import { enter } from "./callController";
 import { setCallState } from "./callStore";
-import { CameraPicture, DeviceSelect, MicLevel, VideoQualitySelect } from "./deviceParts";
+import {
+    BackgroundSelect,
+    CameraPicture,
+    DeviceSelect,
+    MicLevel,
+    VideoQualitySelect,
+} from "./deviceParts";
 import { HUDDLE_BAR_Z_INDEX } from "./HuddleBar";
 import { liveHuddleIn, useLiveHuddle } from "./liveHuddles";
 import { saveHuddlePrefs, useHuddlePrefs } from "./prefs";
 import { playRing } from "./ringSound";
+import type { DeviceTrouble } from "./types";
 import { canChooseSpeaker, useDevices, useStream } from "./useDevices";
 
 /** Under the call line, so a call that runs stays in reach; over everything else. */
@@ -36,7 +46,14 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
     const [camera, setCamera] = useState(prefs.joinCamera);
     const { devices, refresh } = useDevices();
     const voice = useStream("audio", microphone, prefs.microphone, prefs.noiseRemoval, refresh);
-    const picture = useStream("video", camera, prefs.camera, false, refresh);
+    const picture = useStream(
+        "video",
+        camera,
+        prefs.camera,
+        false,
+        refresh,
+        prefs.blur && canBlur()
+    );
     const close = () => setCallState({ preview: null });
     const isLive = !!useLiveHuddle(channelId)?.participants.length;
     // Came to join a call that runs: if it ends meanwhile, "Join" does not start a new one.
@@ -56,8 +73,12 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
         void enter(channelId, chatName, { microphone, camera });
     };
     const troubles = [
-        microphone && voice.trouble && words.problems.microphone[voice.trouble],
-        camera && picture.trouble && words.problems.camera[picture.trouble],
+        microphone && voice.trouble && words.problems.microphone[voice.trouble as DeviceTrouble],
+        camera &&
+            picture.trouble &&
+            (picture.trouble === "blur"
+                ? words.problems.blurFailed
+                : words.problems.camera[picture.trouble]),
     ].filter((message) => !!message);
 
     /** A button at the start of a row, as tall as the list beside it, and a finger wide. */
@@ -81,6 +102,22 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
         </IconButton>
     );
     const row = { display: "flex", alignItems: "center", gap: 1 };
+    /** In place of a button, at the start of a row that has none: the lists line up. */
+    const rowMark = (icon: ReactNode) => (
+        <Box
+            aria-hidden="true"
+            sx={{
+                width: 32,
+                flexShrink: 0,
+                display: "grid",
+                placeItems: "center",
+                color: g.text.secondary,
+                "@media (pointer: coarse)": { width: 44 },
+            }}
+        >
+            {icon}
+        </Box>
+    );
 
     return (
         <ModalFrame
@@ -119,8 +156,10 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
                 >
                     {picture.stream ? (
                         <CameraPicture label={words.settings.camera} stream={picture.stream} />
+                    ) : !camera ? (
+                        words.preview.cameraOff
                     ) : (
-                        !camera && words.preview.cameraOff
+                        !picture.trouble && <Spinner label={words.settings.camera} />
                     )}
                 </Box>
                 <Box aria-live="polite" sx={{ ...type("body-sm"), color: g.danger.text }}>
@@ -148,20 +187,7 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
                 </Box>
                 {/* The settings of the picture I send, under the camera they belong to. */}
                 <Box sx={row}>
-                    {/* As wide as the buttons of the other rows, so the lists line up. */}
-                    <Box
-                        aria-hidden="true"
-                        sx={{
-                            width: 32,
-                            flexShrink: 0,
-                            display: "grid",
-                            placeItems: "center",
-                            color: g.text.secondary,
-                            "@media (pointer: coarse)": { width: 44 },
-                        }}
-                    >
-                        <HdRoundedIcon />
-                    </Box>
+                    {rowMark(<HdRoundedIcon />)}
                     <VideoQualitySelect
                         label={words.settings.videoQuality}
                         listZIndex={Z_INDEX + 1}
@@ -170,6 +196,18 @@ export const HuddlePreview = ({ channelId, chatName }: Props) => {
                         onChange={(videoQuality) => saveHuddlePrefs({ videoQuality })}
                     />
                 </Box>
+                {canBlur() && (
+                    <Box sx={row}>
+                        {rowMark(<BlurOnRoundedIcon />)}
+                        <BackgroundSelect
+                            blur={prefs.blur}
+                            label={words.settings.background}
+                            listZIndex={Z_INDEX + 1}
+                            names={words.settings.backgrounds}
+                            onChange={(blur) => saveHuddlePrefs({ blur })}
+                        />
+                    </Box>
+                )}
                 <Box sx={row}>
                     {rowButton(
                         microphone ? words.controls.mute : words.controls.unmute,

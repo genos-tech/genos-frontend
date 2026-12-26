@@ -10,7 +10,7 @@ import {
     stayAlone,
     toggleDevice,
 } from "../callController";
-import { callState, resetCallState } from "../callStore";
+import { callState, resetCallState, setCallState } from "../callStore";
 import { fetchLiveHuddles, HuddleRefused, requestJoin, requestStay } from "../huddleApi";
 import { createHuddleRoom, DeviceFailed, type RoomEvents, type RoomPerson } from "../huddleRoom";
 import { noteHuddle, noteHuddleEnded, resetLiveHuddles, setHuddleSession } from "../liveHuddles";
@@ -273,6 +273,12 @@ describe("when the connection closes", () => {
         await settle();
         expect(call()).toMatchObject({ phase: "moved", people: [] });
         expect(ask).toHaveBeenCalledTimes(1);
+    });
+
+    it("moved while the camera was starting: nothing is left spinning", async () => {
+        setCallState({ call: { ...call()!, blurStarting: true } });
+        room().events.onClosed("moved");
+        expect(call()?.blurStarting).toBe(false);
     });
 
     it("'Move it here' brings it back, but starts no new huddle once it ended", async () => {
