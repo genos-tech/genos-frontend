@@ -2748,6 +2748,8 @@ export const fr: DeepPartial<FullMessages> = {
             emoji: "Emoji",
             attachFile: "Joindre une image ou un fichier",
             gif: "GIF",
+            meetSlashTitle: "Lien Google Meet",
+            meetSlashDescription: "Créer un lien et le placer dans le message",
             gifSlashDescription: "Recherchez GIPHY et insérez un GIF",
             gifSlashGroup: "Médias",
             gifSearchPlaceholder: "Rechercher des GIF…",
@@ -3740,10 +3742,10 @@ export const fr: DeepPartial<FullMessages> = {
                 "Connectez Google pour lire et gérer les événements de votre agenda ici.",
             connectButton: "Connecter Google",
             grantPrompt:
-                "L'accès au calendrier n'a pas encore été accordé. Accordez-lui la lecture et la gestion des événements ici. Le Quick Meet de l'en-tête de discussion, la synchronisation automatique des tâches et l'onglet Calendrier ont tous besoin de cette autorisation.",
+                "L'accès au calendrier n'a pas encore été accordé. Accordez-lui la lecture et la gestion des événements ici. Les liens Google Meet dans les discussions, la synchronisation automatique des tâches et l'onglet Calendrier ont tous besoin de cette autorisation.",
             grantButton: "Accorder l'accès au calendrier",
             reconnectPrompt:
-                "Votre connexion Google Calendar a expiré : l'autorisation stockée a été révoquée ou a expiré. Reconnectez-vous pour restaurer Quick Meet, la synchronisation automatique des tâches et l'onglet Calendrier.",
+                "Votre connexion Google Calendar a expiré : l'autorisation stockée a été révoquée ou a expiré. Reconnectez-vous pour restaurer les liens Google Meet, la synchronisation automatique des tâches et l'onglet Calendrier.",
             upcoming: "Événements à venir",
             newEvent: "Nouvel événement",
             empty: 'Aucun événement dans les 30 prochains jours. Cliquez sur "Nouvel événement" pour en créer un.',

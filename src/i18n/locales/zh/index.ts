@@ -2575,6 +2575,8 @@ export const zh: DeepPartial<FullMessages> = {
             emoji: "表情",
             attachFile: "附加图片或文件",
             gif: "动图",
+            meetSlashTitle: "Google Meet 链接",
+            meetSlashDescription: "生成链接并插入消息",
             gifSlashDescription: "搜索 GIPHY 并插入 GIF",
             gifSlashGroup: "媒体",
             gifSearchPlaceholder: "搜索 GIF…",
@@ -3525,10 +3527,10 @@ export const zh: DeepPartial<FullMessages> = {
             connectPrompt: "连接 Google，即可在此查看和管理日程。",
             connectButton: "连接 Google",
             grantPrompt:
-                "尚未授予日历访问权限。Quick Meet、任务自动同步和日历标签页均需要此权限。",
+                "尚未授予日历访问权限。Google Meet 链接、任务自动同步和日历标签页均需要此权限。",
             grantButton: "授予日历访问权限",
             reconnectPrompt:
-                "Google Calendar 连接已过期——已保存的授权可能被撤销或超时。请重新连接，以恢复 Quick Meet、任务自动同步和日历标签页。",
+                "Google Calendar 连接已过期——已保存的授权可能被撤销或超时。请重新连接，以恢复 Google Meet 链接、任务自动同步和日历标签页。",
             upcoming: "近期日程",
             newEvent: "新建日程",
             empty: "未来 30 天没有日程。点击“新建日程”即可创建。",
