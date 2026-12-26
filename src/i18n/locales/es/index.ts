@@ -7385,6 +7385,10 @@ export const es: DeepPartial<FullMessages> = {
                 open: "Abre los ajustes de privacidad de tu ordenador para el micrófono y la cámara.",
                 allow: "Activa Genos y vuelve a intentarlo. ¿No aparece? Actualiza la app de Genos.",
             },
+            desktopAsks: {
+                open: "En la app de Genos, abre «Settings» y pon «Microphone and camera» en «Allow».",
+                allow: "Después vuelve a intentarlo. ¿Sigue bloqueado? Revisa los ajustes de privacidad de tu ordenador para el micrófono y la cámara.",
+            },
             system: "¿Sigue bloqueado? Tu ordenador o teléfono puede bloquear el navegador en sus propios ajustes de privacidad.",
         },
         over: {

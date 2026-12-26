@@ -145,6 +145,10 @@ export const huddle = {
             open: "Open your computer's privacy settings for the microphone and camera.",
             allow: "Turn on Genos, then try again. Not listed there? Update the Genos app.",
         },
+        desktopAsks: {
+            open: 'In the Genos app, open Settings. Set "Microphone and camera" to "Allow".',
+            allow: "Then try again. Still blocked? Check your computer's privacy settings for the microphone and camera.",
+        },
         system: "Still blocked? Your computer or phone can block the browser in its own privacy settings.",
     },
     over: {

@@ -3407,6 +3407,10 @@ export const fr: DeepPartial<FullMessages> = {
                 open: "Ouvrez les réglages de confidentialité de votre ordinateur pour le micro et la caméra.",
                 allow: "Activez Genos, puis réessayez. Absent de la liste ? Mettez à jour l'application Genos.",
             },
+            desktopAsks: {
+                open: "Dans l'application Genos, ouvrez « Settings » et réglez « Microphone and camera » sur « Allow ».",
+                allow: "Puis réessayez. Toujours bloqué ? Vérifiez les réglages de confidentialité de votre ordinateur pour le micro et la caméra.",
+            },
             system: "Toujours bloqué ? Votre ordinateur ou téléphone peut bloquer le navigateur dans ses propres réglages de confidentialité.",
         },
         over: {
