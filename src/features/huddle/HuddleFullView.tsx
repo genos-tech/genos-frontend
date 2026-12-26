@@ -13,10 +13,13 @@ import { channelService } from "../../services/channel/channelService";
 import { focusRing, g, type } from "../../theme/tokens";
 import { useNow } from "./callClock";
 import { useCallMessage, useRingingText, type CallActions } from "./callMessage";
+import { isImeComposing } from "../../utils/ime";
 import { patchCall } from "./callStore";
 import { HuddleCallHeader } from "./HuddleCallHeader";
+import { useHuddleApp } from "./huddleApp";
 import { DeviceControls, LeaveControl } from "./HuddleControls";
 import { HuddleFace } from "./HuddleFace";
+import { HuddleSidePanel } from "./HuddleSidePanel";
 import { Video } from "./HuddleVideo";
 import { giveLineTheFocus } from "./lineFocus";
 import { huddleSession } from "./liveHuddles";
@@ -143,7 +146,8 @@ const SharedScreen = ({ person, onStop }: { person: CallPerson; onStop: () => vo
 };
 
 const columnsFor = (count: number, isMobile: boolean): number => {
-    if (isMobile) return count <= 2 ? 1 : 2;
+    // On a phone the chat is under the faces, so two stand side by side.
+    if (isMobile) return count <= 1 ? 1 : 2;
     if (count <= 1) return 1;
     if (count <= 4) return 2;
     if (count <= 9) return 3;
@@ -278,6 +282,7 @@ export const HuddleFullView = ({ call, covered = false, side, onAllow, onToggle 
     const view = useRef<HTMLDivElement>(null);
     // What had the keyboard when this opened, read before the line that held it is gone.
     const [before] = useState(() => document.activeElement as HTMLElement | null);
+    const app = useHuddleApp();
     const { pathname } = useLocation();
     const navigation = useNavigationType();
     const drawn = useRef(pathname);
@@ -306,6 +311,8 @@ export const HuddleFullView = ({ call, covered = false, side, onAllow, onToggle 
             const isMine =
                 event.target === document.body || view.current?.contains(event.target as Node);
             if (event.key !== "Escape" || event.defaultPrevented || !isMine) return;
+            // Escape in the message box while a word is being composed ends the word.
+            if (isImeComposing(event)) return;
             event.preventDefault();
             event.stopPropagation();
             patchCall({ window: "bar" });
@@ -368,6 +375,11 @@ export const HuddleFullView = ({ call, covered = false, side, onAllow, onToggle 
                     <Stage call={call} onToggle={onToggle} />
                 )}
                 {side}
+                {app && (
+                    <Box sx={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
+                        <HuddleSidePanel app={app} call={call} />
+                    </Box>
+                )}
             </Box>
             <ControlRow call={call} onToggle={onToggle} />
         </Box>,
