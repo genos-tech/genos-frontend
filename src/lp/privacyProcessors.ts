@@ -74,8 +74,8 @@ export const PROCESSORS: Processor[] = [
     },
     {
         name: "GIPHY",
-        ja: "GIF ピッカー。入力した検索語が当サービスのサーバーから GIPHY に送信されます。表示される GIF は GIPHY の配信サーバーからお使いのブラウザが直接読み込むため、その際に IP アドレスやブラウザ情報が GIPHY に届きます。",
-        en: "The GIF picker. The search term you type is sent from our server to GIPHY. GIFs are loaded by your browser directly from GIPHY's servers, so your IP address and browser details reach GIPHY when one is shown.",
+        ja: "GIF ピッカー。入力した検索語が当サービスのサーバーから GIPHY に送信されます。表示される GIF は GIPHY の配信サーバーからお使いのブラウザやアプリが直接読み込むため、その際に IP アドレスやブラウザ・端末の情報が GIPHY に届きます。",
+        en: "The GIF picker. The search term you type is sent from our server to GIPHY. GIFs are loaded by your browser or the iPhone app directly from GIPHY's servers, so your IP address and browser or device details reach GIPHY when one is shown.",
     },
     {
         name: "Google（サインイン・カレンダー）",
