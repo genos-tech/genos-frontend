@@ -7,18 +7,24 @@ const HEIGHT = 45;
 
 export interface AppleSignInButtonProps {
     label: string;
-    /** On a dark page the white box stands out by itself; on a light one it needs an outline. */
+    /** The outline of the other sign-in buttons. On a dark page the white box needs none. */
+    borderColor: string;
     dark: boolean;
     onClick: () => void;
 }
 
 /**
- * Sign in with Apple, drawn by Apple's rules for a button of our own: white with an outline on a
- * light page and white on a dark one (black is not allowed there), Apple's logo file as tall as
- * the button, one of Apple's titles in the system font at 43% of the height, and no smaller than
- * the other sign-in buttons. The two colours are Apple's, so they are not theme tokens.
+ * Sign in with Apple, drawn as the other sign-in buttons within Apple's rules for a button of our
+ * own: the outline, corners, font and size of the others are allowed; the box is white and the
+ * logo and title are black (a white box on a dark page, where black is not allowed). Apple's logo
+ * file is as tall as the button. The two colours are Apple's, so they are not theme tokens.
  */
-export const AppleSignInButton = ({ label, dark, onClick }: AppleSignInButtonProps) => {
+export const AppleSignInButton = ({
+    label,
+    borderColor,
+    dark,
+    onClick,
+}: AppleSignInButtonProps) => {
     const background = "white";
     return (
         <Button
@@ -38,12 +44,12 @@ export const AppleSignInButton = ({ label, dark, onClick }: AppleSignInButtonPro
                 py: 0,
                 px: 1,
                 borderRadius: "12px",
-                fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif",
-                fontSize: `${Math.round(HEIGHT * 0.43)}px`,
-                fontWeight: 500,
+                fontSize: "15px",
+                fontWeight: 600,
                 backgroundColor: background,
                 color: "black",
-                border: dark ? "none" : "1px solid black",
+                border: "1px solid",
+                borderColor: dark ? background : borderColor,
                 "&:hover": { backgroundColor: background, opacity: 0.85 },
                 "&:active": { backgroundColor: background, opacity: 0.7 },
             }}
