@@ -67,13 +67,15 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
     const manager = useNotificationsContext()?.manager;
     const name = useResolvedUserName(ring.callerId, words.people.someone);
     const isRinging = ring.state === "ringing";
+    // A quiet call shows, and can be joined, without asking for attention.
+    const isLoud = isRinging && !ring.quiet;
 
     // The computer's own notification, when Genos is not what the person looks at. The manager
     // holds back a muted chat, paused notifications and a switched-off category, and leaves the
     // card to the push where one comes.
     const told = useRef(false);
     useEffect(() => {
-        if (!isRinging || told.current || !manager || isWindowInUse()) return;
+        if (!isLoud || told.current || !manager || isWindowInUse()) return;
         told.current = true;
         manager.notify({
             id: `huddle:${ring.huddleId}`,
@@ -84,7 +86,7 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
             senderId: ring.callerId,
             url: `/workspace/chat/dm/${ring.channelId}`,
         });
-    }, [isRinging, manager, name, ring.callerId, ring.channelId, ring.huddleId, words]);
+    }, [isLoud, manager, name, ring.callerId, ring.channelId, ring.huddleId, words]);
 
     useEffect(() => {
         if (!isRinging) return undefined;
@@ -107,16 +109,16 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
                 width: "100%",
                 p: 1.5,
                 borderRadius: g.radius.lg,
-                border: `1px solid ${isRinging ? g.accent.solid : g.border.default}`,
+                border: `1px solid ${isLoud ? g.accent.solid : g.border.default}`,
                 background: g.surface.raised,
                 boxShadow: g.shadow.lg,
             }}
         >
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                 <Box sx={{ p: "5px", display: "flex" }}>
-                    <HuddleFace size="lg" speaking={isRinging} userId={ring.callerId} />
+                    <HuddleFace size="lg" speaking={isLoud} userId={ring.callerId} />
                 </Box>
-                <Box role={isRinging ? "alert" : "status"} sx={{ flex: 1, minWidth: 0 }}>
+                <Box role={isLoud ? "alert" : "status"} sx={{ flex: 1, minWidth: 0 }}>
                     <Box
                         sx={{
                             ...type("body-md"),
@@ -236,7 +238,7 @@ export const HuddleRings = ({ accessToken }: { accessToken: string | null }) => 
     const on = useHuddlesOn();
     const host = useLineHost();
     const cards = rings.filter((ring) => ring.state !== "started");
-    useRingSound(cards.find((ring) => ring.state === "ringing"));
+    useRingSound(cards.find((ring) => ring.state === "ringing" && !ring.quiet));
 
     return (
         <>

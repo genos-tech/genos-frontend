@@ -59,7 +59,7 @@ Only when your Genos has huddles turned on. Not in the phone app.
 
 - **Joining:** join with your microphone on (on by default) and with your camera on (off by default). **Check before you join** (off by default) shows your picture, your voice level and your devices before you are in. **Remove background noise** (on by default).
 - **Microphone, camera and speaker:** pick a device and test it: a level bar for the microphone, your picture for the camera, a test sound for the speaker. The choices are kept on this computer, and a change counts from your next huddle. The speaker is used in calls; the ring plays on the computer's default speaker. Safari does not let a page pick the speaker.
-- **Ringing and notices:** ring when someone calls you in a direct message, the ring sound (Chime, Bell or Pulse), and a notice when a huddle starts in a group or channel. With the ring off, the call still shows in Genos, with no sound and no notification. Turning notifications, or chat notifications, off turns these off too.
+- **Ringing and notices:** ring when someone calls you in a direct message, the ring sound (Chime, Bell or Pulse), and a notice when a huddle starts in a group or channel. With the ring off, the call still shows in Genos, with no sound and no notification. After you choose **Not now** on a call, or leave 3 calls from one person unanswered within 10 minutes, that person's calls in that chat show quietly for 10 minutes: no sound and no ringing, and you can still join. Turning notifications, or chat notifications, off turns these off too.
 - **Live captions** are coming, as a paid plan feature. They cannot be turned on yet.
 
 ## Mention groups and Custom emoji
