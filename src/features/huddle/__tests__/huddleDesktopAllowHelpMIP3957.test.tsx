@@ -2,13 +2,12 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ar } from "../../../i18n/locales/ar";
-import { en } from "../../../i18n/locales/en";
+import { huddle as enHuddle } from "../../../i18n/locales/en/huddle";
 import { es } from "../../../i18n/locales/es";
 import { fr } from "../../../i18n/locales/fr";
 import { hi } from "../../../i18n/locales/hi";
 import { ja } from "../../../i18n/locales/ja";
 import { zh } from "../../../i18n/locales/zh";
-import { withHuddle } from "../../../i18n/sections/huddle";
 import { HuddleAllowDialog } from "../HuddleAllowDialog";
 
 const agents = {
@@ -44,16 +43,17 @@ describe("Huddle help in the desktop app (MIP-3957)", () => {
         ]);
     });
 
-    it.each(Object.entries({ en, ar, es, fr, hi, ja, zh }))(
+    // The catalogs themselves, not merged over English: each must carry its own words.
+    it.each(Object.entries({ en: { huddle: enHuddle }, ar, es, fr, hi, ja, zh }))(
         "%s: has its own words, with the names the app's Settings shows",
         (locale, catalog) => {
-            const words = withHuddle(catalog).huddle.allow.desktopAsks;
+            const words = catalog.huddle?.allow?.desktopAsks;
             for (const name of ["Settings", "Microphone and camera", "Allow"])
-                expect(words.open).toContain(name);
+                expect(words?.open).toContain(name);
+            expect(words?.allow).toBeTruthy();
             if (locale !== "en") {
-                const english = withHuddle(en).huddle.allow.desktopAsks;
-                expect(words.open).not.toBe(english.open);
-                expect(words.allow).not.toBe(english.allow);
+                expect(words?.open).not.toBe(enHuddle.allow.desktopAsks.open);
+                expect(words?.allow).not.toBe(enHuddle.allow.desktopAsks.allow);
             }
         }
     );
