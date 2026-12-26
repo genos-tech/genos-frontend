@@ -5,7 +5,7 @@ import logoOnWhite from "../../../assets/apple/logo-on-white.png";
 // The height of the other sign-in buttons on the page.
 const HEIGHT = 45;
 
-interface Props {
+export interface AppleSignInButtonProps {
     label: string;
     /** On a dark page the white box stands out by itself; on a light one it needs an outline. */
     dark: boolean;
@@ -18,7 +18,7 @@ interface Props {
  * the button, one of Apple's titles in the system font at 43% of the height, and no smaller than
  * the other sign-in buttons. The two colours are Apple's, so they are not theme tokens.
  */
-export const AppleSignInButton = ({ label, dark, onClick }: Props) => {
+export const AppleSignInButton = ({ label, dark, onClick }: AppleSignInButtonProps) => {
     const background = "white";
     return (
         <Button

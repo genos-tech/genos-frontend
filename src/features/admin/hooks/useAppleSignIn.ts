@@ -1,34 +1,15 @@
 import { useEffect, useState } from "react";
 
 import { fetchAppleSignIn } from "../services/signInProviders";
-
-// The last answer, so the button does not push the form down a moment after the page opened.
-const KEY = "genosAppleSignIn";
-
-const remembered = (): boolean => {
-    try {
-        return localStorage.getItem(KEY) === "1";
-    } catch {
-        return false;
-    }
-};
-
-const remember = (on: boolean): void => {
-    try {
-        if (on) localStorage.setItem(KEY, "1");
-        else localStorage.removeItem(KEY);
-    } catch {
-        /* a hint only */
-    }
-};
+import { appleSignInRemembered, rememberAppleSignIn } from "../utils/appleSignInHint";
 
 /** Whether to show the Apple button on the sign-in page. */
 export const useAppleSignIn = (): boolean => {
-    const [on, setOn] = useState(remembered);
+    const [on, setOn] = useState(appleSignInRemembered);
     useEffect(() => {
         let cancelled = false;
         void fetchAppleSignIn().then((answer) => {
-            remember(answer);
+            rememberAppleSignIn(answer);
             if (!cancelled) setOn(answer);
         });
         return () => {

@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import EmailRoundedIcon from "@mui/icons-material/EmailRounded";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
@@ -52,19 +52,26 @@ import {
 } from "../../integrations/oauthProvider";
 import { redirectToOAuthLogin } from "../../integrations/services/oauth";
 import type { PasskeySignInRefusal } from "../../security/services/passkeySignIn";
-import { useAppleSignIn } from "../hooks/useAppleSignIn";
 import { usePasskeySignIn } from "../hooks/usePasskeySignIn";
 import { demoSignIn } from "../services/demoSignin";
 import { resendVerificationEmail } from "../services/emailVerification";
 import { requestPasswordReset } from "../services/passwordReset";
 import { signIn } from "../services/signin";
+import { appleSignInRemembered } from "../utils/appleSignInHint";
 import { turnstileSiteKey } from "../utils/turnstile";
-import { AppleSignInButton } from "./AppleSignInButton";
 import { DemoStarting } from "./DemoStarting";
 import { GoogleIcon } from "./icons/GoogleIcon";
 import { LanguageSwitchButton } from "./LanguageSwitchButton";
 import { SignInCodeStep } from "./SignInCodeStep";
 import { TurnstileCheck, type TurnstileHandle } from "./TurnstileCheck";
+
+// The page works without it: if its file cannot be loaded, there is no Apple button.
+const AppleSignIn = lazy(() =>
+    import("./AppleSignIn").then(
+        (m) => ({ default: m.AppleSignIn }),
+        () => ({ default: () => null })
+    )
+);
 
 interface FormElements extends HTMLFormControlsCollection {
     email: HTMLInputElement;
@@ -104,7 +111,6 @@ export const SignInForm = () => {
     const theme = useTheme();
     const forgotFormId = useId();
     const isDark = mode === "dark";
-    const appleSignIn = useAppleSignIn();
     const styles = isDark ? SignInFormStyles.dark : SignInFormStyles.light;
     const palette = isDark ? purplePalette.dark : purplePalette.light;
 
@@ -534,8 +540,14 @@ export const SignInForm = () => {
                                                 >
                                                     {t.admin.auth.signIn.continueWithGithub}
                                                 </Button>
-                                                {appleSignIn && (
-                                                    <AppleSignInButton
+                                                <Suspense
+                                                    fallback={
+                                                        appleSignInRemembered() ? (
+                                                            <Box sx={{ height: 45 }} />
+                                                        ) : null
+                                                    }
+                                                >
+                                                    <AppleSignIn
                                                         dark={isDark}
                                                         label={
                                                             t.admin.auth.signIn.continueWithApple
@@ -547,7 +559,7 @@ export const SignInForm = () => {
                                                             redirectToOAuthLogin("apple");
                                                         }}
                                                     />
-                                                )}
+                                                </Suspense>
                                             </Stack>
 
                                             <Divider sx={{ mb: 2.5, color: styles.subtitleColor }}>

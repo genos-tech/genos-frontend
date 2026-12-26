@@ -93,11 +93,13 @@ describe("MIP-3967: the Apple button", () => {
         await expect(fetchAppleSignIn()).resolves.toBe(false);
     });
 
-    it("is shown at once next time, and goes when the server switches it off", async () => {
+    it("is shown before the server answers next time, and goes when the server switches it off", async () => {
         localStorage.setItem("genosAppleSignIn", "1");
-        server({ apple: false });
+        let answer = (_: unknown) => {};
+        vi.spyOn(axios, "get").mockReturnValue(new Promise((resolve) => (answer = resolve)));
         page(<SignInForm />);
-        expect(appleButton()).not.toBeNull();
+        await screen.findByRole("button", { name: label });
+        answer({ data: { apple: false } });
         await waitFor(() => expect(appleButton()).toBeNull());
         expect(localStorage.getItem("genosAppleSignIn")).toBeNull();
     });
