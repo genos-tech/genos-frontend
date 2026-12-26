@@ -1,13 +1,15 @@
 import { useRef } from "react";
 import CloseFullscreenRoundedIcon from "@mui/icons-material/CloseFullscreenRounded";
+import ViewSidebarOutlinedIcon from "@mui/icons-material/ViewSidebarOutlined";
 import { Box } from "@mui/joy";
 
 import { visuallyHidden } from "../../components/ui/a11y/visuallyHidden";
 import { useIsMobile } from "../../hooks/common/useIsMobile";
-import { useTranslation } from "../../i18n";
+import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { g, type } from "../../theme/tokens";
 import { callTime } from "./callClock";
+import { NewDot, type PanelControl } from "./CallControls";
 import type { CallMessage } from "./callMessage";
 import { patchCall } from "./callStore";
 import { Control } from "./HuddleControls";
@@ -24,11 +26,15 @@ type Props = {
     isSaidBelow: boolean;
     /** A dialog is open: the line above it stands in for this. */
     covered: boolean;
+    /** The panel beside the pictures, where its button belongs up here. */
+    panel?: PanelControl;
 };
 
 /** The top of the call window: whose call, how long, what it has to say, and the ways out. */
-export const HuddleCallHeader = ({ call, now, message, isSaidBelow, covered }: Props) => {
+export const HuddleCallHeader = ({ call, now, message, isSaidBelow, covered, panel }: Props) => {
     const words = useTranslation(withHuddle).t.huddle;
+    const isNew = panel?.open === null && panel.hasNew;
+    const panelName = panel?.tabs.includes("chat") ? words.panel : words.invite.title;
     const isMobile = useIsMobile();
     const said = message && !(isSaidBelow && message.kind === "ringing") ? message : null;
     const status = (
@@ -99,6 +105,17 @@ export const HuddleCallHeader = ({ call, now, message, isSaidBelow, covered }: P
                 </Box>
                 {!isBelow && status}
                 <Box sx={{ display: "flex", gap: 0.5, flexShrink: 0 }}>
+                    {panel && (
+                        <NewDot on={isNew}>
+                            <Control
+                                icon={<ViewSidebarOutlinedIcon />}
+                                label={isNew ? fmt(words.withNew, { name: panelName }) : panelName}
+                                look={panel.open ? "on" : "plain"}
+                                pressed={panel.open !== null}
+                                onClick={() => panel.show(panel.open ? null : panel.tabs[0])}
+                            />
+                        </NewDot>
+                    )}
                     <MiniWindowControl />
                     <Control
                         icon={<CloseFullscreenRoundedIcon />}

@@ -61,6 +61,16 @@ export const settingsCore = {
                 open: "Open the day's events or the event; an empty day starts a new event",
             },
         },
+        huddle: {
+            title: "Huddles",
+            description:
+                "Active while you are in a huddle, in the call window, on the line at the top or in the mini window.",
+            rows: {
+                talk: "Hold to talk while muted (call window and mini window)",
+                microphone: "Mute or unmute your microphone",
+                camera: "Turn your camera on or off",
+            },
+        },
         editing: {
             title: "Writing",
             description: "Active while you write a message or fill in the new-task form.",

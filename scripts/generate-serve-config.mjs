@@ -16,6 +16,8 @@
 // Directive rationale (from a full audit of what the app loads):
 //   script-src  'self' + the two PostHog paths posthog-js loads scripts
 //               from (below); the library itself is bundled.
+//               'wasm-unsafe-eval' only in a build with huddles: WebAssembly of our
+//               own may be compiled (the background blur, MIP-3897), text may not.
 //               No 'unsafe-inline'/'unsafe-eval': no dependency evals. The inline
 //               scripts of a built page, the boot guard of index.html and the
 //               import map (`build.chunkImportMap`), are allowed by the hash of
@@ -146,6 +148,8 @@ const EXTERNAL_IMAGE_HOSTS = [
     "https://img.magnific.com",
 ];
 
+const livekit = livekitHosts(env.VITE_LIVEKIT_URL);
+
 const connectSrc = uniq([
     "'self'",
     "blob:",
@@ -156,7 +160,7 @@ const connectSrc = uniq([
     ...schemeVariants(collabOrigin),
     posthogOrigin,
     posthogAssetsOrigin,
-    ...livekitHosts(env.VITE_LIVEKIT_URL),
+    ...livekit,
 ]);
 
 // Cloudflare Turnstile on the sign-in forms (MIP-2294): its script and its iframe, and only
@@ -203,9 +207,13 @@ const importMapHashes = () => {
     return uniq(hashes);
 };
 
+// The background blur of huddles (MIP-3897) is WebAssembly, served from here. This lets it be
+// compiled; it does not let text be run as script.
+const wasm = livekit.length ? "'wasm-unsafe-eval'" : null;
+
 const csp = [
     `default-src 'self'`,
-    `script-src ${uniq(["'self'", bootGuardHash, ...importMapHashes(), ...posthogScripts, turnstileOrigin]).join(" ")}`,
+    `script-src ${uniq(["'self'", wasm, bootGuardHash, ...importMapHashes(), ...posthogScripts, turnstileOrigin]).join(" ")}`,
     `style-src 'self' 'unsafe-inline'`,
     `img-src ${uniq(["'self'", "data:", "blob:", djangoOrigin, mediaOrigin, ...EXTERNAL_IMAGE_HOSTS]).join(" ")}`,
     `font-src 'self' data:`,

@@ -173,8 +173,13 @@ describe("LiveKit, the media server of huddles (MIP-3532)", () => {
     const added = (address: string) => {
         const before = directives(PROD);
         const after = directives({ ...PROD, VITE_LIVEKIT_URL: address });
-        // Only connect-src may differ: no script, frame, image or media from there.
-        expect({ ...after, "connect-src": [] }).toEqual({ ...before, "connect-src": [] });
+        // Only connect-src may differ, and that WebAssembly of our own may be compiled
+        // (MIP-3897): no script, frame, image or media from there.
+        const scripts = after["script-src"].filter((s) => s !== "'wasm-unsafe-eval'");
+        expect({ ...after, "script-src": scripts, "connect-src": [] }).toEqual({
+            ...before,
+            "connect-src": [],
+        });
         return after["connect-src"].filter((s) => !before["connect-src"].includes(s));
     };
 
@@ -238,5 +243,22 @@ describe("script-src and analytics", () => {
             "'self'",
             expect.stringMatching(BOOT_GUARD_HASH),
         ]);
+    });
+});
+
+/** MIP-3897: the background blur of huddles is WebAssembly, served by Genos. */
+describe("WebAssembly", () => {
+    const scripts = (env: Record<string, string>) => directives(env)["script-src"];
+
+    it("may be compiled in a build that has huddles, and nothing else is widened", () => {
+        const csp = scripts({ ...PROD, VITE_LIVEKIT_URL: "wss://x.livekit.cloud" });
+        expect(csp).toContain("'wasm-unsafe-eval'");
+        expect(csp).not.toContain("'unsafe-eval'");
+        expect(csp).not.toContain("'unsafe-inline'");
+        expect(csp.some((source) => source.startsWith("https://"))).toBe(false);
+    });
+
+    it("may not in a build without huddles", () => {
+        expect(scripts(PROD)).not.toContain("'wasm-unsafe-eval'");
     });
 });

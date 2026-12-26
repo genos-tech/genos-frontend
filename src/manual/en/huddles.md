@@ -8,10 +8,11 @@ A huddle is a call inside a chat: voice, and your camera or your screen if you w
 
 ## Start or join
 
-- **Start:** click the headset in the chat's header. A window opens first, with your camera preview, your microphone level, a speaker test, your devices and the video quality. Set things up, then click **Start**. **Cancel** starts nothing, and nobody is rung before you click **Start**.
+- **Start:** click the headset in the chat's header. A window opens first, with your camera preview and the microphone and camera switches on it, then your microphone and its level, your speaker with a test sound, your camera, your background and the video quality. Set things up, then click **Start**. **Cancel** starts nothing, and nobody is rung before you click **Start**.
 - **Join:** while people are in a huddle, the header shows **Join** with their faces, and the chat list shows a green headset with how many are in. **Join** opens the same window. To go straight in, switch **Check before you join** off in Settings > Huddles.
 - **Microphone and camera:** your microphone is on and your camera off, unless you change that in the window or in Settings > Huddles. Your browser may ask you to allow them first.
 - **Video quality:** Low (360p), Standard (720p, the default) or High (1080p, which uses the most data) sets what your camera sends. Choose it in the window or in Settings > Huddles.
+- **Background:** none by default. In the window, in Settings > Huddles, or with the arrow beside the camera button in the call, choose your room blurred or one of four pictures to show behind you. It is worked out on your computer and applies at once. Where the browser cannot do it, the list says so. If a background does not start, your picture is not sent.
 - **Who:** everyone in the chat can start or join, guests and people with View only too. Huddles work in direct messages, multi-person DMs, group chats and project chats. There are none in your chat with yourself, in an archived chat or in the demo.
 - A huddle holds up to 25 people.
 
@@ -25,13 +26,24 @@ A huddle is a call inside a chat: voice, and your camera or your screen if you w
 - In Settings > Huddles you can turn ringing or the notices off, and choose the ring sound.
 - The Genos phone app has no calls, so it does not ring. Use Genos in a browser to take part.
 
+## Ring someone into a call
+
+- In the call window, open the **People** tab beside the pictures. On a phone, tap **More**, then **People**. It shows who is in the call and which members of the chat are not.
+- **Ring** beside a name rings that one person, in any kind of chat. They see a card with **Join** and **Not now**, and get a notification when they are not looking at Genos. The button reads **Ringing…** for 30 seconds.
+- Only somebody who is in the call can ring, and only members of that chat.
+- A muted chat, paused notifications, a switched-off ring and a block keep it quiet, and you are not told. Repeated ringing is limited as for calls: after **Not now**, or 3 unanswered rings in 10 minutes, your rings show quietly to that person for a while.
+
 ## While you are in a huddle
 
 A call has one window at a time: the call window, the line at the top, or the mini window.
 
-- **Call window:** it opens when you start or join, also from a ringing card or a notification. Its header shows the chat, the time and anything you need to know, and under the pictures are **Mute**, **Turn camera on**, **Share screen** and **Leave**. While you ring somebody in a direct message, it shows who you are calling until they join.
-- **The line at the top:** **Minimize** in the call window, Escape or a link to another page leaves a line at the top of every page, with **Mute**, **Turn camera on**, **Share screen**, **Open call window** and **Leave**. On a phone the line has **Mute**, **Open call window** and **Leave**; the camera is in the call window. The headset in the chat's header opens the call window too. While a dialog is open over the call window, the line shows above it, so you can still mute and leave.
-- **Mini window** (Chrome and Edge on a computer): **Open mini window** puts the call into a small window that stays on top of other tabs and apps, with the faces, a screen somebody shares, what the call has to say, mute, camera, **Open call window** and **Leave**. Closing it keeps the call, on the line. Other browsers and the Genos desktop app have no such button.
+- **Call window:** it opens when you start or join, also from a ringing card or a notification. Its header shows the chat, the time and anything you need to know. Under the pictures are **Mute**, **Camera**, **Share**, **React** and **Leave**. The arrow beside the microphone lists your microphones and speakers; the arrow beside the camera lists your cameras and backgrounds. A change applies at once. While you ring somebody in a direct message, it shows who you are calling until they join.
+- **Chat, people and shared items:** one panel beside the pictures, with a tab for each: the call's chat, who is in the call and whom you can ring, and the tasks and notes put on the call. The button in the header hides and shows the panel. A dot says that something new is in it.
+- **On a phone** the call window has five buttons: **Mute**, **Turn camera on**, **Chat**, **More** and **Leave**. **Chat** opens the panel under the pictures. **More** has the reactions, **Raise hand**, **People**, the shared items, **Share screen** where the browser can, and your devices and backgrounds.
+- **Keys on a computer:** hold Space to talk while you are muted, in the call window or the mini window (not while you type or are on a button). Alt+Shift+M mutes and unmutes, and Alt+Shift+V turns the camera on and off (on a Mac, Option and Shift); these two also work on the line at the top. If you speak while muted, Genos says so.
+- **Reactions and hands:** **React** shows an emoji on your picture for a few seconds, and **Raise hand**, in the same list, stays up until you lower it. Both reach the people in the call only and are not stored.
+- **The line at the top:** **Minimize** in the call window, Escape or a link to another page leaves a line at the top of every page, with **Mute**, **Turn camera on**, **Share screen**, **Open call window** and **Leave**. On a phone the line has **Mute**, **Open call window** and **Leave**; the camera is in the call window. The headset in the chat's header opens the call window too (**Open call window**). While a dialog is open over the call window, the line shows above it, so you can still mute and leave.
+- **Mini window** (Chrome and Edge on a computer): **Open mini window** puts the call into a small window that stays on top of other tabs and apps, with the faces, a screen somebody shares, what the call has to say, mute, camera, **Open call window** and **Leave**, and a call that rings for you meanwhile, with **Join** and **Not now**. Closing it keeps the call, on the line. Other browsers and the Genos desktop app have no such button.
 - You can move around Genos, also to another team, and the call goes on. Closing or reloading the tab takes you out. In the Genos desktop app, closing the window does not end the call.
 - **Share screen** sends the picture only, not your computer's sound. Phones and tablets cannot share their screen.
 - You are in one huddle at a time: joining another takes you out of the first. If you join on a second tab or device, the call moves there, and **Move it here** brings it back.

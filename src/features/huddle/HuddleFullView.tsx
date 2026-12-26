@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import MicOffRoundedIcon from "@mui/icons-material/MicOffRounded";
 import PresentToAllRoundedIcon from "@mui/icons-material/PresentToAllRounded";
 import { Box, Button } from "@mui/joy";
@@ -11,16 +11,22 @@ import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { channelService } from "../../services/channel/channelService";
 import { focusRing, g, type } from "../../theme/tokens";
+import { isImeComposing } from "../../utils/ime";
 import { useNow } from "./callClock";
+import { ComputerControls, PhoneControls } from "./CallControls";
 import { useCallMessage, useRingingText, type CallActions } from "./callMessage";
+import { useHandUp } from "./callSignals";
 import { patchCall } from "./callStore";
+import { useHuddleApp } from "./huddleApp";
 import { HuddleCallHeader } from "./HuddleCallHeader";
-import { DeviceControls, LeaveControl } from "./HuddleControls";
 import { HuddleFace } from "./HuddleFace";
+import { HuddleSidePanel } from "./HuddleSidePanel";
 import { Video } from "./HuddleVideo";
 import { giveLineTheFocus } from "./lineFocus";
 import { huddleSession } from "./liveHuddles";
+import { SignalMarks } from "./SignalMarks";
 import type { Call, CallPerson, DeviceName } from "./types";
+import { useCallPanel } from "./useCallPanel";
 
 /** Over the page and a phone's tab bar, under dialogs and menus (1300). */
 const FULL_VIEW_Z_INDEX = 1290;
@@ -60,18 +66,18 @@ const useName = (person: CallPerson | undefined): string => {
 };
 
 const Tile = ({ person, small }: { person: CallPerson; small: boolean }) => {
-    const { people } = useTranslation(withHuddle).t.huddle;
+    const { people, live } = useTranslation(withHuddle).t.huddle;
     const name = useName(person);
+    const handUp = useHandUp(person);
+    const said = person.speaking
+        ? fmt(people.speaking, { name })
+        : person.micOn
+          ? name
+          : fmt(people.muted, { name });
     return (
         <Box
+            aria-label={handUp ? fmt(live.handUp, { name: said }) : said}
             component="li"
-            aria-label={
-                person.speaking
-                    ? fmt(people.speaking, { name })
-                    : person.micOn
-                      ? name
-                      : fmt(people.muted, { name })
-            }
             sx={{
                 ...tile,
                 ...(person.speaking && {
@@ -99,6 +105,7 @@ const Tile = ({ person, small }: { person: CallPerson; small: boolean }) => {
                     }}
                 />
             )}
+            <SignalMarks person={person} />
             <Box sx={label} aria-hidden>
                 {!person.micOn && (
                     <MicOffRoundedIcon
@@ -142,18 +149,24 @@ const SharedScreen = ({ person, onStop }: { person: CallPerson; onStop: () => vo
     );
 };
 
-const columnsFor = (count: number, isMobile: boolean): number => {
-    if (isMobile) return count <= 2 ? 1 : 2;
+const columnsFor = (count: number, isMobile: boolean, isRoomy: boolean): number => {
+    // On a phone two stand side by side only while the panel is under them.
+    if (isMobile) return count <= (isRoomy ? 2 : 1) ? 1 : 2;
     if (count <= 1) return 1;
     if (count <= 4) return 2;
     if (count <= 9) return 3;
     return count <= 16 ? 4 : 5;
 };
 
-type StageProps = { call: Call; onToggle: (device: DeviceName) => void };
+type StageProps = {
+    call: Call;
+    /** No panel takes a part of the window. */
+    isRoomy: boolean;
+    onToggle: (device: DeviceName) => void;
+};
 
 /** Everybody's picture, and a shared screen large. */
-const Stage = ({ call, onToggle }: StageProps) => {
+const Stage = ({ call, isRoomy, onToggle }: StageProps) => {
     const isMobile = useIsMobile();
     // Others first, me last, in the order they came: a grid that moved with every word would be
     // unreadable.
@@ -161,7 +174,7 @@ const Stage = ({ call, onToggle }: StageProps) => {
     // Somebody else's screen before my own, which I see anyway.
     const sharing = people.find((person) => person.screen);
     const count = people.length;
-    const columns = columnsFor(count, isMobile);
+    const columns = columnsFor(count, isMobile, isRoomy);
 
     return (
         <>
@@ -185,6 +198,14 @@ const Stage = ({ call, onToggle }: StageProps) => {
                               flex: 1,
                               gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
                               gridAutoRows: "minmax(120px, 1fr)",
+                              // The shape of a camera's picture, so that a tall place does not
+                              // cut the sides off a face.
+                              "& > li": {
+                                  aspectRatio: "4 / 3",
+                                  alignSelf: "center",
+                                  width: "100%",
+                                  maxHeight: "100%",
+                              },
                           }),
                 }}
             >
@@ -243,41 +264,30 @@ const Calling = ({ call, now }: { call: Call; now: number }) => {
     );
 };
 
-/** The one row of the call's controls. */
-const ControlRow = ({ call, onToggle }: StageProps) => (
-    <Box
-        sx={{
-            display: "flex",
-            justifyContent: "center",
-            gap: 1.25,
-            pt: 1.25,
-            pb: "calc(10px + env(safe-area-inset-bottom, 0px))",
-            borderTop: `1px solid ${g.border.default}`,
-            background: g.surface.default,
-        }}
-    >
-        <DeviceControls call={call} round onToggle={onToggle} />
-        <LeaveControl round />
-    </Box>
-);
-
 type Props = CallActions & {
     call: Call;
     /** A dialog is open: the line above it stands in for the header. */
     covered?: boolean;
-    /** What stands beside the pictures. */
-    side?: ReactNode;
 };
 
-/** The call window: a header, everybody's picture and the controls (MIP-3532). */
-export const HuddleFullView = ({ call, covered = false, side, onAllow, onToggle }: Props) => {
+/** The call window: a header, everybody's picture, a panel beside them and one row of controls
+ *  (MIP-3532). */
+export const HuddleFullView = ({
+    call,
+    covered = false,
+    mutedSpeech,
+    onAllow,
+    onToggle,
+}: Props) => {
     const words = useTranslation(withHuddle).t.huddle;
     const isMobile = useIsMobile();
     const now = useNow(true);
-    const message = useCallMessage(call, now, { onAllow, onToggle });
+    const message = useCallMessage(call, now, { mutedSpeech, onAllow, onToggle });
     const view = useRef<HTMLDivElement>(null);
     // What had the keyboard when this opened, read before the line that held it is gone.
     const [before] = useState(() => document.activeElement as HTMLElement | null);
+    const app = useHuddleApp();
+    const panel = useCallPanel(call, app, isMobile);
     const { pathname } = useLocation();
     const navigation = useNavigationType();
     const drawn = useRef(pathname);
@@ -306,6 +316,8 @@ export const HuddleFullView = ({ call, covered = false, side, onAllow, onToggle 
             const isMine =
                 event.target === document.body || view.current?.contains(event.target as Node);
             if (event.key !== "Escape" || event.defaultPrevented || !isMine) return;
+            // Escape in the message box while a word is being composed ends the word.
+            if (isImeComposing(event)) return;
             event.preventDefault();
             event.stopPropagation();
             patchCall({ window: "bar" });
@@ -351,6 +363,8 @@ export const HuddleFullView = ({ call, covered = false, side, onAllow, onToggle 
                 isSaidBelow={isCalling}
                 message={message}
                 now={now}
+                // A phone shows and hides the panel from the row below.
+                panel={isMobile ? undefined : panel.control}
             />
             <Box
                 sx={{
@@ -362,14 +376,60 @@ export const HuddleFullView = ({ call, covered = false, side, onAllow, onToggle 
                     p: 1.5,
                 }}
             >
-                {isCalling ? (
-                    <Calling call={call} now={now} />
-                ) : (
-                    <Stage call={call} onToggle={onToggle} />
+                <Box
+                    sx={{
+                        flex: isMobile && panel.control.open ? "2 1 0" : 1,
+                        minHeight: 0,
+                        minWidth: 0,
+                        display: "flex",
+                        flexDirection: isMobile ? "column" : "row",
+                        gap: 1.25,
+                    }}
+                >
+                    {isCalling ? (
+                        <Calling call={call} now={now} />
+                    ) : (
+                        <Stage call={call} isRoomy={!panel.control.open} onToggle={onToggle} />
+                    )}
+                </Box>
+                {panel.control.open && (
+                    <Box
+                        sx={{
+                            display: "flex",
+                            flexDirection: "column",
+                            minHeight: 0,
+                            ...(isMobile
+                                ? {
+                                      flex: "3 1 0",
+                                      borderTop: `1px solid ${g.border.default}`,
+                                      pt: 1,
+                                  }
+                                : {
+                                      width: "min(340px, 40%)",
+                                      flexShrink: 0,
+                                      borderInlineStart: `1px solid ${g.border.default}`,
+                                      paddingInlineStart: 1.25,
+                                  }),
+                        }}
+                    >
+                        <HuddleSidePanel
+                            app={app}
+                            call={call}
+                            newThing={panel.newThing}
+                            open={panel.control.open}
+                            shared={panel.shared}
+                            tabs={panel.control.tabs}
+                            unread={panel.unread}
+                            onTab={panel.control.show}
+                        />
+                    </Box>
                 )}
-                {side}
             </Box>
-            <ControlRow call={call} onToggle={onToggle} />
+            {isMobile ? (
+                <PhoneControls call={call} panel={panel.control} onToggle={onToggle} />
+            ) : (
+                <ComputerControls call={call} onToggle={onToggle} />
+            )}
         </Box>,
         document.body
     );

@@ -2,7 +2,7 @@
  * The cards of the huddles that ring or were missed (MIP-3895), over every page, with their sound
  * and the computer's notification. Fetched when there is something to say (`HuddleHost`).
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import HeadsetMicRoundedIcon from "@mui/icons-material/HeadsetMicRounded";
 import { Box, Button, IconButton, Sheet } from "@mui/joy";
@@ -15,6 +15,7 @@ import { channelService } from "../../services/channel/channelService";
 import { useNotificationsContext } from "../../services/notifications/notificationsContextState";
 import { isWindowInUse } from "../../services/notifications/windowInUse";
 import { focusRing, g, type } from "../../theme/tokens";
+import { chatTypeCodeToSlug } from "../../utils/entityHref";
 import { useCallState } from "./callStore";
 import { joinHuddle } from "./huddle";
 import { HuddleFace } from "./HuddleFace";
@@ -70,6 +71,8 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
     const isRinging = ring.state === "ringing";
     // A quiet call shows, and can be joined, without asking for attention.
     const isLoud = isRinging && !ring.quiet;
+    // Outside a direct message the card, and the call, carry the chat's name.
+    const chat = ring.channelKind === DIRECT ? "" : chatTitle(ring.channelId);
 
     // The computer's own notification, when Genos is not what the person looks at. The manager
     // holds back a muted chat, paused notifications and a switched-off category, and leaves the
@@ -79,15 +82,15 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
         if (!isLoud || told.current || !manager || isWindowInUse()) return;
         told.current = true;
         manager.notify({
-            id: `huddle:${ring.huddleId}`,
+            id: `huddle:${ring.huddleId}${ring.ringId ? `:${ring.ringId}` : ""}`,
             category: "huddle_ring",
             title: fmt(words.ring.calling, { name }),
-            body: "",
-            source: { chatType: DIRECT, chatId: ring.channelId },
+            body: chat,
+            source: { chatType: ring.channelKind, chatId: ring.channelId },
             senderId: ring.callerId,
-            url: `/workspace/chat/dm/${ring.channelId}`,
+            url: `/workspace/chat/${chatTypeCodeToSlug(ring.channelKind)}/${ring.channelId}`,
         });
-    }, [isLoud, manager, name, ring.callerId, ring.channelId, ring.huddleId, words]);
+    }, [chat, isLoud, manager, name, ring, words]);
 
     useEffect(() => {
         if (!isRinging) return undefined;
@@ -98,7 +101,7 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
         // A missed notice is done for good; a ringing one ends by my being in the call.
         if (ring.state === "missed" && !ring.live) dismissRing(ring.huddleId, accessToken);
         else closeRing(ring.huddleId);
-        void joinHuddle(ring.channelId, name);
+        void joinHuddle(ring.channelId, chat || name);
     };
 
     return (
@@ -133,7 +136,11 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
                         <bdi>{name}</bdi>
                     </Box>
                     <Box sx={{ ...type("body-sm"), color: g.text.secondary }}>
-                        {isRinging ? words.ring.isCalling : words.ring.missed}
+                        {!isRinging
+                            ? words.ring.missed
+                            : chat
+                              ? fmt(words.ring.isCallingInto, { chat })
+                              : words.ring.isCalling}
                     </Box>
                 </Box>
                 {!isRinging && (
@@ -191,15 +198,16 @@ const useRingSound = (ringing: Ring | undefined) => {
     const inCall = useCallState((s) => s.call !== null || s.joining !== null);
     const huddleId = ringing?.huddleId;
     const channelId = ringing?.channelId;
+    const channelKind = ringing?.channelKind ?? DIRECT;
     const until = ringing?.until ?? 0;
     useEffect(() => {
         if (!huddleId || !channelId || !manager || inCall) return undefined;
         const isQuiet =
-            manager.isMuted(DIRECT, channelId) ||
+            manager.isMuted(channelKind, channelId) ||
             manager.getIsSnoozedNow() ||
             !manager.isCategoryEnabled("huddle_ring");
         return isQuiet ? undefined : startRinging(until - Date.now());
-    }, [huddleId, channelId, until, manager, inCall]);
+    }, [huddleId, channelId, channelKind, until, manager, inCall]);
 };
 
 /** How long a "Join" waits for the name of the call, on a page that has only just opened. */
@@ -233,6 +241,32 @@ const JoinFromNotice = ({ channelId }: { channelId: string }) => {
     return null;
 };
 
+/**
+ * How far down the chat's header reaches where the page shows one with a headset, so that the
+ * cards stand under it and not on its headset or "Join". Looked at again while cards show: pages
+ * change under them.
+ */
+const useBelowHeadset = (isShown: boolean): number => {
+    const [below, setBelow] = useState(0);
+    useEffect(() => {
+        if (!isShown) return undefined;
+        const measure = () => {
+            const headsets = document.querySelectorAll<HTMLElement>("[data-huddle-headset]");
+            const bottoms = Array.from(headsets, (headset) => {
+                // Under the call window it is out of reach, whatever stands over it.
+                if (headset.closest("[inert]")) return 0;
+                const { width, top, bottom } = headset.getBoundingClientRect();
+                return width && top < window.innerHeight / 3 ? Math.round(bottom) + 8 : 0;
+            });
+            setBelow(Math.max(0, ...bottoms));
+        };
+        measure();
+        const timer = setInterval(measure, 500);
+        return () => clearInterval(timer);
+    }, [isShown]);
+    return below;
+};
+
 export const HuddleRings = ({ accessToken }: { accessToken: string | null }) => {
     const words = useTranslation(withHuddle).t.huddle;
     const { rings, join } = useRings();
@@ -240,6 +274,7 @@ export const HuddleRings = ({ accessToken }: { accessToken: string | null }) => 
     const host = useLineHost();
     const cards = rings.filter((ring) => ring.state !== "started");
     useRingSound(cards.find((ring) => ring.state === "ringing" && !ring.quiet));
+    const below = useBelowHeadset(cards.length > 0);
 
     return (
         <>
@@ -254,11 +289,12 @@ export const HuddleRings = ({ accessToken }: { accessToken: string | null }) => 
                     <Box
                         aria-label={words.ring.region}
                         component="section"
+                        style={{ "--huddle-below": `${below}px` } as CSSProperties}
                         sx={{
                             position: "fixed",
-                            // Below the call line, the call window's header and the Mac app's
-                            // window strip.
-                            top: `calc(var(--app-top-inset, 0px) + var(${CALL_HEADER_HEIGHT_VAR}, 0px) + 8px)`,
+                            // Below the call line, the call window's header, the Mac app's
+                            // window strip and the chat's own header.
+                            top: `max(calc(var(--app-top-inset, 0px) + var(${CALL_HEADER_HEIGHT_VAR}, 0px) + 8px), var(--huddle-below, 0px))`,
                             insetInlineEnd: { xs: 8, sm: 16 },
                             insetInlineStart: { xs: 8, sm: "auto" },
                             width: { sm: 340 },
@@ -271,7 +307,11 @@ export const HuddleRings = ({ accessToken }: { accessToken: string | null }) => 
                         }}
                     >
                         {cards.slice(0, MAX_CARDS).map((ring) => (
-                            <Card key={ring.huddleId} accessToken={accessToken} ring={ring} />
+                            <Card
+                                key={`${ring.huddleId}:${ring.ringId ?? ""}`}
+                                accessToken={accessToken}
+                                ring={ring}
+                            />
                         ))}
                     </Box>,
                     host
