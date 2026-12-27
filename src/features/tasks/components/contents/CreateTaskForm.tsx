@@ -88,6 +88,7 @@ import { TaskCreateFooter, type TaskCreateFooterHandle } from "./base/TaskCreate
 import { TaskMainBlock } from "./base/TaskMainBlock";
 import { TaskPaneError } from "./base/TaskPaneError";
 import { TaskPaneLoading } from "./base/TaskPaneLoading";
+import { TasksOnThread } from "./base/TasksOnThread";
 import { TaskTitleBlock } from "./base/TaskTitleBlock";
 
 // How long to wait for the empty-task POST before treating it as failed.
@@ -1323,6 +1324,8 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                                 </Stack>
                             </Box>
                         )}
+
+                    {fromThread && <TasksOnThread myself={myself} thread={fromThread} />}
 
                     {/* Header with Task Title Block */}
                     <Box

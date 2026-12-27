@@ -50,8 +50,6 @@ export const tasks = {
         createTaskFailed: "Failed to create a task",
         bodyEditorUnavailable:
             "Failed to create a task — the description editor lost its local storage and may not have your latest text. Please try again.",
-        threadAlreadyHasTask:
-            "This thread already has a task — a thread can only be linked to one task.",
         taskLimitReached:
             "You've used {used} of your plan's {limit} monthly task creations. Upgrade your plan to create more tasks.",
         deleteEmptyTaskFailed: "Failed to delete the empty task",
@@ -597,6 +595,7 @@ export const tasks = {
         createLabel: "Create:",
         kindTask: "Task",
         kindMilestone: "Milestone",
+        alreadyOnThread: "Already on this thread",
         selectFiles: "Select Files",
         discardTaskTitle: "Discard this draft?",
         discardTaskBody: "Your title, body, and attachments will be lost. This can't be undone.",

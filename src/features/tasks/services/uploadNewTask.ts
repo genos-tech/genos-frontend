@@ -182,9 +182,6 @@ export const uploadNewTask = async (props: uploadTaskProps): Promise<UploadNewTa
                     taskCreateResponse.status,
                     taskCreateData
                 );
-                // Server-side one-task-per-thread guard: this thread got a
-                // task since the menu was rendered (another member, another
-                // session). Tell the user why instead of the generic line.
                 // A project switch in the create form is a move of the scaffold
                 // row: if its assignee is not on the destination the server
                 // changed nothing and names why. The form stays open, so the
@@ -196,11 +193,7 @@ export const uploadNewTask = async (props: uploadTaskProps): Promise<UploadNewTa
                 ) {
                     return fail(taskCreateData.error);
                 }
-                return fail(
-                    taskCreateData?.code === "thread_already_has_task"
-                        ? errMsgs.threadAlreadyHasTask
-                        : errMsgs.createTaskFailed
-                );
+                return fail(errMsgs.createTaskFailed);
             } else {
                 // A retry after a failed attachment writes the same row again: one task.
                 if (!countedTasks.has(taskContent.id)) {

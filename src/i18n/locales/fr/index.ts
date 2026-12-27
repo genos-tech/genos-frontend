@@ -1902,6 +1902,10 @@ export const fr: DeepPartial<FullMessages> = {
             thread: "Fil",
             openTask: "Ouvrir la tâche",
             threadTaskMenuItem: "Tâche du fil",
+            threadTasks: "{count, plural, one {# tâche} other {# tâches}}",
+            threadTasksClosed: "{count, plural, one {# terminée} other {# terminées}}",
+            threadTasksAria: "Tâches créées depuis ce fil",
+            threadTasksCreate: "Créer une tâche",
             threadNoteMenuItem: "Note du fil",
             copyThreadLink: "Copier le lien du fil",
             threadTaskBadge: "Tâche",
@@ -7636,8 +7640,6 @@ export const fr: DeepPartial<FullMessages> = {
             createTaskFailed: "Échec de la création de la tâche",
             bodyEditorUnavailable:
                 "Échec de la création de la tâche : l'éditeur de description a perdu son stockage local et ne contient peut-être pas votre texte le plus récent. Veuillez réessayer.",
-            threadAlreadyHasTask:
-                "Ce fil a déjà une tâche — un fil ne peut être lié qu'à une seule tâche.",
             taskLimitReached:
                 "Vous avez utilisé {used} des {limit} créations de tâches mensuelles de votre forfait. Passez à un forfait supérieur pour créer plus de tâches.",
             deleteEmptyTaskFailed: "Échec de la suppression de la tâche vide",
@@ -8164,6 +8166,7 @@ export const fr: DeepPartial<FullMessages> = {
             createLabel: "Créer :",
             kindTask: "Tâche",
             kindMilestone: "Jalon",
+            alreadyOnThread: "Déjà dans ce fil",
             selectFiles: "Sélectionner des fichiers",
             discardTaskTitle: "Abandonner ce brouillon ?",
             discardTaskBody:

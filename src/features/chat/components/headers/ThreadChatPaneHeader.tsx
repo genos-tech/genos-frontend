@@ -42,11 +42,13 @@ import { taskNotePath } from "../../../../utils/note";
 import { siteUrl } from "../../../../utils/siteUrl";
 import { CHAT_TYPE_CODE, SpotlightResult } from "../../../spotlight/types";
 import { TaskInfoPill } from "../../../tasks/components/TaskInfoPill";
+import { taskHref } from "../../../tasks/components/TaskLine";
 import { ThreadAskModal } from "../../../threadAsk/ThreadAskModal";
 import { useThreadAsk } from "../../../threadAsk/useThreadAsk";
 import { useChatContext } from "../../context/chatContextState";
 import { forgetThread } from "../../utils/threadMemory";
 import { ExternalChatChip } from "../shared/ExternalChatChip";
+import { ThreadTasksMenu } from "./ThreadTasksMenu";
 
 // chatType → URL segment for building a thread deep-link
 // (/workspace/chat/{path}/{chatId}/thread/{threadId}).
@@ -61,9 +63,11 @@ type ThreadChatPaneHeaderProps = {
     useCM: ChatManagementState;
     useNM: NoteManagementState;
     useTM: TaskManagementState;
-    /** Full task behind this thread, resolved by `useThreadTaskMeta` in
-     *  ThreadPane. Renders the task-info pill; null while unresolved. */
-    threadTaskMeta?: TaskProps | null;
+    /** The tasks made from this thread (a PM thread: its one task), resolved by
+     *  `useThreadTasks` in ThreadPane; empty while unresolved. One renders the
+     *  task-info pill, several one button with the list (MIP-653). */
+    threadTasks?: TaskProps[];
+    onReloadThreadTasks?: () => void;
     /** Set when this header renders inside the UrlLinkModal (the thread
      *  opened via "Check thread"). The MoreMenu portals to document.body
      *  at z 9999 and ThreadAskModal is a Joy Modal at the default modal
@@ -74,7 +78,9 @@ type ThreadChatPaneHeaderProps = {
 };
 
 export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
-    const { myself, useCM, useNM, useTM, threadTaskMeta, hostZIndex } = props;
+    const { myself, useCM, useNM, useTM, threadTasks, onReloadThreadTasks, hostZIndex } = props;
+    const threadTaskMeta = threadTasks?.[0] ?? null;
+    const hasSeveralTasks = (threadTasks?.length ?? 0) > 1;
     // Layer for popups spawned by this header when it's modal-hosted.
     const popupZIndex = hostZIndex != null ? hostZIndex + 1 : undefined;
     // Inside a preview dialog (ModalChatView passes its stacking level).
@@ -285,9 +291,8 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
     // meta — which carries the task's REAL project even when the thread
     // lives outside the currently-loaded one (DM/GM cross-project
     // threads, where neither the host channel nor `allTasks` can help).
-    const openTaskFromMeta = () => {
+    const openTaskFromMeta = (meta: TaskProps | null = threadTaskMeta) => {
         if (isModalHosted) return openTaskInDialog();
-        const meta = threadTaskMeta;
         useCM.setIsMainChatVisible(false);
         useCM.setIsThreadVisible(true);
         if (
@@ -402,6 +407,25 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
         useTM.setIsCreatingTask((prev) => ({ ...prev, flag: false }));
     };
 
+    // One of several: like the pill for one task, and in the dialog that task's own page.
+    const openListedTask = (task: TaskProps) => {
+        if (!isModalHosted) return openTaskFromMeta(task);
+        const href = taskHref(task);
+        if (href) urlLinkModal?.openModalByHref(href);
+    };
+    // Any number of tasks can come from a thread (MIP-653). A PM thread is one task's own.
+    const canCreateTask = useCM.currentThreadChat?.chatType !== 3 && !isModalHosted;
+    const tasksMenu = (compact: boolean) => (
+        <ThreadTasksMenu
+            compact={compact}
+            onCreateTask={canCreateTask ? createTaskHandler : undefined}
+            onOpenTask={openListedTask}
+            onShow={onReloadThreadTasks}
+            tasks={threadTasks ?? []}
+            zIndex={popupZIndex}
+        />
+    );
+
     if (isMobile) {
         const hasTask = currentThreadTaskId !== -1;
         const chatType = useCM.currentThreadChat?.chatType;
@@ -459,6 +483,8 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
                     />
                 </Stack>
 
+                {hasSeveralTasks && canOpenTask && tasksMenu(true)}
+
                 <Dropdown>
                     <MenuButton
                         aria-label={t.common.ui.moreMenu.ariaLabel}
@@ -476,7 +502,7 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
                             {t.threadAsk.headerButton.label}
                         </MenuRow>
                         {/* Same order as the desktop MoreMenu (moreMenuOrder.ts). */}
-                        {hasTask && canOpenTask && (
+                        {hasTask && !hasSeveralTasks && canOpenTask && (
                             <MenuRow onClick={openTaskHandler} icon={<AssignmentRoundedIcon />}>
                                 {t.chat.headers.openTask}
                             </MenuRow>
@@ -491,7 +517,7 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
                                 {t.chat.headers.copyThreadLink}
                             </MenuRow>
                         )}
-                        {!hasTask && chatType !== 3 && !isModalHosted && (
+                        {canCreateTask && (
                             <MenuRow onClick={createTaskHandler} icon={<AddTaskRoundedIcon />}>
                                 {t.chat.headers.threadTaskMenuItem}
                             </MenuRow>
@@ -662,7 +688,8 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
                     cluster. Shown for every thread flavor that carries a
                     task: DM/GM/MDM once a task was created from the
                     thread, PM always (a PM thread IS a task thread).
-                    Clicking opens the task preview. */}
+                    Clicking opens the task preview. A thread with several
+                    tasks has one button with the list instead. */}
                 {threadTaskMeta && currentThreadTaskId !== -1 && canOpenTask && (
                     <Box
                         data-testid="thread-header-task"
@@ -671,11 +698,18 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
                             // Gives way before the chat name, down to id, status and a
                             // little of the title.
                             flex: "0 4 auto",
-                            minWidth: 200,
+                            minWidth: hasSeveralTasks ? "max-content" : 200,
                             [THREAD_HEADER_NARROW]: { order: 1, flexBasis: "100%", minWidth: 0 },
                         }}
                     >
-                        <TaskInfoPill task={threadTaskMeta} onOpen={openTaskFromMeta} />
+                        {hasSeveralTasks ? (
+                            tasksMenu(false)
+                        ) : (
+                            <TaskInfoPill
+                                task={threadTaskMeta}
+                                onOpen={() => openTaskFromMeta()}
+                            />
+                        )}
                     </Box>
                 )}
 
@@ -698,21 +732,18 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
                     a MoreMenu so the header's right edge stays focused
                     on the primary controls (mute / task pill / ask /
                     close). The menu trigger auto-hides when no items
-                    are visible (e.g. PM threads where Open Note is
-                    suppressed AND the thread already has a task).
+                    are visible (PM threads).
                     Agent actions (plan tasks, organize, …) deliberately
                     have NO menu entry — users ask for them in the
                     thread-Ask modal or Spotlight conversationally. */}
                 {(() => {
-                    const hasTask = currentThreadTaskId !== -1;
                     const chatType = useCM.currentThreadChat?.chatType;
                     const showOpenNote = chatType !== 3 && !isModalHosted;
-                    const showCreateTask = !hasTask && chatType !== 3 && !isModalHosted;
                     // Copy-link is offered on DM/GM/MDM threads (PM threads
                     // are addressed by task and carry their own copy-task-
                     // link on the preview).
                     const showCopyLink = chatType !== 3;
-                    if (!showOpenNote && !showCreateTask && !showCopyLink) return null;
+                    if (!showOpenNote && !canCreateTask && !showCopyLink) return null;
                     return (
                         <MoreMenu
                             placement="bottom-end"
@@ -742,7 +773,7 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
                                             sx={{ fontSize: 18, color: styles.accentColor }}
                                         />
                                     ),
-                                    visible: showCreateTask,
+                                    visible: canCreateTask,
                                     onClick: createTaskHandler,
                                 },
                                 {

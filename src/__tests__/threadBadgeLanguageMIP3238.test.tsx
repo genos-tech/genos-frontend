@@ -57,7 +57,7 @@ describe("the desktop thread header badge", () => {
             <CssVarsProvider>
                 <ThreadChatPaneHeader
                     myself={{ userId: "me" } as never}
-                    threadTaskMeta={null}
+                    threadTasks={[]}
                     useCM={useCM as never}
                     useNM={{} as never}
                     useTM={{} as never}

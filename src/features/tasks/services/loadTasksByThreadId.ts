@@ -5,21 +5,22 @@ import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
 
 /**
- * Resolve the task a chat thread was the origin of, by the linkage the
+ * The tasks a chat thread was the origin of, oldest first, by the linkage each
  * task row stores (`chat_type` / `chat_id` / `thread_id`).
  *
  * `chatId` / `threadId` are v3 UUIDs post-migration (the backend's
  * columns are opaque CharFields and match by exact string), but legacy
  * numeric ids still resolve for pre-v3 rows — pass through whichever
- * the caller holds. Returns [] when the thread has no live task.
+ * the caller holds. The server leaves out a task this person may not open.
+ * Returns [] when there is none, and null when the request failed.
  */
-export const loadSpecificTaskByThreadId = async (
+export const loadTasksByThreadId = async (
     myself: UserProps,
     chatType: number,
     chatId: string | number,
     threadId: string | number,
     accessToken: string | null
-): Promise<TaskProps[]> => {
+): Promise<TaskProps[] | null> => {
     try {
         const api = authApi(accessToken);
         if (api) {
@@ -40,5 +41,5 @@ export const loadSpecificTaskByThreadId = async (
             console.error("Unexpected error:", error);
         }
     }
-    return [];
+    return null;
 };

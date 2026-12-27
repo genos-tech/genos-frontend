@@ -1873,6 +1873,10 @@ export const ja: DeepPartial<FullMessages> = {
             thread: "スレッド",
             openTask: "タスクを開く",
             threadTaskMenuItem: "スレッドタスク",
+            threadTasks: "{count, plural, other {タスク #件}}",
+            threadTasksClosed: "完了 {count}件",
+            threadTasksAria: "このスレッドから作ったタスク",
+            threadTasksCreate: "タスクを作成",
             threadNoteMenuItem: "スレッドノート",
             copyThreadLink: "スレッドリンクをコピー",
             threadTaskBadge: "タスク",
@@ -7483,8 +7487,6 @@ export const ja: DeepPartial<FullMessages> = {
             createTaskFailed: "タスクの作成に失敗しました",
             bodyEditorUnavailable:
                 "タスクの作成に失敗しました。説明エディタのローカル保存が失われ、最新の内容が反映されていない可能性があります。もう一度お試しください。",
-            threadAlreadyHasTask:
-                "このスレッドには既にタスクがあります。1つのスレッドに紐づけられるタスクは1件のみです。",
             taskLimitReached:
                 "今月のタスク作成数がプラン上限に達しました（{used}/{limit}）。さらに作成するにはプランをアップグレードしてください。",
             deleteEmptyTaskFailed: "空のタスクの削除に失敗しました",
@@ -8007,6 +8009,7 @@ export const ja: DeepPartial<FullMessages> = {
             createLabel: "作成:",
             kindTask: "タスク",
             kindMilestone: "マイルストーン",
+            alreadyOnThread: "このスレッドにすでにあるタスク",
             selectFiles: "ファイルを選択",
             discardTaskTitle: "この下書きを破棄しますか?",
             discardTaskBody:
