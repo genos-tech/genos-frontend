@@ -223,9 +223,9 @@ describe("DevelopersPage", () => {
         ]);
     });
 
-    it("lists as many tools as production offers (119)", () => {
+    it("lists as many tools as production offers (120)", () => {
         renderPage();
-        expect(mcpTable()).toHaveLength(119);
+        expect(mcpTable()).toHaveLength(120);
     });
 
     it("says every destructive tool needs the destructive opt-in", () => {

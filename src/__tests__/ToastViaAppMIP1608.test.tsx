@@ -140,13 +140,13 @@ const CHATGPT = { kind: "oauth", app: "chatgpt" };
 const SPOOFS = ["Claude ", "claude-evil", "CLAUDE", "", 5, { a: 1 }, null];
 
 describe("the toast for an AI-app notice (meta.appFamily)", () => {
-    it("shows the Claude mark, with the text unchanged", () => {
+    it("shows the Claude mark and the app by its short name", () => {
         const intent = intentOf(noticeWire({ appFamily: "claude" }));
         expect(intent.viaApp).toBe("claude");
         const { container } = showToast(intent);
         expect(container.ownerDocument.querySelector('[data-via-app="claude"]')).not.toBeNull();
         expect(screen.getByRole("img", { name: "via Claude" })).toBeTruthy();
-        expect(screen.getByText("Claude Code created task QR-7 Fix login")).toBeTruthy();
+        expect(screen.getByText("Claude created task QR-7 Fix login")).toBeTruthy();
         expect(screen.getByText("Fix login")).toBeTruthy();
         // The initial that used to stand in for the app is gone.
         expect(container.ownerDocument.body.textContent).not.toMatch(/(^|\s)C(\s|$)/);

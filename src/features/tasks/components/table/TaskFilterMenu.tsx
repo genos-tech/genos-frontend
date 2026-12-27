@@ -24,7 +24,7 @@ import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprin
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
-import { g } from "../../../../theme/tokens";
+import { g, rem } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { TaskTableProps } from "../../../../types/tasks";
 import { buildAvatarSrc } from "../../../../utils/avatarSrc";
@@ -759,7 +759,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                     />
                     <Typography
                         sx={{
-                            fontSize: "13px",
+                            fontSize: rem(13),
                             fontWeight: isSelected ? 700 : 500,
                             color: isSelected
                                 ? isDark
@@ -777,8 +777,8 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                     <BarChip
                         label={statusLabel}
                         sx={{
-                            height: 16,
-                            fontSize: "9px",
+                            height: rem(16),
+                            fontSize: rem(9),
                             fontWeight: 700,
                             background: styles.buttonHoverBg,
                             color: styles.mutedText,
@@ -789,14 +789,14 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                     {isSelected && (
                         <Box
                             sx={{
-                                width: 16,
-                                height: 16,
+                                width: rem(16),
+                                height: rem(16),
                                 borderRadius: "4px",
                                 background: isDark ? SPRINT_ACCENT_DARK : SPRINT_ACCENT_LIGHT,
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
-                                fontSize: "10px",
+                                fontSize: rem(10),
                                 color: "#fff",
                                 fontWeight: 700,
                                 flexShrink: 0,
@@ -1010,7 +1010,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                     >
                         <Typography
                             sx={{
-                                fontSize: "13px",
+                                fontSize: rem(13),
                                 fontWeight: isSelected ? 700 : 500,
                                 color: isSelected
                                     ? isDark
@@ -1034,7 +1034,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                         >
                             <Typography
                                 sx={{
-                                    fontSize: "10px",
+                                    fontSize: rem(10),
                                     color: styles.mutedText,
                                     overflow: "hidden",
                                     textOverflow: "ellipsis",
@@ -1057,8 +1057,8 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                   />
                                               }
                                               sx={{
-                                                  height: 16,
-                                                  fontSize: "9px",
+                                                  height: rem(16),
+                                                  fontSize: rem(9),
                                                   fontWeight: 700,
                                                   backgroundColor: tone.color,
                                                   color: tone.textColor,
@@ -1077,8 +1077,8 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                     {isSelected && (
                         <Box
                             sx={{
-                                width: 16,
-                                height: 16,
+                                width: rem(16),
+                                height: rem(16),
                                 borderRadius: "4px",
                                 background: isDark
                                     ? MILESTONE_ACCENT_DARK
@@ -1086,7 +1086,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
-                                fontSize: "10px",
+                                fontSize: rem(10),
                                 color: "#fff",
                                 fontWeight: 700,
                                 flexShrink: 0,
@@ -1141,7 +1141,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                 {opts.icon}
                 <Typography
                     sx={{
-                        fontSize: "13px",
+                        fontSize: rem(13),
                         fontWeight: 600,
                         color: styles.textColor,
                         flex: 1,
@@ -1156,8 +1156,8 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                 <BarChip
                     label={opts.count}
                     sx={{
-                        height: 16,
-                        fontSize: "9px",
+                        height: rem(16),
+                        fontSize: rem(9),
                         fontWeight: 700,
                         background: styles.buttonHoverBg,
                         color: styles.mutedText,
@@ -1842,7 +1842,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                         sx={{
                             color: styles.mutedText,
                             fontWeight: 600,
-                            fontSize: "11px",
+                            fontSize: rem(11),
                             textTransform: "uppercase",
                             letterSpacing: "0.05em",
                         }}
@@ -1861,33 +1861,33 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                     sx={{
                                         display: "block",
                                         fontWeight: 700,
-                                        fontSize: "12px",
+                                        fontSize: rem(12),
                                         mb: 0.75,
                                     }}
                                 >
                                     {t.tasks.filterHelp.title}
                                 </Typography>
                                 <Typography
-                                    sx={{ display: "block", fontSize: "11.5px", mb: 0.75 }}
+                                    sx={{ display: "block", fontSize: rem(11.5), mb: 0.75 }}
                                 >
                                     {t.tasks.filterHelp.combine}
                                 </Typography>
                                 <Typography
-                                    sx={{ display: "block", fontSize: "11.5px", mb: 0.75 }}
+                                    sx={{ display: "block", fontSize: rem(11.5), mb: 0.75 }}
                                 >
                                     {t.tasks.filterHelp.rootRows}
                                 </Typography>
                                 <Typography
-                                    sx={{ display: "block", fontSize: "11.5px", mb: 0.75 }}
+                                    sx={{ display: "block", fontSize: rem(11.5), mb: 0.75 }}
                                 >
                                     {t.tasks.filterHelp.milestoneRescue}
                                 </Typography>
                                 <Typography
-                                    sx={{ display: "block", fontSize: "11.5px", mb: 0.75 }}
+                                    sx={{ display: "block", fontSize: rem(11.5), mb: 0.75 }}
                                 >
                                     {t.tasks.filterHelp.subtasks}
                                 </Typography>
-                                <Typography sx={{ display: "block", fontSize: "11.5px" }}>
+                                <Typography sx={{ display: "block", fontSize: rem(11.5) }}>
                                     {t.tasks.filterHelp.milestoneExpand}
                                 </Typography>
                             </Box>
@@ -2030,7 +2030,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                 />
                                                 <Typography
                                                     sx={{
-                                                        fontSize: "13px",
+                                                        fontSize: rem(13),
                                                         fontWeight: isSelected ? 700 : 500,
                                                         color: isSelected
                                                             ? isDark
@@ -2045,8 +2045,8 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                 {isSelected && (
                                                     <Box
                                                         sx={{
-                                                            width: 16,
-                                                            height: 16,
+                                                            width: rem(16),
+                                                            height: rem(16),
                                                             borderRadius: "4px",
                                                             background: isDark
                                                                 ? SPRINT_ACCENT_DARK
@@ -2054,7 +2054,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                             display: "flex",
                                                             alignItems: "center",
                                                             justifyContent: "center",
-                                                            fontSize: "10px",
+                                                            fontSize: rem(10),
                                                             color: "#fff",
                                                             fontWeight: 700,
                                                         }}
@@ -2113,7 +2113,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                             />
                                             <Typography
                                                 sx={{
-                                                    fontSize: "13px",
+                                                    fontSize: rem(13),
                                                     fontWeight: 600,
                                                     color: styles.textColor,
                                                     flex: 1,
@@ -2126,8 +2126,8 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                             <BarChip
                                                 label={pastSprints.length}
                                                 sx={{
-                                                    height: 16,
-                                                    fontSize: "9px",
+                                                    height: rem(16),
+                                                    fontSize: rem(9),
                                                     fontWeight: 700,
                                                     background: styles.buttonHoverBg,
                                                     color: styles.mutedText,
@@ -2234,7 +2234,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                     />
                                                     <Typography
                                                         sx={{
-                                                            fontSize: "13px",
+                                                            fontSize: rem(13),
                                                             fontWeight: isSelected ? 700 : 500,
                                                             color: isSelected
                                                                 ? isDark
@@ -2249,8 +2249,8 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                     {isSelected && (
                                                         <Box
                                                             sx={{
-                                                                width: 16,
-                                                                height: 16,
+                                                                width: rem(16),
+                                                                height: rem(16),
                                                                 borderRadius: "4px",
                                                                 background: isDark
                                                                     ? MILESTONE_ACCENT_DARK
@@ -2258,7 +2258,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                                 display: "flex",
                                                                 alignItems: "center",
                                                                 justifyContent: "center",
-                                                                fontSize: "10px",
+                                                                fontSize: rem(10),
                                                                 color: "#fff",
                                                                 fontWeight: 700,
                                                             }}
@@ -2318,7 +2318,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                             />
                                             <Typography
                                                 sx={{
-                                                    fontSize: "13px",
+                                                    fontSize: rem(13),
                                                     fontWeight: 600,
                                                     color: styles.textColor,
                                                     flex: 1,
@@ -2331,8 +2331,8 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                             <BarChip
                                                 label={pastMilestones.length}
                                                 sx={{
-                                                    height: 16,
-                                                    fontSize: "9px",
+                                                    height: rem(16),
+                                                    fontSize: rem(9),
                                                     fontWeight: 700,
                                                     background: styles.buttonHoverBg,
                                                     color: styles.mutedText,
@@ -2428,7 +2428,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                             return `Milestone: ${m?.title?.slice(0, 10) ?? `#${target}`}${m?.title?.length && m?.title?.length > 10 ? "..." : ""}`;
                         })()}
                         sx={{
-                            fontSize: 12,
+                            fontSize: rem(12),
                             fontWeight: 600,
                             background: isDark ? "rgba(249,115,22,0.15)" : "rgba(249,115,22,0.1)",
                             color: isDark ? "#fb923c" : "#c2410c",
@@ -2436,7 +2436,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                 isDark ? "rgba(249,115,22,0.35)" : "rgba(249,115,22,0.25)"
                             }`,
                             borderRadius: "10px",
-                            height: 32,
+                            height: rem(32),
                             "& .MuiChip-deleteIcon": {
                                 color: isDark ? "#fb923c" : "#c2410c",
                             },
@@ -2531,7 +2531,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                     />
                                                     <Typography
                                                         sx={{
-                                                            fontSize: "13px",
+                                                            fontSize: rem(13),
                                                             fontWeight: isSelected ? 700 : 500,
                                                             color: isSelected
                                                                 ? isDark
@@ -2548,7 +2548,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                         <Typography
                                                             data-status-count={status.label}
                                                             sx={{
-                                                                fontSize: "12px",
+                                                                fontSize: rem(12),
                                                                 color: styles.textColor,
                                                                 opacity: 0.6,
                                                                 fontVariantNumeric: "tabular-nums",
@@ -2560,8 +2560,8 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                     {isSelected && (
                                                         <Box
                                                             sx={{
-                                                                width: 16,
-                                                                height: 16,
+                                                                width: rem(16),
+                                                                height: rem(16),
                                                                 borderRadius: "4px",
                                                                 background: isDark
                                                                     ? status.darkModeColor
@@ -2569,7 +2569,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                                 display: "flex",
                                                                 alignItems: "center",
                                                                 justifyContent: "center",
-                                                                fontSize: "10px",
+                                                                fontSize: rem(10),
                                                                 color: "#fff",
                                                                 fontWeight: 700,
                                                             }}
@@ -2641,7 +2641,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                 />
                                                 <Typography
                                                     sx={{
-                                                        fontSize: "13px",
+                                                        fontSize: rem(13),
                                                         fontWeight: isSelected ? 700 : 500,
                                                         color: isSelected
                                                             ? isDark
@@ -2656,8 +2656,8 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                 {isSelected && (
                                                     <Box
                                                         sx={{
-                                                            width: 16,
-                                                            height: 16,
+                                                            width: rem(16),
+                                                            height: rem(16),
                                                             borderRadius: "4px",
                                                             background: isDark
                                                                 ? tag.darkModeColor
@@ -2665,7 +2665,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                             display: "flex",
                                                             alignItems: "center",
                                                             justifyContent: "center",
-                                                            fontSize: "10px",
+                                                            fontSize: rem(10),
                                                             color: "#fff",
                                                             fontWeight: 700,
                                                         }}
@@ -2738,7 +2738,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                         />
                                         <Typography
                                             sx={{
-                                                fontSize: "13px",
+                                                fontSize: rem(13),
                                                 fontWeight: isSelected ? 700 : 500,
                                                 color: isSelected
                                                     ? isDark
@@ -2753,8 +2753,8 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                         {isSelected && (
                                             <Box
                                                 sx={{
-                                                    width: 16,
-                                                    height: 16,
+                                                    width: rem(16),
+                                                    height: rem(16),
                                                     borderRadius: "4px",
                                                     background: isDark
                                                         ? priority.darkModeColor
@@ -2762,7 +2762,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                     display: "flex",
                                                     alignItems: "center",
                                                     justifyContent: "center",
-                                                    fontSize: "10px",
+                                                    fontSize: rem(10),
                                                     color: "#fff",
                                                     fontWeight: 700,
                                                 }}
@@ -2844,7 +2844,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                 />
                                                 <Typography
                                                     sx={{
-                                                        fontSize: "13px",
+                                                        fontSize: rem(13),
                                                         fontWeight: isSelected ? 700 : 500,
                                                         color: isSelected
                                                             ? isDark
@@ -2859,8 +2859,8 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                 {isSelected && (
                                                     <Box
                                                         sx={{
-                                                            width: 16,
-                                                            height: 16,
+                                                            width: rem(16),
+                                                            height: rem(16),
                                                             borderRadius: "4px",
                                                             background: isDark
                                                                 ? effortLevel.darkModeColor
@@ -2868,7 +2868,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                             display: "flex",
                                                             alignItems: "center",
                                                             justifyContent: "center",
-                                                            fontSize: "10px",
+                                                            fontSize: rem(10),
                                                             color: "#fff",
                                                             fontWeight: 700,
                                                         }}
@@ -2967,7 +2967,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                 />
                                                 <Typography
                                                     sx={{
-                                                        fontSize: "13px",
+                                                        fontSize: rem(13),
                                                         fontWeight: isSelected ? 700 : 500,
                                                         color: isSelected
                                                             ? accent
@@ -2980,14 +2980,14 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                 {isSelected && (
                                                     <Box
                                                         sx={{
-                                                            width: 16,
-                                                            height: 16,
+                                                            width: rem(16),
+                                                            height: rem(16),
                                                             borderRadius: "4px",
                                                             background: accent,
                                                             display: "flex",
                                                             alignItems: "center",
                                                             justifyContent: "center",
-                                                            fontSize: "10px",
+                                                            fontSize: rem(10),
                                                             color: "#fff",
                                                             fontWeight: 700,
                                                         }}
@@ -3042,7 +3042,7 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                 />
                                                 <Typography
                                                     sx={{
-                                                        fontSize: "13px",
+                                                        fontSize: rem(13),
                                                         fontWeight: isSelected ? 700 : 500,
                                                         color: isSelected
                                                             ? accent
@@ -3061,14 +3061,14 @@ export const TaskFilterMenu = (props: TaskFilterMenuProps) => {
                                                 {isSelected && (
                                                     <Box
                                                         sx={{
-                                                            width: 16,
-                                                            height: 16,
+                                                            width: rem(16),
+                                                            height: rem(16),
                                                             borderRadius: "4px",
                                                             background: accent,
                                                             display: "flex",
                                                             alignItems: "center",
                                                             justifyContent: "center",
-                                                            fontSize: "10px",
+                                                            fontSize: rem(10),
                                                             color: "#fff",
                                                             fontWeight: 700,
                                                             flexShrink: 0,

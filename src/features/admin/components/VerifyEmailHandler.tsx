@@ -20,6 +20,7 @@ import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { SignUpFormStyles } from "../../../components/ui/styles/commonStyle";
 import { useTranslation } from "../../../i18n";
 import { purplePalette } from "../../../theme/purplePalette";
+import { rem } from "../../../theme/tokens";
 import { resendVerificationEmail, verifyEmail } from "../services/emailVerification";
 
 type Phase = "verifying" | "success" | "invalid" | "missing";
@@ -85,7 +86,7 @@ export const VerifyEmailHandler = () => {
         "--Input-radius": "12px",
         background: styles.inputBg,
         border: `1px solid ${styles.inputBorder}`,
-        fontSize: "15px",
+        fontSize: rem(15),
         py: 1.25,
         "&:hover": { borderColor: styles.accentColor },
         "&:focus-within": {

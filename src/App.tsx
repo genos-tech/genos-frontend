@@ -1000,7 +1000,13 @@ const AppBody = () => {
     // reminder sweep and an arriving push ask for a delta sync here instead —
     // which repaints the list and raises the notification the push may have
     // failed to deliver. See `features/inbox/inboxResyncEvent`.
-    useInboxResync(myself, accessToken, useNotif.manager, useIM.setInboxItems);
+    useInboxResync(
+        myself,
+        accessToken,
+        useNotif.manager,
+        useIM.setInboxItems,
+        useTEM.currentTeam?.teamImgPath
+    );
     // A profile is opened by a click and its code is apart from the first load: fetch it early.
     useEffect(() => preloadWhenIdle(UserProfileDialog.preload), []);
     // In the Mac app: the cards for what it did not hear while the computer slept or was offline.

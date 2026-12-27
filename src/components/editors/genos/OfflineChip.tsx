@@ -8,7 +8,7 @@ import type {
     OfflineStopped,
 } from "../../../hooks/common/useCollaborativeBlockNote";
 import { useTranslation } from "../../../i18n";
-import { g } from "../../../theme/tokens";
+import { g, rem } from "../../../theme/tokens";
 import { AppTooltip } from "../../ui/AppTooltip";
 
 /** A drop shorter than this shows nothing: a blip is back before anyone could act on it. */
@@ -59,7 +59,7 @@ export const OfflineChip = ({
                     <Chip
                         color="neutral"
                         size="sm"
-                        sx={{ fontWeight: 500, fontSize: "13px", whiteSpace: "nowrap" }}
+                        sx={{ fontWeight: 500, fontSize: rem(13), whiteSpace: "nowrap" }}
                         tabIndex={0}
                         variant="soft"
                         startDecorator={

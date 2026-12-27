@@ -8001,6 +8001,7 @@ export const ar: DeepPartial<FullMessages> = {
                 chats: "المحادثات",
                 threadReplies: "ردود المواضيع",
                 mentions: "الإشارات",
+                reactions: "التفاعلات",
                 taskComments: "تعليقات المهام",
                 comments: "التعليقات",
                 inbox: "صندوق الوارد",
@@ -8108,6 +8109,8 @@ export const ar: DeepPartial<FullMessages> = {
                     chats: "الرسائل المباشرة والمحادثات الجماعية ورسائل محادثة المشاريع.",
                     threadReplies: "الردود المنشورة تحت أي رسالة يمكنك رؤيتها.",
                     mentions: "عند الإشارة إليك بـ @ في أي مكان.",
+                    reactions:
+                        "عندما يتفاعل شخص مع رسالتك. يظهر ذلك أيضًا في نشاطك، سواء كان مفعّلًا أم لا.",
                     taskComments: "التعليقات الجديدة على المهام التي تشارك فيها.",
                     comments:
                         "التعليقات الجديدة على أوصاف المهام والملاحظات التي تملكها أو يمكنك الوصول إليها.",
@@ -8171,6 +8174,8 @@ export const ar: DeepPartial<FullMessages> = {
                 threadReplyTitle: "ردّ {senderName} في {parentLabel}",
                 mentionTitle: "أشار {senderName} إليك في {subjectLabel}",
                 mentionTitleByBot: "تمت الإشارة إليك في {subjectLabel}",
+                ownAiApp: "تطبيق الذكاء الاصطناعي الخاص بك",
+                reactionTitle: "تفاعل {senderName} بـ {emoji}",
                 taskCommentTitle: "علّق {senderName} على مهمة",
                 commentTitle: "ترك {senderName} تعليقًا",
                 taskClosedTitle: "أغلق {senderName} مهمة",

@@ -32,6 +32,9 @@ export type ViaKind = "mcp" | "apiKey";
 /** The official apps whose small mark can stand in for the generic chip (MIP-1568). */
 export type ViaApp = "claude" | "chatgpt";
 
+/** Brand names, the same in every language. */
+export const VIA_APP_NAMES: Record<ViaApp, string> = { claude: "Claude", chatgpt: "ChatGPT" };
+
 export type ViaSource = {
     kind: ViaKind;
     /** The key's or app's name. Present ONLY when the viewer is the owner. */

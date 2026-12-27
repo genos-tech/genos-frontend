@@ -13,7 +13,7 @@ import {
 import { useAuth } from "../../../../../context/authState";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { patchPrivateProfile } from "../../../../../services/privateProfileStore";
-import { g } from "../../../../../theme/tokens";
+import { g, rem } from "../../../../../theme/tokens";
 import { UserProps } from "../../../../../types/admin";
 import {
     listZoneOptions,
@@ -199,7 +199,7 @@ export const UserProfileLocation = ({ myself, setMyself, user, layer = 10001 }: 
                 sx={{
                     userSelect: "text",
                     color: zoneId ? g.text.primary : g.text.secondary,
-                    fontSize: "13px",
+                    fontSize: rem(13),
                 }}
             >
                 {label}
@@ -209,7 +209,7 @@ export const UserProfileLocation = ({ myself, setMyself, user, layer = 10001 }: 
                 you do, because it's the difference between a value that
                 follows you when you travel and one that doesn't. */}
             {isSelfView && isDetected && zoneId && (
-                <Typography sx={{ color: g.text.secondary, fontSize: "11px" }}>
+                <Typography sx={{ color: g.text.secondary, fontSize: rem(11) }}>
                     {t.admin.userProfile.locationAuto}
                 </Typography>
             )}

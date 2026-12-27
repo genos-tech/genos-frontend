@@ -37,6 +37,7 @@ import {
     setPrivateProfile,
 } from "../../../services/privateProfileStore";
 import { purplePalette } from "../../../theme/purplePalette";
+import { rem } from "../../../theme/tokens";
 import { OAUTH_INTEGRATIONS_ENABLED } from "../../integrations/featureFlags";
 import { parseOAuthProvider, type OAuthProvider } from "../../integrations/oauthProvider";
 import { redirectToOAuthLogin } from "../../integrations/services/oauth";
@@ -146,7 +147,7 @@ export const SignUpForm = () => {
         py: 1.25,
         borderRadius: "12px",
         fontWeight: 600,
-        fontSize: "15px",
+        fontSize: rem(15),
         ...(preselected === name
             ? {}
             : {
@@ -284,7 +285,7 @@ export const SignUpForm = () => {
         "--Input-radius": "12px",
         background: styles.inputBg,
         border: `1px solid ${styles.inputBorder}`,
-        fontSize: "15px",
+        fontSize: rem(15),
         py: 1.25,
         transition: "all 0.2s ease",
         "&:hover": {
@@ -387,7 +388,7 @@ export const SignUpForm = () => {
                                 py: 1.25,
                                 borderRadius: "12px",
                                 fontWeight: 600,
-                                fontSize: "15px",
+                                fontSize: rem(15),
                                 borderColor: styles.inputBorder,
                                 color: styles.labelColor,
                                 background: styles.inputBg,

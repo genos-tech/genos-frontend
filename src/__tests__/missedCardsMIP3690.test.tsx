@@ -211,6 +211,15 @@ describe("after the app could not hear", () => {
         expect(cards).toEqual([]);
     });
 
+    it("says nothing of a reaction, also with its switch on: a message is worth more", async () => {
+        server([], [mention(3, { activityType: 2, latestReaction: { emoji: "🎉", sender: bo } })]);
+        const manager = new NotificationManager({ currentUserId: "me" });
+        manager.setGroupEnabled("reactions", true);
+        start(manager);
+        await sleepAndWake();
+        expect(cards).toEqual([]);
+    });
+
     it("leaves out a muted chat and a kind that is switched off", async () => {
         server([chat(1), chat(2)], [mention(3)]);
         const manager = new NotificationManager({ currentUserId: "me" });

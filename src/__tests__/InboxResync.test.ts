@@ -25,8 +25,11 @@ import {
     markInboxSyncing,
     requestInboxResync,
 } from "../features/inbox/inboxResyncEvent";
+import { rememberBlock, resetBlocks } from "../features/safety/blockStore";
 import { useInboxResync } from "../hooks/inbox/useInboxResync";
+import { pushCardShown, resetCardReceiptsForTests } from "../services/notifications/cardReceipts";
 import { NotificationManager } from "../services/notifications/notificationManager";
+import { buildInboxIntent } from "../services/notifications/notificationRouter";
 import type { UserProps } from "../types/admin";
 import type { InboxItemProps } from "../types/common";
 
@@ -212,18 +215,6 @@ describe("useInboxResync — which reminders get announced", () => {
         expect(notify).not.toHaveBeenCalled();
     });
 
-    it("ignores new inbox rows that aren't reminders", async () => {
-        // A join request arriving in the same delta already had its own live
-        // socket event; announcing it here would double-notify.
-        const { notify, setInboxItems } = mount();
-        serverAdds = [joinRequestRow(9)];
-
-        await resyncAndSettle();
-
-        await waitFor(() => expect(setInboxItems).toHaveBeenCalled());
-        expect(notify).not.toHaveBeenCalled();
-    });
-
     it("announces each of several reminders that fired in one tick", async () => {
         // The cron drains a backlog in passes, so a batch is the normal shape
         // of a delta, not an edge case.
@@ -237,6 +228,142 @@ describe("useInboxResync — which reminders get announced", () => {
             "todo_reminder:10",
             "todo_reminder:11",
         ]);
+    });
+});
+
+describe("useInboxResync — what Genos files itself (MIP-4120)", () => {
+    const inUse = vi.spyOn(document, "hasFocus");
+    beforeEach(() => {
+        inUse.mockReturnValue(true);
+        resetCardReceiptsForTests();
+    });
+    afterEach(() => {
+        window.history.replaceState({}, "", "/");
+        resetBlocks();
+    });
+
+    const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
+    const genosRow = (id: number, over: Partial<InboxItemProps> = {}): InboxItemProps => ({
+        ...joinRequestRow(id),
+        itemType: 0,
+        itemBody: { title: "Ready to merge: web #482", text: "All checks passed." } as never,
+        itemOptionals: { kind: "pr_ready" },
+        ...over,
+    });
+    /** What is announced when these rows land. */
+    const announced = async (...rows: InboxItemProps[]) => {
+        const { notify, setInboxItems } = mount();
+        serverAdds = rows;
+        await resyncAndSettle();
+        await waitFor(() => expect(setInboxItems).toHaveBeenCalled());
+        return notify.mock.calls.map(([intent]) => intent);
+    };
+    const ids = async (...rows: InboxItemProps[]) => (await announced(...rows)).map((i) => i.id);
+
+    it("announces it in its own words, under the tag of its push", async () => {
+        const [intent] = await announced(genosRow(9));
+        expect(intent).toMatchObject({
+            id: "inbox:9",
+            category: "inbox",
+            title: "Ready to merge: web #482",
+            body: "All checks passed.",
+            url: "/workspace/inbox/activities/9",
+        });
+    });
+
+    it("announces a request whose live event was missed", async () => {
+        expect(await ids(joinRequestRow(9))).toEqual(["inbox:9"]);
+    });
+
+    it("the live event and the sync together show one message", async () => {
+        const { manager, notify } = mount();
+        serverAdds = [joinRequestRow(9)];
+        manager.notify(buildInboxIntent(joinRequestRow(9), undefined));
+        await resyncAndSettle();
+        await waitFor(() => expect(notify).toHaveBeenCalledTimes(2));
+        expect(notify.mock.results.map((r) => r.value)).toEqual(["toast", "ignored-duplicate"]);
+    });
+
+    it("is quiet when the push's card was shown while the person was away", async () => {
+        pushCardShown("inbox:9");
+        expect(await ids(genosRow(9), genosRow(10))).toEqual(["inbox:10"]);
+    });
+
+    it("is quiet for what is older than a few minutes or read on another device", async () => {
+        expect(
+            await ids(genosRow(1, { tsSent: minutesAgo(6) }), genosRow(2, { isRead: true }))
+        ).toEqual([]);
+    });
+
+    it("announces the newest three at most, oldest first", async () => {
+        const rows = [4, 3, 2, 1, 0].map((n) => genosRow(10 - n, { tsSent: minutesAgo(n / 2) }));
+        expect(await ids(...rows)).toEqual(["inbox:8", "inbox:9", "inbox:10"]);
+    });
+
+    const report = { itemType: 10, senderId: undefined };
+
+    it("keeps quiet what the server files without a push", async () => {
+        expect(
+            await ids(
+                genosRow(1, { itemOptionals: { kind: "task_repeat" } }),
+                // "Your request was sent": the person did that themselves.
+                genosRow(2, { itemOptionals: null }),
+                genosRow(3, { itemOptionals: { join_request_sent: { kind: "gm", name: "x" } } }),
+                // A schedule with "notify me" off, or a run by hand.
+                genosRow(4, { ...report, itemOptionals: { kind: "schedule_report" } })
+            )
+        ).toEqual([]);
+    });
+
+    it("announces a report the API marks: its schedule says to notify", async () => {
+        const itemOptionals = { kind: "schedule_report", notify: true };
+        expect(await ids(genosRow(5, { ...report, itemOptionals }))).toEqual(["inbox:5"]);
+    });
+
+    it("shows nothing for the reader's own item, or one from a person they blocked", async () => {
+        rememberBlock({ person: { id: "blocked" } } as never);
+        const { notify } = mount();
+        serverAdds = [genosRow(1, { senderId: "me" }), genosRow(2, { senderId: "blocked" })];
+        await resyncAndSettle();
+        await waitFor(() => expect(notify).toHaveBeenCalledTimes(2));
+        expect(notify.mock.results.map((r) => r.value)).toEqual([
+            "ignored-self",
+            "ignored-blocked",
+        ]);
+    });
+
+    it("a live event is announced as it came: the server left out the blocked", () => {
+        expect(buildInboxIntent(genosRow(1, { senderId: "blocked" }), "")).not.toHaveProperty(
+            "senderId"
+        );
+    });
+
+    it("hears from another tab, which synced first, and speaks only while in use", async () => {
+        const { notify } = mount();
+        const other = new BroadcastChannel("genos.inboxAdded");
+        stored = [genosRow(8), genosRow(9)];
+        inUse.mockReturnValue(false);
+        other.postMessage([8]);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(notify).not.toHaveBeenCalled();
+        inUse.mockReturnValue(true);
+        other.postMessage([9]);
+        await waitFor(() => expect(notify).toHaveBeenCalledTimes(1));
+        expect(notify.mock.calls[0][0].id).toBe("inbox:9");
+        other.close();
+    });
+
+    it("shows nothing over the list it lands in", async () => {
+        window.history.replaceState({}, "", "/workspace/inbox/activities");
+        const { notify } = mount();
+        serverAdds = [genosRow(9), joinRequestRow(10)];
+        await resyncAndSettle();
+        await waitFor(() => expect(notify).toHaveBeenCalledTimes(2));
+        const verdicts = notify.mock.calls.map(([i], n) => [i.id, notify.mock.results[n].value]);
+        expect(Object.fromEntries(verdicts)).toEqual({
+            "inbox:9": "ignored-active-surface",
+            "inbox:10": "toast",
+        });
     });
 });
 

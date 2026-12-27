@@ -9,13 +9,14 @@
 // sub-category under it (so an old client that turned `enableMentions` off
 // still suppresses every `mention_*` key, regardless of `categorySettings`).
 
-/** The coarse groups == the legacy NotificationPreference boolean
- *  columns that act as master switches over their sub-categories. */
+/** The coarse groups == the legacy NotificationPreference boolean columns that act as master
+ *  switches over their sub-categories. `reactions` has no column: its one category is its switch. */
 export type CoarseGroup =
     | "chats"
     | "thread_replies"
     | "mentions"
     | "task_comments"
+    | "reactions"
     | "inbox"
     | "ai_apps";
 
@@ -167,6 +168,17 @@ export const NOTIFICATION_CATEGORIES = [
         labelKey: "taskClosed",
         descriptionKey: "taskClosed",
         defaultEnabled: true,
+    },
+    {
+        // Someone reacted to your message (MIP-4120). One switch for the message in Genos and the
+        // push, off until it is turned on; the Activity feed has it either way. The email has its
+        // own (`emailCategories.ts`).
+        key: "reactions",
+        group: "reactions",
+        labelKey: "reactions",
+        descriptionKey: "reactions",
+        defaultEnabled: false,
+        hideSubToggle: true,
     },
     {
         key: "inbox",
@@ -379,12 +391,13 @@ export const CATEGORY_BY_KEY = NOTIFICATION_CATEGORIES.reduce(
     {} as Record<NotificationCategory, CategoryEntry>
 );
 
-/** Coarse group -> the NotificationPreference boolean field that hard-gates it. */
-export const COARSE_FIELD: Record<CoarseGroup, CoarseField> = {
+/** Coarse group -> the NotificationPreference boolean field that hard-gates it; null: none does. */
+export const COARSE_FIELD: Record<CoarseGroup, CoarseField | null> = {
     chats: "enableChats",
     thread_replies: "enableThreadReplies",
     mentions: "enableMentions",
     task_comments: "enableTaskComments",
+    reactions: null,
     inbox: "enableInbox",
     ai_apps: "enableAiApps",
 };
@@ -394,6 +407,7 @@ const GROUP_ORDER: readonly CoarseGroup[] = [
     "thread_replies",
     "mentions",
     "task_comments",
+    "reactions",
     "inbox",
     "ai_apps",
 ];
@@ -402,7 +416,7 @@ const GROUP_ORDER: readonly CoarseGroup[] = [
  *  settings panel to render a group master switch + per-sub toggles. */
 export const CATEGORY_GROUPS: ReadonlyArray<{
     group: CoarseGroup;
-    field: CoarseField;
+    field: CoarseField | null;
     entries: readonly CategoryEntry[];
 }> = GROUP_ORDER.map((group) => ({
     group,

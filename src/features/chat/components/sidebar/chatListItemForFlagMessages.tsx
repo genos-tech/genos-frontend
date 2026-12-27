@@ -35,7 +35,7 @@ import { UIStateManagementState } from "../../../../hooks/common/useUIStateManag
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
 import { channelService } from "../../../../services/channel/channelService";
-import { g } from "../../../../theme/tokens";
+import { g, rem } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import {
     AllChatProps,
@@ -634,9 +634,9 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
                     variant="soft"
                     sx={{
                         borderRadius: "6px",
-                        fontSize: "10px",
+                        fontSize: rem(10),
                         fontWeight: 600,
-                        height: "20px",
+                        height: rem(20),
                         px: 0.75,
                     }}
                 >
@@ -648,9 +648,9 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
                         variant="soft"
                         sx={{
                             borderRadius: "6px",
-                            fontSize: "10px",
+                            fontSize: rem(10),
                             fontWeight: 600,
-                            height: "20px",
+                            height: rem(20),
                             px: 0.75,
                         }}
                     >
@@ -664,9 +664,9 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
                         variant="outlined"
                         sx={{
                             borderRadius: "6px",
-                            fontSize: "10px",
+                            fontSize: rem(10),
                             fontWeight: 600,
-                            height: "20px",
+                            height: rem(20),
                             px: 0.75,
                         }}
                     >
@@ -684,9 +684,9 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
             variant="outlined"
             sx={{
                 borderRadius: "6px",
-                fontSize: "10px",
+                fontSize: rem(10),
                 fontWeight: 600,
-                height: "20px",
+                height: rem(20),
                 opacity: 0.85,
                 px: 0.75,
             }}
@@ -709,9 +709,9 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
                 variant="soft"
                 sx={{
                     borderRadius: "6px",
-                    fontSize: "10px",
+                    fontSize: rem(10),
                     fontWeight: 600,
-                    height: "20px",
+                    height: rem(20),
                     opacity: 0.8,
                     px: 0.75,
                 }}
@@ -733,9 +733,9 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
                 variant="soft"
                 sx={{
                     borderRadius: "6px",
-                    fontSize: "10px",
+                    fontSize: rem(10),
                     fontWeight: 600,
-                    height: "20px",
+                    height: rem(20),
                     px: 0.75,
                     background: g.accent.subtle,
                     color: g.accent.text,
@@ -756,9 +756,9 @@ export const ChatListItemForFlagMessages = (props: ChatListItemForFlagMessagesPr
                     variant="soft"
                     sx={{
                         borderRadius: "6px",
-                        fontSize: "10px",
+                        fontSize: rem(10),
                         fontWeight: 600,
-                        height: "20px",
+                        height: rem(20),
                         px: 0.75,
                     }}
                 >

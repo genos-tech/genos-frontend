@@ -1,6 +1,7 @@
 import { Box, Button } from "@mui/joy";
 
 import logoOnWhite from "../../../assets/apple/logo-on-white.png";
+import { rem } from "../../../theme/tokens";
 
 // The height of the other sign-in buttons on the page.
 const HEIGHT = 45;
@@ -44,7 +45,7 @@ export const AppleSignInButton = ({
                 py: 0,
                 px: 1,
                 borderRadius: "12px",
-                fontSize: "15px",
+                fontSize: rem(15),
                 fontWeight: 600,
                 backgroundColor: background,
                 color: "black",

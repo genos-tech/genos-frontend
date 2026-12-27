@@ -43,6 +43,8 @@ const groupLabel = (group: CoarseGroup, t: Messages): string => {
             return cats.mentions;
         case "task_comments":
             return cats.taskComments;
+        case "reactions":
+            return cats.reactions;
         case "inbox":
             return cats.inbox;
         case "ai_apps":
@@ -336,7 +338,10 @@ export const NotificationSettingsPanel = ({
                 sub-toggles (driven by categorySettings). */}
             <Stack spacing={1} sx={{ mt: 1.5, opacity: masterDisabled ? 0.5 : 1 }}>
                 {CATEGORY_GROUPS.map((g, idx) => {
-                    const groupOn = preferences[g.field] as boolean;
+                    const groupOn = g.field
+                        ? preferences[g.field]
+                        : (preferences.categorySettings[g.entries[0].key] ??
+                          g.entries[0].defaultEnabled);
                     // Sub-toggles to render under this group (single-sub
                     // groups hide their lone member — the group toggle is it).
                     const subEntries = g.entries.filter((e) => !e.hideSubToggle);

@@ -705,6 +705,13 @@ export const MCP_TOOLS: McpTool[] = [
         meaning:
             "Leave a draft above the message box of one of your chats for you to send. It sends nothing.",
     },
+    {
+        name: "manage_task_repeat",
+        type: "write",
+        taskRef: true,
+        meaning:
+            "Make a project task repeat daily, on weekdays, weekly or monthly, or pause, resume or stop its repeat. Each date gets one new task, a copy of the newest one with its check boxes unticked and due on that date, even while earlier ones are still open. Existing tasks are never changed. Setting and resuming need the Core plan or higher and the right to create tasks in the project.",
+    },
 ];
 
 // The two MCP prompts (genos-api `origin/views/public/mcp/prompts.py`), in its order.

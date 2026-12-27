@@ -26,6 +26,7 @@ import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { SignUpFormStyles } from "../../../components/ui/styles/commonStyle";
 import { useTranslation } from "../../../i18n";
 import { purplePalette } from "../../../theme/purplePalette";
+import { rem } from "../../../theme/tokens";
 import { confirmPasswordReset } from "../services/passwordReset";
 import { validatePassword } from "../utils/passwordValidation";
 
@@ -100,7 +101,7 @@ export const ResetPasswordForm = () => {
         "--Input-radius": "12px",
         background: styles.inputBg,
         border: `1px solid ${styles.inputBorder}`,
-        fontSize: "15px",
+        fontSize: rem(15),
         py: 1.25,
         transition: "all 0.2s ease",
         "&:hover": { borderColor: styles.accentColor },

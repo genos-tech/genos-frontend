@@ -27,7 +27,7 @@ import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { fmt, useTranslation } from "../../../../i18n";
-import { g } from "../../../../theme/tokens";
+import { g, rem } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { NoteRoleMember } from "../../../../types/notes";
 import { ownTeamOnly } from "../../../../utils/teamRoster";
@@ -232,7 +232,7 @@ export const ModalNoteSharing = ({
                                         {isSelf && (
                                             <Chip
                                                 size="sm"
-                                                sx={{ fontSize: 10, flexShrink: 0 }}
+                                                sx={{ fontSize: rem(10), flexShrink: 0 }}
                                                 variant="soft"
                                             >
                                                 {t.notes.sharing.you}
