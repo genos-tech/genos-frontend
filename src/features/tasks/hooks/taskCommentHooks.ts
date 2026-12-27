@@ -70,21 +70,26 @@ export const useScrollToTaskCommentByCommentId = (
 /** Time for the list to have scrolled itself to the comment (the hook above) and drawn its row. */
 const REVEAL_DELAY_MS = 900;
 const REVEAL_TRIES = 4;
+const POINTER_SCROLLS = ["wheel", "touchmove", "pointerdown"] as const;
+const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
 /**
  * Bring the focused comment into view of every scroller AROUND the list, up to the dialog or the
  * page. The list hook above only scrolls the list itself, which on a task page (MIP-4148) and in a
  * preview modal (MIP-1755) can sit below the fold. Not `scrollIntoView`: that also scrolls
  * `overflow: hidden` boxes and would shift the dialog. Once per id, like the list scroll, and not
- * at all for a row already in view (a click on a comment focuses it too) or once the person has
- * started to scroll those boxes themselves.
+ * at all for a row already in view or once the person has started to use those boxes themselves.
+ *
+ * `revealedRef` is what was already brought into view (or was clicked, which is not a link being
+ * followed). It belongs to the caller that outlives the list: a tab panel unmounts the list, and
+ * coming back to it must not move the page again.
  */
 export const useRevealFocusedComment = (
     scrollerRef: React.RefObject<HTMLElement | null>,
     taskComments: TaskCommentProps[],
-    focusedCommentId: number | undefined
+    focusedCommentId: number | undefined,
+    revealedRef: React.MutableRefObject<string | undefined>
 ) => {
-    const revealedRef = useRef<string | undefined>(undefined);
     useEffect(() => {
         if (focusedCommentId === undefined) {
             revealedRef.current = undefined;
@@ -116,11 +121,18 @@ export const useRevealFocusedComment = (
             revealedRef.current = key;
             stop();
         };
-        // Listened for only while the move is still to come.
+        // A scroll key moves whatever has the focus, often the page itself.
+        const giveUpOnKey = (event: KeyboardEvent) => {
+            if (!SCROLL_KEYS.has(event.key)) return;
+            revealedRef.current = key;
+            stop();
+        };
+        // Listened for only while the move is still to come. `pointerdown` is a scrollbar drag.
         const stop = () => {
             clearTimeout(timer);
-            window.removeEventListener("wheel", giveUp, listening);
-            window.removeEventListener("touchmove", giveUp, listening);
+            for (const type of POINTER_SCROLLS)
+                window.removeEventListener(type, giveUp, listening);
+            window.removeEventListener("keydown", giveUpOnKey, listening);
         };
         const reveal = () => {
             const row = scrollerRef.current?.querySelector<HTMLElement>("[data-comment-focused]");
@@ -144,9 +156,9 @@ export const useRevealFocusedComment = (
                 });
             }
         };
-        window.addEventListener("wheel", giveUp, listening);
-        window.addEventListener("touchmove", giveUp, listening);
+        for (const type of POINTER_SCROLLS) window.addEventListener(type, giveUp, listening);
+        window.addEventListener("keydown", giveUpOnKey, listening);
         timer = setTimeout(reveal, REVEAL_DELAY_MS);
         return stop;
-    }, [focusedCommentId, taskComments, scrollerRef]);
+    }, [focusedCommentId, taskComments, scrollerRef, revealedRef]);
 };

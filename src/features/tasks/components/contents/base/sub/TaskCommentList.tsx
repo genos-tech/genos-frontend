@@ -89,6 +89,9 @@ type TaskCommentListProps = {
      * this id renders in the focused palette, and Virtuoso scrolls it
      * into view. */
     focusedCommentId?: number;
+    /** Which linked comment the page was already moved to, for a host that unmounts the list
+     *  (tabs). Without it the list remembers for itself. */
+    revealedRef?: React.MutableRefObject<string | undefined>;
     /** The list sits in a preview modal over another page (MIP-1755): a click on a comment does
      *  not move the page behind to it. */
     inModal?: boolean;
@@ -129,6 +132,7 @@ export const TaskCommentList = ({
     fillContainer = false,
     commentLinkBuilder,
     focusedCommentId,
+    revealedRef,
     inModal = false,
     setTodoFromMessageBubble,
     hostZIndex,
@@ -218,7 +222,9 @@ export const TaskCommentList = ({
         taskComments,
         focusedCommentId
     );
-    useRevealFocusedComment(scrollerElRef, taskComments, focusedCommentId);
+    const ownRevealedRef = useRef<string | undefined>(undefined);
+    const revealed = revealedRef ?? ownRevealedRef;
+    useRevealFocusedComment(scrollerElRef, taskComments, focusedCommentId, revealed);
 
     // ...with one exception to "only when already at the bottom": a
     // comment *I* just posted always pulls the list down, even if I had
@@ -247,9 +253,11 @@ export const TaskCommentList = ({
     const handleCommentClick = useCallback(
         (commentId: number) => {
             if (!commentLinkBuilder) return;
+            // The person is looking at it: the address changes, the page stays (MIP-4148).
+            if (firstTaskId != null) revealed.current = taskCommentKey(firstTaskId, commentId);
             navigate(commentLinkBuilder(commentId));
         },
-        [commentLinkBuilder, navigate]
+        [commentLinkBuilder, navigate, firstTaskId, revealed]
     );
     const onCommentClick = commentLinkBuilder && !inModal ? handleCommentClick : undefined;
 

@@ -35,10 +35,14 @@ const pageWithRow = (rowTop: number) => {
     return { page, list, scrollBy };
 };
 
-const follow = (list: HTMLElement, taskId = 42) =>
+const follow = (
+    list: HTMLElement,
+    taskId = 42,
+    revealed = { current: undefined as string | undefined }
+) =>
     renderHook(
         (p: { rows: TaskCommentProps[]; focused: number | undefined }) =>
-            useRevealFocusedComment({ current: list }, p.rows, p.focused),
+            useRevealFocusedComment({ current: list }, p.rows, p.focused, revealed),
         { initialProps: { rows: comments(taskId), focused: 3 as number | undefined } }
     );
 
@@ -83,13 +87,42 @@ describe("a linked comment on a task page (MIP-4148)", () => {
         expect(scrollBy).toHaveBeenCalledTimes(3);
     });
 
-    it.each(["wheel", "touchmove"])("gives way to a person who scrolls first (%s)", (type) => {
-        const { page, list, scrollBy } = pageWithRow(2090);
-        follow(list);
-        page.dispatchEvent(new Event(type, { bubbles: true }));
+    it("does not move again when the list comes back with its tab", () => {
+        const { list, scrollBy } = pageWithRow(2090);
+        const revealed = { current: undefined as string | undefined };
+        const first = follow(list, 42, revealed);
+        wait();
+        first.unmount();
+        follow(list, 42, revealed);
+        wait();
+        expect(scrollBy).toHaveBeenCalledTimes(1);
+    });
+
+    it("stays for a comment the person clicked", () => {
+        const { list, scrollBy } = pageWithRow(750);
+        follow(list, 42, { current: "task-comment:42:3" });
         wait();
         expect(scrollBy).not.toHaveBeenCalled();
     });
+
+    it("gives way to a scroll key", () => {
+        const { list, scrollBy } = pageWithRow(2090);
+        follow(list);
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "PageDown" }));
+        wait();
+        expect(scrollBy).not.toHaveBeenCalled();
+    });
+
+    it.each(["wheel", "touchmove", "pointerdown"])(
+        "gives way to a person who scrolls first (%s)",
+        (type) => {
+            const { page, list, scrollBy } = pageWithRow(2090);
+            follow(list);
+            page.dispatchEvent(new Event(type, { bubbles: true }));
+            wait();
+            expect(scrollBy).not.toHaveBeenCalled();
+        }
+    );
 
     it("is not stopped by scrolling somewhere else on the screen", () => {
         const { list, scrollBy } = pageWithRow(2090);
