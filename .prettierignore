@@ -34,3 +34,6 @@ Thumbs.db
 # Generated files
 *.min.js
 *.min.css
+
+# Copied from genos-api as they are (npm run notification-cases)
+src/__tests__/notificationCases/*.json

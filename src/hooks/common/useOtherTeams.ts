@@ -14,9 +14,10 @@ interface OtherTeamsArgs {
 
 /** The teams of the person, for news of one that is not open. The same object for the page's life. */
 export interface OtherTeams {
-    /** All of them; undefined: the server could not be read. */
+    /** Those they are a member of; undefined: the server could not be read. */
     list: () => Promise<Team[] | undefined>;
-    /** null: the person is not on it, so it cannot be opened. */
+    /** null: the person is not on it, so it cannot be opened. A team that only shares a chat or a
+     *  project with them has `isGuest`: what it shares opens in the team that is open. */
     find: (teamId: string) => Promise<Team | null | undefined>;
     /** Changes to the team, as the team menu does, and opens the page there. */
     openIn: (team: Team, path: string) => Promise<void>;
@@ -27,11 +28,13 @@ export const useOtherTeams = (args: OtherTeamsArgs): OtherTeams => {
     latest.current = args;
 
     const [teams] = useState<OtherTeams>(() => {
+        let sharing: Team[] = [];
         const read = async (): Promise<Team[] | undefined> => {
             const { accessToken, myself } = latest.current;
             const loaded = await loadMyTeams(accessToken, myself.userId, undefined, true);
             if (!Array.isArray(loaded)) return undefined;
             const found = membershipTeams(loaded);
+            sharing = loaded.filter((team: Team) => team.isGuest);
             rememberTeamList(myself.userId, found);
             return found;
         };
@@ -39,15 +42,14 @@ export const useOtherTeams = (args: OtherTeamsArgs): OtherTeams => {
         return {
             list: async () => cached() ?? (await read()),
             find: async (teamId) => {
-                const known = cached()?.find((team) => team.teamId === teamId);
-                if (known) return known;
+                const known = () =>
+                    [...(cached() ?? []), ...sharing].find((team) => team.teamId === teamId);
                 // The list may be from before they joined.
-                const now = await read();
-                return now && (now.find((team) => team.teamId === teamId) ?? null);
+                return known() ?? ((await read()) && (known() ?? null));
             },
-            openIn: async ({ teamId, teamName }, path) => {
+            openIn: async ({ teamId, teamName, isGuest }, path) => {
                 const { myself, setMyself, accessToken } = latest.current;
-                if (myself.teamId !== teamId) {
+                if (!isGuest && myself.teamId !== teamId) {
                     await switchTeam({ accessToken, myself, setMyself, teamId, teamName });
                     // Refused, or the person picked another team meanwhile.
                     if (localStorage.getItem("teamId") !== teamId) return;

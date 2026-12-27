@@ -1,7 +1,9 @@
 import axios from "axios";
 
+import type { LimitReachedBody } from "../../../../services/limitErrors";
 import { emitRequestError } from "../../../../services/requestErrorNotifier";
 import { UserProps } from "../../../../types/admin";
+import { taskLimitMessage } from "../../services/taskLimitMessage";
 import { collaboratorRefusalText, refusedCollaboratorId } from "../../utils/collaboratorRefusal";
 import { ASSIGNEE_NOT_ON_DESTINATION } from "../../utils/moveRefusal";
 
@@ -31,14 +33,21 @@ export type MilestoneRefusalHooks = {
 };
 
 /**
- * Show the reason for a refused milestone save (a collaborator who could not
- * open it, or a move that would leave an assignee outside the destination).
- * Does nothing for any other
+ * Show the reason for a refused milestone save (the monthly task limit, a
+ * collaborator who could not open it, or a move that would leave an assignee
+ * outside the destination). Does nothing for any other
  * failure, which keeps its old behaviour (the generic toast from the API
  * client's interceptor, then `undefined`).
  */
 export const reportMilestoneRefusal = (error: unknown, hooks?: MilestoneRefusalHooks): void => {
-    if (!axios.isAxiosError(error) || error.response?.status !== 400) return;
+    if (!axios.isAxiosError(error)) return;
+    const limit = error.response?.data as LimitReachedBody | undefined;
+    if (error.response?.status === 429 && limit?.limit_reached) {
+        // A task's words at the limit, over the interceptor's general "plan limit" toast.
+        emitRequestError("serverMessage", taskLimitMessage({ ...limit, message: limit.error }));
+        return;
+    }
+    if (error.response?.status !== 400) return;
     const body = error.response.data as { error?: unknown; code?: unknown } | undefined;
     const text = body?.error;
     const serverText = typeof text === "string" && text ? text : null;

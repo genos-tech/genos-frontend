@@ -130,9 +130,13 @@ describe("DeveloperSettingsSection", () => {
         await user.click(screen.getByRole("button", { name: /Create key/i }));
         await screen.findByDisplayValue("gnos_THE_ONLY_TIME");
 
-        await user.click(screen.getByRole("button", { name: "Copy API key" }));
+        const copy = screen.getByRole("button", { name: "Copy API key" });
+        await user.click(copy);
         expect(writeText).toHaveBeenCalledWith("gnos_THE_ONLY_TIME");
-        expect(await screen.findByText("Copied!")).toBeInTheDocument();
+        // On the button itself: its tooltip says the same, and on a slow machine it is open by
+        // now, so a lookup on the whole page finds the words twice (MIP-4146).
+        await waitFor(() => expect(copy).toHaveTextContent("Copied!"));
+        expect(within(copy).getByTestId("CheckRoundedIcon")).toBeInTheDocument();
     });
 
     it("puts a copy button on each webhook URL", async () => {
