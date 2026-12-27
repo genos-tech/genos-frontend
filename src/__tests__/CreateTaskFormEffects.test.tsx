@@ -12,7 +12,8 @@ import { CreateTaskForm } from "../features/tasks/components/contents/CreateTask
 
 const seen = vi.hoisted(() => ({
     token: "test-token",
-    content: [] as { id?: number; title?: string }[],
+    content: [] as { id?: number; parentTaskId?: number | null; threadId?: unknown }[],
+    intent: {} as Record<string, unknown>,
 }));
 const calls = vi.hoisted(() => ({
     templates: vi.fn(async () => []),
@@ -44,7 +45,7 @@ vi.mock("../features/tasks/services/updateTaskAutoCompleteOptions", () => ({
     updateTagOptions: calls.tags,
 }));
 vi.mock("../features/tasks/components/contents/base/TaskMainBlock", () => ({
-    TaskMainBlock: (p: { taskContent: { id?: number; title?: string } }) => {
+    TaskMainBlock: (p: { taskContent: (typeof seen.content)[number] }) => {
         seen.content.push(p.taskContent);
         return null;
     },
@@ -85,7 +86,7 @@ const Form = ({ projectId }: { projectId: number }) => {
     });
     const useTEM = stubBag({ teamMemberProfiles: {}, teamMembers: [] });
     const useTM = stubBag({
-        isCreatingTask: { flag: true, creationKind: "task" },
+        isCreatingTask: { flag: true, creationKind: "task", ...seen.intent },
         initialEmptyTaskId,
         setInitialEmptyTaskId,
         allTasks: [],
@@ -124,6 +125,7 @@ const settle = () =>
 beforeEach(() => {
     seen.token = "test-token";
     seen.content.length = 0;
+    seen.intent = {};
     Object.values(calls).forEach((c) => c.mockClear());
 });
 
@@ -150,5 +152,25 @@ describe("create form: loaders and seeding", () => {
         await settle();
         expect(calls.templates).toHaveBeenLastCalledWith(ME, 8, "fresh-token");
         expect(calls.rules).toHaveBeenLastCalledWith(ME, 8, "fresh-token");
+    });
+
+    it("a create asked for over an open form moves the links to the new intent (MIP-653)", async () => {
+        seen.intent = { parentTaskId: 12, rootTaskId: 12 };
+        const view = render(form(7));
+        await settle();
+        expect(seen.content.at(-1)).toMatchObject({ parentTaskId: 12, threadId: null });
+        seen.intent = {
+            parentTaskId: null,
+            rootTaskId: null,
+            fromThread: { chatType: 1, chatId: "c1", threadId: "t1" },
+        };
+        view.rerender(form(7));
+        await settle();
+        expect(seen.content.at(-1)).toMatchObject({
+            id: 501,
+            parentTaskId: null,
+            chatId: "c1",
+            threadId: "t1",
+        });
     });
 });

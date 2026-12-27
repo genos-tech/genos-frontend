@@ -3538,6 +3538,10 @@ export const es: DeepPartial<FullMessages> = {
             openTask: "Abrir tarea",
             threadTaskBadge: "Tarea",
             threadTaskMenuItem: "Tarea del hilo",
+            threadTasks: "{count, plural, one {# tarea} other {# tareas}}",
+            threadTasksClosed: "{count, plural, one {# cerrada} other {# cerradas}}",
+            threadTasksAria: "Tareas creadas desde este hilo",
+            threadTasksCreate: "Crear tarea",
             threadNoteMenuItem: "Nota del hilo",
             copyThreadLink: "Copiar enlace del hilo",
             threadMilestoneBadge: "Hito",
@@ -3928,8 +3932,6 @@ export const es: DeepPartial<FullMessages> = {
             createTaskFailed: "No se pudo crear la tarea",
             bodyEditorUnavailable:
                 "No se pudo crear la tarea: el editor de la descripción perdió su almacenamiento local y puede que no tenga tu texto más reciente. Inténtalo de nuevo.",
-            threadAlreadyHasTask:
-                "Este hilo ya tiene una tarea: un hilo solo puede vincularse a una tarea.",
             taskLimitReached:
                 "Has usado {used} de las {limit} creaciones de tareas mensuales de tu plan. Mejora tu plan para crear más tareas.",
             deleteEmptyTaskFailed: "No se pudo eliminar la tarea vacía",
@@ -4454,6 +4456,7 @@ export const es: DeepPartial<FullMessages> = {
             createLabel: "Crear:",
             kindTask: "Tarea",
             kindMilestone: "Hito",
+            alreadyOnThread: "Ya en este hilo",
             selectFiles: "Seleccionar archivos",
             discardTaskTitle: "¿Descartar este borrador?",
             discardTaskBody:

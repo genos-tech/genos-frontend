@@ -3461,6 +3461,12 @@ export const ar: DeepPartial<FullMessages> = {
             openTask: "فتح المهمة",
             threadTaskBadge: "مهمة",
             threadTaskMenuItem: "مهمة الموضوع",
+            threadTasks:
+                "{count, plural, one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}}",
+            threadTasksClosed:
+                "{count, plural, one {واحدة مغلقة} two {اثنتان مغلقتان} few {# مغلقة} many {# مغلقة} other {# مغلقة}}",
+            threadTasksAria: "المهام المُنشأة من هذا الموضوع",
+            threadTasksCreate: "إنشاء مهمة",
             threadNoteMenuItem: "ملاحظة الموضوع",
             copyThreadLink: "نسخ رابط الموضوع",
             threadMilestoneBadge: "معلم",
@@ -3845,8 +3851,6 @@ export const ar: DeepPartial<FullMessages> = {
             createTaskFailed: "تعذّر إنشاء المهمة",
             bodyEditorUnavailable:
                 "تعذّر إنشاء المهمة — فقد محرّر الوصف تخزينه المحلي وقد لا يتضمّن أحدث ما كتبته. يُرجى المحاولة مرة أخرى.",
-            threadAlreadyHasTask:
-                "هذا الموضوع مرتبط بمهمة بالفعل — لا يمكن ربط الموضوع إلا بمهمة واحدة.",
             taskLimitReached:
                 "لقد استخدمت {used} من أصل {limit} من إنشاءات المهام الشهرية في خطتك. قم بترقية خطتك لإنشاء المزيد من المهام.",
             deleteEmptyTaskFailed: "تعذّر حذف المهمة الفارغة",
@@ -4363,6 +4367,7 @@ export const ar: DeepPartial<FullMessages> = {
             createLabel: "إنشاء:",
             kindTask: "مهمة",
             kindMilestone: "معلم",
+            alreadyOnThread: "موجودة بالفعل في هذا الموضوع",
             selectFiles: "اختيار الملفات",
             discardTaskTitle: "تجاهل هذه المسودة؟",
             discardTaskBody: "سيتم فقدان العنوان والنص والمرفقات. لا يمكن التراجع عن هذا الإجراء.",

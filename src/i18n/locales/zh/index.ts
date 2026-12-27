@@ -1789,6 +1789,10 @@ export const zh: DeepPartial<FullMessages> = {
             thread: "话题",
             openTask: "打开任务",
             threadTaskMenuItem: "话题任务",
+            threadTasks: "{count, plural, other {# 个任务}}",
+            threadTasksClosed: "{count} 个已关闭",
+            threadTasksAria: "由此话题创建的任务",
+            threadTasksCreate: "创建任务",
             threadNoteMenuItem: "话题笔记",
             copyThreadLink: "复制话题链接",
             threadTaskBadge: "任务",
@@ -7181,7 +7185,6 @@ export const zh: DeepPartial<FullMessages> = {
             createTaskFailed: "创建任务失败",
             bodyEditorUnavailable:
                 "创建任务失败——描述编辑器丢失了本地存储，可能未包含你最新的内容。请重试。",
-            threadAlreadyHasTask: "此话题已关联任务——一个话题只能关联一个任务。",
             taskLimitReached:
                 "你已使用本套餐每月 {limit} 次任务创建中的 {used} 次。升级套餐以创建更多任务。",
             deleteEmptyTaskFailed: "删除空任务失败",
@@ -7697,6 +7700,7 @@ export const zh: DeepPartial<FullMessages> = {
             createLabel: "创建：",
             kindTask: "任务",
             kindMilestone: "里程碑",
+            alreadyOnThread: "此话题已有的任务",
             selectFiles: "选择文件",
             discardTaskTitle: "放弃此草稿？",
             discardTaskBody: "标题、正文和附件将丢失，此操作无法撤销。",

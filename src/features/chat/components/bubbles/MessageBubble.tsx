@@ -202,11 +202,10 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
             return;
         }
 
-        // (The legacy `loadSpecificTaskByThreadId(message.messageId)`
-        // pre-load is gone: it queried with the parent's SEQ where the
+        // (The legacy pre-load of the thread's task is gone: it queried with the parent's SEQ where the
         // task rows store the v3 root UUID, so it never matched — the
-        // thread pane's `useThreadTaskMeta` hook now resolves the
-        // thread's task against the server once the thread opens.)
+        // thread pane's `useThreadTasks` hook now resolves the
+        // thread's tasks against the server once the thread opens.)
 
         // Show thread pane on the right side.
         useCM.setIsMainChatVisible(true);

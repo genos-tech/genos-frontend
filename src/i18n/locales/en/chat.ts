@@ -494,6 +494,10 @@ export const chat = {
         openTask: "Open Task",
         // Short labels for the thread header's ⋮ (More) menu items.
         threadTaskMenuItem: "Thread task",
+        threadTasks: "{count, plural, one {# task} other {# tasks}}",
+        threadTasksClosed: "{count} closed",
+        threadTasksAria: "Tasks made from this thread",
+        threadTasksCreate: "Create task",
         threadNoteMenuItem: "Thread note",
         copyThreadLink: "Copy thread link",
         // Breadcrumb badge fallbacks when the task has no displayId.

@@ -88,6 +88,7 @@ import { TaskCreateFooter, type TaskCreateFooterHandle } from "./base/TaskCreate
 import { TaskMainBlock } from "./base/TaskMainBlock";
 import { TaskPaneError } from "./base/TaskPaneError";
 import { TaskPaneLoading } from "./base/TaskPaneLoading";
+import { TasksOnThread } from "./base/TasksOnThread";
 import { TaskTitleBlock } from "./base/TaskTitleBlock";
 
 // How long to wait for the empty-task POST before treating it as failed.
@@ -844,6 +845,24 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
         }
     }, [useTM.initialEmptyTaskId, seedWithRef, loadWithRef]);
 
+    // Another create asked for while the form is open ("Thread task" over a half-written
+    // sub-task) keeps what is typed and moves the links to the new intent: only those that
+    // changed, so a milestone picked in the form stays.
+    const { flag: isFormOpen, parentTaskId, rootTaskId, milestoneId } = useTM.isCreatingTask;
+    const intentRef = useRef({ thread: fromThread?.threadId, parentTaskId, milestoneId });
+    useEffect(() => {
+        if (!isFormOpen) return;
+        const before = intentRef.current;
+        intentRef.current = { thread: fromThread?.threadId, parentTaskId, milestoneId };
+        const links: Partial<TaskProps> = {
+            ...(before.thread !== fromThread?.threadId ? seedWithRef.current.threadLinkage : {}),
+            ...(before.parentTaskId !== parentTaskId ? { parentTaskId, rootTaskId } : {}),
+            ...(before.milestoneId !== milestoneId ? { milestoneId: milestoneId ?? null } : {}),
+        };
+        if (Object.keys(links).length === 0) return;
+        setTaskContent((prev) => (prev ? { ...prev, ...links } : prev));
+    }, [isFormOpen, fromThread?.threadId, parentTaskId, rootTaskId, milestoneId, seedWithRef]);
+
     // A form opened now belongs to the session that is signed in now, so its draft is kept.
     useEffect(resumeKeepingUnsavedBodies, []);
 
@@ -1323,6 +1342,8 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                                 </Stack>
                             </Box>
                         )}
+
+                    {fromThread && <TasksOnThread myself={myself} thread={fromThread} />}
 
                     {/* Header with Task Title Block */}
                     <Box

@@ -3519,6 +3519,10 @@ export const hi: DeepPartial<FullMessages> = {
             thread: "थ्रेड",
             openTask: "टास्क खोलें",
             threadTaskMenuItem: "थ्रेड टास्क",
+            threadTasks: "{count, plural, one {# टास्क} other {# टास्क}}",
+            threadTasksClosed: "{count} बंद",
+            threadTasksAria: "इस थ्रेड से बने टास्क",
+            threadTasksCreate: "टास्क बनाएँ",
             threadNoteMenuItem: "थ्रेड नोट",
             copyThreadLink: "थ्रेड लिंक कॉपी करें",
             threadTaskBadge: "टास्क",
@@ -3889,8 +3893,6 @@ export const hi: DeepPartial<FullMessages> = {
             createTaskFailed: "टास्क नहीं बनाया जा सका",
             bodyEditorUnavailable:
                 "टास्क नहीं बनाया जा सका — विवरण एडिटर का लोकल स्टोरेज खो गया और उसमें आपका नवीनतम टेक्स्ट शायद न हो। कृपया फिर से कोशिश करें।",
-            threadAlreadyHasTask:
-                "इस थ्रेड में पहले से एक टास्क है — एक थ्रेड केवल एक टास्क से जुड़ सकता है।",
             taskLimitReached:
                 "आपने अपनी योजना की {limit} मासिक कार्य-सीमा में से {used} का उपयोग कर लिया है। और कार्य बनाने के लिए प्लान अपग्रेड करें।",
             deleteEmptyTaskFailed: "खाली टास्क नहीं हटाया जा सका",
@@ -4417,6 +4419,7 @@ export const hi: DeepPartial<FullMessages> = {
             createLabel: "बनाएँ:",
             kindTask: "टास्क",
             kindMilestone: "माइलस्टोन",
+            alreadyOnThread: "इस थ्रेड में पहले से मौजूद",
             selectFiles: "फ़ाइलें चुनें",
             discardTaskTitle: "इस ड्राफ़्ट को छोड़ें?",
             discardTaskBody:
