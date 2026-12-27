@@ -5033,6 +5033,8 @@ export const fr: DeepPartial<FullMessages> = {
                 "Vous avez 20 clés d'accès, le maximum autorisé. Retirez-en une d'abord.",
             unsupported:
                 "Ce navigateur ne peut pas créer de clés d'accès. Essayez Safari, Chrome ou Edge.",
+            unsupportedMacApp:
+                "L'app Mac ne peut pas créer de clés d'accès. Ajoutez-en une dans votre navigateur.",
             confirmDescription:
                 "Pour votre sécurité, saisissez votre mot de passe avant d'ajouter ou de retirer une clé d'accès. Il ne vous sera pas redemandé pendant quelques minutes.",
             signInAgain:

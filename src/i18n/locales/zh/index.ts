@@ -4737,6 +4737,7 @@ export const zh: DeepPartial<FullMessages> = {
             removed: "已移除通行密钥",
             limitReached: "您已有 20 个通行密钥，已达上限。请先移除一个。",
             unsupported: "此浏览器无法创建通行密钥。请使用 Safari、Chrome 或 Edge。",
+            unsupportedMacApp: "Mac 应用无法创建通行密钥。请在浏览器中添加。",
             confirmDescription:
                 "为了您的安全，添加或移除通行密钥前请输入密码。几分钟内不会再次询问。",
             signInAgain: "为了您的安全，请退出后重新登录，然后在几分钟内重试。",

@@ -774,6 +774,7 @@ export const ar: DeepPartial<FullMessages> = {
             removed: "تمت إزالة مفتاح المرور",
             limitReached: "لديك 20 مفتاح مرور، وهو الحد الأقصى. أزِل واحداً أولاً.",
             unsupported: "لا يستطيع هذا المتصفح إنشاء مفاتيح مرور. جرّب Safari أو Chrome أو Edge.",
+            unsupportedMacApp: "لا يستطيع تطبيق Mac إنشاء مفاتيح مرور. أضف واحداً من متصفحك.",
             confirmDescription:
                 "حفاظاً على أمانك، أدخل كلمة المرور قبل إضافة مفتاح مرور أو إزالته. لن يُطلب منك ذلك مجدداً لبضع دقائق.",
             signInAgain:
