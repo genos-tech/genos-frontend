@@ -385,6 +385,8 @@ export const buildActivityIntent = (
     useTEM: TeamManagementState,
     useCM: ChatManagementState
 ): NotificationIntent | null => {
+    // The server announces it nowhere, on purpose: a repeating task made its next one (MIP-4152).
+    if (activity.isQuiet) return null;
     if (activity.activityType === 2) return buildReactionIntent(activity, myself, useTEM, useCM);
 
     // "Your AI app did X" (MIP-1432). The actor IS the recipient (an MCP write
