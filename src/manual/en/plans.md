@@ -31,7 +31,7 @@ Before Genos creates or changes anything for you in the app, it shows you what i
 ## Other limits by plan
 
 - **Webhooks, per team**: Free none, Core 3, Pro 10, Max 25, Enterprise unlimited. The team's plan or the team owner's plan counts, whichever is better.
-- **Huddles** (when your Genos has them turned on): starting one takes Core or higher, by your own plan or your team's. Joining one is on every plan.
+- **Huddles** (when your Genos has them turned on): starting one takes Core or higher, by your own plan or your team's. Joining one is on every plan. Minutes a month in the huddles you start, counted for everyone in them: Core 800, Pro 1,500, Max and Enterprise 3,000. They are yours, not a team's: more teams do not give more minutes.
 - **Scheduled reports, per person**: Free none, Core 5, Pro 20, Max 20, Enterprise 20.
 - **Skills you own** (when your Genos has Skills turned on): Free 3, Core 25, Pro 100, Max and Enterprise unlimited.
 - **HTML notes** (when your Genos has them turned on): not on Free; there is no limit on how many you keep. Core: up to 512 KB a page and 200 MB of HTML storage. Pro and up: 1 MB a page and 1 GB of storage. Storage counts every kept version of the HTML notes you own (the last 20 of each note). When it is full, a save that would add to it is refused until you delete HTML notes, which frees all their versions at once. Saves are limited per hour across all your HTML notes: Core 30, Pro and up 60. The plan comparison (Settings → Plan & Usage, and the public Plans page) shows the page count (Unlimited), page size, storage and saves per hour. Plan & Usage also shows how much of your HTML storage is used.

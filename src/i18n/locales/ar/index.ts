@@ -1175,6 +1175,9 @@ export const ar: DeepPartial<FullMessages> = {
             matrixRowTasks: "المهام شهريًا",
             matrixRowNotes: "الملاحظات شهريًا",
             matrixRowHuddleStart: "بدء مكالمة",
+            matrixRowHuddleMinutes: "دقائق المكالمات شهريًا",
+            matrixHintHuddleMinutes:
+                "في المكالمات التي تبدؤها، لجميع المشاركين فيها. الانضمام متاح في كل الخطط",
             matrixHintHuddleJoin: "الانضمام متاح في كل الخطط",
             matrixRowUpload: "حجم رفع الملف",
             matrixRowHtmlPages: "صفحات HTML",
@@ -7363,6 +7366,10 @@ export const ar: DeepPartial<FullMessages> = {
                 "استهلك فريقك دقائق المكالمات لهذا الشهر. تتوفر دقائق جديدة في اليوم الأول من الشهر.",
             huddle_total_minutes_used:
                 "نفدت دقائق المكالمات لهذا الشهر. تتوفر دقائق جديدة في اليوم الأول من الشهر.",
+            huddle_my_minutes_used:
+                "لقد استهلكت دقائق مكالماتك لهذا الشهر. تتوفر دقائق جديدة في اليوم الأول من الشهر (UTC).",
+            huddle_starter_minutes_used:
+                "استهلك الشخص الذي بدأ هذه المكالمة دقائقه لهذا الشهر. تتوفر دقائق جديدة في اليوم الأول من الشهر (UTC).",
             huddle_not_in_plan: "خطة فريقك لا تتضمن المكالمات.",
             huddle_ended: "انتهت هذه المكالمة للتو. انقر على سماعة الرأس لبدء مكالمة جديدة.",
             huddle_demo: "المكالمات غير متاحة في النسخة التجريبية.",

@@ -255,6 +255,10 @@ export const huddle = {
             "Your team has used its huddle minutes for this month. New minutes come on the 1st.",
         huddle_total_minutes_used:
             "Huddles are used up for this month. New minutes come on the 1st.",
+        huddle_my_minutes_used:
+            "You have used your huddle minutes for this month. New minutes come on the 1st (UTC).",
+        huddle_starter_minutes_used:
+            "The person who started this huddle has used up their huddle minutes for this month. New minutes come on the 1st (UTC).",
         huddle_not_in_plan: "Your team's plan does not include huddles.",
         huddle_ended: "This huddle just ended. Click the headset to start a new one.",
         huddle_demo: "Huddles are not available in the demo.",

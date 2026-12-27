@@ -1605,6 +1605,9 @@ export const hi: DeepPartial<FullMessages> = {
             matrixRowTasks: "प्रति माह कार्य",
             matrixRowNotes: "प्रति माह नोट्स",
             matrixRowHuddleStart: "हडल शुरू करना",
+            matrixRowHuddleMinutes: "हर महीने हडल मिनट",
+            matrixHintHuddleMinutes:
+                "आपके शुरू किए हडल में सभी लोगों का कुल समय। जुड़ना हर प्लान में संभव है",
             matrixHintHuddleJoin: "जुड़ना हर प्लान में संभव है",
             matrixRowUpload: "फ़ाइल अपलोड आकार",
             matrixRowHtmlPages: "HTML पेज",
@@ -7445,6 +7448,10 @@ export const hi: DeepPartial<FullMessages> = {
                 "आपकी टीम के इस महीने के हडल मिनट खत्म हो गए हैं। नए मिनट 1 तारीख को मिलेंगे।",
             huddle_total_minutes_used:
                 "इस महीने के हडल मिनट खत्म हो गए हैं। नए मिनट 1 तारीख को मिलेंगे।",
+            huddle_my_minutes_used:
+                "आपके इस महीने के हडल मिनट खत्म हो गए हैं। नए मिनट 1 तारीख (UTC) को मिलेंगे।",
+            huddle_starter_minutes_used:
+                "यह हडल शुरू करने वाले व्यक्ति के इस महीने के मिनट खत्म हो गए हैं। नए मिनट 1 तारीख (UTC) को मिलेंगे।",
             huddle_not_in_plan: "आपकी टीम के प्लान में हडल शामिल नहीं हैं।",
             huddle_ended: "यह हडल अभी खत्म हुआ है। नया शुरू करने के लिए हेडसेट पर क्लिक करें।",
             huddle_demo: "डेमो में हडल उपलब्ध नहीं हैं।",

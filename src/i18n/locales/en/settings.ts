@@ -953,6 +953,9 @@ export const settings = {
         matrixRowTasks: "Tasks per month",
         matrixRowNotes: "Notes per month",
         matrixRowHuddleStart: "Start a huddle",
+        matrixRowHuddleMinutes: "Huddle minutes per month",
+        matrixHintHuddleMinutes:
+            "In huddles you start, for everyone in them. Joining is on every plan",
         matrixHintHuddleJoin: "Joining is on every plan",
         matrixRowUpload: "File upload size",
         matrixRowHtmlPages: "HTML pages",
