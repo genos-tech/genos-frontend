@@ -66,7 +66,8 @@ export const ProjectLineMapSvg = ({
     const { t } = useTranslation(withTasks);
     // Laid out as at the default text size, drawn `zoom` times as large (as in `LineMapSvg`).
     const zoom = textScale();
-    const width = boxWidth / zoom;
+    // Whole units, down: rounded up, a map that fits would still scroll by a pixel.
+    const width = Math.floor(boxWidth / zoom);
     const { map, links, rowById } = model;
     const { card, words } = shared;
     const todayDay = Math.round(Date.parse(`${todayIso}T00:00:00Z`) / 86_400_000);

@@ -123,7 +123,8 @@ export const LineMapSvg = ({
     // The map is laid out as at the default text size and drawn `zoom` times as large, words and
     // all (MIP-4117). Inside the SVG everything is in layout units; what lies over it is not.
     const zoom = textScale();
-    const width = boxWidth / zoom;
+    // Whole units, down: rounded up, a map that fits would still scroll by a pixel.
+    const width = Math.floor(boxWidth / zoom);
     const { text, nameOf, waitsText } = useLineMapText();
     const { map, visibleCount, info, critical, criticalLinks } = model;
     const decidingId = model.facts.deciding?.task.taskId;
