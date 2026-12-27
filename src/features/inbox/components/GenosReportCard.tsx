@@ -837,9 +837,9 @@ const Section = ({
                                             <PairRow
                                                 item={item}
                                                 other={item.other}
-                                                userId={answerer?.userId ?? ""}
                                                 reserveAnswers={reserveAnswers}
                                                 todayIso={todayIso}
+                                                userId={answerer?.userId ?? ""}
                                                 onOpen={onOpen}
                                             />
                                         ) : isTaskLine(item) ? (
