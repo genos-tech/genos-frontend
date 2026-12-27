@@ -31,6 +31,7 @@ import { KeptPage } from "./features/webPart/KeptPage";
 import { preloadWebPartScreen } from "./features/webPart/preloadScreen";
 import { hasApp, WEB_PART_PREFIX } from "./features/webPart/webPart";
 import { installBootstrapAdapter } from "./services/bootstrap/bootstrapAdapter";
+import { OpenInAppGate } from "./services/notifications/OpenInAppGate";
 import { noteArrival, watchOwnLinks } from "./services/notifications/openLinksInApp";
 import { registerServiceWorkerOnBoot } from "./services/notifications/pushSubscription";
 import { startStoredCodeCleanup } from "./services/notifications/storedCode";
@@ -319,7 +320,16 @@ const tree = (
                 {/* Workspace is outside AuthShell — App.tsx renders its own
                     providers and full-screen layout. */}
                 <Route element={<AuthGuard />}>
-                    <Route element={<App />} path="/workspace/*" />
+                    {/* A linked browser may hand the address to the Mac app first; the
+                        workspace is then not loaded (MIP-3779). */}
+                    <Route
+                        path="/workspace/*"
+                        element={
+                            <OpenInAppGate>
+                                <App />
+                            </OpenInAppGate>
+                        }
+                    />
                 </Route>
 
                 {/* Catch-all 404. Lives inside the auth layout because
