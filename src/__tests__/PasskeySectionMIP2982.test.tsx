@@ -29,10 +29,8 @@ vi.mock("../services/api", () => ({
 
 const startRegistration = vi.fn();
 const startAuthentication = vi.fn();
-let webAuthn = true;
 vi.mock("@simplewebauthn/browser", () => ({
     startRegistration: (...a: unknown[]) => startRegistration(...a),
-    browserSupportsWebAuthn: () => webAuthn,
     startAuthentication: (...a: unknown[]) => startAuthentication(...a),
     WebAuthnAbortService: { cancelCeremony: () => {} },
 }));
@@ -44,6 +42,8 @@ vi.mock("../components/ui/feedback/toastStore", async () => {
     );
     return { ...actual, toast: { ...actual.toast, success: (m: string) => toasts(m) } };
 });
+
+const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)";
 
 const refused = (status: number, code?: string) =>
     new AxiosError("refused", undefined, undefined, undefined, {
@@ -88,8 +88,13 @@ beforeEach(() => {
     vi.clearAllMocks();
     __resetToasts();
     forgetRecentAuth();
-    webAuthn = true;
+    // jsdom has none: this is how a page knows the browser has passkeys.
+    vi.stubGlobal("PublicKeyCredential", function PublicKeyCredential() {});
     get.mockResolvedValue({ data: [] });
+});
+
+afterEach(() => {
+    vi.unstubAllGlobals();
 });
 
 describe("what the section shows", () => {
@@ -145,13 +150,39 @@ describe("what the section shows", () => {
     });
 
     it("keeps the list but no add button in a browser that cannot make passkeys", async () => {
-        webAuthn = false;
+        vi.stubGlobal("PublicKeyCredential", undefined);
         get.mockResolvedValue({ data: [PHONE] });
         render();
         expect(
             await screen.findByText(
                 "This browser can't create passkeys. Try Safari, Chrome or Edge."
             )
+        ).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Add a passkey" })).not.toBeInTheDocument();
+        expect(rows()).toHaveLength(1);
+    });
+
+    it("adds one in a Mac app that has the sheet of macOS (MIP-4077)", async () => {
+        vi.stubGlobal("genosDesktop", { passkeys: true });
+        vi.stubGlobal("navigator", { userAgent: MAC });
+        post.mockResolvedValueOnce(options);
+        startRegistration.mockRejectedValue(
+            Object.assign(new Error("x"), { name: "NotAllowedError" })
+        );
+        render();
+        await userEvent.click(await addButton());
+        // Refused at once: no sheet was there to be closed.
+        expect(await screen.findByRole("alert")).toBeInTheDocument();
+        expect(startRegistration).toHaveBeenCalledTimes(1);
+    });
+
+    it("sends a person in the Mac app to the browser for a new one (MIP-4077)", async () => {
+        vi.stubGlobal("genosDesktop", {});
+        vi.stubGlobal("navigator", { userAgent: MAC });
+        get.mockResolvedValue({ data: [PHONE] });
+        render();
+        expect(
+            await screen.findByText("The Mac app can't create passkeys. Add one in your browser.")
         ).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Add a passkey" })).not.toBeInTheDocument();
         expect(rows()).toHaveLength(1);
@@ -390,11 +421,15 @@ describe("telling the password manager about a removal", () => {
         allAcceptedCredentialIds: ["a2V5"],
     };
     const signal = vi.fn();
+    const browserWith = (calls: object) => Object.assign(function PublicKeyCredential() {}, calls);
 
     beforeEach(() => {
         get.mockResolvedValueOnce({ data: [PHONE] }).mockResolvedValue({ data: [] });
         signal.mockResolvedValue(undefined);
-        vi.stubGlobal("PublicKeyCredential", { signalAllAcceptedCredentials: signal });
+        vi.stubGlobal(
+            "PublicKeyCredential",
+            browserWith({ signalAllAcceptedCredentials: signal })
+        );
     });
     afterEach(() => vi.unstubAllGlobals());
 
@@ -459,12 +494,13 @@ describe("telling the password manager about a removal", () => {
             { signalAllAcceptedCredentials: () => new Promise(() => {}) },
         ],
     ])("removes as usual in %s", async (_, credentials) => {
-        vi.stubGlobal("PublicKeyCredential", credentials);
+        vi.stubGlobal("PublicKeyCredential", credentials && browserWith(credentials));
         del.mockResolvedValue({ data: { accepted: ACCEPTED } });
         await remove();
         await done();
         await waitFor(() => expect(rows()).toHaveLength(0));
-        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+        // Without passkeys the section says so, in a neutral note; nothing else is said.
+        expect(screen.queryAllByRole("alert")).toHaveLength(credentials ? 0 : 1);
     });
 });
 

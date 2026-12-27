@@ -797,6 +797,8 @@ export const es: DeepPartial<FullMessages> = {
             limitReached: "Tienes 20 llaves de acceso, el máximo permitido. Quita una primero.",
             unsupported:
                 "Este navegador no puede crear llaves de acceso. Prueba Safari, Chrome o Edge.",
+            unsupportedMacApp:
+                "La app para Mac no puede crear llaves de acceso. Añade una desde tu navegador.",
             confirmDescription:
                 "Por tu seguridad, escribe tu contraseña antes de añadir o quitar una llave de acceso. No se te volverá a pedir durante unos minutos.",
             signInAgain:

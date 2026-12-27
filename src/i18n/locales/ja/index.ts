@@ -4931,6 +4931,8 @@ export const ja: DeepPartial<FullMessages> = {
             limitReached: "パスキーは上限の 20 個に達しています。先に 1 つ削除してください。",
             unsupported:
                 "このブラウザーではパスキーを作成できません。Safari、Chrome、Edge をお使いください。",
+            unsupportedMacApp:
+                "Mac アプリではパスキーを作成できません。ブラウザーで追加してください。",
             confirmDescription:
                 "セキュリティのため、パスキーを追加または削除する前にパスワードを入力してください。数分間は再入力を求められません。",
             signInAgain:

@@ -785,6 +785,7 @@ export const hi: DeepPartial<FullMessages> = {
             removed: "पासकी हटाई गई",
             limitReached: "आपके पास 20 पासकी हैं, जो अधिकतम सीमा है। पहले एक हटाएँ।",
             unsupported: "यह ब्राउज़र पासकी नहीं बना सकता। Safari, Chrome या Edge आज़माएँ।",
+            unsupportedMacApp: "Mac ऐप पासकी नहीं बना सकता। अपने ब्राउज़र में पासकी जोड़ें।",
             confirmDescription:
                 "आपकी सुरक्षा के लिए, पासकी जोड़ने या हटाने से पहले अपना पासवर्ड डालें। कुछ मिनट तक दोबारा नहीं पूछा जाएगा।",
             signInAgain:
