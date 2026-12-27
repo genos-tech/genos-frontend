@@ -192,7 +192,7 @@ export const CellButton = ({
         sx={{
             display: "inline-flex",
             alignItems: "center",
-            height: 24,
+            height: "1.5rem",
             maxWidth: "100%",
             px: "6px",
             borderRadius: g.radius.sm,

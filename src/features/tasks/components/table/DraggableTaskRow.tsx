@@ -739,7 +739,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                             fontWeight: 500,
                             minWidth: 0,
                             minHeight: 0,
-                            height: 24,
+                            height: "1.5rem",
                             px: 0.75,
                             // One line, whatever the key's length (it wrapped, MIP-1175).
                             whiteSpace: "nowrap",

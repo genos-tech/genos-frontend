@@ -180,7 +180,7 @@ export const NodeBadge = ({ children }: { children: ReactNode }) => (
             display: "inline-flex",
             alignItems: "center",
             boxSizing: "border-box",
-            height: 20,
+            height: "1.25rem",
             px: 0.625,
             flexShrink: 0,
             borderRadius: g.radius.xs,

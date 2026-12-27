@@ -12,6 +12,7 @@
  * - Same level otherwise: out into the gutter before the level, along it, and back in.
  * - Further apart, in either direction: along a lane outside all the boxes.
  */
+import { textScale } from "../../../theme/tokens";
 import type { FlowColumn, StatusFlow, StatusFlowEdge, StatusFlowNode } from "./buildStatusFlow";
 
 export type FlowDirection = "across" | "down";
@@ -81,7 +82,9 @@ const ordered = (nodes: StatusFlowNode[]): StatusFlowNode[] => {
 
 /** Desktop: one level per column. */
 const placeAcross = (flow: StatusFlow): Item[] => {
-    const { width, height } = NODE.across;
+    const { width } = NODE.across;
+    // A box and a label hold lines of text, so they grow with the browser's text size.
+    const height = NODE.across.height * textScale();
     const gap = COLUMN_GAP;
     const step = height + 56;
     const items: Item[] = [];
@@ -126,7 +129,8 @@ const placeAcross = (flow: StatusFlow): Item[] => {
 
 /** Phone: the columns become rows, two boxes to a row. */
 const placeDown = (flow: StatusFlow): Item[] => {
-    const { width, height } = NODE.down;
+    const { width } = NODE.down;
+    const height = NODE.down.height * textScale();
     const across = width + 40;
     const items: Item[] = [];
     let level = 0;
@@ -394,9 +398,9 @@ export const layoutStatusFlow = (flow: StatusFlow, options: LayoutOptions): Flow
         const { width } = w.label;
         const boxAt = (p: { x: number; y: number }): Box => ({
             x: p.x - width / 2,
-            y: p.y - LABEL_HEIGHT / 2,
+            y: p.y - (LABEL_HEIGHT * textScale()) / 2,
             width,
-            height: LABEL_HEIGHT,
+            height: LABEL_HEIGHT * textScale(),
         });
         const free = (p: { x: number; y: number }) => {
             const box = boxAt(p);

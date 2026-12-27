@@ -76,7 +76,7 @@ describe("row chrome (rules behind the measured 32 / 36 / 44px)", () => {
         expect(row).toContain("<WeightChip weight={weight} />");
         const chip = source("features/tasks/components/meta/WeightChip.tsx");
         expect(chip).toContain('justifyContent: "center"');
-        expect(chip).toContain("minWidth: small ? 22 : 30");
+        expect(chip).toContain('minWidth: small ? "1.375rem" : "1.875rem"');
     });
 
     it("hover and selected come from the tokens", () => {
