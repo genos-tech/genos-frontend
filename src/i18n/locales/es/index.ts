@@ -8504,6 +8504,8 @@ export const es: DeepPartial<FullMessages> = {
                     required:
                         "Para crear una cuenta, acepta los Términos del servicio y la Política de privacidad.",
                     opensInNewTab: "(se abre en una pestaña nueva)",
+                    rulesLine: "Nuestras {rules} indican lo que no está permitido aquí.",
+                    rules: "Normas de la comunidad",
                 },
             },
             forgotPassword: {
@@ -10448,6 +10450,7 @@ export const es: DeepPartial<FullMessages> = {
                 private_info: "Información privada",
                 other: "Otro motivo",
             },
+            rules: "Normas de la comunidad",
             noteLabel: "Nota (opcional)",
             notePlaceholder: "¿Qué deberían saber?",
             sendTo: "Enviar a",

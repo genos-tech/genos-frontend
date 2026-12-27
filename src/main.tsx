@@ -87,6 +87,10 @@ const GenosLegalPage = lazyScreen(() => import("./lp/LegalPage"), PublicPageLoad
 const GenosPlansPage = lazyScreen(() => import("./lp/PlansPage"), PublicPageLoadFailed);
 const GenosQuickStartPage = lazyScreen(() => import("./lp/QuickStartPage"), PublicPageLoadFailed);
 const GenosPrivacyPage = lazyScreen(() => import("./lp/PrivacyPage"), PublicPageLoadFailed);
+const GenosCommunityRulesPage = lazyScreen(
+    () => import("./lp/CommunityRulesPage"),
+    PublicPageLoadFailed
+);
 const GenosTermsPage = lazyScreen(() => import("./lp/TermsPage"), PublicPageLoadFailed);
 const GenosSubprocessorsPage = lazyScreen(
     () => import("./lp/SubprocessorsPage"),
@@ -220,6 +224,8 @@ const tree = (
 
             {/* 利用規約 — the public Terms of Service (interim v1, MIP-1843). */}
             <Route element={publicPage(GenosTermsPage)} path="/terms" />
+            {/* The community rules: part of the terms, in plain words (MIP-3634). */}
+            <Route element={publicPage(GenosCommunityRulesPage)} path="/community-rules" />
 
             {/* Contact form (MIP-1261): mailed to support, not stored. ?topic=enterprise is the Enterprise variant. */}
             <Route element={publicPage(GenosContactPage)} path="/contact" />

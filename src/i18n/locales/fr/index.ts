@@ -221,6 +221,8 @@ export const fr: DeepPartial<FullMessages> = {
                     required:
                         "Pour créer un compte, vous devez accepter les Conditions d'utilisation et la Politique de confidentialité.",
                     opensInNewTab: "(s'ouvre dans un nouvel onglet)",
+                    rulesLine: "Nos {rules} indiquent ce qui n'est pas autorisé ici.",
+                    rules: "Règles de la communauté",
                 },
             },
             forgotPassword: {
@@ -10536,6 +10538,7 @@ export const fr: DeepPartial<FullMessages> = {
                 private_info: "Informations privées",
                 other: "Autre chose",
             },
+            rules: "Règles de la communauté",
             noteLabel: "Précision (facultatif)",
             notePlaceholder: "Que faut-il savoir ?",
             sendTo: "Envoyer à",

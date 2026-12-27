@@ -23,6 +23,7 @@ export const safety = {
             private_info: "Private information",
             other: "Something else",
         },
+        rules: "Community Rules",
         noteLabel: "Note (optional)",
         notePlaceholder: "What should they know?",
         sendTo: "Send to",

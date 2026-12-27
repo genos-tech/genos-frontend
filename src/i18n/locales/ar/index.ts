@@ -8309,6 +8309,8 @@ export const ar: DeepPartial<FullMessages> = {
                     required:
                         "للمتابعة وإنشاء حساب، يجب الموافقة على شروط الخدمة وسياسة الخصوصية.",
                     opensInNewTab: "(يفتح في علامة تبويب جديدة)",
+                    rulesLine: "توضح {rules} ما هو غير مسموح به هنا.",
+                    rules: "قواعد المجتمع",
                 },
             },
             forgotPassword: {
@@ -10206,6 +10208,7 @@ export const ar: DeepPartial<FullMessages> = {
                 private_info: "معلومات خاصة",
                 other: "سبب آخر",
             },
+            rules: "قواعد المجتمع",
             noteLabel: "توضيح (اختياري)",
             notePlaceholder: "ما الذي ينبغي أن يعرفوه؟",
             sendTo: "إرسال إلى",

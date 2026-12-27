@@ -88,6 +88,20 @@ describe("signup consent checkbox", () => {
         }
     });
 
+    it("names the community rules under the box, as a link in a new tab and without a box", () => {
+        renderForm();
+        const rules = screen.getByRole("link", { name: new RegExp(c.rules) });
+        expect(rules).toHaveAttribute("href", "/community-rules");
+        expect(rules).toHaveAttribute("target", "_blank");
+        expect(rules.parentElement).toHaveTextContent(
+            "Our Community Rules (opens in a new tab) say what is not allowed here."
+        );
+        expect(checkbox().closest("label")?.contains(rules) ?? false).toBe(false);
+        fireEvent.click(rules);
+        expect(checkbox()).not.toBeChecked();
+        expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    });
+
     it("stacks the links above Joy's full-row checkbox layer so they can be clicked (MIP-1581)", () => {
         // Joy lays an invisible "action" span over the whole row at z-index 1.
         // A link without its own z-index sits underneath it, and a real click
@@ -201,7 +215,7 @@ describe("the OAuth entry URL", () => {
 });
 
 describe("the consent copy exists in every locale", () => {
-    it("has all five strings and both placeholders in the sentence", async () => {
+    it("has every string and each placeholder in its sentence", async () => {
         const locales = await Promise.all([
             import("../i18n/locales/ja"),
             import("../i18n/locales/zh"),
@@ -216,17 +230,27 @@ describe("the consent copy exists in every locale", () => {
         expect(all).toHaveLength(7);
         for (const cat of all) {
             const cc = cat.admin.auth.signUp.consent;
-            for (const k of ["label", "terms", "privacy", "required", "opensInNewTab"]) {
+            for (const k of [
+                "label",
+                "terms",
+                "privacy",
+                "required",
+                "opensInNewTab",
+                "rulesLine",
+                "rules",
+            ]) {
                 expect(cc[k], k).toBeTruthy();
             }
             expect(cc.label).toContain("{terms}");
             expect(cc.label).toContain("{privacy}");
+            expect(cc.rulesLine).toContain("{rules}");
         }
         for (const cat of all.slice(1)) {
             const cc = cat.admin.auth.signUp.consent;
             expect(cc.terms).not.toBe(c.terms);
             expect(cc.privacy).not.toBe(c.privacy);
             expect(cc.required).not.toBe(c.required);
+            expect(cc.rules).not.toBe(c.rules);
         }
     });
 });

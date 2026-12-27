@@ -8803,6 +8803,8 @@ export const hi: DeepPartial<FullMessages> = {
                     required:
                         "खाता बनाने के लिए सेवा की शर्तों और गोपनीयता नीति से सहमत होना ज़रूरी है.",
                     opensInNewTab: "(नए टैब में खुलता है)",
+                    rulesLine: "हमारे {rules} बताते हैं कि यहाँ किन चीज़ों की अनुमति नहीं है।",
+                    rules: "सामुदायिक नियम",
                 },
             },
             forgotPassword: {
@@ -10318,6 +10320,7 @@ export const hi: DeepPartial<FullMessages> = {
                 private_info: "निजी जानकारी",
                 other: "कुछ और",
             },
+            rules: "सामुदायिक नियम",
             noteLabel: "विवरण (वैकल्पिक)",
             notePlaceholder: "उन्हें क्या पता होना चाहिए?",
             sendTo: "किसे भेजें",

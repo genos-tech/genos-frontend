@@ -75,6 +75,7 @@ export const LP_ROUTES: readonly LpRoute[] = [
     { path: "/cookies", langs: "bilingual" },
     { path: "/legal", langs: "bilingual" },
     { path: "/terms", langs: "bilingual" },
+    { path: "/community-rules", langs: "bilingual" },
 ];
 
 const BLOG_ARTICLE = /^\/blog\/[^/]+$/;
