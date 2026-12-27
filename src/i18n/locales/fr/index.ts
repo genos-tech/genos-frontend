@@ -3679,6 +3679,24 @@ export const fr: DeepPartial<FullMessages> = {
             answerGone: "Cette tâche n'existe plus.",
             answerFailed: "Impossible d'enregistrer. Réessaie.",
             answerUndoFailed: "Impossible d'annuler. Réessaie.",
+            statTidySame: "même travail",
+            statTidyStatus: "statut",
+            statTidyDates: "dates",
+            statTidyQuiet: "sans activité",
+            statTidyNoPlace: "sans place",
+            tidyPair: "{task} et {other}",
+            tidySameWork: "Probablement le même travail",
+            tidyNotSame: "Pas le même",
+            tidyNotSameNamed: "Pas le même : {task} et {other}",
+            tidyNotSameTip: "Genos ne les associera plus. Aucune des deux tâches ne change.",
+            tidyNotSameDone: "C'est noté. Genos ne les associera plus.",
+            tidyUndoNamed: "Annuler « Pas le même » pour {task} et {other}",
+            tidyDeeper: "Regarder de plus près (utilise des crédits IA)",
+            tidyDeeperCost: "Environ {from} à {to} crédits IA",
+            tidyDeeperBody:
+                "Genos lit les tâches et propose d'autres corrections. Il s'ouvre avec la question déjà écrite : rien n'est dépensé avant l'envoi, et rien ne change sans votre accord.",
+            tidyDeeperOpen: "Ouvrir Genos",
+            tidyDeeperCancel: "Pas maintenant",
         },
         aiUsage: {
             used: "Crédits IA utilisés : {credits}",
@@ -6043,13 +6061,15 @@ export const fr: DeepPartial<FullMessages> = {
             createFirst: "Créer votre première planification",
             suggestedHeading: "Suggéré pour vous",
             suggestedHint:
-                "Deux planifications ordinaires. Ajoutez-en une : vous pourrez la modifier, la mettre en pause ou la supprimer.",
+                "Des planifications ordinaires. Ajoutez-en une : vous pourrez la modifier, la mettre en pause ou la supprimer.",
             suggestAdd: "Ajouter",
             suggestAddFailed: "Impossible d'ajouter cette planification. Réessayez.",
             suggestMorningName: "Plan du matin",
             suggestMorningBlurb: "Ce qu'il y a à faire aujourd'hui",
             suggestEveningName: "Bilan du soir",
             suggestEveningBlurb: "Ce que vous avez fait aujourd'hui",
+            suggestTidyName: "Contrôle de rangement",
+            suggestTidyBlurb: "Ce qu'il faut ranger dans vos projets",
             suggestDaily: "Tous les jours à {time}",
             ruleDaily: "Tous les jours à {time}",
             ruleWeekdays: "Du lundi au vendredi à {time}",
@@ -6157,6 +6177,11 @@ export const fr: DeepPartial<FullMessages> = {
                     title: "Actualités du projet",
                     description:
                         "Ce qui a avancé, ce qui a pris du retard et ce qui est bloqué dans un projet récemment : tâches terminées et déplacées ces derniers jours, tâches en retard ou dont l'échéance a été repoussée, et tâches bloquées.",
+                },
+                tidy_check: {
+                    title: "Contrôle de rangement",
+                    description:
+                        "Ce qui peut être rangé dans un projet ou dans tous vos projets : tâches qui semblent être le même travail, statut qui n'est plus vrai, dates impossibles, tâches sans activité et tâches sans place. Règles fixes, sans IA. Envoyé seulement s'il y a quelque chose à ranger.",
                 },
                 milestone_updates: {
                     title: "Actualités du jalon",
@@ -8200,6 +8225,7 @@ export const fr: DeepPartial<FullMessages> = {
             kindTask: "Tâche",
             kindMilestone: "Jalon",
             alreadyOnThread: "Déjà dans ce fil",
+            similar: { looksLike: "Ressemble à", open: "Ouvrir" },
             selectFiles: "Sélectionner des fichiers",
             discardTaskTitle: "Abandonner ce brouillon ?",
             discardTaskBody:

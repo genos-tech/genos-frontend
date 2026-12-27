@@ -15,6 +15,12 @@ export const isTouchDevice = (): boolean =>
     typeof window.matchMedia === "function" &&
     window.matchMedia("(pointer: coarse)").matches;
 
+/** Surely a computer, for the server, which cannot tell a Mac from an iPad or Linux from an Android
+ *  tablet by the browser's name (MIP-4122). Any touch point leaves it to that name: a tablet with a
+ *  mouse has them, and so does a Windows laptop with a touch screen, which its name gives away. */
+export const isSurelyComputer = (): boolean =>
+    typeof navigator !== "undefined" && navigator.maxTouchPoints === 0 && !isTouchDevice();
+
 /** `hasFocus()` stays true while the focus is inside a frame of the page (an HTML note). */
 export const isWindowInFront = (): boolean => {
     if (typeof document === "undefined") return true;
@@ -31,6 +37,14 @@ export const setNobodyThere = (value: boolean): void => {
 };
 
 export const isWindowInUse = (): boolean => !nobodyThere && isWindowInFront();
+
+/** A part of the page saw the person where the window's own listeners cannot: inside the sandboxed
+ *  frame of an HTML note (MIP-4138). `presenceReporter.ts` takes it as it takes a mouse move. */
+export const SOMEBODY_HERE_EVENT = "genos:somebody-here";
+
+export const somebodyIsHere = (): void => {
+    window.dispatchEvent(new Event(SOMEBODY_HERE_EVENT));
+};
 
 // ----- Several Genos windows in one browser -------------------------------------------------
 //

@@ -44,6 +44,23 @@ describe("inbox.report", () => {
                 "statItems",
                 "statQuieted",
                 "statUnchanged",
+                "statTidyDates",
+                "statTidyNoPlace",
+                "statTidyQuiet",
+                "statTidySame",
+                "statTidyStatus",
+                "tidyDeeper",
+                "tidyDeeperBody",
+                "tidyDeeperCancel",
+                "tidyDeeperCost",
+                "tidyDeeperOpen",
+                "tidyNotSame",
+                "tidyNotSameDone",
+                "tidyNotSameNamed",
+                "tidyNotSameTip",
+                "tidyPair",
+                "tidySameWork",
+                "tidyUndoNamed",
             ].sort()
         );
     });
@@ -58,6 +75,13 @@ describe("inbox.report", () => {
             // The placeholders the card fills in.
             expect(block?.showMore).toContain("{count}");
             expect(block?.daysLate).toContain("{days}");
+            // A tidy report's pair names both tasks, and its cost both ends (MIP-4097).
+            for (const key of ["tidyPair", "tidyNotSameNamed", "tidyUndoNamed"]) {
+                expect(block?.[key], `${locale}.${key}`).toContain("{task}");
+                expect(block?.[key], `${locale}.${key}`).toContain("{other}");
+            }
+            expect(block?.tidyDeeperCost).toContain("{from}");
+            expect(block?.tidyDeeperCost).toContain("{to}");
             // The answer buttons name the task they act on (MIP-1211).
             for (const key of [
                 "answersFor",
