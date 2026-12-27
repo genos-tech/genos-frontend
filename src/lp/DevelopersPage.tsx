@@ -800,7 +800,10 @@ pasted url   https://app.genosai.dev/workspace/tasks/project/${PROJECT_ID}/task/
 
                                 <Endpoint method="POST" path="/tasks/">
                                     <p>
-                                        Requires a <Code>write</Code> key.
+                                        Requires a <Code>write</Code> key. Each task counts toward
+                                        the monthly task limit of the plan of whoever made the key,
+                                        as a task made in the app does. At the limit the answer is
+                                        the <Code>429</Code> below.
                                     </p>
                                     <Params
                                         title="Body"
@@ -856,6 +859,14 @@ pasted url   https://app.genosai.dev/workspace/tasks/project/${PROJECT_ID}/task/
                                     <Pre label="201 — the created task, same shape a GET returns">
                                         {TASK_JSON}
                                     </Pre>
+                                    <Pre label="429 — the monthly task limit; nothing was created">{`{
+  "error": "You've created all 50 tasks for this month. Upgrade your plan to keep going.",
+  "limit_reached": true,
+  "used": 50,
+  "limit": 50,
+  "category": "task_create",
+  "resets_at": "2027-01-01T00:00:00+00:00"
+}`}</Pre>
                                 </Endpoint>
 
                                 <Endpoint method="GET · PATCH" path={`/tasks/{task_id}/`}>
@@ -915,7 +926,15 @@ pasted url   https://app.genosai.dev/workspace/tasks/project/${PROJECT_ID}/task/
                                         },
                                         {
                                             name: "429",
-                                            meaning: "Rate limited. Back off and retry.",
+                                            meaning: (
+                                                <>
+                                                    Rate limited: back off and retry. With{" "}
+                                                    <Code>limit_reached: true</Code> it is a
+                                                    monthly limit instead: retrying does not help
+                                                    before <Code>resets_at</Code> or a change of
+                                                    plan.
+                                                </>
+                                            ),
                                         },
                                     ]}
                                 />

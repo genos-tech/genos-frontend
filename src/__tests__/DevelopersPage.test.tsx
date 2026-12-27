@@ -176,6 +176,14 @@ describe("DevelopersPage", () => {
         ).toBeGreaterThan(0);
     });
 
+    it("tells a monthly limit from a rate limit", () => {
+        renderPage();
+        const text = document.body.textContent;
+        expect(text).toMatch(/counts toward the\s+monthly task limit/);
+        expect(text).toMatch(/retrying does not help before/);
+        expect(text).toMatch(/"resets_at"/);
+    });
+
     it("states that bad input is never a 500", () => {
         renderPage();
         expect(document.body.textContent).toMatch(/Bad input is always a/);
