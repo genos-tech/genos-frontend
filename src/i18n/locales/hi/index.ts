@@ -3962,7 +3962,6 @@ export const hi: DeepPartial<FullMessages> = {
             sprintFallback: "स्प्रिंट",
             noSprint: "कोई स्प्रिंट नहीं",
         },
-        // TODO(copy): MIP-1835 draft wording for a native reader (task import from CSV).
         exportCsv: {
             menuItem: "टास्क CSV में एक्सपोर्ट करें",
             preparing: "CSV फ़ाइल तैयार हो रही है…",
@@ -3971,6 +3970,7 @@ export const hi: DeepPartial<FullMessages> = {
             rateLimited: "बहुत ज़्यादा एक्सपोर्ट हो गए। एक घंटे बाद फिर कोशिश करें।",
             forbidden: "आप इस प्रोजेक्ट के टास्क एक्सपोर्ट नहीं कर सकते।",
         },
+        // TODO(copy): MIP-1835 draft wording for a native reader (task import from CSV).
         importCsv: {
             menuItem: "CSV से टास्क इम्पोर्ट करें…",
             title: "CSV से टास्क इम्पोर्ट करें",

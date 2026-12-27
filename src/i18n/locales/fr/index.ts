@@ -7711,7 +7711,6 @@ export const fr: DeepPartial<FullMessages> = {
             sprintFallback: "Sprint",
             noSprint: "Aucun sprint",
         },
-        // TODO(copy): MIP-1835 draft wording for a native reader (task import from CSV).
         exportCsv: {
             menuItem: "Exporter les tâches en CSV",
             preparing: "Préparation du fichier CSV…",
@@ -7720,6 +7719,7 @@ export const fr: DeepPartial<FullMessages> = {
             rateLimited: "Trop d'exportations. Réessayez dans une heure.",
             forbidden: "Vous ne pouvez pas exporter les tâches de ce projet.",
         },
+        // TODO(copy): MIP-1835 draft wording for a native reader (task import from CSV).
         importCsv: {
             menuItem: "Importer des tâches depuis un CSV…",
             title: "Importer des tâches depuis un CSV",

@@ -7250,7 +7250,6 @@ export const zh: DeepPartial<FullMessages> = {
             sprintFallback: "冲刺",
             noSprint: "无冲刺",
         },
-        // TODO(copy): MIP-1835 draft wording for a native reader (task import from CSV).
         exportCsv: {
             menuItem: "将任务导出为 CSV",
             preparing: "正在生成 CSV 文件…",
@@ -7259,6 +7258,7 @@ export const zh: DeepPartial<FullMessages> = {
             rateLimited: "导出次数过多，请一小时后再试。",
             forbidden: "您无法导出此项目的任务。",
         },
+        // TODO(copy): MIP-1835 draft wording for a native reader (task import from CSV).
         importCsv: {
             menuItem: "从 CSV 导入任务…",
             title: "从 CSV 导入任务",

@@ -51,16 +51,29 @@ const why = (error: unknown, strings: TaskCsvExportStrings): string => {
     return strings.failed;
 };
 
+/**
+ * Whether the project is shared from another team, whose people cannot export it. Asked of the
+ * team's list too: the paths that open a project (chat, boot, the URL) do not all carry
+ * `isExternal` on the open project.
+ */
+export const isSharedFromAnotherTeam = (
+    open: { projectId: number; isExternal?: boolean } | null | undefined,
+    teamProjects: readonly { projectId: number; isExternal?: boolean }[] | undefined
+): boolean =>
+    open?.isExternal === true ||
+    teamProjects?.some((p) => p.projectId === open?.projectId && p.isExternal === true) === true;
+
 export const exportTaskCsv = async ({
     accessToken,
     projectId,
     projectName,
     strings,
 }: Options): Promise<void> => {
+    const id = `task-csv-export-${projectId}`;
+    // Shown again on a second click: the person may have closed the first message.
+    toast.neutral(<Spinner caption={strings.preparing} />, { id, duration: null });
     if (running.has(projectId)) return;
     running.add(projectId);
-    const id = `task-csv-export-${projectId}`;
-    toast.neutral(<Spinner caption={strings.preparing} />, { id, duration: null });
     try {
         const api = authApi(accessToken);
         if (!api) throw new Error("signed out");

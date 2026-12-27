@@ -9,8 +9,8 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastHost } from "../components/ui/feedback/Toast";
-import { __resetToasts } from "../components/ui/feedback/toastStore";
-import { exportTaskCsv } from "../features/tasks/services/taskCsvExport";
+import { __resetToasts, toast } from "../components/ui/feedback/toastStore";
+import { exportTaskCsv, isSharedFromAnotherTeam } from "../features/tasks/services/taskCsvExport";
 import { enFull as en } from "../i18n/locales/en/full";
 
 const get = vi.fn();
@@ -85,5 +85,29 @@ describe("export tasks as CSV", () => {
         expect(saved).toEqual([]);
         await act(run);
         expect(get).toHaveBeenCalledTimes(2);
+    });
+
+    it("shows the message again on a second click after it was closed", async () => {
+        let answer!: (value: { data: Blob }) => void;
+        get.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+        let first!: Promise<void>;
+        await act(async () => {
+            first = run();
+        });
+        await act(async () => toast.dismiss("task-csv-export-7"));
+        await act(async () => void run());
+        expect(screen.getByText(strings.preparing)).toBeTruthy();
+        expect(get).toHaveBeenCalledTimes(1);
+        await act(async () => {
+            answer({ data: new Blob(["a"]) });
+            await first;
+        });
+    });
+
+    it("knows a shared project from the team's list, when the open one does not say", () => {
+        const listed = [{ projectId: 7, isExternal: true }, { projectId: 8 }];
+        expect(isSharedFromAnotherTeam({ projectId: 7 }, listed)).toBe(true);
+        expect(isSharedFromAnotherTeam({ projectId: 8, isExternal: true }, [])).toBe(true);
+        expect(isSharedFromAnotherTeam({ projectId: 8 }, listed)).toBe(false);
     });
 });

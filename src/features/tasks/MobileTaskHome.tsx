@@ -24,7 +24,7 @@ import { TaskSidebar } from "./components/sidebar/TaskSidebarMain";
 import { ModalProjectStatuses } from "./components/statuses/ModalProjectStatuses";
 import { useIsOutsideProject } from "./hooks/useIsOutsideProject";
 import { useOpenSearchedTask } from "./hooks/useOpenSearchedTask";
-import { exportTaskCsv } from "./services/taskCsvExport";
+import { exportTaskCsv, isSharedFromAnotherTeam } from "./services/taskCsvExport";
 
 import { MobileOverlay } from "../../components/layout/MobileOverlay";
 import { MenuRow, MenuSurface } from "../../components/ui/MoreMenu";
@@ -241,7 +241,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
         openProjectId != null &&
         !outside &&
         !useTEM.currentTeam?.isGuest &&
-        !usePM.currentProject?.isExternal &&
+        !isSharedFromAnotherTeam(usePM.currentProject, usePM.teamProjects) &&
         !inWebPart();
     const graphProject = hasProject && !outside ? usePM.currentProject : null;
     if (

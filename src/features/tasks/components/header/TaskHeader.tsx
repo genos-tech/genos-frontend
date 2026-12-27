@@ -39,7 +39,7 @@ import { useArchiveState } from "../../../archive/archiveState";
 import { canCustomizeTaskFields, isOwnerOfProject } from "../../../archive/projectOwner";
 import { useIsOutsideProject } from "../../hooks/useIsOutsideProject";
 import { useOpenSearchedTask } from "../../hooks/useOpenSearchedTask";
-import { exportTaskCsv } from "../../services/taskCsvExport";
+import { exportTaskCsv, isSharedFromAnotherTeam } from "../../services/taskCsvExport";
 import { ModalCustomizeTaskFields } from "../modals/ModalCustomizeTaskFields";
 import { ModalImportTasksCsv } from "../modals/ModalImportTasksCsv";
 import { ModalProjectStatuses } from "../statuses/ModalProjectStatuses";
@@ -237,7 +237,7 @@ export const TaskHeader = ({
             visible:
                 !outside &&
                 !useTEM.currentTeam?.isGuest &&
-                !usePM.currentProject?.isExternal &&
+                !isSharedFromAnotherTeam(usePM.currentProject, usePM.teamProjects) &&
                 currentProjectId != null,
             onClick: () => {
                 if (currentProjectId == null) return;
