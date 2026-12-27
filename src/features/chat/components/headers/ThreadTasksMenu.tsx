@@ -2,7 +2,7 @@ import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
 import { Box, Dropdown, MenuButton } from "@mui/joy";
 
-import { MenuDivider, MenuRow, MenuSurface } from "../../../../components/ui/MoreMenu";
+import { MenuRow, MenuSurface } from "../../../../components/ui/MoreMenu";
 import { fmt, getDocumentDirection, useTranslation } from "../../../../i18n";
 import { focusRing, g, type } from "../../../../theme/tokens";
 import { TaskProps } from "../../../../types/tasks";
@@ -77,8 +77,6 @@ export const ThreadTasksMenu = ({
                 sx={{
                     width: "min(440px, calc(100vw - 24px))",
                     maxHeight: "min(420px, 70vh)",
-                    overflowY: "auto",
-                    overscrollBehavior: "contain",
                 }}
             >
                 {tasks.map((task) => (
@@ -86,11 +84,23 @@ export const ThreadTasksMenu = ({
                         <TaskLine task={task} />
                     </MenuRow>
                 ))}
-                {onCreateTask && <MenuDivider />}
                 {onCreateTask && (
-                    <MenuRow icon={<AddRoundedIcon />} onClick={onCreateTask}>
-                        {t.chat.headers.threadTasksCreate}
-                    </MenuRow>
+                    // Stays in sight below a long list.
+                    <Box
+                        role="presentation"
+                        sx={{
+                            position: "sticky",
+                            bottom: "calc(-1 * var(--List-padding))",
+                            mt: "4px",
+                            py: "4px",
+                            background: g.surface.raised,
+                            borderTop: `1px solid ${g.border.subtle}`,
+                        }}
+                    >
+                        <MenuRow icon={<AddRoundedIcon />} onClick={onCreateTask}>
+                            {t.chat.headers.threadTasksCreate}
+                        </MenuRow>
+                    </Box>
                 )}
             </MenuSurface>
         </Dropdown>
