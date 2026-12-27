@@ -3344,6 +3344,15 @@ a.lp-row:hover .lp-row__arrow {
 .lp-qs-d {
     margin: 0;
 }
+/* The drawing grows with the browser's text size, words and all (MIP-4117): 57rem is the column's
+   912px at the default size. Past the column it spreads evenly, up to the screen. */
+@media (min-width: 45.01em) {
+    .lp-qs-d {
+        --qs-d-width: max(100%, min(57rem, 100vw - 64px));
+        width: var(--qs-d-width);
+        margin-inline-start: calc((100% - var(--qs-d-width)) / 2);
+    }
+}
 .lp-qs-d svg {
     display: block;
     width: 100%;
@@ -3383,13 +3392,14 @@ a.lp-row:hover .lp-row__arrow {
 .lp-qs-d__arrow path {
     fill: var(--lp-text-tertiary);
 }
-@media (max-width: 720px) {
+/* In em, so a larger text size gets the stacked drawing sooner: 720px at the default. */
+@media (max-width: 45em) {
     .lp-root .lp-qs-d__wide {
         display: none;
     }
     .lp-root .lp-qs-d__narrow {
         display: block;
-        max-width: 420px;
+        max-width: 26.25rem;
         margin-inline: auto;
     }
 }

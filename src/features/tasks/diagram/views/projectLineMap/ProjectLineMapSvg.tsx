@@ -3,7 +3,7 @@ import { Box } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
-import { g } from "../../../../../theme/tokens";
+import { g, textScale } from "../../../../../theme/tokens";
 import {
     AXIS_HEIGHT,
     buildAxis,
@@ -42,7 +42,7 @@ const TITLE_MAX_PX = 220;
  */
 export const ProjectLineMapSvg = ({
     model,
-    width,
+    width: boxWidth,
     rtl,
     todayIso,
     shared,
@@ -64,6 +64,10 @@ export const ProjectLineMapSvg = ({
     hintId: string;
 }) => {
     const { t } = useTranslation(withTasks);
+    // Laid out as at the default text size, drawn `zoom` times as large (as in `LineMapSvg`).
+    const zoom = textScale();
+    // Whole units, down: rounded up, a map that fits would still scroll by a pixel.
+    const width = Math.floor(boxWidth / zoom);
     const { map, links, rowById } = model;
     const { card, words } = shared;
     const todayDay = Math.round(Date.parse(`${todayIso}T00:00:00Z`) / 86_400_000);
@@ -245,10 +249,10 @@ export const ProjectLineMapSvg = ({
         const ly = place ? labelY(y, place.side, place.level) : y;
         const top = Math.min(y - 12, ly - 11);
         return {
-            left: xOfTask(cardRow.taskId) - 12,
-            top,
-            width: 24,
-            height: Math.max(y + 12, ly + 4) - top,
+            left: (xOfTask(cardRow.taskId) - 12) * zoom,
+            top: top * zoom,
+            width: 24 * zoom,
+            height: (Math.max(y + 12, ly + 4) - top) * zoom,
         };
     };
     const box = cardBox();
@@ -363,7 +367,7 @@ export const ProjectLineMapSvg = ({
                     aria-label={words.text.mapLabel}
                     component="svg"
                     role="group"
-                    style={{ width: view.width, height }}
+                    style={{ width: view.width * zoom, height: height * zoom }}
                     viewBox={`0 0 ${view.width} ${height}`}
                     sx={{
                         display: "block",

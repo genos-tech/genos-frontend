@@ -1,7 +1,7 @@
 /**
  * Text follows the browser's text size (MIP-4117): a size of its own is written `rem(px)` or with
- * a `type()` level, never in px. Icon sizes may stay px; emoji, avatar initials and drawings are
- * listed below.
+ * a `type()` level, never in px. Icon sizes may stay px; emoji, avatar initials and words inside a
+ * drawing that grows as a whole are listed below.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -34,10 +34,15 @@ const ALLOWED: Record<string, number> = {
     "features/admin/components/modals/ModalUserProfile.tsx": 2,
     "features/chat/components/modals/ModalGMProfile.tsx": 1,
     "features/tasks/components/sidebar/projects_subs/MilestonesListItem.tsx": 1,
+    // Words inside a drawing that grows as a whole (textSizeDrawingsMIP4117).
+    "features/tasks/components/dashboard/TaskVelocityChart.tsx": 1,
+    "features/tasks/diagram/views/lineMap/DueHandle.tsx": 1,
+    "features/tasks/diagram/views/lineMap/LineMapLinkUi.tsx": 1,
+    "features/tasks/diagram/views/lineMap/LineMapSvg.tsx": 4,
+    "features/tasks/diagram/views/lineMap/MoveMark.tsx": 1,
+    "features/tasks/diagram/views/projectLineMap/ProjectLineMapSvg.tsx": 3,
+    "lp/quickstart/QuickStartDiagram.tsx": 4,
 };
-
-/** Drawings lay their words out in px, so words and layout have to grow together. */
-const DRAWINGS = /lineMap\/|projectLineMap\/|TaskVelocityChart|QuickStartDiagram/;
 
 const isPx = (n: ts.Node): boolean => {
     if (ts.isNumericLiteral(n)) return Number(n.text) > 3;
@@ -107,8 +112,7 @@ describe("text sizes follow the browser", () => {
         const found: string[] = [];
         for (const file of readdirSync(SRC, { recursive: true, encoding: "utf8" })) {
             const name = file.replace(/\\/g, "/");
-            if (!/\.tsx?$/.test(name) || name.startsWith("__tests__") || DRAWINGS.test(name))
-                continue;
+            if (!/\.tsx?$/.test(name) || name.startsWith("__tests__")) continue;
             const source = readFileSync(join(SRC, file), "utf8");
             if (!source.includes("fontSize") && !source.includes("font-size")) continue;
             const lines = pxTextSizes(name, source);
