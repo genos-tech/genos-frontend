@@ -194,8 +194,21 @@ describe("AppReturnPage", () => {
         replace.mockRestore();
     });
 
-    it("tells an older Mac app to update", async () => {
-        renderAt("?error=update_mac_app");
-        expect(await screen.findByRole("alert")).toHaveTextContent(/Update Genos for Mac/);
+    it("Continue sends the phone app its https return (MIP-4112)", async () => {
+        const back = "https://genosai.dev/oauth/app/return?code=the-code&state=s";
+        fetchMock.mockResolvedValueOnce(answer({ ...REQUEST, app: "phone" }));
+        fetchMock.mockResolvedValueOnce(answer({ url: back }));
+        renderAt();
+        await press("Continue");
+        await waitFor(() => expect(assign).toHaveBeenCalledWith(back));
+    });
+
+    it.each([
+        ["update_mac_app", /Update Genos for Mac/],
+        ["update_phone_app", /Update Genos on your iPhone/],
+    ])("tells an older app to update: %s", async (reason, text) => {
+        renderAt(`?error=${reason}`);
+        expect(await screen.findByRole("alert")).toHaveTextContent(text);
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 });

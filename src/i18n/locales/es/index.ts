@@ -8703,6 +8703,8 @@ export const es: DeepPartial<FullMessages> = {
             reasons: {
                 update_mac_app:
                     "Actualiza Genos para Mac y vuelve a intentarlo. Se necesita macOS 14.4 o posterior; en un Mac más antiguo, inicia sesión en la app con tu correo y contraseña.",
+                update_phone_app:
+                    "Actualiza Genos en tu iPhone y vuelve a intentarlo. Se necesita iOS 17.4 o posterior; en un iPhone con una versión anterior, inicia sesión en la app con tu correo y contraseña.",
                 app_request_invalid: "Este enlace está incompleto o es demasiado antiguo.",
                 over: "Esta solicitud ya se respondió o esperó demasiado.",
                 invalid_state:

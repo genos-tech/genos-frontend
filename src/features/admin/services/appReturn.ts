@@ -27,13 +27,14 @@ export type DecisionResult = { kind: "ok"; url: string } | { kind: "over" } | { 
  */
 const APP_ADDRESS = /^dev\.genosai\.(desktop|app):\/oauth\?/;
 /**
- * The Mac app's return over https (MIP-4061). Apple's sign-in window takes it before it loads and
- * hands it to our app; `/oauth/app/return` is only shown when a browser loads it after all.
+ * The return over https of the Mac app (MIP-4061) and the phone app (MIP-4112). Apple's sign-in
+ * window takes it before it loads and hands it to our app; `/oauth/app/return` is only shown when a
+ * browser loads it after all.
  */
 export const APP_RETURN_PATH = "/oauth/app/return";
-const MAC_RETURN = `https://genosai.dev${APP_RETURN_PATH}?`;
+const HTTPS_RETURN = `https://genosai.dev${APP_RETURN_PATH}?`;
 export const isAppAddress = (url: unknown): url is string =>
-    typeof url === "string" && (APP_ADDRESS.test(url) || url.startsWith(MAC_RETURN));
+    typeof url === "string" && (APP_ADDRESS.test(url) || url.startsWith(HTTPS_RETURN));
 
 const call = async (path: string, init?: RequestInit): Promise<Response | null> => {
     try {
