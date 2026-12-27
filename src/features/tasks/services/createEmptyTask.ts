@@ -1,8 +1,8 @@
-import { fmt, getMessages } from "../../../i18n";
+import { getMessages } from "../../../i18n";
 import { withTasks } from "../../../i18n/sections/tasks";
 import { LimitReachedError, parseLimitReached } from "../../../services/limitErrors";
 import { UserProps } from "../../../types/admin";
-import { canBuyHere } from "../../webPart/webPart";
+import { taskLimitMessage } from "./taskLimitMessage";
 
 const base_url = import.meta.env.VITE_API_BASE_URL;
 
@@ -72,17 +72,7 @@ export const createEmptyTask = async (props: createEmptyTaskProps): Promise<numb
         // error pane can show WHY instead of the generic failure copy.
         const limitErr = await parseLimitReached(taskCreateResponse);
         if (limitErr) {
-            throw new LimitReachedError(
-                !canBuyHere()
-                    ? getMessages().app.snackbar.limitReachedInApp
-                    : limitErr.limit != null
-                      ? fmt(errMsgs.taskLimitReached, {
-                            used: String(limitErr.used ?? limitErr.limit),
-                            limit: String(limitErr.limit),
-                        })
-                      : limitErr.message || errMsgs.createTaskFailed,
-                limitErr
-            );
+            throw new LimitReachedError(taskLimitMessage(limitErr), limitErr);
         }
         throw new Error(errMsgs.createTaskFailed);
     }

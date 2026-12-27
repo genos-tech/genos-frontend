@@ -7,7 +7,7 @@ import {
 import { readTeamChat, type TeamChat } from "../../features/chat/services/readTeamChat";
 import { inWebPart } from "../../features/webPart/webPart";
 import { whenApiAnswers } from "../../services/api";
-import { linkMessageToActivity } from "../../services/notifications/cardReceipts";
+import { linkMessageToActivity, waitForCard } from "../../services/notifications/cardReceipts";
 import { NEWS_MS } from "../../services/notifications/inboxNotice";
 import {
     intentOfMessage,
@@ -86,22 +86,36 @@ export const useOtherTeamActivity = (args: OtherTeamActivityArgs): void => {
         if (typeof window === "undefined" || inWebPart()) return;
         let stopped = false;
 
-        const tell = async (news: News, heardAt: number, tries = TRIES) => {
+        /** `carded`: whether a push showed its card since it was heard. */
+        const tell = async (
+            news: News,
+            heardAt: number,
+            tries = TRIES,
+            carded: () => boolean = () => false
+        ) => {
             const { myself, accessToken, manager, teams } = latest.current;
             if (!accessToken || !myself.userId || !manager) return;
             // Most rows announce nothing: no request for those.
-            if (!news.intent(myself, null)) return;
+            const plain = news.intent(myself, null);
+            if (!plain) return;
             const { channelId } = news;
             const read = () => (channelId ? readTeamChat(accessToken, channelId) : null);
             let chat = news.teamId ? null : await read();
             const teamId = news.teamId ?? chat?.teamId;
             const team = teamId ? await teams.find(teamId) : undefined;
-            if (!teamId || team === undefined) {
+            // A direct chat names nobody but its sender: it needs nothing of the server.
+            if (!news.direct && (!teamId || team === undefined)) {
                 // The server kept the person's iPhone quiet, because this page shows it.
                 if (tries <= 1) return;
+                let shown = false;
+                const { id: tag, pushKey, messageId } = plain;
+                void waitForCard({ tag, pushKey, messageId }, NEWS_MS).then((came) => {
+                    shown = came;
+                });
+                const isCarded = () => shown || carded();
                 whenApiAnswers(() => {
-                    if (stopped || Date.now() - heardAt > NEWS_MS) return;
-                    void tell(news, heardAt, tries - 1);
+                    if (stopped || isCarded() || Date.now() - heardAt > NEWS_MS) return;
+                    void tell(news, heardAt, tries - 1, isCarded);
                 });
                 return;
             }

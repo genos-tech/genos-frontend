@@ -120,6 +120,14 @@ and Railway's Nixpacks Node major should be 24 (`.nvmrc`) to match.
 
 ## Conventions
 
+### Notifications: every case is in one list
+
+`src/__tests__/notificationCases/` feeds the real page and the real service worker with what the
+server sends for every notification, in every place a person can be, and compares what shows with
+`notification_cases.json`. genos-api owns that list: change it there first, as its README says under
+"Notifications". `npm run notification-cases` copies it; CI fails when the copy is old. A new place
+that announces something fails the test until its cases are in the list.
+
 ### Tooltips: `AppTooltip`, always
 
 Every hover hint goes through `src/components/ui/AppTooltip.tsx`. Neither Joy's

@@ -66,6 +66,29 @@ beforeEach(() => {
 const block = async () => screen.findByTestId("schedule-suggestions");
 
 describe("Suggested schedules", () => {
+    it("says the day of a weekly one and makes it with that day (MIP-4097)", async () => {
+        const tidy = {
+            key: "tidy_check",
+            name: "Tidy check",
+            job: "tidy_check",
+            params: {},
+            frequency: "weekly" as const,
+            weekdays: [0],
+            timeOfDay: "09:00",
+        };
+        listSchedules.mockResolvedValue(LIST({ suggestions: [tidy] }));
+        createSchedule.mockResolvedValue({ ok: true, schedule: { id: "s1" } });
+        render(<SchedulesSection teamId="team-9" />);
+        const box = await block();
+        expect(within(box).getByText(/ · Every Monday at 09:00$/)).toBeInTheDocument();
+        await userEvent.click(within(box).getByRole("button", { name: "Add" }));
+        expect(createSchedule.mock.calls[0][2]).toMatchObject({
+            job: "tidy_check",
+            frequency: "weekly",
+            weekdays: [0],
+        });
+    });
+
     it("offers both, in words, with when they would run", async () => {
         render(<SchedulesSection teamId="team-9" />);
         const box = await block();

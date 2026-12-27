@@ -1276,13 +1276,15 @@ export const ar: DeepPartial<FullMessages> = {
             createFirst: "أنشئ أول جدول زمني لك",
             suggestedHeading: "مقترح لك",
             suggestedHint:
-                "جدولان زمنيان عاديان. أضف أحدهما ويصبح لك تعديله أو إيقافه مؤقتًا أو حذفه.",
+                "جداول زمنية عادية. أضف أحدها ويصبح لك تعديله أو إيقافه مؤقتًا أو حذفه.",
             suggestAdd: "إضافة",
             suggestAddFailed: "تعذّرت إضافة هذا الجدول. حاول مرة أخرى.",
             suggestMorningName: "خطة الصباح",
             suggestMorningBlurb: "ما يجب فعله اليوم",
             suggestEveningName: "ملخص المساء",
             suggestEveningBlurb: "ما أنجزته اليوم",
+            suggestTidyName: "فحص الترتيب",
+            suggestTidyBlurb: "ما يحتاج إلى ترتيب في مشاريعك",
             suggestDaily: "كل يوم في {time}",
             ruleDaily: "كل يوم في {time}",
             ruleWeekdays: "من الاثنين إلى الجمعة في {time}",
@@ -1384,6 +1386,11 @@ export const ar: DeepPartial<FullMessages> = {
                     title: "مستجدات المشروع",
                     description:
                         "ما تقدّم وما تأخر وما تعطّل في مشروع واحد مؤخرًا: المهام المنجزة والمنقولة في الأيام الأخيرة، والمهام التي تأخرت أو أُرجئ موعدها، والمهام المتعطلة.",
+                },
+                tidy_check: {
+                    title: "فحص الترتيب",
+                    description:
+                        "ما يمكن ترتيبه في مشروع واحد أو في كل مشاريعك: مهام تبدو العمل نفسه، وحالة لم تعد صحيحة، وتواريخ مستحيلة، ومهام خاملة، ومهام بلا مكان. قواعد ثابتة، دون ذكاء اصطناعي. يصل فقط عند وجود ما يحتاج إلى ترتيب.",
                 },
                 milestone_updates: {
                     title: "مستجدات المعلم",
@@ -3859,6 +3866,8 @@ export const ar: DeepPartial<FullMessages> = {
                 "لقد استخدمت {used} من أصل {limit} من إنشاءات المهام الشهرية في خطتك. قم بترقية خطتك لإنشاء المزيد من المهام.",
             deleteEmptyTaskFailed: "تعذّر حذف المهمة الفارغة",
             attachmentUploadFailed: "فشل رفع المرفق",
+            milestoneFilesNotAdded:
+                "أُنشئ المعلم، لكن لم تُضف هذه الملفات: {files}. أضفها في قسم المرفقات الخاص به.",
             sendInboxMessageFailed: "تعذّر إرسال رسالة إلى صندوق الوارد",
             updateTagFailed: "تعذّر تحديث الوسم",
             deleteTagFailed: "تعذّر حذف الوسم",
@@ -7561,6 +7570,24 @@ export const ar: DeepPartial<FullMessages> = {
             answerGone: "هذه المهمة لم تعد موجودة.",
             answerFailed: "تعذّر الحفظ. حاول مرة أخرى.",
             answerUndoFailed: "تعذّر التراجع. حاول مرة أخرى.",
+            statTidySame: "العمل نفسه",
+            statTidyStatus: "الحالة",
+            statTidyDates: "التواريخ",
+            statTidyQuiet: "خاملة",
+            statTidyNoPlace: "بلا مكان",
+            tidyPair: "{task} و {other}",
+            tidySameWork: "على الأرجح العمل نفسه",
+            tidyNotSame: "ليستا العمل نفسه",
+            tidyNotSameNamed: "ليستا العمل نفسه: {task} و {other}",
+            tidyNotSameTip: "لن يجمع Genos بين هاتين المهمتين مجددًا. لا تتغيّر أي منهما.",
+            tidyNotSameDone: "تم الحفظ. لن يجمع Genos بينهما مجددًا.",
+            tidyUndoNamed: "التراجع عن «ليستا العمل نفسه» للمهمتين {task} و {other}",
+            tidyDeeper: "نظرة أعمق (تستخدم رصيد الذكاء الاصطناعي)",
+            tidyDeeperCost: "حوالي {from} إلى {to} من رصيد الذكاء الاصطناعي",
+            tidyDeeperBody:
+                "يقرأ Genos المهام ويقترح إصلاحات أخرى. يُفتح والسؤال مكتوب: لا يُستهلك شيء قبل أن ترسله، ولا يتغيّر شيء دون موافقتك.",
+            tidyDeeperOpen: "فتح Genos",
+            tidyDeeperCancel: "ليس الآن",
         },
         aiUsage: {
             used: "رصيد الذكاء الاصطناعي المستخدم: {credits}",

@@ -207,6 +207,27 @@ describe("a message in a chat of another team", () => {
         expect(toasts).toHaveLength(1);
     });
 
+    it("shows a direct message at once when its chat cannot be read", async () => {
+        const { toasts } = mount();
+        get.mockRejectedValue(new Error("offline"));
+        await arrives({ channelKind: 1 });
+        expect(toasts.map((t) => t.title)).toEqual(["Aoi"]);
+        expect(waiting).toEqual([]);
+    });
+
+    it("of a team that only shares the chat opens in the team that is open", async () => {
+        const { toasts, navigate } = mount();
+        const host = { ...OTHER, teamId: "host", isGuest: true };
+        loadMyTeams.mockResolvedValue([HOME, host]);
+        get.mockResolvedValue(channel({ teamId: "host" }));
+        await arrives();
+        expect(toasts.map((t) => t.title)).toEqual(["Kiosk Works • Aoi • #Design"]);
+        toasts[0].onOpen?.();
+        await settled();
+        expect(navigate).toHaveBeenCalledWith("/workspace/chat/gm/c-1");
+        expect(localStorage.getItem("teamId")).toBe("home");
+    });
+
     it("asks for nothing for a message that announces nothing", async () => {
         mount();
         await arrives({ sender: { ...AOI, isSystemUser: true } });
