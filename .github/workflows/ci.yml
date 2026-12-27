@@ -445,13 +445,6 @@ jobs:
               if: always()
               run: npm run ratchet:slack
 
-    # Known-vulnerable dependencies (MIP-727), production deps only: what
-    # ships in the bundle, plus `serve`, which serves it on Railway.
-    # Blocking on high and critical since MIP-751, when the lock reached
-    # zero; moderates are listed but don't fail it. An advisory published
-    # later turns this red on every PR until the package is bumped (an
-    # `overrides` entry in package.json when the parent pins it, as `serve`
-    # does `compression`). Reads package-lock.json and installs nothing.
     # The list of notification cases belongs to genos-api; this repository tests a copy (MIP-4125).
     # Red here means: genos-api has a newer one. `npm run notification-cases`, then the tests.
     notification-cases:
@@ -467,6 +460,13 @@ jobs:
                   node-version: 24
             - run: node scripts/notification-cases.mjs --check
 
+    # Known-vulnerable dependencies (MIP-727), production deps only: what
+    # ships in the bundle, plus `serve`, which serves it on Railway.
+    # Blocking on high and critical since MIP-751, when the lock reached
+    # zero; moderates are listed but don't fail it. An advisory published
+    # later turns this red on every PR until the package is bumped (an
+    # `overrides` entry in package.json when the parent pins it, as `serve`
+    # does `compression`). Reads package-lock.json and installs nothing.
     npm-audit:
         name: npm audit (required)
         needs: changes
