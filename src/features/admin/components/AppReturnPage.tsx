@@ -5,7 +5,12 @@ import { useLocation } from "react-router-dom";
 import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { fmt, useTranslation } from "../../../i18n";
 import { g } from "../../../theme/tokens";
-import { AppReturnRequest, decideAppReturn, getAppReturnRequest } from "../services/appReturn";
+import {
+    APP_RETURN_PATH,
+    AppReturnRequest,
+    decideAppReturn,
+    getAppReturnRequest,
+} from "../services/appReturn";
 import { signInInstead } from "../services/signInWays";
 
 type Phase =
@@ -14,6 +19,8 @@ type Phase =
     /** The browser was sent to the app; it often stays on this page, so the page says what next. */
     | { kind: "opened"; app: string; url: string }
     | { kind: "cancelled" }
+    /** A browser loaded the Mac app's return address itself: the app did not receive it. */
+    | { kind: "stray" }
     | { kind: "failed"; reason: string; primary?: string | null; also?: string | null }
     | { kind: "unreachable" };
 
@@ -32,7 +39,7 @@ export const AppReturnPage = () => {
     const { t } = useTranslation();
     const c = t.admin.appReturn;
     const oauth = t.admin.auth.oauth;
-    const { search } = useLocation();
+    const { pathname, search } = useLocation();
     const [phase, setPhase] = useState<Phase>({ kind: "loading" });
     const [busy, setBusy] = useState<"continue" | "cancel" | null>(null);
     const [problem, setProblem] = useState(false);
@@ -46,7 +53,15 @@ export const AppReturnPage = () => {
         else setPhase({ kind: "unreachable" });
     }, []);
 
+    const stray = pathname === APP_RETURN_PATH;
+
     useEffect(() => {
+        if (stray) {
+            // The one-time code is of no use without the app: out of the address bar and history.
+            window.history.replaceState(window.history.state, "", APP_RETURN_PATH);
+            setPhase({ kind: "stray" });
+            return;
+        }
         const query = new URLSearchParams(search);
         const reason = query.get("error");
         if (reason) {
@@ -63,7 +78,7 @@ export const AppReturnPage = () => {
         return () => {
             current = false;
         };
-    }, [search, load]);
+    }, [stray, search, load]);
 
     // The buttons that had the focus are gone after an answer: a screen reader hears the outcome.
     useEffect(() => {
@@ -238,6 +253,13 @@ export const AppReturnPage = () => {
                     <Stack sx={{ gap: 2 }}>
                         {heading(c.cancelledTitle)}
                         {note(c.cancelledBody)}
+                    </Stack>
+                )}
+
+                {phase.kind === "stray" && (
+                    <Stack sx={{ gap: 2 }}>
+                        {heading(c.strayTitle)}
+                        {note(c.strayBody)}
                     </Stack>
                 )}
 

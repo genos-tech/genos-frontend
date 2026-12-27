@@ -117,9 +117,10 @@ describe("the pages that open the phone app", () => {
 });
 
 describe("the apps that may use the passkeys and saved passwords of genosai.dev (MIP-3569)", () => {
-    // Whoever is on this list can ask for a sign-in to Genos: our own two apps, and nobody else.
-    it("names our two apps and no other", () => {
-        expect(webcredentials).toEqual({ apps: APPS });
+    // Whoever is on this list can ask for a sign-in to Genos: our own apps, and nobody else. The
+    // Mac app needs it for the return over https of a sign-in (MIP-4061).
+    it("names our own apps and no other", () => {
+        expect(webcredentials).toEqual({ apps: [...APPS, MAC_APP] });
     });
 });
 

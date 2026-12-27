@@ -297,6 +297,7 @@ const tree = (
                         ask before it returns to the app (MIP-3495). No guard: it neither
                         needs nor changes the session of this browser. */}
                     <Route element={<AppReturnPage />} path="/oauth/app" />
+                    <Route element={<AppReturnPage />} path="/oauth/app/return" />
 
                     {/* Email verification — outside guards because the user
                         is not signed in yet. After verifying they're sent

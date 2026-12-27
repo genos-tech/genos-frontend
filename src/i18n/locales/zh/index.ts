@@ -330,11 +330,16 @@ export const zh: DeepPartial<FullMessages> = {
             openAgain: "打开应用",
             cancelledTitle: "已取消",
             cancelledBody: "没有向应用发送任何内容。你可以关闭此标签页。",
+            strayTitle: "请返回 Genos",
+            strayBody:
+                "登录由应用完成，而不是此页面。如果应用未登录，请在应用中重新开始。你可以关闭此标签页。",
             failedTitle: "未能完成",
             failedBody: "请返回应用重新开始。你可以关闭此标签页。",
             tryAgain: "无法连接 Genos。请检查网络后重试。",
             retry: "重试",
             reasons: {
+                update_mac_app:
+                    "请更新 Mac 版 Genos 后重试。需要 macOS 14.4 或更高版本；在较旧的 Mac 上，请在应用中使用邮箱和密码登录。",
                 app_request_invalid: "此链接不完整或已过期。",
                 over: "此请求已处理，或等待时间过长。",
                 invalid_state: "此请求已过期，或是在其他浏览器中发起的。",

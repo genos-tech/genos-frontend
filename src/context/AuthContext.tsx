@@ -191,6 +191,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 window.location.pathname === "/reset-password" ||
                 window.location.pathname === "/oauth/success" ||
                 window.location.pathname === "/oauth/app" ||
+                window.location.pathname === "/oauth/app/return" ||
                 window.location.pathname === "/accept-invite" ||
                 window.location.pathname === "/home"
             ) {

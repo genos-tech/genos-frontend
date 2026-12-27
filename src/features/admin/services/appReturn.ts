@@ -26,8 +26,14 @@ export type DecisionResult = { kind: "ok"; url: string } | { kind: "over" } | { 
  * trusted to answer one of them; this keeps a wrong answer from sending the browser anywhere else.
  */
 const APP_ADDRESS = /^dev\.genosai\.(desktop|app):\/oauth\?/;
+/**
+ * The Mac app's return over https (MIP-4061). Apple's sign-in window takes it before it loads and
+ * hands it to our app; `/oauth/app/return` is only shown when a browser loads it after all.
+ */
+export const APP_RETURN_PATH = "/oauth/app/return";
+const MAC_RETURN = `https://genosai.dev${APP_RETURN_PATH}?`;
 export const isAppAddress = (url: unknown): url is string =>
-    typeof url === "string" && APP_ADDRESS.test(url);
+    typeof url === "string" && (APP_ADDRESS.test(url) || url.startsWith(MAC_RETURN));
 
 const call = async (path: string, init?: RequestInit): Promise<Response | null> => {
     try {

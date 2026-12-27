@@ -8668,11 +8668,16 @@ export const es: DeepPartial<FullMessages> = {
             openAgain: "Abrir la app",
             cancelledTitle: "Cancelado",
             cancelledBody: "No se envió nada a la app. Puedes cerrar esta pestaña.",
+            strayTitle: "Vuelve a Genos",
+            strayBody:
+                "Quien inicia tu sesión es la app, no esta página. Si no lo hizo, empieza de nuevo desde la app. Puedes cerrar esta pestaña.",
             failedTitle: "No se pudo completar",
             failedBody: "Vuelve a la app y empieza de nuevo. Puedes cerrar esta pestaña.",
             tryAgain: "No se pudo conectar con Genos. Comprueba tu conexión e inténtalo de nuevo.",
             retry: "Intentar de nuevo",
             reasons: {
+                update_mac_app:
+                    "Actualiza Genos para Mac y vuelve a intentarlo. Se necesita macOS 14.4 o posterior; en un Mac más antiguo, inicia sesión en la app con tu correo y contraseña.",
                 app_request_invalid: "Este enlace está incompleto o es demasiado antiguo.",
                 over: "Esta solicitud ya se respondió o esperó demasiado.",
                 invalid_state:

@@ -368,11 +368,16 @@ export const ja: DeepPartial<FullMessages> = {
             openAgain: "アプリを開く",
             cancelledTitle: "キャンセルしました",
             cancelledBody: "アプリには何も送っていません。このタブは閉じてかまいません。",
+            strayTitle: "Genos に戻ってください",
+            strayBody:
+                "ログインするのはこのページではなくアプリです。ログインできていない場合は、アプリからもう一度始めてください。このタブは閉じてかまいません。",
             failedTitle: "完了できませんでした",
             failedBody: "アプリに戻って、もう一度始めてください。このタブは閉じてかまいません。",
             tryAgain: "Genos に接続できませんでした。通信状況を確認して、もう一度お試しください。",
             retry: "もう一度試す",
             reasons: {
+                update_mac_app:
+                    "Mac 版 Genos をアップデートしてから、もう一度お試しください。macOS 14.4 以降が必要です。それより古い Mac では、アプリでメールアドレスとパスワードを使ってログインしてください。",
                 app_request_invalid: "このリンクは不完全か、古すぎます。",
                 over: "このリクエストはすでに回答済みか、時間切れです。",
                 invalid_state: "このリクエストは古すぎるか、別のブラウザで始められたものです。",
