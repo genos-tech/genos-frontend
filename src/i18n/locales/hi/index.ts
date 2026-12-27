@@ -4522,7 +4522,6 @@ export const hi: DeepPartial<FullMessages> = {
             stop: "बंद करें",
             stopQuestion: "दोहराना बंद करें? इसके टास्क बने रहेंगे।",
             paused: "रुका हुआ",
-            pausedChip: "दोहराना रुका हुआ है",
             pausedNoNext: "रुके रहने पर अगला टास्क नहीं बनेगा",
             pausedDetail: "फिर शुरू करने पर अगली तारीख से चलेगा",
             pausedTooManyOpen: "रुका हुआ: इसके 10 टास्क खुले हैं। कुछ पूरे करें, फिर शुरू करें।",

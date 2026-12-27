@@ -712,7 +712,6 @@ export const tasks = {
         stop: "Stop",
         stopQuestion: "Stop repeating? Its tasks stay.",
         paused: "Paused",
-        pausedChip: "Repeat paused",
         pausedNoNext: "No next task while paused",
         pausedDetail: "Resuming starts from the next date",
         pausedTooManyOpen: "Paused: 10 of its tasks are open. Close some of them, then resume it.",
