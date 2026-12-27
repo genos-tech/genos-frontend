@@ -124,6 +124,8 @@ export const useNotifications = (
     // consumer of this hook for a value only the heartbeat reads would be
     // a needless render on each one.
     const viewingSurfaceRef = useRef<string>("");
+    const teamIdRef = useRef("");
+    teamIdRef.current = myself.teamId ?? "";
     const presenceRef = useRef<PresenceReporter | null>(null);
 
     // When the push subscription was last upserted server-side, so the
@@ -317,16 +319,16 @@ export const useNotifications = (
     //
     // Leaving withdraws it instead of letting it expire: until it is gone the server stays quiet,
     // and a phone's page may be frozen before it could raise anything itself.
-    // It says which team is open, so another team starts it anew, with a beat at once.
     // In a screen of the phone app, once it is drawn (MIP-3743).
     const present = useAskWhen("presence");
     useEffect(() => {
         if (!present || !sessionKey || !myself.userId) return;
         const reporter = startPresenceReporter({
-            beat: (surface) => void sendPresenceHeartbeat(getToken(), surface, myself.teamId),
+            beat: (surface, teamId) => void sendPresenceHeartbeat(getToken(), surface, teamId),
             withdraw: () => clearPresence(getToken()),
             used: () => manager.dropSeen(),
             surface: viewingSurfaceRef.current,
+            teamId: teamIdRef.current,
         });
         presenceRef.current = reporter;
         manager.setServerHoldsPush(reporter.serverHoldsPush);
@@ -335,7 +337,10 @@ export const useNotifications = (
             manager.setServerHoldsPush(() => false);
             reporter.stop();
         };
-    }, [manager, sessionKey, getToken, myself.userId, myself.teamId, present]);
+    }, [manager, sessionKey, getToken, myself.userId, present]);
+
+    // It also says which team is open (MIP-4122).
+    useEffect(() => presenceRef.current?.setTeam(myself.teamId ?? ""), [myself.teamId]);
 
     // Refresh permission state on tab focus in case the user changed it via
     // browser settings without a prompt.

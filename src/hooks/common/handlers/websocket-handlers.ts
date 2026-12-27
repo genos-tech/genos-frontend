@@ -1,8 +1,6 @@
 import { Socket } from "socket.io-client";
 
-import { addInboxItem } from "../../../features/admin/services/addInboxItem";
 import { addUser } from "../../../features/admin/services/addUser";
-import { isOnSeveralTeams } from "../../../features/admin/services/teamListCache";
 import {
     v3MessageToLegacyChatPayload,
     v3MessageToLegacyThreadPayload,
@@ -21,7 +19,6 @@ import {
 import { UserProps } from "../../../types/admin";
 import { Message as V3Message } from "../../../types/channel";
 import { ActivityMessageProps, MessageProps } from "../../../types/chat";
-import { InboxItemProps } from "../../../types/common";
 import { ChatManagementState } from "../../chats/useChatManagement";
 import { dispatchSelfEcho } from "../selfEchoEvent";
 import { TeamManagementState } from "../useTeamManagement";
@@ -133,15 +130,16 @@ export const setupWebSocketHandlers = (
     }
 
     socket.on("message", async (message) => {
-        // A relayed Inbox row does not say which of the person's teams it is of. On several, the
-        // row is read from the server instead, which does: the open team's by the sync asked for
-        // here, another one's by `useOtherTeamInbox` (MIP-4139).
-        if (
-            message?.wsType === "inbox" &&
-            message.alreadyExist === false &&
-            isOnSeveralTeams(myself.userId)
-        ) {
+        // A row that another person's browser relays does not say which of this person's teams it
+        // is of. The server does, so the row is read from there: the open team's by the sync asked
+        // for here, another one's by `useOtherTeamInbox` (MIP-4139). Both show the message.
+        if (message?.wsType === "inbox" && message.alreadyExist === false) {
+            // It names its sender as the API reads them now: the older cards follow (MIP-2182).
+            rememberInboxSender(message.data);
             void requestInboxResync("server");
+            // "You were added to X" is proof of being a member of X, and nothing pushes that chat:
+            // without this read the project's chat stays out of the list for the whole session.
+            // The membership is already committed when the notice is relayed.
             if (inboxItemNamesAMissingChat(message.data, useCM.allChats)) {
                 void useCM.funcSetAllChats();
             }
@@ -308,34 +306,6 @@ export const setupWebSocketHandlers = (
                     customStatusExpiry: user.customStatusExpiry,
                     isNotificationsPaused: user.isNotificationsPaused,
                 });
-            }
-        } else if (message.wsType === "inbox") {
-            const inboxItem: InboxItemProps = message.data;
-            if (message.alreadyExist === false) {
-                // The pushed card names its sender as the API reads them now (MIP-2182): hand it
-                // to the avatar directory first, so a rename or a new photo shows on this card
-                // and on the older ones from the same person.
-                rememberInboxSender(inboxItem);
-                await addInboxItem(inboxItem);
-                funcSetInboxItems();
-                // An activity announcing "you were added to / approved to join
-                // X" is proof we're now a member of X — but nothing pushes the
-                // new channel to us. A project add goes through
-                // `POST /project/join/` and the `_sync_pm_channel_member`
-                // Django signal, which emits nothing to any socket, and
-                // `allChats` otherwise only reloads on boot and on wake. So an
-                // added user's chat list stays stale for the entire session:
-                // the project chat never appears in their sidebar, and this
-                // card's target chip has no row to resolve against.
-                //
-                // This card IS the notification the chat list never got. Fire
-                // one refresh when it names a chat we don't hold. The
-                // membership is already committed server-side — the notice is
-                // only emitted after every `POST /project/join/` resolves — so
-                // this can't race ahead of it.
-                if (inboxItemNamesAMissingChat(inboxItem, useCM.allChats)) {
-                    void useCM.funcSetAllChats();
-                }
             }
         }
     });

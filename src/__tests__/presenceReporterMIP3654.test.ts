@@ -144,6 +144,23 @@ describe("requests", () => {
         comeBack();
         expect(sent.at(-1)).toBe("beat channel:c2");
     });
+
+    it("tells of another team at once, and withdraws when the person leaves as it opens", () => {
+        reporter = startPresenceReporter({
+            beat: (_surface, teamId) => sent.push(`beat ${teamId}`),
+            withdraw: () => sent.push("withdraw"),
+            teamId: "home",
+        });
+        reporter.setTeam("other");
+        expect(sent).toEqual(["beat home", "beat other"]);
+        leave();
+        reporter.setTeam("home");
+        expect(sent).toHaveLength(2);
+        vi.advanceTimersByTime(LEFT_MS);
+        expect(sent.at(-1)).toBe("withdraw");
+        comeBack();
+        expect(sent.at(-1)).toBe("beat home");
+    });
 });
 
 describe("the page knows when the server sends no push", () => {

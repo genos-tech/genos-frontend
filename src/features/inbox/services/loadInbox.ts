@@ -25,7 +25,9 @@ export const loadInbox = async (
     teamId: string,
     userId: string,
     accessToken: string | null,
-    since: string | null
+    since: string | null,
+    /** Read behind the person's back: an error shows no message. */
+    quiet = false
 ): Promise<InboxDeltaResponse | undefined> => {
     try {
         const api = authApi(accessToken);
@@ -57,7 +59,10 @@ export const loadInbox = async (
                 `limit=${PAGE_SIZE}`,
                 ...(cursor ? [`cursor=${encodeURIComponent(cursor)}`] : []),
             ].join("&");
-            const res = await api.get(`/inbox/?${query}`);
+            const res = await api.get(
+                `/inbox/?${query}`,
+                ...(quiet ? [{ suppressErrorToast: true }] : [])
+            );
             items.push(...res.data.data.items);
             // The FIRST page's clock: a later one is later still, and the next
             // `since` would skip a change made while the pages were fetched.

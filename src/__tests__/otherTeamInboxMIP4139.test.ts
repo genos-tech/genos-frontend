@@ -6,11 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
     cachedTeamList,
-    isOnSeveralTeams,
     rememberTeamList,
     resetTeamListCacheForTests,
 } from "../features/admin/services/teamListCache";
-import { INBOX_RESYNC_EVENT, tellTeamInboxChanged } from "../features/inbox/inboxResyncEvent";
+import {
+    INBOX_RESYNC_EVENT,
+    requestInboxResync,
+    tellTeamInboxChanged,
+} from "../features/inbox/inboxResyncEvent";
 import { setupWebSocketHandlers } from "../hooks/common/handlers/websocket-handlers";
 import { useOtherTeamInbox } from "../hooks/inbox/useOtherTeamInbox";
 import { pushCardShown, resetCardReceiptsForTests } from "../services/notifications/cardReceipts";
@@ -23,9 +26,6 @@ import type { InboxItemProps } from "../types/common";
 const loadInbox = vi.hoisted(() => vi.fn());
 const loadMyTeams = vi.hoisted(() => vi.fn());
 const joinTeam = vi.hoisted(() => vi.fn());
-// What a relayed row is stored with; the real module imports `*.ts?worker`.
-const addInboxItem = vi.hoisted(() => vi.fn());
-vi.mock("../features/admin/services/addInboxItem", () => ({ addInboxItem }));
 vi.mock("../features/inbox/services/loadInbox", () => ({ loadInbox }));
 vi.mock("../features/admin/services/joinTeam", () => ({ joinTeam }));
 vi.mock("../features/admin/services/loadMyTeams", async (original) => ({
@@ -43,11 +43,14 @@ const row = (itemId: number, over: Partial<InboxItemProps> = {}): InboxItemProps
     itemType: 0,
     isRead: false,
     requestStatus: "",
-    tsSent: new Date().toISOString(),
+    // After the page was opened.
+    tsSent: new Date(Date.now() + 1000).toISOString(),
     itemOptionals: { kind: "pr_ready" },
     ...over,
 });
-const answer = (...items: object[]) => ({ serverTime: "", items });
+const answer = (...items: object[]) => ({ serverTime: new Date().toISOString(), items });
+const at = (secondsFromNow: number) => new Date(Date.now() + secondsFromNow * 1000).toISOString();
+const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const mount = (who: UserProps = myself) => {
     const manager = new NotificationManager({ currentUserId: "me" });
@@ -173,10 +176,62 @@ describe("an Inbox item of another team", () => {
 
     it("is quiet for what came before Genos was opened", async () => {
         const { toasts } = mount();
-        const before = new Date(Date.now() - 2 * 60_000).toISOString();
-        loadInbox.mockResolvedValue(answer(row(8, { tsSent: before }), row(9)));
+        loadInbox.mockResolvedValue(answer(row(8, { tsSent: at(-120) }), row(9)));
         await changed();
         expect(toasts.map((t) => t.id)).toEqual(["inbox:9"]);
+    });
+
+    it("measures that by the server's clock when this computer's is a minute fast", async () => {
+        const { toasts } = mount();
+        const items = [row(8, { tsSent: at(-61) }), row(9, { tsSent: at(-59) })];
+        loadInbox.mockResolvedValue({ serverTime: at(-60), items });
+        await changed();
+        expect(toasts.map((t) => t.id)).toEqual(["inbox:9"]);
+    });
+
+    it("is not repeated after the person leaves the team that showed it", async () => {
+        const { toasts, rerender } = mount();
+        const told = row(8, { tsSent: at(0) });
+        tellTeamInboxChanged("home");
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        rerender({ who: { ...myself, teamId: "other" } });
+        loadInbox.mockResolvedValue(answer(told, row(9)));
+        await changed("home");
+        expect(toasts.map((t) => t.id)).toEqual(["inbox:9"]);
+        expect(toasts[0].title).toContain("Night Bakery • ");
+    });
+
+    it("is read again, without an error message, when the server did not answer", async () => {
+        const { toasts } = mount();
+        loadInbox.mockResolvedValueOnce(undefined);
+        await changed();
+        expect(toasts).toEqual([]);
+        expect(loadInbox.mock.calls[0][4]).toBe(true);
+        loadInbox.mockResolvedValue(answer(row(9)));
+        window.dispatchEvent(new Event("online"));
+        await waitFor(() => expect(toasts.map((t) => t.id)).toEqual(["inbox:9"]));
+    });
+
+    it("is given up after four failed reads", async () => {
+        mount();
+        loadInbox.mockResolvedValue(undefined);
+        await changed();
+        for (let i = 0; i < 6; i += 1) {
+            window.dispatchEvent(new Event("online"));
+            await settled();
+        }
+        expect(loadInbox).toHaveBeenCalledTimes(4);
+    });
+
+    it("is found after the connection was down", async () => {
+        const { toasts } = mount();
+        loadInbox.mockResolvedValue(answer(row(9)));
+        void requestInboxResync("server");
+        await settled();
+        expect(loadInbox).not.toHaveBeenCalled();
+        void requestInboxResync("reconnect");
+        await waitFor(() => expect(toasts.map((t) => t.id)).toEqual(["inbox:9"]));
+        expect(loadInbox.mock.calls.map(([teamId]) => teamId)).toEqual(["other"]);
     });
 
     it("is quiet when the push's card was shown before the person came back", async () => {
@@ -236,7 +291,6 @@ describe("an Inbox item of another team", () => {
         await waitFor(() => expect(loadMyTeams).toHaveBeenCalledTimes(2));
         await new Promise((resolve) => setTimeout(resolve, 0));
         expect(loadInbox).toHaveBeenCalledTimes(1);
-        expect(isOnSeveralTeams("me")).toBe(true);
         expect(cachedTeamList("me")).toHaveLength(2);
     });
 });
@@ -267,18 +321,10 @@ describe("a row another person's browser relays, which names no team", () => {
     };
     const request = { wsType: "inbox", alreadyExist: false, data: row(9, { itemType: 1 }) };
 
-    it("is read from the server by somebody on several teams, not put in the open team", async () => {
+    it("is read from the server, which knows its team, and not put in the open team", async () => {
         const { notify, resync } = await relay(request);
         expect(resync).toHaveBeenCalledTimes(1);
+        // The sync announces it.
         expect(notify).not.toHaveBeenCalled();
-        expect(addInboxItem).not.toHaveBeenCalled();
-    });
-
-    it("is shown and stored as before for somebody on one team", async () => {
-        rememberTeamList("me", [HOME]);
-        const { notify, resync } = await relay(request);
-        expect(resync).not.toHaveBeenCalled();
-        expect(notify).toHaveBeenCalledWith(expect.objectContaining({ id: "inbox:9" }));
-        expect(addInboxItem).toHaveBeenCalledTimes(1);
     });
 });
