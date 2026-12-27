@@ -370,7 +370,9 @@ export const MilestonesListItem = memo(function MilestonesListItem({
                             containerType: "inline-size",
                             containerName: MS_ROW,
                             [`@container ${MS_ROW} (max-width: ${ROW_ONE_AVATAR_MAX_PX}px)`]: {
-                                [`& .${AVATARS_CLASS} > :nth-child(n+2):not(.${SURPLUS_CLASS})`]: {
+                                // Every avatar but the first. Not `:nth-child`, which Emotion
+                                // reports as unsafe for server rendering (MIP-1056).
+                                [`& .${AVATARS_CLASS} > * ~ *:not(.${SURPLUS_CLASS})`]: {
                                     display: "none",
                                 },
                                 [`& .${SURPLUS_CLASS}`]: { display: "flex" },

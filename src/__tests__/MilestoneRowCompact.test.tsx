@@ -127,6 +127,16 @@ describe("MilestonesListItem: narrow-sidebar rows (MIP-1012)", () => {
         expect(rowOf("One person").querySelector(".MsRowAvatarSurplus")).toBeNull();
     });
 
+    it("hides the same avatars as `:nth-child(n+2)` would: every one but the first", () => {
+        renderSidebar();
+        const group = rowOf("Four people").querySelector(".MsRowAvatars") as HTMLElement;
+        const picked = (selector: string) => Array.from(group.querySelectorAll(selector));
+        const hidden = picked(":scope > * ~ *:not(.MsRowAvatarSurplus)");
+        expect(hidden).toEqual(picked(":scope > :nth-child(n+2):not(.MsRowAvatarSurplus)"));
+        expect(hidden.length).toBeGreaterThan(0);
+        expect(hidden).not.toContain(group.firstElementChild);
+    });
+
     it("makes the list and each row's content named size containers", () => {
         const { container } = renderSidebar();
         const list = container.querySelector("ul") as HTMLElement;
@@ -139,7 +149,7 @@ describe("MilestonesListItem: narrow-sidebar rows (MIP-1012)", () => {
         renderSidebar();
         const oneAvatar = containerRule("ms-row (max-width: 179px)");
         expect(oneAvatar).toContain(
-            ".MsRowAvatars>:nth-child(n+2):not(.MsRowAvatarSurplus) { display: none; }"
+            ".MsRowAvatars>*~*:not(.MsRowAvatarSurplus) { display: none; }"
         );
         expect(oneAvatar).toContain(".MsRowAvatarSurplus { display: flex; }");
         expect(containerRule("ms-row (max-width: 159px)")).toContain(
