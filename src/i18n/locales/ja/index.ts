@@ -4718,6 +4718,7 @@ export const ja: DeepPartial<FullMessages> = {
                 chats: "チャット",
                 threadReplies: "スレッド返信",
                 mentions: "メンション",
+                reactions: "リアクション",
                 taskComments: "タスクコメント",
                 comments: "コメント",
                 inbox: "受信箱",
@@ -4840,6 +4841,8 @@ export const ja: DeepPartial<FullMessages> = {
                     chats: "ダイレクトメッセージ、グループチャット、プロジェクトチャットのメッセージ。",
                     threadReplies: "閲覧可能なメッセージへの返信。",
                     mentions: "どの場所でも、@ メンションされたとき。",
+                    reactions:
+                        "あなたのメッセージに誰かがリアクションしたとき。オフでもアクティビティには表示されます。",
                     taskComments: "参加中のタスクへの新しいコメント。",
                     comments:
                         "ご自身が所有している、またはアクセスできるタスクの説明やノートに新しいコメントがあったとき。",
@@ -4909,6 +4912,7 @@ export const ja: DeepPartial<FullMessages> = {
                 threadReplyTitle: "{senderName} が {parentLabel} で返信しました",
                 mentionTitle: "{senderName} が {subjectLabel} であなたをメンションしました",
                 mentionTitleByBot: "{subjectLabel} でメンションされました",
+                reactionTitle: "{senderName} が {emoji} でリアクションしました",
                 taskCommentTitle: "{senderName} がタスクにコメントしました",
                 commentTitle: "{senderName} さんがコメントしました",
                 taskClosedTitle: "{senderName} さんがタスクをクローズしました",

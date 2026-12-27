@@ -8491,6 +8491,7 @@ export const hi: DeepPartial<FullMessages> = {
                 chats: "चैट",
                 threadReplies: "थ्रेड के जवाब",
                 mentions: "मेंशन",
+                reactions: "रिएक्शन",
                 taskComments: "टास्क टिप्पणी",
                 comments: "टिप्पणियाँ",
                 inbox: "इनबॉक्स",
@@ -8614,6 +8615,8 @@ export const hi: DeepPartial<FullMessages> = {
                     threadReplies:
                         "किसी भी मेसेज के नीचे पोस्ट किए गए जवाब जिन्हें आप देख सकते हैं।",
                     mentions: "जब कोई आपको @-मेंशन करे।",
+                    reactions:
+                        "जब कोई आपके संदेश पर रिएक्शन दे। चालू हो या बंद, यह आपकी गतिविधि में भी दिखता है।",
                     taskComments: "जिन टास्क में आप शामिल हैं उन पर नए टिप्पणी।",
                     comments:
                         "आपके स्वामित्व वाले या जिन तक आपकी पहुँच है, ऐसे टास्क विवरण और नोट्स पर नई टिप्पणियाँ।",
@@ -8683,6 +8686,7 @@ export const hi: DeepPartial<FullMessages> = {
                 threadReplyTitle: "{senderName} ने {parentLabel} में जवाब दिया",
                 mentionTitle: "{senderName} ने आपको {subjectLabel} में मेंशन किया",
                 mentionTitleByBot: "{subjectLabel} में आपका मेंशन हुआ",
+                reactionTitle: "{senderName} ने {emoji} रिएक्शन दिया",
                 taskCommentTitle: "{senderName} ने एक टास्क पर टिप्पणी किया",
                 commentTitle: "{senderName} ने टिप्पणी की",
                 taskClosedTitle: "{senderName} ने एक टास्क बंद किया",

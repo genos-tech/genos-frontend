@@ -4805,6 +4805,7 @@ export const fr: DeepPartial<FullMessages> = {
                 chats: "Conversations",
                 threadReplies: "Réponses dans les fils",
                 mentions: "Mentions",
+                reactions: "Réactions",
                 taskComments: "Commentaires de tâche",
                 comments: "Commentaires",
                 inbox: "Boîte de réception",
@@ -4930,6 +4931,8 @@ export const fr: DeepPartial<FullMessages> = {
                     chats: "Messages directs, conversations de groupe et messages de conversation de projet.",
                     threadReplies: "Réponses publiées sous tout message que vous pouvez voir.",
                     mentions: "Lorsque quelqu'un vous mentionne avec @, où que ce soit.",
+                    reactions:
+                        "Quand quelqu’un réagit à votre message. Activé ou non, cela apparaît aussi dans votre activité.",
                     taskComments:
                         "Nouveaux commentaires sur les tâches auxquelles vous participez.",
                     comments:
@@ -5005,6 +5008,7 @@ export const fr: DeepPartial<FullMessages> = {
                 threadReplyTitle: "{senderName} a répondu dans {parentLabel}",
                 mentionTitle: "{senderName} vous a mentionné dans {subjectLabel}",
                 mentionTitleByBot: "Vous avez été mentionné dans {subjectLabel}",
+                reactionTitle: "{senderName} a réagi avec {emoji}",
                 taskCommentTitle: "{senderName} a commenté une tâche",
                 commentTitle: "{senderName} a laissé un commentaire",
                 taskClosedTitle: "{senderName} a clôturé une tâche",

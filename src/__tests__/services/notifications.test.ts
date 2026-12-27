@@ -409,7 +409,10 @@ describe("NotificationManager", () => {
                 "ai_app_app_connected",
             ]);
             for (const c of NOTIFICATION_CATEGORIES) {
-                const expected = c.key.startsWith("ai_app_") ? aiAppOn.has(c.key) : true;
+                // A reaction is in the Activity feed; its message is for who asks for it (MIP-4120).
+                const expected = c.key.startsWith("ai_app_")
+                    ? aiAppOn.has(c.key)
+                    : c.key !== "reactions";
                 expect(mgr.isCategoryEnabled(c.key), c.key).toBe(expected);
             }
         });
@@ -1324,9 +1327,38 @@ describe("notificationRouter", () => {
             mentionedUserIds: [],
         };
 
-        it("returns null for reaction activities (activityType 2)", () => {
-            const reaction = { ...baseActivity, activityType: 2 };
-            expect(buildIntentFromMessage(reaction, myself, useTEM, useCM)).toBeNull();
+        describe("a reaction to my message (activityType 2, MIP-4120)", () => {
+            // The activity's sender is the message's: me.
+            const reaction = {
+                ...baseActivity,
+                activityType: 2,
+                senderId: "me",
+                senderName: "Bob",
+                latestReaction: { emoji: "🎉", sender: { userId: "other", userName: "Bob" } },
+            };
+            const built = (over: object = {}) =>
+                buildActivityIntent({ ...reaction, ...over } as never, myself, useTEM, useCM);
+
+            it("names who reacted and with what, under its own switch", () => {
+                const intent = built()!;
+                expect(intent.category).toBe("reactions");
+                expect(intent.title).toBe("Bob reacted 🎉");
+                expect(intent.body).toBe("ping");
+                expect(intent.senderId).toBe("other");
+                expect(intent.id).toBe(`activity:reactions:${baseActivity.activityId}`);
+                expect(intent.pushKey).toBe(String(baseActivity.activityId));
+            });
+
+            it("says a team's own emoji by its name, as the push does", () => {
+                const latestReaction = { ...reaction.latestReaction, emoji: ":party:" };
+                expect(built({ latestReaction })!.title).toBe("Bob reacted party");
+            });
+
+            it("stays silent for my own reaction, and when nobody is named", () => {
+                const mine = { emoji: "🎉", sender: { userId: "me", userName: "Me" } };
+                expect(built({ latestReaction: mine })).toBeNull();
+                expect(built({ latestReaction: { emoji: "🎉" } })).toBeNull();
+            });
         });
 
         it("returns null when sender is me or senderId missing", () => {
@@ -1444,14 +1476,28 @@ describe("notificationRouter", () => {
             expect(result!.category).toBe("mention_task_comment");
         });
 
-        it("STILL suppresses a bot lifecycle PM thread bubble (chatType 3, isThread, not a task comment)", () => {
-            const bubble = {
+        describe("a project chat's own thread (not a task comment)", () => {
+            const line = {
                 ...baseActivity,
                 chatType: 3,
                 isThread: true,
+                projectName: "Acme",
                 mentionedUserIds: ["me"],
             };
-            expect(buildActivityIntent(bubble as never, myself, useTEM, useCM)).toBeNull();
+            const built = (over: object) =>
+                buildActivityIntent({ ...line, ...over } as never, myself, useTEM, useCM);
+
+            it("announces a person's @mention, by their name (MIP-4120)", () => {
+                for (const systemUserId of [undefined, "bot"]) {
+                    const intent = built({ systemUserId })!;
+                    expect(intent.category).toBe("mention_thread");
+                    expect(intent.title).toBe("Bob mentioned you in Project • Acme");
+                }
+            });
+
+            it("stays silent for the project's own lines", () => {
+                expect(built({ senderId: "bot", systemUserId: "bot" })).toBeNull();
+            });
         });
 
         it("chat-note mention (surface 8) carries the PARENT chat routing on the source", () => {
@@ -1494,7 +1540,7 @@ describe("notificationRouter", () => {
             expect(result).toBeNull();
         });
 
-        it("treats chatType 3 as a bot sender and uses the bot mention title", () => {
+        it("names the project, not the sender, for a card in the project chat itself", () => {
             const pm = {
                 ...baseActivity,
                 chatType: 3,
@@ -1502,18 +1548,7 @@ describe("notificationRouter", () => {
                 mentionedUserIds: ["me"],
             };
             const result = buildActivityIntent(pm as never, myself, useTEM, useCM);
-            // senderIsBot -> mentionTitleByBot ("Mentioned you in {subjectLabel}")
             expect(result!.title).toBe("Mentioned you in Project • Acme");
-        });
-
-        it("suppresses a bot-authored PM thread activity (chatType 3 + isThread)", () => {
-            const pmThread = {
-                ...baseActivity,
-                chatType: 3,
-                isThread: true,
-                mentionedUserIds: ["me"],
-            };
-            expect(buildActivityIntent(pmThread as never, myself, useTEM, useCM)).toBeNull();
         });
 
         it("recovers the PM project icon from allChats by chatId for chatType 3", () => {
