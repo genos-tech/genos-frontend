@@ -435,6 +435,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                         onMouseDown={(e) => e.stopPropagation()}
                     >
                         <TagAutocomplete<CustomFieldOption>
+                            ariaLabel={def.fieldName}
                             getColor={(option) => option.color}
                             getLabel={(option) => option.label}
                             isEqual={(a, b) => a.id === b.id}
@@ -497,6 +498,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                 const current = teamMembers.find((m) => String(m.userId) === storedString);
                 return (
                     <MemberAutocomplete
+                        ariaLabel={def.fieldName}
                         clearOnBlur={false}
                         members={teamMembers}
                         minWidth={180}
@@ -631,6 +633,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
         if (editingField === editKey) {
             return (
                 <CellTextInput
+                    ariaLabel={def.fieldName}
                     value={editValue}
                     autoFocus
                     onChange={setEditValue}
@@ -813,6 +816,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                             onMouseDown={(e) => e.stopPropagation()}
                         >
                             <TagAutocomplete<TagListProps>
+                                ariaLabel={t.tasks.table.columns.tags}
                                 getColor={(tag) => tag.tagColor}
                                 getLabel={(tag) => tag.tagName}
                                 isEqual={(a, b) => a.tagName === b.tagName}
@@ -899,6 +903,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                     return (
                         <Box sx={{ pl: depth > 0 ? depth * 1.5 : 0, width: "100%" }}>
                             <CellTextInput
+                                ariaLabel={t.tasks.table.columns.title}
                                 value={editValue}
                                 autoFocus
                                 onBlur={() => handleSaveEdit("title")}
@@ -957,6 +962,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                     );
                     return (
                         <MemberAutocomplete
+                            ariaLabel={t.tasks.table.columns.assignee}
                             clearOnBlur={false}
                             members={teamMembers}
                             minWidth={180}
@@ -1057,6 +1063,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                 if (editingField === "priority") {
                     return (
                         <ChipSelect
+                            ariaLabel={t.tasks.table.columns.priority}
                             fullWidth={false}
                             minWidth={100}
                             value={(value as string) || ""}
@@ -1095,6 +1102,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                 if (editingField === "effortLevel") {
                     return (
                         <ChipSelect
+                            ariaLabel={t.tasks.table.columns.effortLevel}
                             fullWidth={false}
                             minWidth={90}
                             value={(value as string) || ""}

@@ -36,6 +36,7 @@ export const TaskDueDateInput = (props: TaskDueDateInputProps) => {
                 slotProps={{
                     input: {
                         min: getFormattedTodayDateStr(),
+                        "aria-label": t.tasks.fields.dueDate,
                     },
                 }}
                 onChange={(e) => {

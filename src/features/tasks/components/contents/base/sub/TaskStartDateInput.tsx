@@ -2,6 +2,7 @@ import { Button, Input, Stack } from "@mui/joy";
 
 import { datePickerSx } from "../../../../../../components/ui/datePickerSx";
 import { useTranslation } from "../../../../../../i18n";
+import { withTasks } from "../../../../../../i18n/sections/tasks";
 import { TaskProps } from "../../../../../../types/tasks";
 import { getFormattedDateStr } from "../../../../../../utils/dateUtils";
 
@@ -17,7 +18,7 @@ type Props = {
 // past (e.g. when scheduling for a task already in progress).
 export const TaskStartDateInput = (props: Props) => {
     const { taskContent, setTaskContent, setTaskUpdated, disabled } = props;
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     return (
         <Stack alignItems="center" direction="row" justifyContent="center" spacing={1.5}>
             <Input
@@ -28,6 +29,7 @@ export const TaskStartDateInput = (props: Props) => {
                 type="date"
                 value={taskContent.startDate ?? ""}
                 variant="outlined"
+                slotProps={{ input: { "aria-label": t.tasks.fields.startDate } }}
                 onChange={(e) => {
                     setTaskContent({
                         ...taskContent,

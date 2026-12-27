@@ -174,7 +174,10 @@ export const SprintMilestonePicker = ({
                     getOptionLabel={(o) => o.label}
                     options={sprintOptions}
                     size={size}
-                    slotProps={OPTION_LISTBOX_SLOT_PROPS}
+                    slotProps={{
+                        ...OPTION_LISTBOX_SLOT_PROPS,
+                        input: { "aria-label": t.tasks.fields.sprint },
+                    }}
                     sx={{ flex: 1, minWidth: 0 }}
                     value={selectedSprint}
                     renderOption={(props, option) => (
@@ -229,7 +232,12 @@ export const SprintMilestonePicker = ({
                     options={milestoneOptions}
                     placeholder={milestonePlaceholder}
                     size={size}
-                    slotProps={{ ...OPTION_LISTBOX_SLOT_PROPS, input: pickerInputProps(field) }}
+                    slotProps={{
+                        ...OPTION_LISTBOX_SLOT_PROPS,
+                        input: field
+                            ? pickerInputProps(field)
+                            : { "aria-label": t.tasks.fields.milestone },
+                    }}
                     sx={{ flex: 1, minWidth: 0 }}
                     value={selectedMilestone}
                     renderOption={(props, option) => {
