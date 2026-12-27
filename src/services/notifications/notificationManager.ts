@@ -326,7 +326,10 @@ export class NotificationManager {
      * `categorySettings`.
      */
     setGroupEnabled(group: CoarseGroup, value: boolean) {
-        this.commitPatch({ [COARSE_FIELD[group]]: value } as Partial<NotificationPreference>);
+        const field = COARSE_FIELD[group];
+        // A group without a column is one category: its own switch.
+        if (field) this.commitPatch({ [field]: value } as Partial<NotificationPreference>);
+        else this.setSubCategoryEnabled(group as NotificationCategory, value);
     }
 
     /**
@@ -350,8 +353,8 @@ export class NotificationManager {
         const entry = CATEGORY_BY_KEY[category];
         if (!entry) return false;
         if (!this.prefs.masterEnabled) return false;
-        const coarseOn = this.prefs[COARSE_FIELD[entry.group]] as boolean;
-        if (!coarseOn) return false;
+        const field = COARSE_FIELD[entry.group];
+        if (field && !this.prefs[field]) return false;
         return this.prefs.categorySettings[category] ?? entry.defaultEnabled;
     }
 
@@ -528,7 +531,7 @@ export class NotificationManager {
         }
 
         const inUse = isWindowInUse();
-        if (inUse && matchesActiveSurface(intent, this.activeSurface)) {
+        if (inUse && (matchesActiveSurface(intent, this.activeSurface) || intent.isOnScreen?.())) {
             return "ignored-active-surface";
         }
         // A finished AI answer is known only to the window that asked, so it speaks for itself.

@@ -20,6 +20,7 @@ import {
 } from "./notificationRouter";
 import type { MissedEvent, NotificationIntent } from "./types";
 
+const REACTION = 2;
 const MENTION = 3;
 const APP_ICON_URL = "/icons/icon-192.png";
 
@@ -83,6 +84,7 @@ export const findMissed = async ({
         if (activity.isDeleted || activity.isRead) continue;
         // Neither a message nor a mention.
         if (activity.aiApp || activity.isTaskClosed) continue;
+        if (activity.activityType === REACTION) continue;
         const at = Date.parse(activity.tsSent);
         if (!(at > since)) continue;
         const intent =
