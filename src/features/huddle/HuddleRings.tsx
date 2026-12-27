@@ -83,7 +83,9 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
         if (!isLoud || told.current || !manager || isWindowInUse()) return;
         told.current = true;
         manager.notify({
+            // A second ring in the same huddle is news. The push is named after the huddle alone.
             id: `huddle:${ring.huddleId}${ring.ringId ? `:${ring.ringId}` : ""}`,
+            pushKey: ring.huddleId,
             category: "huddle_ring",
             title: fmt(words.ring.calling, { name }),
             body: chat,
