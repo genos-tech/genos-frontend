@@ -3,8 +3,9 @@
  * manager, the presence heartbeat, the reminder handshake with the service worker and the
  * finished-answer notice all ask here, so they cannot disagree (MIP-3654).
  *
- * In use = the window is on screen AND has the focus. A Genos window that is only visible beside
- * another program is not in use: a message inside it is easily missed, so the person gets a card.
+ * In use = the window is on screen AND has the focus, and somebody is at the computer. A Genos
+ * window that is only visible beside another program is not in use: a message inside it is easily
+ * missed, so the person gets a card. The same when they walked away and left it in front.
  */
 
 /** A phone or tablet shows one app at a time, and WebKit there reports focus only after a touch:
@@ -15,11 +16,21 @@ export const isTouchDevice = (): boolean =>
     window.matchMedia("(pointer: coarse)").matches;
 
 /** `hasFocus()` stays true while the focus is inside a frame of the page (an HTML note). */
-export const isWindowInUse = (): boolean => {
+export const isWindowInFront = (): boolean => {
     if (typeof document === "undefined") return true;
     if (document.visibilityState === "hidden") return false;
     return isTouchDevice() || document.hasFocus();
 };
+
+/** In front, and nobody has touched the computer for a while (MIP-4123). `presenceReporter.ts`
+ *  keeps it, so that the whole page answers what the server was told. */
+let nobodyThere = false;
+
+export const setNobodyThere = (value: boolean): void => {
+    nobodyThere = value;
+};
+
+export const isWindowInUse = (): boolean => !nobodyThere && isWindowInFront();
 
 // ----- Several Genos windows in one browser -------------------------------------------------
 //

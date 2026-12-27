@@ -271,6 +271,12 @@ describe("ModalCreateTaskFromTodo — milestone", () => {
         ]);
     });
 
+    it("names the milestone field by the dialog's own label (MIP-4116)", async () => {
+        renderModal();
+        await waitFor(() => expect(loadProjectMilestones).toHaveBeenCalled());
+        screen.getByRole("combobox", { name: "Milestone (optional)" });
+    });
+
     it("sends the milestone and its backing task as parent AND root", async () => {
         const { getByText } = renderModal();
         await waitFor(() => expect(loadProjectMilestones).toHaveBeenCalled());

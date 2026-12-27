@@ -103,6 +103,7 @@ const TextFieldEditor = ({
     return (
         <Input
             size="sm"
+            slotProps={{ input: { "aria-label": def.fieldName } }}
             sx={{ width: "100%" }}
             value={draft}
             onBlur={commit}
@@ -135,6 +136,7 @@ const DateFieldEditor = ({
         <Input
             color="neutral"
             size="sm"
+            slotProps={{ input: { "aria-label": def.fieldName } }}
             sx={datePickerSx}
             type="date"
             value={stored}
@@ -391,6 +393,7 @@ export const CustomFieldsBlock = (props: CustomFieldsBlockProps) => {
                             {def.fieldType === "tag" ? (
                                 <TagFieldEditor
                                     def={def}
+                                    field={{ label: def.fieldName }}
                                     isDark={isDark}
                                     placeholder={t.tasks.customFields.tagPlaceholder}
                                     values={taskContent.customFieldValues}
@@ -413,6 +416,7 @@ export const CustomFieldsBlock = (props: CustomFieldsBlockProps) => {
                             ) : (
                                 <MemberFieldEditor
                                     def={def}
+                                    field={{ label: def.fieldName }}
                                     isDark={isDark}
                                     placeholder={t.tasks.customFields.memberPlaceholder}
                                     stored={stored}
