@@ -1,6 +1,6 @@
 import { Box } from "@mui/joy";
 
-import { g, textScale, type } from "../../../../../theme/tokens";
+import { g, rem, textScale, type } from "../../../../../theme/tokens";
 import {
     labelWidth,
     RULER_DAY_PX,
@@ -89,7 +89,7 @@ export const RowRuler = ({
                         )}
                         <text
                             fill={d === move.day ? g.accent.text : g.text.secondary}
-                            fontSize={11}
+                            fontSize={rem(11)}
                             fontWeight={d === move.day ? 600 : 400}
                             textAnchor="middle"
                             x={x(d)}

@@ -7,7 +7,7 @@ import { InfoTip } from "../../../../components/ui/InfoTip";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { localeDirection } from "../../../../i18n/types";
-import { g, type } from "../../../../theme/tokens";
+import { g, textScale, type } from "../../../../theme/tokens";
 import { todayCalendarIso } from "../../../../utils/calendarDate";
 import { useArchiveState } from "../../../archive/archiveState";
 import { useProjectReadOnly } from "../../../archive/useProjectReadOnly";
@@ -50,7 +50,7 @@ const ProjectLineMapView = ({
     const { graph, error, setError } = data;
     const today = todayCalendarIso();
     const { ref, width } = useWidth();
-    const upright = width > 0 && width < UPRIGHT_BELOW;
+    const upright = width > 0 && width < UPRIGHT_BELOW * textScale();
     const rtl = localeDirection(locale) === "rtl";
 
     const model = useMemo(() => {

@@ -5,6 +5,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
+import { textScale } from "../../../../theme/tokens";
 import { VelocityGranularity, VelocityPoint } from "../../services/loadTaskVelocity";
 
 type Props = {
@@ -118,15 +119,18 @@ export const TaskVelocityChart = ({
     }, []);
 
     const n = data.length;
+    // Laid out as at the default text size, drawn `zoom` times as large, words and all (MIP-4117).
+    const zoom = textScale();
+    const layoutW = containerW / zoom;
 
     // Bucket width: fill the container, clamped. When even the minimum
     // overflows (very long windows) we keep MIN_BUCKET_W and scroll.
-    const fits = n === 0 || n * MIN_BUCKET_W <= containerW;
+    const fits = n === 0 || n * MIN_BUCKET_W <= layoutW;
     const bucketW = fits
-        ? Math.min(MAX_BUCKET_W, Math.max(MIN_BUCKET_W, n > 0 ? containerW / n : MIN_BUCKET_W))
+        ? Math.min(MAX_BUCKET_W, Math.max(MIN_BUCKET_W, n > 0 ? layoutW / n : MIN_BUCKET_W))
         : MIN_BUCKET_W;
     const width = Math.max(n * bucketW, 1);
-    const overflowing = width > containerW + 1;
+    const overflowing = width > layoutW + 1;
 
     // When the chart overflows, scroll to the newest (right) end so recent
     // velocity is visible first instead of the older, emptier left side.
@@ -195,7 +199,13 @@ export const TaskVelocityChart = ({
             {/* Buckets fill this box; only a very long window overflows and
                 scrolls (the page body itself must never scroll sideways). */}
             <Box ref={scrollRef} sx={{ overflowX: "auto", overflowY: "hidden", pb: 0.5 }}>
-                <svg aria-label={v.title} height={CHART_H} role="img" width={width}>
+                <svg
+                    aria-label={v.title}
+                    height={CHART_H * zoom}
+                    role="img"
+                    viewBox={`0 0 ${width} ${CHART_H}`}
+                    width={width * zoom}
+                >
                     {/* Baseline */}
                     <line
                         stroke={textMuted}
