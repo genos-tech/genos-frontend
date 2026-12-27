@@ -109,14 +109,29 @@ export const useRevealFocusedComment = (
             return boxes;
         };
         let tries = REVEAL_TRIES;
+        let timer: ReturnType<typeof setTimeout>;
+        const listening = { capture: true, passive: true };
+        const giveUp = (event: Event) => {
+            if (!around().some((box) => box.contains(event.target as Node))) return;
+            revealedRef.current = key;
+            stop();
+        };
+        // Listened for only while the move is still to come.
+        const stop = () => {
+            clearTimeout(timer);
+            window.removeEventListener("wheel", giveUp, listening);
+            window.removeEventListener("touchmove", giveUp, listening);
+        };
         const reveal = () => {
             const row = scrollerRef.current?.querySelector<HTMLElement>("[data-comment-focused]");
             // A slow device may still be scrolling the list: the row is not drawn yet.
             if (!row) {
                 if (--tries > 0) timer = setTimeout(reveal, REVEAL_DELAY_MS);
+                else stop();
                 return;
             }
             revealedRef.current = key;
+            stop();
             for (const box of around()) {
                 const rowBox = row.getBoundingClientRect();
                 const view = box.getBoundingClientRect();
@@ -129,19 +144,9 @@ export const useRevealFocusedComment = (
                 });
             }
         };
-        let timer = setTimeout(reveal, REVEAL_DELAY_MS);
-        const giveUp = (event: Event) => {
-            if (!around().some((box) => box.contains(event.target as Node))) return;
-            revealedRef.current = key;
-            clearTimeout(timer);
-        };
-        const listening = { capture: true, passive: true };
         window.addEventListener("wheel", giveUp, listening);
         window.addEventListener("touchmove", giveUp, listening);
-        return () => {
-            clearTimeout(timer);
-            window.removeEventListener("wheel", giveUp, listening);
-            window.removeEventListener("touchmove", giveUp, listening);
-        };
+        timer = setTimeout(reveal, REVEAL_DELAY_MS);
+        return stop;
     }, [focusedCommentId, taskComments, scrollerRef]);
 };
