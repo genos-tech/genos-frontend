@@ -1383,7 +1383,8 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                                 milestoneId={taskContent.milestoneId}
                                 parentTaskId={taskContent.parentTaskId}
                                 projectId={taskContent.project?.projectId}
-                                title={taskTitle}
+                                // Being created: the new one would be found as its own double.
+                                title={isCreatingTask || isCreatingMilestone ? "" : taskTitle}
                             />
                         )}
                     </Box>
