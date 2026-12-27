@@ -654,7 +654,11 @@ describe("sw.js — app-icon badge", () => {
             const { listeners, self } = loadWorker(vi.fn());
             const url = "/workspace/inbox/requests/7";
             await firePush(listeners, { title: "Hi", url, team_id: "team-b" });
-            const { data } = self.registration.showNotification.mock.calls[0][1];
+            const shown = self.registration.showNotification.mock.calls as unknown as [
+                string,
+                { data: unknown },
+            ][];
+            const { data } = shown[0][1];
             const tapped = async () => {
                 listeners.get("notificationclick")!({
                     notification: { close: vi.fn(), data },
