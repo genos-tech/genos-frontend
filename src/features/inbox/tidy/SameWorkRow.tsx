@@ -113,14 +113,14 @@ export const SameWorkRow = memo(
                         <AppTooltip placement="top" suppressed={answered} title={c.tidyNotSameTip}>
                             <Button
                                 ref={buttonRef}
-                                aria-label={fmt(
-                                    answered ? c.tidyUndoNamed : c.tidyNotSameNamed,
-                                    pair
-                                )}
                                 color="neutral"
                                 disabled={phase === "saving" || phase === "undoing"}
                                 size="sm"
                                 variant="plain"
+                                aria-label={fmt(
+                                    answered ? c.tidyUndoNamed : c.tidyNotSameNamed,
+                                    pair
+                                )}
                                 startDecorator={
                                     answered ? undefined : (
                                         <LinkOffRoundedIcon sx={{ fontSize: 16 }} />
