@@ -6,7 +6,7 @@
  * delivery"; the shell/asset caching below is a deliberate reversal of
  * that, added for offline tolerance. Push is unchanged.)
  *
- * Push: the server sends { title, body, icon?, url?, tag? }; we show it,
+ * Push: the server sends { title, body, icon?, url?, team_id?, tag? }; we show it,
  * and on click we focus an existing app tab (and tell it to navigate) or
  * open a new one at the deep-link URL.
  *
@@ -477,7 +477,7 @@ self.addEventListener("push", (event) => {
         requireInteraction: data.requireInteraction === true,
         // Suppress the OS sound/vibration when the server asks (per-category).
         silent: data.silent === true,
-        data: { url: data.url || "/", huddle: data.huddle },
+        data: { url: data.url || "/", team: data.team_id, huddle: data.huddle },
     };
     event.waitUntil(deliverPush(data, title, options));
 });
@@ -590,12 +590,16 @@ self.addEventListener("notificationclick", (event) => {
     // 0 stayed. The page re-applies its own count when the app opens or
     // returns (`useAppBadge`).
     const rawUrl = (event.notification.data && event.notification.data.url) || "/";
-    const targetUrl = new URL(rawUrl, self.location.origin).href;
+    const target = new URL(rawUrl, self.location.origin);
     const huddle = event.notification.data && event.notification.data.huddle;
     if (huddle) {
-        event.waitUntil(onHuddleTap(event.action, huddle, targetUrl));
+        event.waitUntil(onHuddleTap(event.action, huddle, target.href));
         return;
     }
+    // The page changes to the team it is about (`openInTeam.ts`, MIP-4157).
+    const team = event.notification.data && event.notification.data.team;
+    if (team) target.searchParams.set("team", team);
+    const targetUrl = target.href;
 
     event.waitUntil(
         (async () => {

@@ -120,6 +120,7 @@ import { useKeyboardInset } from "./hooks/common/useKeyboardInset";
 import { useMissedCards } from "./hooks/common/useMissedCards";
 import { useNoteListsOnDemand } from "./hooks/common/useNoteListsOnDemand";
 import { useNotifications } from "./hooks/common/useNotifications";
+import { useOpenInTeam } from "./hooks/common/useOpenInTeam";
 import { useOtherTeamActivity } from "./hooks/common/useOtherTeamActivity";
 import { useOtherTeams } from "./hooks/common/useOtherTeams";
 import { PersonalGMTagsBootstrap } from "./hooks/common/usePersonalGMTags";
@@ -1015,6 +1016,7 @@ const AppBody = () => {
     const otherTeamNews = { myself, accessToken, manager: useNotif.manager, teams: otherTeams };
     useOtherTeamInbox(otherTeamNews);
     useOtherTeamActivity(otherTeamNews);
+    useOpenInTeam({ myself, accessToken, teams: otherTeams });
     // A profile is opened by a click and its code is apart from the first load: fetch it early.
     useEffect(() => preloadWhenIdle(UserProfileDialog.preload), []);
     // In the Mac app: the cards for what it did not hear while the computer slept or was offline.
