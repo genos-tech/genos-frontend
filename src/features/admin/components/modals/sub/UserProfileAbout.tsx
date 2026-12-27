@@ -5,7 +5,7 @@ import { ProfileMarkdown } from "../../../../../components/ui/misc/ProfileMarkdo
 import { useAuth } from "../../../../../context/authState";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { patchPrivateProfile } from "../../../../../services/privateProfileStore";
-import { g } from "../../../../../theme/tokens";
+import { g, rem } from "../../../../../theme/tokens";
 import { UserProps } from "../../../../../types/admin";
 import { updateUserProfile } from "../../../services/updateUserProfile";
 
@@ -155,7 +155,7 @@ export const UserProfileAbout = ({ myself, setMyself, user }: Props) => {
             {about ? (
                 <ProfileMarkdown text={about} />
             ) : (
-                <Typography sx={{ color: g.text.secondary, fontSize: "14px" }}>
+                <Typography sx={{ color: g.text.secondary, fontSize: rem(14) }}>
                     {t.admin.userProfile.aboutNotSet}
                 </Typography>
             )}

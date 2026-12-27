@@ -23,7 +23,7 @@ import { useAuth } from "../../../../../../context/authState";
 import { useUrlLinkModal } from "../../../../../../hooks/common/UrlLinkModalContext";
 import { fmt, useTranslation, type Locale } from "../../../../../../i18n";
 import { openAppUrl } from "../../../../../../services/notifications/openAppUrl";
-import { g } from "../../../../../../theme/tokens";
+import { g, rem } from "../../../../../../theme/tokens";
 import {
     loadChangeReads,
     type ChangeReadAnchor,
@@ -164,8 +164,8 @@ const LinkList = ({
                         mx: "-6px",
                         borderRadius: g.radius.sm,
                         minWidth: 0,
-                        fontSize: "13px",
-                        lineHeight: "18px",
+                        fontSize: rem(13),
+                        lineHeight: rem(18),
                     }}
                 >
                     <Icon sx={{ fontSize: 16, mt: "1px", color, flex: "none" }} />

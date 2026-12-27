@@ -2,7 +2,7 @@ import { Stack, Switch, Typography } from "@mui/joy";
 
 import { useAuth } from "../../../../../context/authState";
 import { useTranslation } from "../../../../../i18n";
-import { g } from "../../../../../theme/tokens";
+import { g, rem } from "../../../../../theme/tokens";
 import { UserProps } from "../../../../../types/admin";
 import { updateUserProfile } from "../../../services/updateUserProfile";
 
@@ -59,7 +59,7 @@ export const UserProfileLocationShare = ({ myself, setMyself, user }: Props) => 
                 slotProps={{ input: { "aria-label": t.admin.userProfile.locationShareHint } }}
                 onChange={(e) => persistSharing(e.target.checked)}
             />
-            <Typography sx={{ color: g.text.secondary, fontSize: "12px" }}>
+            <Typography sx={{ color: g.text.secondary, fontSize: rem(12) }}>
                 {isShared
                     ? t.admin.userProfile.locationShared
                     : t.admin.userProfile.locationHidden}

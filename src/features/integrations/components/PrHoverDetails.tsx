@@ -3,7 +3,7 @@ import { Chip, Divider, Stack, Typography } from "@mui/joy";
 import { BaseAvatar } from "../../../components/ui/avatars/BaseAvatar";
 import { fmt, useTranslation } from "../../../i18n";
 import { purplePalette } from "../../../theme/purplePalette";
-import { g } from "../../../theme/tokens";
+import { g, rem } from "../../../theme/tokens";
 import type { PrDetailResponse } from "../services/prTypes";
 import { deriveCiState, derivePrState, type CiState, type PrState } from "../utils/prState";
 import { PrStateIcon } from "./PrStateIcon";
@@ -195,7 +195,7 @@ export const PrHoverDetails = ({ payload, isDark, includeHeader = false }: Props
                         color: palette.text,
                         fontFamily:
                             "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-                        fontSize: 11,
+                        fontSize: rem(11),
                     }}
                 >
                     {headRef ?? "?"} → {baseRef ?? "?"}

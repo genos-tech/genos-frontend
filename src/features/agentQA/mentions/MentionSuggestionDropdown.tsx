@@ -57,7 +57,7 @@ import {
 } from "../../../components/editors/mentionPalettes";
 import { BaseAvatar } from "../../../components/ui/avatars/BaseAvatar";
 import { fmt, useTranslation, type Messages } from "../../../i18n";
-import { g } from "../../../theme/tokens";
+import { g, rem } from "../../../theme/tokens";
 import { buildAvatarSrc } from "../../../utils/avatarSrc";
 import { StatusLabel } from "../../tasks/components/meta/StatusLabel";
 import { ProjectTagChip } from "../../tasks/components/ProjectTagChip";
@@ -456,7 +456,7 @@ export const MentionSuggestionDropdown = ({
                             px: 1,
                             borderRadius: "6px",
                             color: g.accent.text,
-                            fontSize: 13,
+                            fontSize: rem(13),
                             fontWeight: 500,
                             backgroundColor: footer.highlighted ? selectedBg : "transparent",
                             "&:hover": {

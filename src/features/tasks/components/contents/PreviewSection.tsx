@@ -1,5 +1,7 @@
 import { Divider, Typography } from "@mui/joy";
 
+import { rem } from "../../../../theme/tokens";
+
 // Section divider component
 export const SectionDivider = ({ isDark }: { isDark: boolean }) => (
     <Divider
@@ -24,7 +26,7 @@ export const SectionHeader = ({
             fontWeight: 600,
             textTransform: "uppercase",
             letterSpacing: "0.08em",
-            fontSize: 10,
+            fontSize: rem(10),
             color: isDark ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.4)",
             mb: 1,
         }}

@@ -23,7 +23,7 @@ import { useState, type CSSProperties } from "react";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { useProtectedMediaSrc } from "../../../hooks/common/useProtectedMediaSrc";
-import { g } from "../../../theme/tokens";
+import { g, rem } from "../../../theme/tokens";
 import type { MessageAttachment } from "../../../types/channel";
 import { downloadFile } from "../../../utils/downloadUtils";
 import { isPictureType, isUndrawableImage, mayFailToDraw } from "../../../utils/drawableImage";
@@ -58,7 +58,7 @@ const CHIP_STYLE: CSSProperties = {
     background: g.hover,
     border: `1px solid ${g.border.default}`,
     borderRadius: g.radius.sm,
-    fontSize: 12,
+    fontSize: rem(12),
     color: g.text.primary,
     textDecoration: "none",
     maxWidth: 280,

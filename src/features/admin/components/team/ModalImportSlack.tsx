@@ -6,7 +6,7 @@ import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useOptionalAccessToken } from "../../../../context/authState";
 import { fmt, useTranslation } from "../../../../i18n";
 import { channelService } from "../../../../services/channel/channelService";
-import { g } from "../../../../theme/tokens";
+import { g, rem } from "../../../../theme/tokens";
 import {
     commitSlackImport,
     previewSlackImport,
@@ -338,7 +338,7 @@ export const ModalImportSlack = ({ open, onClose, teamId, hostZIndex }: Props) =
                                     width: "100%",
                                     minWidth: 420,
                                     borderCollapse: "collapse",
-                                    fontSize: 13,
+                                    fontSize: rem(13),
                                     "& th, & td": {
                                         textAlign: "start",
                                         padding: "6px 8px",

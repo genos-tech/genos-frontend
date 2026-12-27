@@ -2,6 +2,7 @@ import CheckIcon from "@mui/icons-material/Check";
 import { Chip, Stack } from "@mui/joy";
 
 import { useTranslation } from "../../../../../i18n";
+import { rem } from "../../../../../theme/tokens";
 
 type TaskCustomBarBlockProps = {
     taskBodySaved: boolean;
@@ -32,7 +33,7 @@ export const TaskCustomBarBlock = (props: TaskCustomBarBlockProps) => {
                 variant="soft"
                 sx={{
                     fontWeight: 500,
-                    fontSize: "13px",
+                    fontSize: rem(13),
                     "--Chip-paddingInline": "10px",
                     animation: "fadeIn 0.3s ease-in-out",
                     "@keyframes fadeIn": {

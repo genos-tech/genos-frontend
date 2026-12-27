@@ -19,7 +19,7 @@ import { MoreMenu, MoreMenuItem } from "../../../../components/ui/MoreMenu";
 import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { navNestedListSx } from "../../../../components/ui/nav/navStyles";
 import { fmt, useTranslation } from "../../../../i18n";
-import { g } from "../../../../theme/tokens";
+import { g, rem } from "../../../../theme/tokens";
 import { MyNoteMetaTreeNode, TeamNoteFolderTreeNode } from "../../../../types/notes";
 import { FolderFavoriteStar } from "../../common/components/FolderFavoriteStar";
 import { highlightedFolderSx } from "../../common/components/folderFavoriteStarHelpers";
@@ -262,7 +262,11 @@ function TeamNoteFolderTreeComponent(props: TeamNoteFolderTreeProps) {
                             {folder.tags.length > 2 && (
                                 <Typography
                                     level="body-xs"
-                                    sx={{ color: g.text.tertiary, flexShrink: 0, fontSize: 10 }}
+                                    sx={{
+                                        color: g.text.tertiary,
+                                        flexShrink: 0,
+                                        fontSize: rem(10),
+                                    }}
                                 >
                                     +{folder.tags.length - 2}
                                 </Typography>

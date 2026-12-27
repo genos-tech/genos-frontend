@@ -24,7 +24,7 @@ import { Box } from "@mui/joy";
 import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import { g } from "../../../theme/tokens";
+import { g, rem } from "../../../theme/tokens";
 
 /** Render children in place, dropping the wrapper element entirely. */
 const Unwrap = ({ children }: { children?: ReactNode }) => <>{children}</>;
@@ -71,7 +71,7 @@ type Props = {
 export const ProfileMarkdown = ({ text }: Props) => (
     <Box
         sx={{
-            fontSize: "14px",
+            fontSize: rem(14),
             lineHeight: 1.6,
             // Tailwind's Preflight sets `font-weight` on nothing but leaves
             // `strong` at the relative `bolder`, so the contrast a bold run

@@ -19,6 +19,7 @@ import { useIsMobile } from "../../../../hooks/common/useIsMobile";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
+import { rem } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { ProjectProps, TaskStatusProps, TaskTableProps } from "../../../../types/tasks";
 import { projectRowSx } from "../../../admin/components/projectLabels/projectRow";
@@ -397,7 +398,7 @@ const FieldCaption = ({
                 fontWeight: 600,
                 textTransform: "uppercase",
                 letterSpacing: "0.06em",
-                fontSize: 11,
+                fontSize: rem(11),
                 color: isDark ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.55)",
             }}
         >

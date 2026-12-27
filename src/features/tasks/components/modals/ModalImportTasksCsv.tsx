@@ -17,7 +17,7 @@ import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useOptionalAccessToken } from "../../../../context/authState";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
-import { g } from "../../../../theme/tokens";
+import { g, rem } from "../../../../theme/tokens";
 import { WORKFLOW_STATUS_NAMES } from "../../meta/taskStatuses";
 import {
     commitTaskImport,
@@ -629,7 +629,7 @@ export const ModalImportTasksCsv = ({
                                     width: "100%",
                                     minWidth: 520,
                                     borderCollapse: "collapse",
-                                    fontSize: 13,
+                                    fontSize: rem(13),
                                     "& th, & td": {
                                         textAlign: "start",
                                         padding: "6px 8px",

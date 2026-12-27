@@ -7,6 +7,7 @@ import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { useTranslation } from "../../../i18n";
 import { compareText } from "../../../i18n/collate";
 import { purplePalette } from "../../../theme/purplePalette";
+import { rem } from "../../../theme/tokens";
 import { usePrResyncRequest } from "../hooks/usePrResyncRequest";
 import {
     loadLinkedPullsBatched,
@@ -231,10 +232,10 @@ const SinglePrBadge = ({
             <Box sx={{ fontWeight: 600 }}>
                 {repoLabel} #{pull.number}
             </Box>
-            <Box sx={{ fontSize: 11, color: palette.textMuted }}>{title}</Box>
-            <Box sx={{ fontSize: 11, color: palette.textMuted }}>{pull.branch}</Box>
+            <Box sx={{ fontSize: rem(11), color: palette.textMuted }}>{title}</Box>
+            <Box sx={{ fontSize: rem(11), color: palette.textMuted }}>{pull.branch}</Box>
             {!stateUnknown && (
-                <Box sx={{ fontSize: 11 }}>
+                <Box sx={{ fontSize: rem(11) }}>
                     {/* "No CI" would claim something we have not asked about yet. */}
                     {finished
                         ? prStateLabel(prState, t)
@@ -314,7 +315,7 @@ const SinglePrBadge = ({
                         display: "inline-flex",
                         minWidth: 0,
                         gap: "2px",
-                        fontSize: 11,
+                        fontSize: rem(11),
                         fontWeight: 600,
                         lineHeight: 1,
                         whiteSpace: "nowrap",

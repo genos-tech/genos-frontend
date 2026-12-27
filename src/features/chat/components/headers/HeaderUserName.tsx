@@ -17,7 +17,7 @@ import { useIsMobile } from "../../../../hooks/common/useIsMobile";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { useTranslation } from "../../../../i18n";
-import { g } from "../../../../theme/tokens";
+import { g, rem } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { ChatProps } from "../../../../types/chat";
 import { ExternalChatChip } from "../shared/ExternalChatChip";
@@ -249,12 +249,12 @@ export const HeaderUserName = (props: HeaderUserNameProps) => {
                                 />
                             }
                             sx={{
-                                height: 24,
+                                height: rem(24),
                                 borderRadius: "8px",
                                 background: styles.chipBg,
                                 border: `1px solid ${styles.chipBorder}`,
                                 fontWeight: 600,
-                                fontSize: "11px",
+                                fontSize: rem(11),
                                 px: 0.75,
                             }}
                         >
