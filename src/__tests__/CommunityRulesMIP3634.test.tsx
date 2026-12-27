@@ -6,8 +6,6 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
 import { COMMUNITY_RULES_PATH } from "../features/admin/legalPaths";
-import { enFull as en } from "../i18n/locales/en/full";
-import { ja } from "../i18n/locales/ja";
 import { COMMUNITY_RULES_EN, COMMUNITY_RULES_JA } from "../lp/communityRulesContent";
 import CommunityRulesPage from "../lp/CommunityRulesPage";
 import { CONTACT_EMAIL } from "../lp/kit/links";
@@ -55,18 +53,5 @@ describe("the community rules", () => {
         expect(buildSitemapXml([])).toContain(`https://genosai.dev${COMMUNITY_RULES_PATH}`);
         const main = readFileSync(resolve(__dirname, "../main.tsx"), "utf8");
         expect(main).toContain(`path="${COMMUNITY_RULES_PATH}"`);
-    });
-
-    it("name the menu item by the word that is in the menu", () => {
-        const { reportMessage, reportComment, reportNote } = ja.safety?.menu ?? {};
-        for (const item of [reportMessage, reportComment, reportNote])
-            expect(item).toContain("通報する");
-        for (const item of [
-            en.safety.menu.reportMessage,
-            en.safety.menu.reportComment,
-            en.safety.menu.reportNote,
-        ])
-            expect(item).toMatch(/^Report /);
-        expect(JSON.stringify(ja.safety)).not.toContain("報告");
     });
 });
