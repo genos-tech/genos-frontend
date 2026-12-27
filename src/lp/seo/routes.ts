@@ -111,6 +111,16 @@ export const routeFor = (requested: string): LpRoute | undefined => {
 };
 
 /**
+ * Whether a path is the Japanese address of a public page (MIP-1749). The address then decides
+ * the language, for the page's own copy and for the app's catalogs alike (MIP-4080). `/ja/signin`
+ * and `/ja/workspace` are not pages, so nothing inside the app is affected.
+ */
+export const isJaPageAddress = (pathname: string): boolean => {
+    const { ja, path } = splitJaPrefix(pathname);
+    return ja && routeFor(path) !== undefined;
+};
+
+/**
  * Paths a crawler should not spend time on: the signed-in app and the auth
  * handoffs. `/` is not listed: it is the home page for signed-out visitors.
  * (robots.txt in `public/` mirrors this list; `lpSeoRoutes.test.ts` checks it.)
