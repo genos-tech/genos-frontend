@@ -11,6 +11,14 @@ import { FROM_APP_EVENT, startVisit } from "../features/webPart/webPart";
 import { I18nProvider } from "../i18n";
 import { ColorThemeProvider } from "../theme/ColorThemeProvider";
 
+// The note page is loaded with the copy for its styles only, and a test has no styles. It is most of
+// the app: loaded for real, its first load ran inside one case's 5 s and failed under load (MIP-4119).
+const notePage = vi.hoisted(() => ({ loaded: false }));
+vi.mock("../features/notes/NoteHome", () => {
+    notePage.loaded = true;
+    return { NoteHome: () => null };
+});
+
 const said: { type: string; visit?: number }[] = [];
 const types = () => said.map((message) => message.type);
 const say = (message: object) =>
@@ -53,6 +61,7 @@ describe("asking the app for its copy", () => {
             timeout: 20000,
         });
         expect(inCopy()?.textContent).toContain("@Ana");
+        expect(notePage.loaded).toBe(true);
         await act(async () => takeStoredNoteAway());
         expect(inCopy()).toBeNull();
     });
