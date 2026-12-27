@@ -449,11 +449,12 @@ export const layoutStatusFlow = (flow: StatusFlow, options: LayoutOptions): Flow
         ? (() => {
               const b = around(waitingItems);
               const pad = down ? 8 : 14;
+              const caption = 22 * textScale();
               return {
                   x: b.x - pad,
-                  y: b.y - 22,
+                  y: b.y - caption,
                   width: b.width + pad * 2,
-                  height: b.height + 22 + pad,
+                  height: b.height + caption + pad,
               };
           })()
         : null;
