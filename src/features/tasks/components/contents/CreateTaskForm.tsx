@@ -1659,12 +1659,12 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                             {t.tasks.createForm.attachments}
                         </SectionHeader>
                         <TaskCreateAttachmentBlock
+                            setTaskContent={setTaskContent}
+                            taskContent={taskContent}
                             isUploading={
                                 isCreatingTask ||
                                 (isCreatingMilestone && !!taskContent.attachments?.length)
                             }
-                            setTaskContent={setTaskContent}
-                            taskContent={taskContent}
                         />
                     </Box>
 

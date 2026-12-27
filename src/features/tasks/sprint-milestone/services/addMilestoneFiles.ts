@@ -22,7 +22,7 @@ export const addMilestoneFiles = async (
             await uploadTaskAttachments(taskId, [file], accessToken);
         } catch (error) {
             console.error("[addMilestoneFiles] upload failed:", error);
-            failed.push(file.name);
+            failed.push(file.name || file.file.name);
         }
     }
     if (failed.length === 0) return;

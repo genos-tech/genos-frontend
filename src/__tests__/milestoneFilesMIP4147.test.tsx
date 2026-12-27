@@ -132,6 +132,9 @@ const Form = () => {
             socket={null}
             useCM={stubBag({}) as never}
             useNM={stubBag({}) as never}
+            useTEM={stubBag({ teamMemberProfiles: {}, teamMembers: [] }) as never}
+            useTM={useTM as never}
+            useUISM={stubBag({}) as never}
             usePM={
                 stubBag({
                     currentProject: { projectId: 7, projectName: "Proj" },
@@ -141,9 +144,6 @@ const Form = () => {
             useSM={
                 stubBag({ createNewMilestone, projectFolders: {}, projectSprints: {} }) as never
             }
-            useTEM={stubBag({ teamMemberProfiles: {}, teamMembers: [] }) as never}
-            useTM={useTM as never}
-            useUISM={stubBag({}) as never}
         />
     );
 };
