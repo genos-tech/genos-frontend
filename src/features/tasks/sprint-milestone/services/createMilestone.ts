@@ -37,6 +37,9 @@ export type CreateMilestoneInput = {
     // Collaborator user ids picked in the create form — seeded onto the
     // milestone's backing task M2M server-side.
     collaborators?: Array<number | string>;
+    // The empty task the create form saved when it opened. It counted
+    // toward the monthly limit, and the milestone takes that count over.
+    draftTaskId?: number | null;
 };
 
 export const createMilestone = async (
@@ -71,6 +74,7 @@ export const createMilestone = async (
                     ? { custom_field_values: input.customFieldValues }
                     : {}),
                 ...(input.collaborators != null ? { collaborators: input.collaborators } : {}),
+                ...(input.draftTaskId != null ? { draft_task_id: input.draftTaskId } : {}),
             });
             return res.data;
         }

@@ -14,6 +14,7 @@ const seen = vi.hoisted(() => ({
     token: "test-token",
     content: [] as { id?: number; parentTaskId?: number | null; threadId?: unknown }[],
     intent: {} as Record<string, unknown>,
+    draft: null as Record<string, unknown> | null,
 }));
 const calls = vi.hoisted(() => ({
     templates: vi.fn(async () => []),
@@ -23,6 +24,7 @@ const calls = vi.hoisted(() => ({
     projects: vi.fn(),
     tags: vi.fn(),
     emptyTask: vi.fn(async () => 501),
+    newMilestone: vi.fn(async () => null),
 }));
 
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: seen.token }) }));
@@ -94,7 +96,13 @@ const Form = ({ projectId }: { projectId: number }) => {
         templateDefaults: {},
         taskFieldRules: {},
         templatesDirty: false,
-        getTaskDraft: () => null,
+        getTaskDraft: () => seen.draft,
+    });
+    const useSM = stubBag({
+        createNewMilestone: calls.newMilestone,
+        projectFolders: {},
+        projectMilestones: {},
+        projectSprints: {},
     });
     return (
         <CreateTaskForm
@@ -104,6 +112,7 @@ const Form = ({ projectId }: { projectId: number }) => {
             useCM={stubBag({}) as never}
             useNM={stubBag({}) as never}
             usePM={usePM as never}
+            useSM={useSM as never}
             useTEM={useTEM as never}
             useTM={useTM as never}
             useUISM={stubBag({}) as never}
@@ -126,6 +135,7 @@ beforeEach(() => {
     seen.token = "test-token";
     seen.content.length = 0;
     seen.intent = {};
+    seen.draft = null;
     Object.values(calls).forEach((c) => c.mockClear());
 });
 
@@ -172,5 +182,17 @@ describe("create form: loaders and seeding", () => {
             chatId: "c1",
             threadId: "t1",
         });
+    });
+
+    it("a milestone names the empty task the form saved, which has counted (MIP-4131)", async () => {
+        seen.intent = { creationKind: "milestone" };
+        seen.draft = { taskTitle: "Launch", body: [] };
+        const view = render(form(7));
+        await settle();
+        await act(async () => view.getByRole("button", { name: /create milestone/i }).click());
+        expect(calls.newMilestone).toHaveBeenCalledWith(
+            expect.objectContaining({ title: "Launch", draftTaskId: 501 }),
+            expect.anything()
+        );
     });
 });
