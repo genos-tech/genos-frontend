@@ -12,6 +12,7 @@ import { getMessages } from "../i18n";
 import { settings as enSettings } from "../i18n/locales/en/settings";
 import { ja } from "../i18n/locales/ja";
 import { LOCALE_STORAGE_KEY, resolveInitialLocale, resolveOwnLocale } from "../i18n/localeSource";
+import { withSettings } from "../i18n/sections/settings";
 import DemoPage from "../lp/DemoPage";
 import FeaturesPage from "../lp/FeaturesPage";
 import { LangPathRoutes } from "../lp/LangPathRoutes";
@@ -100,7 +101,9 @@ describe("public pages read from the app's catalogs", () => {
         browser("en-US");
         open(path);
         expect(await h1(title)).toBeInTheDocument();
-        expect(getMessages().settings.planUsage.plansHero).toBe(ja.settings!.planUsage!.plansHero);
+        expect(withSettings(getMessages()).settings.planUsage.plansHero).toBe(
+            ja.settings!.planUsage!.plansHero
+        );
     });
 
     it("has the titles it looks for", () => {
