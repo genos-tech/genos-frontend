@@ -34,11 +34,14 @@ import { StatusLabel } from "../../tasks/components/meta/StatusLabel";
 import { isFinishedStatus } from "../../tasks/meta/taskStatuses";
 import { toneCss, type Tone } from "../../tasks/meta/taskTone";
 import { QuickStatusChip } from "../../tasks/quickStatus/QuickStatusChip";
+import { LookDeeper } from "../tidy/LookDeeper";
+import { SameWorkRow } from "../tidy/SameWorkRow";
 import { isInternalReportLink } from "../utils/genosReport";
 import type {
     GenosReportV2,
     ReportItemV2,
     ReportKind,
+    ReportOther,
     ReportProject,
     ReportSectionV2,
 } from "../utils/genosReportV2";
@@ -49,6 +52,8 @@ import { ANSWER_SLOT_WIDTH, ReportRowAnswers } from "./ReportRowAnswers";
 
 /** Sections open on first draw; the rest are folded so the card stays short. */
 export const OPEN_SECTIONS = 2;
+/** What a tidy report has beyond the five to do first: a long list feels like homework. */
+const FOLDED_SECTION = "tidy_rest";
 /** Lines of a section shown before "Show N more". */
 export const LINES_BEFORE_MORE = 6;
 /** Only these priorities get a marker: a column of "Normal" bars is noise in a short report. */
@@ -78,6 +83,7 @@ const KEY_TONE: Record<string, Tone> = {
     due_today: "warning",
     waiting_on_you: "warning",
     start_with: "info",
+    tidy_first: "info",
     closed: "success",
     todos_done: "success",
     ready: "success",
@@ -429,6 +435,60 @@ const TaskRow = ({
     return row;
 };
 
+/** A line about two tasks that are likely the same work (a tidy report, MIP-4097): both as rows,
+ *  each with its own link and status. The sentence the line carries for a reader without this
+ *  (`detail`: "Looks like the same work as ...") would only repeat the second row. */
+const PairRow = ({
+    item,
+    other,
+    onOpen,
+    todayIso,
+    reserveAnswers,
+    userId,
+}: {
+    item: ReportItemV2;
+    other: ReportOther;
+    userId: string;
+    reserveAnswers: boolean;
+    onOpen: Open;
+    todayIso: string;
+}) => {
+    const first: ReportItemV2 = { ...item, detail: "", canAnswer: false };
+    const second: ReportItemV2 = {
+        ...first,
+        ...other,
+        text: other.title || other.displayId,
+        statusOther: "",
+        priority: null,
+        dueDate: null,
+        overdueDays: null,
+        other: null,
+    };
+    const nameOf = (row: ReportItemV2) => [row.displayId, row.title].filter(Boolean).join(" ");
+    return (
+        <SameWorkRow
+            name={nameOf(first)}
+            otherId={other.taskId}
+            otherName={nameOf(second)}
+            taskId={item.taskId!}
+            userId={userId}
+        >
+            <TaskRow
+                item={first}
+                reserveAnswers={reserveAnswers}
+                todayIso={todayIso}
+                onOpen={onOpen}
+            />
+            <TaskRow
+                item={second}
+                reserveAnswers={reserveAnswers}
+                todayIso={todayIso}
+                onOpen={onOpen}
+            />
+        </SameWorkRow>
+    );
+};
+
 /** The mark of a chat line's chat: only for a `chat` line whose link names a chat the member
  *  has. Anything else (no link, a link that is not a chat, a chat not in the list) has none. */
 const chatMarkOf = (
@@ -631,7 +691,7 @@ const Section = ({
     answerer?: Answerer;
 }) => {
     const { t } = useTranslation(withTasks, withInbox);
-    const [open, setOpen] = useState(index < OPEN_SECTIONS);
+    const [open, setOpen] = useState(index < OPEN_SECTIONS && section.key !== FOLDED_SECTION);
     const [showAll, setShowAll] = useState(false);
     const uid = useId();
     const tone = toneOf(section.key);
@@ -773,7 +833,16 @@ const Section = ({
                             >
                                 {group.items.map((item, ii) => (
                                     <li key={`${ii}-${item.text}`}>
-                                        {isTaskLine(item) ? (
+                                        {item.other !== null && isTaskLine(item) ? (
+                                            <PairRow
+                                                item={item}
+                                                other={item.other}
+                                                reserveAnswers={reserveAnswers}
+                                                todayIso={todayIso}
+                                                userId={answerer?.userId ?? ""}
+                                                onOpen={onOpen}
+                                            />
+                                        ) : isTaskLine(item) ? (
                                             <TaskRow
                                                 answerer={answerer}
                                                 item={item}
@@ -834,7 +903,16 @@ const Section = ({
 // Stats that are a note about the report rather than a section of it ("4 unchanged since your
 // last report", MIP-1211): no section below says what they count, so their words stay visible
 // on a phone, where the other chips are an emoji and a number.
-const NOTE_STATS = new Set(["still_same", "quieted"]);
+// The same for a tidy report: its counts are per rule, its sections are "first" and "the rest".
+const NOTE_STATS = new Set([
+    "still_same",
+    "quieted",
+    "tidy_same",
+    "tidy_status",
+    "tidy_dates",
+    "tidy_quiet",
+    "tidy_no_place",
+]);
 
 const StatStrip = ({ report }: { report: GenosReportV2 }) => {
     const { t } = useTranslation(withTasks, withInbox);
@@ -846,6 +924,11 @@ const StatStrip = ({ report }: { report: GenosReportV2 }) => {
         if (key === "quieted") return t.inbox.report.statQuieted;
         if (key === "comments") return t.inbox.report.statComments;
         if (key === "items") return t.inbox.report.statItems;
+        if (key === "tidy_same") return t.inbox.report.statTidySame;
+        if (key === "tidy_status") return t.inbox.report.statTidyStatus;
+        if (key === "tidy_dates") return t.inbox.report.statTidyDates;
+        if (key === "tidy_quiet") return t.inbox.report.statTidyQuiet;
+        if (key === "tidy_no_place") return t.inbox.report.statTidyNoPlace;
         return "";
     };
     return (
@@ -1068,6 +1151,12 @@ export const GenosReportCard = memo(
                             )
                         )}
                     </Box>
+                )}
+                {report.tidy?.deeper && (
+                    <LookDeeper
+                        deeper={report.tidy.deeper}
+                        projectName={report.tidy.projectName}
+                    />
                 )}
                 {footer != null && (
                     <Box

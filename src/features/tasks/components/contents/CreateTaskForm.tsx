@@ -1029,6 +1029,9 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                 // Collaborators picked in the form — seeded onto the backing
                 // task M2M server-side.
                 collaborators: (taskContent.collaborators ?? []).map((c) => c.userId),
+                // The empty task this form saved when it opened: it has counted
+                // toward the monthly limit, so the milestone must not count again.
+                draftTaskId: freshEmptyTaskIdRef.current ?? null,
             },
             {
                 // A collaborator the server says could not open the milestone

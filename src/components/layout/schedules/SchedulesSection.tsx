@@ -66,6 +66,7 @@ type Mode = { kind: "new" } | { kind: "edit"; id: string } | null;
 const SUGGESTION_TEXT = {
     morning_plan: { name: "suggestMorningName", blurb: "suggestMorningBlurb" },
     evening_recap: { name: "suggestEveningName", blurb: "suggestEveningBlurb" },
+    tidy_check: { name: "suggestTidyName", blurb: "suggestTidyBlurb" },
 } as const;
 
 /** The server sends a paused schedule's reason as the label of its choice, not as a code
@@ -328,6 +329,7 @@ export const SchedulesSection = ({
             params: sug.params,
             frequency: sug.frequency,
             timeOfDay: sug.timeOfDay,
+            ...(sug.weekdays ? { weekdays: sug.weekdays } : {}),
             deliverPush: true,
         });
         setAdding(null);
@@ -504,6 +506,7 @@ export const SchedulesSection = ({
                                 params: sug.params,
                                 frequency: sug.frequency,
                                 timeOfDay: sug.timeOfDay,
+                                weekdays: sug.weekdays,
                             },
                             schedules
                         );
@@ -530,7 +533,11 @@ export const SchedulesSection = ({
                                         {known ? " · " : ""}
                                         {sug.frequency === "daily"
                                             ? fmt(s.suggestDaily, { time: sug.timeOfDay })
-                                            : sug.timeOfDay}
+                                            : describeRule(
+                                                  { ...sug, when: sug.timeOfDay },
+                                                  s,
+                                                  locale
+                                              )}
                                     </Typography>
                                     {have && (
                                         <Typography
