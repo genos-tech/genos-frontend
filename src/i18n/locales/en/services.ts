@@ -207,8 +207,8 @@ export const services = {
             // Genos links clicked in other programs open in the app (MIP-3779).
             openLinks: "Open Genos links in the app",
             openLinksHelp: "Links clicked in other programs, while the app runs.",
-            asked: "Asked the Genos app to open this",
-            openHere: "Open here instead",
+            asked: "Opening in the Genos app",
+            openHere: "Use the browser instead",
             openInApp: "Open in the app",
             notRunning: "The Genos app is not running",
             titleInApp: "Your browser on this computer",
