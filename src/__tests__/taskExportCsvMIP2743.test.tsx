@@ -18,7 +18,7 @@ vi.mock("../services/api", () => ({ authApi: () => ({ get }) }));
 
 const strings = en.tasks.exportCsv;
 const run = () =>
-    exportTaskCsv({ accessToken: "t", projectId: 7, projectCode: "GEN", strings });
+    exportTaskCsv({ accessToken: "t", projectId: 7, projectName: "Web / 公開", strings });
 const refused = (status: number) => ({ isAxiosError: true, response: { status } });
 
 let saved: string[] = [];
@@ -71,7 +71,7 @@ describe("export tasks as CSV", () => {
         expect(screen.getByText(strings.done)).toBeTruthy();
         expect(screen.queryByText(strings.preparing)).toBeNull();
         expect(saved).toHaveLength(1);
-        expect(saved[0]).toMatch(/^GEN-tasks-\d{8}\.csv$/);
+        expect(saved[0]).toMatch(/^Web {3}公開-tasks-\d{8}\.csv$/);
     });
 
     it.each([

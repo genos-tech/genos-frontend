@@ -244,7 +244,7 @@ export const TaskHeader = ({
                 void exportTaskCsv({
                     accessToken,
                     projectId: currentProjectId,
-                    projectCode: usePM.currentProject?.projectCode,
+                    projectName: usePM.currentProject?.projectName,
                     strings: t.tasks.exportCsv,
                 });
             },

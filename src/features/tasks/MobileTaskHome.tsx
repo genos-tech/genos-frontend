@@ -648,7 +648,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                                         void exportTaskCsv({
                                             accessToken,
                                             projectId: openProjectId!,
-                                            projectCode: usePM.currentProject?.projectCode,
+                                            projectName: usePM.currentProject?.projectName,
                                             strings: t.tasks.exportCsv,
                                         })
                                     }

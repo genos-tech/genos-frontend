@@ -232,6 +232,7 @@ describe("project header menu", () => {
                         useCM={{ allChats: [] } as never}
                         useSM={{} as never}
                         useTEM={{ teamMembers: [], ...team } as never}
+                        useTM={{ isCreatingTask: { flag: false } } as never}
                         useUISM={{} as never}
                         usePM={
                             {
@@ -239,7 +240,6 @@ describe("project header menu", () => {
                                 projects: [],
                             } as never
                         }
-                        useTM={{ isCreatingTask: { flag: false } } as never}
                         onCloseTaskHome={vi.fn()}
                         onCreateProject={vi.fn()}
                         onDeleteProject={vi.fn()}
