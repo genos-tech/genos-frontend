@@ -19,6 +19,9 @@ interface OtherTeamInboxArgs {
     navigate: (path: string) => void;
 }
 
+/** The computer's clock and the server's are never quite the same. */
+const CLOCKS_MS = 30_000;
+
 /** A team the person is on, so that it can be opened. A list from before they joined is read again. */
 const teamOf = async (
     accessToken: string,
@@ -48,6 +51,8 @@ export const useOtherTeamInbox = (args: OtherTeamInboxArgs): void => {
     useEffect(() => {
         // A screen of the phone app: the app has its own notices.
         if (typeof window === "undefined" || inWebPart()) return;
+        // What came before Genos was opened had its push, and the list has it.
+        const openedAt = Date.now() - CLOCKS_MS;
         /** What was read already. A row that changes again is no second message. */
         const seen = new Set<number>();
         /** The teams being read; true: changed again since. */
@@ -74,11 +79,19 @@ export const useOtherTeamInbox = (args: OtherTeamInboxArgs): void => {
             if (!accessToken || !myself.userId || !manager) return;
             const team = await teamOf(accessToken, myself.userId, teamId);
             if (!team) return;
-            const since = new Date(Date.now() - NEWS_MS).toISOString();
-            const answer = await loadInbox(teamId, myself.userId, accessToken, since);
+            const since = Math.max(Date.now() - NEWS_MS, openedAt);
+            const answer = await loadInbox(
+                teamId,
+                myself.userId,
+                accessToken,
+                new Date(since).toISOString()
+            );
             // The person went there meanwhile: the team's own sync tells it.
             if (!answer || latest.current.myself.teamId === teamId) return;
-            const added = answer.items.filter((item) => !item.isDeleted && !seen.has(item.itemId));
+            const added = answer.items.filter(
+                (item) =>
+                    !item.isDeleted && !seen.has(item.itemId) && Date.parse(item.tsSent) >= since
+            );
             for (const { itemId } of added) seen.add(itemId);
             announceInboxItems(manager, added, team.teamImgPath, {
                 teamName: team.teamName,

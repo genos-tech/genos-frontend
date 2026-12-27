@@ -171,6 +171,14 @@ describe("an Inbox item of another team", () => {
         expect(toasts).toEqual([]);
     });
 
+    it("is quiet for what came before Genos was opened", async () => {
+        const { toasts } = mount();
+        const before = new Date(Date.now() - 2 * 60_000).toISOString();
+        loadInbox.mockResolvedValue(answer(row(8, { tsSent: before }), row(9)));
+        await changed();
+        expect(toasts.map((t) => t.id)).toEqual(["inbox:9"]);
+    });
+
     it("is quiet when the push's card was shown before the person came back", async () => {
         const { toasts } = mount();
         pushCardShown("inbox:9");
