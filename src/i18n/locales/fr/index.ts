@@ -3381,6 +3381,7 @@ export const fr: DeepPartial<FullMessages> = {
             isCallingInto: "vous appelle dans {chat}",
             calling: "{name} vous appelle",
             missed: "Huddle manqué",
+            missedFrom: "Huddle manqué de {name}",
             join: "Rejoindre",
             notNow: "Pas maintenant",
             callBack: "Rappeler",

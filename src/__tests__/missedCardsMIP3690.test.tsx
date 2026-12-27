@@ -197,8 +197,12 @@ describe("after the app could not hear", () => {
                 chat(2, {}, { tsSent: at(START - 1000) }),
                 chat(3, {}, { sender: { ...bo, userId: "me" } }),
                 chat(4, { archived: true }),
+                // Genos wrote it itself, such as a report (MIP-4152).
+                chat(10, {}, { sender: null }),
             ],
             [
+                // A repeating task made its next one (MIP-4152).
+                mention(11, { isQuiet: true }),
                 mention(5, { isRead: true }),
                 mention(6, { tsSent: at(START - 1000) }),
                 mention(7, { activityType: 2 }),
@@ -209,6 +213,33 @@ describe("after the app could not hear", () => {
         start();
         await sleepAndWake();
         expect(cards).toEqual([]);
+    });
+
+    it("says the message of a person that has a report under it (MIP-4152)", async () => {
+        const report = { id: "m9", sender: null, bodyText: "Your day" };
+        server([chat(9, {}, report), chat(8, {}, { metadata: { quiet: true } })]);
+        const { latestMessage: said } = chat(1, {}, { id: "m1", bodyText: "Can you look?" });
+        const deleted = {
+            id: "m2",
+            bodyText: "Gone",
+            tsSent: said.tsSent,
+            deletedAt: said.tsSent,
+        };
+        const delta = vi.spyOn(channelService, "fetchMessagesDelta").mockImplementation(
+            async (id) =>
+                ({
+                    data: {
+                        messages:
+                            id === "c9"
+                                ? [{ ...said, ...deleted }, said, { ...said, ...report }]
+                                : [],
+                    },
+                }) as never
+        );
+        start();
+        await sleepAndWake();
+        expect(cards.map((c) => c.body)).toEqual(["Can you look?"]);
+        expect(delta).toHaveBeenCalledWith("c9", at(START));
     });
 
     it("says nothing of a reaction, also with its switch on: a message is worth more", async () => {

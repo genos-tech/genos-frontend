@@ -7356,6 +7356,7 @@ export const hi: DeepPartial<FullMessages> = {
             isCallingInto: "आपको {chat} में बुला रहे हैं",
             calling: "{name} आपको कॉल कर रहे हैं",
             missed: "छूटा हुआ हडल",
+            missedFrom: "{name} का हडल छूट गया",
             join: "शामिल हों",
             notNow: "अभी नहीं",
             callBack: "वापस कॉल करें",
