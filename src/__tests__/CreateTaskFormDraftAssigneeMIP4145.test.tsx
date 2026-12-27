@@ -125,6 +125,9 @@ const Form = ({ kind, assignee }: { kind: string; assignee: typeof SAM | null })
             socket={null}
             useCM={stubBag({}) as never}
             useNM={stubBag({}) as never}
+            useTEM={stubBag({ teamMemberProfiles: {}, teamMembers: [] }) as never}
+            useTM={useTM as never}
+            useUISM={stubBag({}) as never}
             usePM={
                 stubBag({
                     currentProject: { projectId: 7, projectName: "Proj" },
@@ -138,9 +141,6 @@ const Form = ({ kind, assignee }: { kind: string; assignee: typeof SAM | null })
                     projectSprints: {},
                 }) as never
             }
-            useTEM={stubBag({ teamMemberProfiles: {}, teamMembers: [] }) as never}
-            useTM={useTM as never}
-            useUISM={stubBag({}) as never}
         />
     );
 };
