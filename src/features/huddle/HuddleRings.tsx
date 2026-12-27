@@ -23,13 +23,15 @@ import { useLineHost } from "./lineBesideDialogs";
 import { liveHuddleIn, useHuddlesOn } from "./liveHuddles";
 import { isStoppedByPlan } from "./needsPlan";
 import { CALL_HEADER_HEIGHT_VAR } from "./publishedHeight";
-import { closeRing, dismissRing, joinAsked, Ring, useRings } from "./ringing";
+import { closeRing, dismissRing, joinAsked, Ring, RING_MS, useRings } from "./ringing";
 import { startRinging } from "./ringSound";
 
 /** Over the call line (13400), under toasts (13500). */
 export const HUDDLE_RINGS_Z_INDEX = 13450;
 const MAX_CARDS = 3;
 const DIRECT = 1;
+/** The server's card of a ring can be here a little before the page hears of the ring. */
+const HANDED_BEFORE_MS = 2_000;
 
 const chatTitle = (channelId: string) =>
     channelService.getSnapshot().channels.get(channelId)?.title ?? "";
@@ -79,21 +81,42 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
     // holds back a muted chat, paused notifications and a switched-off category, and leaves the
     // card to the push where one comes.
     const told = useRef(false);
+    const rang = useRef(false);
+    const isMissed = ring.state === "missed" && !ring.live;
     useEffect(() => {
-        if (!isLoud || told.current || !manager || isWindowInUse()) return;
-        told.current = true;
-        manager.notify({
-            // A second ring in the same huddle is news. The push is named after the huddle alone.
-            id: `huddle:${ring.huddleId}${ring.ringId ? `:${ring.ringId}` : ""}`,
+        if (!manager) return;
+        // A second ring in the same huddle is news. The push is named after the huddle alone.
+        const id = `huddle:${ring.huddleId}${ring.ringId ? `:${ring.ringId}` : ""}`;
+        const event = {
+            category: "huddle_ring" as const,
             pushKey: ring.huddleId,
-            category: "huddle_ring",
-            title: fmt(words.ring.calling, { name }),
-            body: chat,
             source: { chatType: ring.channelKind, chatId: ring.channelId },
             senderId: ring.callerId,
             url: `/workspace/chat/${chatTypeCodeToSlug(ring.channelKind)}/${ring.channelId}`,
-        });
-    }, [chat, isLoud, manager, name, ring, words]);
+        };
+        if (isLoud) {
+            rang.current = true;
+            if (told.current || isWindowInUse()) return;
+            told.current = true;
+            const title = fmt(words.ring.calling, { name });
+            const since = ring.until - RING_MS - HANDED_BEFORE_MS;
+            manager.notify({ ...event, id, since, title, body: chat });
+        } else if (isMissed && rang.current) {
+            rang.current = false;
+            // In a browser it is a push that takes the ringing card's place. The Mac app has none.
+            if (!window.genosDesktop || isWindowInUse()) return;
+            const title = fmt(words.ring.missedFrom, { name });
+            const since = Date.now();
+            manager.notify({
+                ...event,
+                id: `${id}:missed`,
+                since,
+                cardTag: id,
+                title,
+                body: chat,
+            });
+        }
+    }, [chat, isLoud, isMissed, manager, name, ring, words]);
 
     useEffect(() => {
         if (!isRinging) return undefined;
