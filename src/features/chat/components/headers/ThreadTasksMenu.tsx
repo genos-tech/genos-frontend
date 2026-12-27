@@ -3,7 +3,7 @@ import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownR
 import { Box, Dropdown, MenuButton } from "@mui/joy";
 
 import { MenuDivider, MenuRow, MenuSurface } from "../../../../components/ui/MoreMenu";
-import { fmt, useTranslation } from "../../../../i18n";
+import { fmt, getDocumentDirection, useTranslation } from "../../../../i18n";
 import { focusRing, g, type } from "../../../../theme/tokens";
 import { TaskProps } from "../../../../types/tasks";
 import { TaskLine } from "../../../tasks/components/TaskLine";
@@ -30,6 +30,8 @@ export const ThreadTasksMenu = ({
     zIndex,
 }: ThreadTasksMenuProps) => {
     const { t } = useTranslation();
+    // Popper knows left and right only: the list opens over the thread, not over the pane next to it.
+    const rtl = getDocumentDirection() === "rtl";
     const closed = tasks.filter((task) => task.status?.status === "Closed").length;
     return (
         <Dropdown onOpenChange={(_event, open) => open && onShow?.()}>
@@ -69,7 +71,7 @@ export const ThreadTasksMenu = ({
             </MenuButton>
             <MenuSurface
                 aria-label={t.chat.headers.threadTasksAria}
-                placement="bottom-end"
+                placement={compact !== rtl ? "bottom-end" : "bottom-start"}
                 zIndex={zIndex}
                 sx={{
                     width: "min(440px, calc(100vw - 24px))",

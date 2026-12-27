@@ -1903,7 +1903,7 @@ export const fr: DeepPartial<FullMessages> = {
             openTask: "Ouvrir la tâche",
             threadTaskMenuItem: "Tâche du fil",
             threadTasks: "{count, plural, one {# tâche} other {# tâches}}",
-            threadTasksClosed: "{count, plural, one {# terminée} other {# terminées}}",
+            threadTasksClosed: "{count, plural, one {# clôturée} other {# clôturées}}",
             threadTasksAria: "Tâches créées depuis ce fil",
             threadTasksCreate: "Créer une tâche",
             threadNoteMenuItem: "Note du fil",

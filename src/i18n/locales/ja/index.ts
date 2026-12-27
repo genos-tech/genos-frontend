@@ -1874,7 +1874,7 @@ export const ja: DeepPartial<FullMessages> = {
             openTask: "タスクを開く",
             threadTaskMenuItem: "スレッドタスク",
             threadTasks: "{count, plural, other {タスク #件}}",
-            threadTasksClosed: "完了 {count}件",
+            threadTasksClosed: "Closed {count}件",
             threadTasksAria: "このスレッドから作ったタスク",
             threadTasksCreate: "タスクを作成",
             threadNoteMenuItem: "スレッドノート",
