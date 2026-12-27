@@ -2014,8 +2014,10 @@ export const hi: DeepPartial<FullMessages> = {
             kindMine: "मेरी प्रगति",
             periodWeek: "पिछला सप्ताह",
             periodMonth: "पिछला महीना",
-            periodQuarter: "पिछली तिमाही",
+            periodQuarter: "पिछले 3 महीने",
             periodYear: "पिछला साल",
+            periodThisQuarter: "यह तिमाही",
+            periodLastQuarter: "पिछली तिमाही",
             paramSkillInput: "इसे क्या दें",
             paramSkillInputHint:
                 "वैकल्पिक। स्किल के नाम के बाद आप जो शब्द लिखते, जैसे कोई प्रोजेक्ट या कोई सप्ताह।",

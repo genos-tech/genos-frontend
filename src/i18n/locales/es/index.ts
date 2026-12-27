@@ -1575,8 +1575,10 @@ export const es: DeepPartial<FullMessages> = {
             kindMine: "Mi progreso",
             periodWeek: "Última semana",
             periodMonth: "Último mes",
-            periodQuarter: "Último trimestre",
+            periodQuarter: "Últimos 3 meses",
             periodYear: "Último año",
+            periodThisQuarter: "Este trimestre",
+            periodLastQuarter: "Trimestre pasado",
             paramSkillInput: "Qué dárselo",
             paramSkillInputHint:
                 "Opcional. Las palabras que escribirías después del nombre de la habilidad, como un proyecto o una semana.",

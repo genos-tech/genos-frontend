@@ -1534,8 +1534,10 @@ export const ar: DeepPartial<FullMessages> = {
             kindMine: "تقدمي",
             periodWeek: "الأسبوع الماضي",
             periodMonth: "الشهر الماضي",
-            periodQuarter: "الربع الماضي",
+            periodQuarter: "آخر 3 أشهر",
             periodYear: "العام الماضي",
+            periodThisQuarter: "هذا الربع",
+            periodLastQuarter: "الربع الماضي",
             paramSkillInput: "ما الذي يُعطى لها",
             paramSkillInputHint:
                 "اختياري. الكلمات التي كنت ستكتبها بعد اسم المهارة، مثل مشروع أو أسبوع.",

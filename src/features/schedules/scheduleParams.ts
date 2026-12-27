@@ -237,6 +237,8 @@ export const ENUM_LABELS = {
     month: "periodMonth",
     quarter: "periodQuarter",
     year: "periodYear",
+    this_quarter: "periodThisQuarter",
+    last_quarter: "periodLastQuarter",
 } as const satisfies Record<string, TextKey>;
 
 export const enumLabelKey = (value: string): TextKey | undefined =>
