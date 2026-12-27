@@ -1237,6 +1237,12 @@ export const ja: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived:
                 "アーカイブされているため読み取り専用です。変更するにはアーカイブを解除してください。",
+            uploadStorageFull:
+                "ファイルの保存容量が足りないため、このファイルを追加できません。不要なファイルを削除してから、もう一度お試しください。",
+            uploadStorageDeleted:
+                "過去 30 日間に削除した多くのファイルが、まだ容量を使っています。数日後にもう一度お試しください。",
+            uploadsPaused:
+                "現在、新しいファイルを追加できません。保存済みのデータは失われていません。しばらくしてからもう一度お試しください。",
             limitReachedInApp: "チームのプランの上限に達しました。",
             notInPlanInApp: "チームのプランには含まれていません。",
             limitReached:
@@ -5616,6 +5622,7 @@ export const ja: DeepPartial<FullMessages> = {
             webSearches: "ウェブ検索",
             tasksCreated: "作成したタスク",
             notesCreated: "作成したノート",
+            fileStorage: "ファイルの保存容量",
             htmlStorage: "HTML の保存容量",
             htmlStorageLeft: "残り {remaining} / {limit}（使用中 {used}）",
             messageHistory: "メッセージ履歴",
@@ -5753,6 +5760,7 @@ export const ja: DeepPartial<FullMessages> = {
             matrixRowHuddleStart: "ハドルを始める",
             matrixHintHuddleJoin: "参加はどのプランでもできます",
             matrixRowUpload: "ファイルアップロードサイズ",
+            matrixRowFileStorage: "ファイルの合計容量",
             matrixRowHtmlPages: "HTML ページ数",
             matrixRowHtmlSize: "HTML ページのサイズ",
             matrixRowHtmlStorage: "HTML ページの保存容量",

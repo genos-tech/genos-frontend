@@ -333,6 +333,19 @@ export const planMatrixGroups = (
             )
         );
     }
+    if (has("upload_total_mb")) {
+        workspace.push({
+            ...row("file-storage", p.matrixRowFileStorage, (L) =>
+                L.upload_total_mb == null
+                    ? { kind: "value", label: p.matrixUnlimited, emphasis: true }
+                    : {
+                          kind: "value",
+                          label: storageLabel(L.upload_total_mb * 1024 ** 2, p, locale),
+                      }
+            ),
+            hint: p.matrixHintPerPerson,
+        });
+    }
     // HTML pages: the count (never limited), then three numbers off the api's one HTML table. A plan
     // without them (Free, `null`) is a cross on every row, never "0" or "Unlimited". `has()` because
     // a server that predates the key sends it for nobody and the rows should then not exist.

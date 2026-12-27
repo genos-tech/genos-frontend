@@ -65,7 +65,7 @@ import {
 } from "../../types/channel";
 import { isV3Uuid } from "../../utils/legacyId";
 import { ANALYTICS_EVENTS } from "../analytics";
-import { attachArchivedToast } from "../api";
+import { attachRefusalToasts } from "../api";
 import { notifyNonMemberMentions } from "../nonMemberMentionBus";
 import { trackProductEvent } from "../productEvents";
 import { syncStatus } from "../syncStatus";
@@ -808,9 +808,9 @@ export class ChannelService {
             headers: { Authorization: `Bearer ${this.accessToken}` },
             withCredentials: true,
         });
-        // A v3 write refused because the chat or its project is archived gets the archived toast,
-        // like the v2 instances (MIP-1933).
-        attachArchivedToast(this._axios);
+        // A v3 write refused because the chat or its project is archived (MIP-1933), or because
+        // there is no room for the file (MIP-4075), says so, like the v2 instances.
+        attachRefusalToasts(this._axios);
         this._axiosToken = this.accessToken;
         return this._axios;
     }

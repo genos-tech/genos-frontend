@@ -48,6 +48,11 @@ export const app = {
         requestFailed: "That request couldn't be completed. Please try again.",
         // Archived project or group chat (MIP-1693): a write was refused. TODO(copy): MIP-1693.
         archived: "This is archived and read-only. Unarchive it to make changes.",
+        uploadStorageFull:
+            "This file doesn't fit in your file storage. Delete files you no longer need, then try again.",
+        uploadStorageDeleted:
+            "You deleted many files in the last 30 days, and they still take up storage. Try again in a few days.",
+        uploadsPaused: "Genos can't take new files right now. Nothing was lost. Try again later.",
         limitReachedInApp: "You've reached a limit of your team's plan.",
         notInPlanInApp: "Not included in your team's plan.",
         limitReached: "You've reached a plan limit. See Settings → Plan & Usage for details.",

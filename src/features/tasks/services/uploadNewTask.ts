@@ -6,6 +6,7 @@ import { withTasks } from "../../../i18n/sections/tasks";
 import { ANALYTICS_EVENTS } from "../../../services/analytics";
 import { channelService } from "../../../services/channel/channelService";
 import { trackProductEvent } from "../../../services/productEvents";
+import { uploadRoomText } from "../../../services/uploadRoomText";
 import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
 import { reportCardRefused } from "../../safety/filterLine/cardRefused";
@@ -292,6 +293,8 @@ export const uploadNewTask = async (props: uploadTaskProps): Promise<UploadNewTa
                                 })
                             );
                         }
+                        const noRoom = uploadRoomText(uploadAttachmentData);
+                        if (noRoom) return fail(noRoom);
                         console.error(
                             "[uploadNewTask] attachment upload failed:",
                             uploadAttachmentResponse.status,
