@@ -120,6 +120,9 @@ import { useKeyboardInset } from "./hooks/common/useKeyboardInset";
 import { useMissedCards } from "./hooks/common/useMissedCards";
 import { useNoteListsOnDemand } from "./hooks/common/useNoteListsOnDemand";
 import { useNotifications } from "./hooks/common/useNotifications";
+import { useOpenInTeam } from "./hooks/common/useOpenInTeam";
+import { useOtherTeamActivity } from "./hooks/common/useOtherTeamActivity";
+import { useOtherTeams } from "./hooks/common/useOtherTeams";
 import { PersonalGMTagsBootstrap } from "./hooks/common/usePersonalGMTags";
 import { useProjectRoomSync } from "./hooks/common/useProjectRoomSync";
 import { useProjectTaskManagement } from "./hooks/common/useProjectTaskManagement";
@@ -1009,7 +1012,11 @@ const AppBody = () => {
         useTEM.currentTeam?.teamImgPath
     );
     // The same for the person's other teams: a message only, their lists are not here.
-    useOtherTeamInbox({ myself, setMyself, accessToken, manager: useNotif.manager, navigate });
+    const otherTeams = useOtherTeams({ myself, setMyself, accessToken, navigate });
+    const otherTeamNews = { myself, accessToken, manager: useNotif.manager, teams: otherTeams };
+    useOtherTeamInbox(otherTeamNews);
+    useOtherTeamActivity(otherTeamNews);
+    useOpenInTeam({ myself, accessToken, teams: otherTeams });
     // A profile is opened by a click and its code is apart from the first load: fetch it early.
     useEffect(() => preloadWhenIdle(UserProfileDialog.preload), []);
     // In the Mac app: the cards for what it did not hear while the computer slept or was offline.

@@ -650,6 +650,36 @@ describe("sw.js — app-icon badge", () => {
             );
         });
 
+        it("tells the page the team it is about, in the address (MIP-4157)", async () => {
+            const { listeners, self } = loadWorker(vi.fn());
+            const url = "/workspace/inbox/requests/7";
+            await firePush(listeners, { title: "Hi", url, team_id: "team-b" });
+            const shown = self.registration.showNotification.mock.calls as unknown as [
+                string,
+                { data: unknown },
+            ][];
+            const { data } = shown[0][1];
+            const tapped = async () => {
+                listeners.get("notificationclick")!({
+                    notification: { close: vi.fn(), data },
+                    waitUntil: () => {},
+                });
+                await new Promise((resolve) => setTimeout(resolve, 0));
+            };
+
+            await tapped();
+            const address = `${ORIGIN}${url}?team=team-b`;
+            expect(self.clients.openWindow).toHaveBeenCalledWith(`${address}#from-notification`);
+
+            const tab = visibleTab();
+            self.clients.matchAll.mockResolvedValue([tab]);
+            await tapped();
+            expect(tab.postMessage).toHaveBeenCalledWith({
+                type: "notification-click",
+                url: address,
+            });
+        });
+
         it("does not touch the icon when it has to open a new window either", async () => {
             const { listeners, self } = loadWorker(vi.fn());
 

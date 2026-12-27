@@ -50,6 +50,7 @@ describe("the presence report", () => {
         expect(await said("team-1")).toMatchObject({
             surface: "channel:c-1",
             team_id: "team-1",
+            all_teams: true,
         });
         expect(await said()).not.toHaveProperty("team_id");
     });

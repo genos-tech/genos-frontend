@@ -1,16 +1,17 @@
 import { Socket } from "socket.io-client";
 
 import { addUser } from "../../../features/admin/services/addUser";
-import {
-    v3MessageToLegacyChatPayload,
-    v3MessageToLegacyThreadPayload,
-} from "../../../features/chat/adapters/v3MessageToNotification";
 import { rememberInboxSender } from "../../../features/inbox/components/inboxActor";
 import { requestInboxResync } from "../../../features/inbox/inboxResyncEvent";
 import { inboxItemNamesAMissingChat } from "../../../features/inbox/utils/resolveInboxTarget";
 import { noteSocketConnected } from "../../../features/tasks/services/commentsResync";
 import { emitCommentsResync, emitTaskTouched } from "../../../features/tasks/services/taskEvents";
+import { channelService } from "../../../services/channel/channelService";
 import { linkMessageToActivity } from "../../../services/notifications/cardReceipts";
+import {
+    intentOfMessage,
+    OTHER_TEAM_MESSAGE_EVENT,
+} from "../../../services/notifications/messageIntent";
 import { NotificationManager } from "../../../services/notifications/notificationManager";
 import {
     buildActivityIntent,
@@ -102,22 +103,16 @@ export const setupWebSocketHandlers = (
                 // repeating task's next one (`quiet`). The chat turns unread and nobody is
                 // called, as on the server (MIP-2500, MIP-4152).
                 if (!m.sender || m.metadata?.quiet) return;
-                if (m.isThreadReply) {
-                    const payload = v3MessageToLegacyThreadPayload(m, myself);
-                    const intent = buildIntentFromMessage(payload, myself, useTEM, useCM);
-                    if (intent) {
-                        notificationManager.notify({
-                            ...intent,
-                            messageId: m.id,
-                            // Also sent to the chat: pushed as a chat message outside the thread.
-                            ...(m.alsoInChannel ? { pushKey: String(m.channelId) } : {}),
-                        });
-                    }
-                } else {
-                    const payload = v3MessageToLegacyChatPayload(m, myself);
-                    const intent = buildIntentFromMessage(payload, myself, useTEM, useCM);
-                    if (intent) notificationManager.notify({ ...intent, messageId: m.id });
+                const intent = intentOfMessage(m, myself, useTEM, useCM);
+                if (!intent) return;
+                if (channelService.getSnapshot().channels.has(m.channelId)) {
+                    notificationManager.notify(intent);
+                    return;
                 }
+                // Not a chat of this team: `useOtherTeamActivity` asks which one it is, and shows it.
+                window.dispatchEvent(
+                    new CustomEvent<V3Message>(OTHER_TEAM_MESSAGE_EVENT, { detail: m })
+                );
             } catch (err) {
                 console.warn("[notifications] v3 chat router error", err);
             }

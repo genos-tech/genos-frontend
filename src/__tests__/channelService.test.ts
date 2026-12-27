@@ -825,6 +825,20 @@ describe("channelService.reconcileChannelList", () => {
         expect(svc.getSnapshot().channels.size).toBe(0);
     });
 
+    it("leaves the room of a chat that is gone, not of one of another team (MIP-4156)", () => {
+        const svc = new ChannelService();
+        const leave = vi.spyOn(svc, "unsubscribeChannel").mockResolvedValue();
+        svc.setSocket({ connected: true, on: vi.fn(), off: vi.fn(), emit: vi.fn() } as never);
+        svc.setCurrentTeamId("team-a");
+        svc.handleChannelCreated(makeChannel({ id: "gone", teamId: "team-a" }));
+        svc.handleChannelCreated(makeChannel({ id: "elsewhere", teamId: "team-b" }));
+
+        svc.reconcileChannelList([]);
+
+        expect(svc.getSnapshot().channels.size).toBe(0);
+        expect(leave.mock.calls.map(([id]) => id)).toEqual(["gone"]);
+    });
+
     it("is a no-op when nothing is stale — no needless notify", () => {
         const svc = new ChannelService();
         svc.handleChannelCreated(makeChannel({ id: "a" }));

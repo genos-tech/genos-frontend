@@ -1073,8 +1073,11 @@ export class ChannelService {
             // Stop the server pushing events for a channel we no longer show.
             // Best-effort, exactly as in `handleChannelMemberRemoved`: the
             // store has already dropped it, so any ghost event finds no
-            // matching entry and is ignored.
-            if (this.socket?.connected) {
+            // matching entry and is ignored. A chat of another team goes on:
+            // its messages show with that team's name (MIP-4156).
+            const isOtherTeams =
+                !!channel.teamId && !!this.currentTeamId && channel.teamId !== this.currentTeamId;
+            if (this.socket?.connected && !isOtherTeams) {
                 void this.unsubscribeChannel(channel.id, channel.kind).catch(() => {
                     /* best-effort — store already dropped it */
                 });

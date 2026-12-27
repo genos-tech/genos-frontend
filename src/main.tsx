@@ -32,6 +32,7 @@ import { preloadWebPartScreen } from "./features/webPart/preloadScreen";
 import { hasApp, WEB_PART_PREFIX } from "./features/webPart/webPart";
 import { installBootstrapAdapter } from "./services/bootstrap/bootstrapAdapter";
 import { OpenInAppGate } from "./services/notifications/OpenInAppGate";
+import { noteTeamOfLoad } from "./services/notifications/openInTeam";
 import { noteArrival, watchOwnLinks } from "./services/notifications/openLinksInApp";
 import { registerServiceWorkerOnBoot } from "./services/notifications/pushSubscription";
 import { startStoredCodeCleanup } from "./services/notifications/storedCode";
@@ -70,6 +71,7 @@ installBootstrapAdapter();
 // A link of another program may belong in the Mac app (MIP-3779). Read before the router changes
 // the address.
 noteArrival();
+noteTeamOfLoad();
 watchOwnLinks();
 
 const GenosBlogArticlePage = lazyScreen(

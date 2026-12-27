@@ -32,7 +32,8 @@ import { fmt, getMessages } from "../../i18n";
 import type { InboxItemProps } from "../../types/common";
 import type { NotificationManager } from "./notificationManager";
 import { openAppUrl } from "./openAppUrl";
-import type { NotificationDispatch } from "./types";
+import { fromOtherTeam, type OtherTeam } from "./otherTeam";
+import type { NotificationDispatch, NotificationIntent } from "./types";
 
 /** `InboxItems.item_type` for a fired reminder — of a message OR a to-do.
  *  One type for both; `item_optionals.kind` discriminates. Mirrors
@@ -82,6 +83,40 @@ export const reminderIntentId = (item: InboxItemProps): string | null => {
     return `${kind}:${reminderId}`;
 };
 
+/**
+ * How stale a reminder may be and still be worth a popup.
+ *
+ * Only the NOTIFICATION is gated — the inbox always repaints with whatever
+ * the sync found, however old. Two reasons for a bound at all:
+ *
+ *   * A device with an empty IndexedDB (first sign-in, cleared storage) has
+ *     its first `loadInbox` pull the whole recent inbox at once. Every row is
+ *     "new" to the diff below, so without this a fresh laptop would fire a
+ *     notification per historical reminder the moment a sweep ran.
+ *   * A reminder is a statement about *now*. One that came due last night
+ *     belongs in the inbox list, not in a popup this morning.
+ *
+ * Half an hour rather than something tight, because the delivery chain has
+ * real slack in it: the cron drains on a five-minutely tick (Railway's floor
+ * — see `CronCommand.drain_passes`), the sweep timer waits out a 90s grace,
+ * and a background tab's timers are throttled. All of that is still plainly
+ * "just now" to a person; a night's sleep is not.
+ */
+const NOTIFY_WITHIN_MS = 30 * 60 * 1000;
+
+/** When the reminder was due, from the optionals the server filed. Falls
+ *  back to when the row was created — the two are within a tick of each
+ *  other by construction, since the cron files the row as it fires. */
+const dueAt = (item: InboxItemProps): number => {
+    const remindAt = item.itemOptionals?.remind_at;
+    const parsed = Date.parse(typeof remindAt === "string" ? remindAt : (item.tsSent ?? ""));
+    return Number.isNaN(parsed) ? 0 : parsed;
+};
+
+/** A fired reminder that is still about now. */
+export const isReminderNews = (item: InboxItemProps): boolean =>
+    isReminderItem(item) && Date.now() - dueAt(item) <= NOTIFY_WITHIN_MS;
+
 /** Does this notification `tag` belong to a fired reminder?
  *
  *  Used to tell a reminder push apart from every other push without a payload
@@ -106,7 +141,9 @@ export const isReminderTag = (tag: string): boolean =>
  */
 export const notifyReminderDue = (
     manager: NotificationManager | null | undefined,
-    item: InboxItemProps
+    item: InboxItemProps,
+    /** Its team, when that is not the open one. */
+    otherTeam?: OtherTeam
 ): NotificationDispatch | null => {
     if (!manager) return null;
     const kind = reminderKindOf(item);
@@ -130,7 +167,7 @@ export const notifyReminderDue = (
                 ? fmt(t.messageTitle, { name: senderName })
                 : t.messageTitleNoSender;
 
-    return manager.notify({
+    const intent: NotificationIntent = {
         // Doubles as the browser notification `tag`; see the module comment.
         id,
         // The kind IS the category key — both are registered in
@@ -157,5 +194,6 @@ export const notifyReminderDue = (
             : href
               ? { onOpen: () => openAppUrl(href) }
               : {}),
-    });
+    };
+    return manager.notify(otherTeam ? fromOtherTeam(intent, otherTeam) : intent);
 };

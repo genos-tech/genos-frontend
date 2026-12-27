@@ -17,6 +17,7 @@ import { channelService } from "../../../services/channel/channelService";
 import { getPrivateProfile } from "../../../services/privateProfileStore";
 import type { UserProps } from "../../../types/admin";
 import { ChannelKind } from "../../../types/channel";
+import type { ActivityMessageProps } from "../../../types/chat";
 import { v3ActivityToLegacy } from "../adapters/v3ActivityToLegacy";
 import { addActivityMessage } from "../components/sidebar/activity/services/addActivityMessage";
 
@@ -65,6 +66,34 @@ function isListedDirectChat(payload: unknown): boolean {
  */
 export const V3_ACTIVITY_CREATED_EVENT = "v3:activity:created";
 
+/** An entry of a team that is not open. `useOtherTeamActivity` shows its message. */
+export const OTHER_TEAM_ACTIVITY_EVENT = "v3:activity:other-team";
+
+export interface OtherTeamActivity {
+    activity: ActivityMessageProps;
+    /** The chat it is in, which this page does not list. */
+    channelId?: string;
+    /** Who wrote it, for the picture: this page knows the open team's people. */
+    people: Record<string, { avatarImgPath?: string }>;
+}
+
+const otherTeamActivity = (
+    activity: ActivityMessageProps,
+    payload: unknown
+): OtherTeamActivity => {
+    type Person = { userId?: string; avatarImgPath?: string } | null | undefined;
+    const { channelId, actor, message } = payload as {
+        channelId?: string | null;
+        actor?: Person;
+        message?: { sender?: Person } | null;
+    };
+    const people: OtherTeamActivity["people"] = {};
+    for (const person of [message?.sender, actor]) {
+        if (person?.userId) people[person.userId] = { avatarImgPath: person.avatarImgPath };
+    }
+    return { activity, people, ...(channelId ? { channelId } : {}) };
+};
+
 export async function handleV3Activity(payload: unknown): Promise<void> {
     try {
         const myself = getMyself();
@@ -78,13 +107,21 @@ export async function handleV3Activity(payload: unknown): Promise<void> {
         // other team's entries while this team is on screen. Ignore them
         // rather than storing them: nothing is lost, because switching
         // teams wipes this store and re-syncs the new team's feed from
-        // the server. A row with no `teamId` comes from a backend that
-        // predates the field and is kept.
+        // the server. The person is told of it all the same (MIP-4154). A row
+        // with no `teamId` comes from a backend that predates the field and
+        // is kept.
         if (legacy.teamId && myself.teamId && legacy.teamId !== myself.teamId) {
             // A direct chat is listed in every team both its people are on, and its
             // entries are filed under the team the chat was started in. When this team
             // lists the chat, the entry is in this team's feed.
-            if (!isListedDirectChat(payload)) return;
+            if (!isListedDirectChat(payload)) {
+                window.dispatchEvent(
+                    new CustomEvent<OtherTeamActivity>(OTHER_TEAM_ACTIVITY_EVENT, {
+                        detail: otherTeamActivity(legacy, payload),
+                    })
+                );
+                return;
+            }
             legacy.teamId = myself.teamId;
         }
 
