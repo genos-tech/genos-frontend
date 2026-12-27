@@ -62,7 +62,7 @@ A call has one window at a time: the call window, the line at the top, or the mi
 
 - A huddle uses the minutes of the person who started it, whoever is in it and whichever team the chat belongs to. Time is counted per person: four people for ten minutes is 40 minutes.
 - Minutes a month for the huddles you start: Core 800, Pro 1,500, Max and Enterprise 3,000. On Free you start none, and join on the minutes of the person who started.
-- If everyone drops out and somebody is back within a minute, it is still the same person's huddle.
+- If everyone drops out, somebody on Core or higher has to be back first. When they were in it and are back within a minute, it is still the same person's huddle.
 - There is also a monthly limit for everyone on Genos together.
 - When either is used up, nobody new can join, and a call that goes on well past the limit is ended. Genos says which. When it was the starter's minutes, somebody else on Core or higher can start a new huddle after this one ends. New minutes come on the 1st of the month (UTC).
 
