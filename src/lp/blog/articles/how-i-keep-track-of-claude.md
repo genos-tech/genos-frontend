@@ -7,9 +7,9 @@ Claude builds, reviews find holes
 The reason stays when the chat is gone
 ```
 
-Until May 2026 I wrote my app by hand. I was slow, but I always knew what I had done, because I had done it.
+Until May 2026 I wrote my app by hand. I knew what was done, because I had done it myself.
 
-Then I started using Claude, and I was lost almost at once. The code was fine. I just couldn't say what Claude had been doing, why it had done it, or what was left.
+Then I started using Claude, and I was lost almost at once. I couldn't say what Claude had been doing, why it had done it, or what was left.
 
 The app I was building is Genos, a workspace for tasks, notes and chat. So I started using it to manage its own development. The first task is from 4 May 2026. The first commit credited to Claude is from 16 May.
 
