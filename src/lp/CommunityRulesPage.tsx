@@ -14,7 +14,8 @@ const Rules = ({ text, lang }: { text: CommunityRulesText; lang: "ja" | "en" }) 
     <section className="lp-pagesection" data-testid={`community-rules-${lang}`} lang={lang}>
         {lang === "en" && <h2>{text.title}</h2>}
         <p>{text.intro}</p>
-        <h3>{text.dontHeading}</h3>
+        {/* The Japanese part stands right under the h1, the English one under its own h2. */}
+        <h3 aria-level={lang === "ja" ? 2 : 3}>{text.dontHeading}</h3>
         <ul>
             {text.dont.map((rule) => (
                 <li key={rule}>{rule}</li>
