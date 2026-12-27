@@ -50,6 +50,14 @@ describe("DevelopersPage", () => {
         expect(container.textContent).toContain("claude mcp remove genos");
     });
 
+    it("says the framework's refusals answer `detail`, not `error` (MIP-4130)", () => {
+        const { container } = renderPage();
+        expect(container.textContent).toContain(
+            'A refused key or a rate limit answers { "detail": "…" }.'
+        );
+        expect(container.textContent).not.toContain("Every error body");
+    });
+
     it("links to the Genos page on Glama", () => {
         renderPage();
         expect(screen.getByRole("link", { name: "Glama" }).getAttribute("href")).toBe(

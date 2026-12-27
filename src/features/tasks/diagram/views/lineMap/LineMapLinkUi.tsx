@@ -5,7 +5,7 @@ import { Box, IconButton } from "@mui/joy";
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { PlainButton } from "../../../../../components/ui/PlainButton";
-import { g, type } from "../../../../../theme/tokens";
+import { g, textScale, type } from "../../../../../theme/tokens";
 import { labelWidth } from "../../utils/lineMapGeometry";
 
 /** Half the size of the box that takes the press. */
@@ -60,8 +60,9 @@ export const LinkHandle = ({
                 aria-hidden="true"
                 component="span"
                 sx={{
-                    width: 10,
-                    height: 10,
+                    // It grows with the map it sits on (MIP-4117).
+                    width: 10 * textScale(),
+                    height: 10 * textScale(),
                     borderRadius: "50%",
                     background: g.accent.solid,
                     boxShadow: `0 0 0 2px ${g.surface.default}`,

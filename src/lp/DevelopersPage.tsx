@@ -837,7 +837,8 @@ pasted url   https://app.genosai.dev/workspace/tasks/project/${PROJECT_ID}/task/
                                             {
                                                 name: "assignee_id",
                                                 type: "uuid",
-                                                meaning: "Optional.",
+                                                meaning:
+                                                    "Optional. Someone in the project or its team who can see the project.",
                                             },
                                             {
                                                 name: "due_date",
@@ -890,8 +891,10 @@ pasted url   https://app.genosai.dev/workspace/tasks/project/${PROJECT_ID}/task/
                             {/* ── errors ───────────────────────────────────────── */}
                             <Section
                                 id="errors"
-                                subtitle={'Every error body is { "error": "…" }.'}
                                 title="Errors and limits"
+                                subtitle={
+                                    'Errors are { "error": "…" }. A refused key or a rate limit answers { "detail": "…" }.'
+                                }
                             >
                                 <Params
                                     title="Status codes"

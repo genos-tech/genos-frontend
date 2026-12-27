@@ -9,6 +9,7 @@ import { fmt, useTranslation } from "../../../i18n";
 import { withTasks } from "../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../theme/tokens";
 import type { TaskProps, TaskRepeatProps } from "../../../types/tasks";
+import { RepeatIconTip } from "./RepeatIconTip";
 import { RepeatPanel } from "./RepeatPanel";
 import { RepeatSurface } from "./RepeatSurface";
 import { ruleWords } from "./repeatWords";
@@ -59,6 +60,14 @@ const OWN_LINE = {
     "&&&": { m: 0, mt: 0.75 },
 } as const;
 
+/** The button before the task repeats: the icon alone, as a square. */
+const ICON_ONLY = {
+    justifyContent: "center",
+    width: g.control.sm,
+    px: 0,
+    "@media (pointer: coarse)": { width: 36, minHeight: 36 },
+} as const;
+
 /**
  * Repeat, next to a task's due date (MIP-4106): a quiet button, or, once the task repeats, a line
  * under the date with its rule and the earlier tasks still open. Nothing at all while the
@@ -101,7 +110,8 @@ const Control = (props: Props) => {
     if (!taskId || taskId < 0 || projectId == null) return null;
     if (!repeat && readOnly) return null;
 
-    const opener = (tone: keyof typeof TONES, icon: ReactNode, words: string) =>
+    /** `name` is for a screen reader where the words alone do not say what they are about. */
+    const opener = (tone: keyof typeof TONES, icon: ReactNode, words: string, name?: string) =>
         readOnly ? (
             <Box component="span" sx={chipSx(tone)}>
                 {icon}
@@ -112,6 +122,7 @@ const Control = (props: Props) => {
                 ref={anchor}
                 aria-expanded={open}
                 aria-haspopup="dialog"
+                aria-label={name}
                 sx={chipSx(tone)}
                 onClick={() => setOpenFor(taskId)}
             >
@@ -124,15 +135,29 @@ const Control = (props: Props) => {
     const iconSx = { fontSize: 16, flexShrink: 0 };
     return (
         <Box sx={repeat ? OWN_LINE : { display: "inline-flex" }}>
-            {!repeat
-                ? opener("bare", <RepeatRoundedIcon sx={iconSx} />, s.button)
-                : repeat.state === "paused"
-                  ? opener("quiet", <PauseRoundedIcon sx={iconSx} />, s.pausedChip)
-                  : opener(
-                        "accent",
-                        <RepeatRoundedIcon sx={iconSx} />,
-                        ruleWords(repeat, s, locale)
-                    )}
+            {!repeat ? (
+                <RepeatIconTip label={s.button}>
+                    <PlainButton
+                        ref={anchor}
+                        aria-expanded={open}
+                        aria-haspopup="dialog"
+                        aria-label={s.button}
+                        sx={[chipSx("bare"), ICON_ONLY]}
+                        onClick={() => setOpenFor(taskId)}
+                    >
+                        <RepeatRoundedIcon sx={{ fontSize: 18 }} />
+                    </PlainButton>
+                </RepeatIconTip>
+            ) : repeat.state === "paused" ? (
+                opener(
+                    "quiet",
+                    <PauseRoundedIcon sx={iconSx} />,
+                    s.paused,
+                    fmt(s.markPaused, { rule: s.title })
+                )
+            ) : (
+                opener("accent", <RepeatRoundedIcon sx={iconSx} />, ruleWords(repeat, s, locale))
+            )}
             {earlier && earlier.count > 0 && earlier.taskId != null && (
                 <PlainButton sx={chipSx("warning")} onClick={() => openTask(earlier.taskId!)}>
                     {fmt(s.earlierOpen, { count: earlier.count })}

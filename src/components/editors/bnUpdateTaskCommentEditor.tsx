@@ -27,6 +27,7 @@ import { useIsMobile } from "../../hooks/common/useIsMobile";
 import { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../hooks/common/useUIStateManagement";
 import { TaskManagementState } from "../../hooks/tasks/useTaskManagement";
+import { useTranslation } from "../../i18n";
 import { emitRequestError } from "../../services/requestErrorNotifier";
 import { UserProps } from "../../types/admin";
 import { TaskCommentProps } from "../../types/tasks";
@@ -38,6 +39,7 @@ import { insertEmojiValue } from "./customEmojiHelpers";
 import { useGenosSchema } from "./genos/genosSchema";
 import { GenosSuggestionMenus } from "./genos/GenosSuggestionMenus";
 import { GenosChatToolbar } from "./genos/GenosToolbars";
+import { useEditorName } from "./sub/useEditorName";
 
 /** How long Save waits for the real-time server before it says the change did not go through. */
 const ANSWER_TIMEOUT_MS = 15000;
@@ -89,6 +91,7 @@ export const BnUpdateTaskCommentEditor = (props: BnUpdateTaskCommentEditorProps)
         useTM,
     } = props;
     const { mode } = useColorScheme();
+    const { t } = useTranslation();
     const isMobile = useIsMobile();
     const urlLinkModal = useUrlLinkModal();
     const editorBoxRef = useRef<HTMLDivElement>(null);
@@ -222,6 +225,7 @@ export const BnUpdateTaskCommentEditor = (props: BnUpdateTaskCommentEditorProps)
     }, []);
 
     useInsertSelectedEmoji(selectedEmoji, insertEmoji);
+    useEditorName(editor, t.common.editor.commentBoxName);
 
     useEffect(() => {
         if (isInEdit === false) {

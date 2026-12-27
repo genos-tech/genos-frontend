@@ -20,6 +20,7 @@ export const GifToolbarButton = (props: GifToolbarButtonProps) => {
 
     return (
         <Components.FormattingToolbar.Button
+            label={t.common.editor.gif}
             mainTooltip={t.common.editor.gif}
             onClick={() => setShowGifPicker(true)}
         >

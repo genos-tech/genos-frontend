@@ -577,6 +577,9 @@ export const common = {
         gifLoading: "Loading…",
         gifAttribution: "Powered by GIPHY",
         emojiTypingHint: ":+typing",
+        // The names a screen reader says for the boxes a person types into (MIP-4136).
+        descriptionBoxName: "Description",
+        commentBoxName: "Comment",
         askGenosSelection: "Ask Genos about the selected text",
         emojiGroup: "Emoji",
         teamEmojiGroup: "Team Emoji",
