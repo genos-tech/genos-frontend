@@ -42,7 +42,7 @@ import {
     statusExpiryIn,
     toLocalInputValue,
 } from "../../../../../services/notifications/statusExpiry";
-import { g } from "../../../../../theme/tokens";
+import { g, rem } from "../../../../../theme/tokens";
 import { UserProps } from "../../../../../types/admin";
 import { updateUserProfile } from "../../../services/updateUserProfile";
 
@@ -345,14 +345,14 @@ export const UserProfileStatus = ({
 
     const chipBase = {
         borderRadius: "sm",
-        fontSize: "16px",
+        fontSize: rem(16),
     } as const;
 
     return (
         <Stack direction="column" spacing={1} sx={{ width: "100%", minWidth: 0 }}>
             <Typography
                 component="div"
-                fontSize={{ xs: 22, md: 28 }}
+                fontSize={{ xs: rem(22), md: rem(28) }}
                 fontWeight="bold"
                 // Allow the username + chips row to wrap on mobile so
                 // the "Update Status" chip doesn't get clipped at the
@@ -677,7 +677,7 @@ export const UserProfileStatus = ({
                                 flexGrow: 1,
                                 minWidth: 140,
                                 maxWidth: 320,
-                                fontSize: "16px",
+                                fontSize: rem(16),
                                 fontWeight: 400,
                                 "--Input-radius": "8px",
                             }}

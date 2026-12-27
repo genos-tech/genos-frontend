@@ -40,6 +40,7 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { LimitReachedError } from "../../../../services/limitErrors";
 import { shortcutText, useShortcut } from "../../../../shortcuts";
+import { rem } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { TagListProps, TaskProps } from "../../../../types/tasks";
 import { LinkedPrCard } from "../../../integrations/components/LinkedPrCard";
@@ -120,7 +121,7 @@ const SectionHeader = ({ children, isDark }: { children: React.ReactNode; isDark
             fontWeight: 600,
             textTransform: "uppercase",
             letterSpacing: "0.08em",
-            fontSize: 10,
+            fontSize: rem(10),
             color: isDark ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.4)",
             mb: 1,
         }}
@@ -1533,7 +1534,7 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                                     }
                                     sx={{
                                         minWidth: 220,
-                                        fontSize: 12,
+                                        fontSize: rem(12),
                                         "--Select-paddingInline": "10px",
                                         background: isDark
                                             ? "rgba(255,255,255,0.04)"
@@ -1589,7 +1590,7 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                                                 fontWeight: 600,
                                                 textTransform: "uppercase",
                                                 letterSpacing: "0.06em",
-                                                fontSize: 10,
+                                                fontSize: rem(10),
                                                 color: isDark
                                                     ? "rgba(255,255,255,0.4)"
                                                     : "rgba(0,0,0,0.4)",

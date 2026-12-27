@@ -4,6 +4,7 @@ import { BaseEdge, EdgeProps, getBezierPath } from "@xyflow/react";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
+import { rem } from "../../../../theme/tokens";
 import { DEPENDENCY_COLOR, DEPENDENCY_COLOR_ACTIVE } from "../types";
 import { LIT_EDGE_Z } from "../utils/lineage";
 import { CanvasPortal } from "./CanvasPortal";
@@ -99,7 +100,7 @@ export const DependencyEdge = memo(
                                     position: "absolute",
                                     transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
                                     pointerEvents: "all",
-                                    fontSize: 10,
+                                    fontSize: rem(10),
                                     fontWeight: 700,
                                     letterSpacing: "0.06em",
                                     textTransform: "uppercase",

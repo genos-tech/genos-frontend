@@ -3,7 +3,7 @@ import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 import { Box, Typography } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../../../i18n";
-import { g } from "../../../../../theme/tokens";
+import { g, rem } from "../../../../../theme/tokens";
 import { UserProps } from "../../../../../types/admin";
 import {
     formatTimeInZone,
@@ -95,12 +95,12 @@ export const UserProfileLocalTime = ({ user, isSelf = false }: Props) => {
             <ScheduleRoundedIcon sx={{ fontSize: 16, color: g.accent.text }} />
             <Typography
                 fontWeight={600}
-                sx={{ userSelect: "text", color: g.text.primary, fontSize: "13px" }}
+                sx={{ userSelect: "text", color: g.text.primary, fontSize: rem(13) }}
             >
                 {time}
             </Typography>
             {offsetLabel && (
-                <Typography sx={{ color: g.text.secondary, fontSize: "12px" }}>
+                <Typography sx={{ color: g.text.secondary, fontSize: rem(12) }}>
                     {offsetLabel}
                 </Typography>
             )}

@@ -37,7 +37,7 @@ import { useTranslation } from "../../../i18n";
 import { ensurePrivateProfile } from "../../../services/privateProfileStore";
 import { sendJoinRequest } from "../../../services/sendJoinRequest";
 import { purplePalette } from "../../../theme/purplePalette";
-import { g } from "../../../theme/tokens";
+import { g, rem } from "../../../theme/tokens";
 import { CreateTeamResponse, FindTeamResponse, Team } from "../../../types/admin";
 import { clearSignedOutSession } from "../../../utils/clearSignedOutSession";
 import { takeWorkspaceReturn } from "../../../utils/pendingReturn";
@@ -468,7 +468,7 @@ export const JoinTeam = () => {
         "--Input-radius": "12px",
         background: styles.inputBg,
         border: `1px solid ${styles.inputBorder}`,
-        fontSize: "15px",
+        fontSize: rem(15),
         py: 1.25,
         transition: "all 0.2s ease",
         "&:hover": {

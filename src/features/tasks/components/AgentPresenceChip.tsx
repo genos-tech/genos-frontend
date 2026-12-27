@@ -6,7 +6,7 @@ import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { ViaAppIcon } from "../../../components/ui/misc/ViaAppIcon";
 import { useOptionalAccessToken } from "../../../context/authState";
 import { fmt, useTranslation } from "../../../i18n";
-import { g } from "../../../theme/tokens";
+import { g, rem } from "../../../theme/tokens";
 import { useAgentPresence } from "../hooks/useAgentPresence";
 import { useTaskAgentPresence } from "../services/agentPresenceStore";
 import { minutesAgo, presenceOpacity, type AgentPresence } from "../utils/agentPresence";
@@ -120,7 +120,7 @@ export const AgentPresenceChip = ({ taskId, fallback, size = 16 }: AgentPresence
                 {extra > 0 && (
                     <Typography
                         level="body-xs"
-                        sx={{ color: g.info.text, paddingInlineEnd: 0.5, fontSize: 10 }}
+                        sx={{ color: g.info.text, paddingInlineEnd: 0.5, fontSize: rem(10) }}
                     >
                         +{extra}
                     </Typography>

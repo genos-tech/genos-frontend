@@ -12,6 +12,7 @@ import type { CSSProperties } from "react";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { useTranslation } from "../../../i18n";
+import { rem } from "../../../theme/tokens";
 import type { PendingAttachment } from "../hooks/useAttachmentDraft";
 import { formatSize } from "./messageAttachmentsHelpers";
 
@@ -38,7 +39,7 @@ const CHIP_BASE: CSSProperties = {
     gap: 6,
     padding: "4px 8px",
     borderRadius: 4,
-    fontSize: 12,
+    fontSize: rem(12),
     maxWidth: 260,
 };
 
@@ -97,7 +98,7 @@ export function PendingAttachmentStrip({
                                     cursor: "pointer",
                                     color: "inherit",
                                     padding: 0,
-                                    fontSize: 14,
+                                    fontSize: rem(14),
                                     lineHeight: 1,
                                 }}
                                 onClick={() => onRemove(p.localId)}

@@ -14,6 +14,7 @@ import { TaskManagementState } from "../../../../../hooks/tasks/useTaskManagemen
 import { fmt, getMessages, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { shortcutText } from "../../../../../shortcuts";
+import { rem } from "../../../../../theme/tokens";
 import { UserProps } from "../../../../../types/admin";
 import { TaskProps } from "../../../../../types/tasks";
 import { inWebPart } from "../../../../webPart/webPart";
@@ -237,7 +238,7 @@ export const TaskCreateFooter = forwardRef<TaskCreateFooterHandle, TaskCreateFoo
                     variant="plain"
                     sx={{
                         fontWeight: 600,
-                        fontSize: "13px",
+                        fontSize: rem(13),
                         borderRadius: "10px",
                         px: 2,
                         py: 0.75,

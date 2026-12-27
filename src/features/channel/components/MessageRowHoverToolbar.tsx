@@ -27,7 +27,7 @@
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { useTranslation } from "../../../i18n";
-import { g } from "../../../theme/tokens";
+import { g, rem } from "../../../theme/tokens";
 
 export interface MessageRowHoverToolbarProps {
     messageId: string;
@@ -57,7 +57,7 @@ const IS_COARSE_POINTER =
     typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches === true;
 
 const BTN_STYLE: React.CSSProperties = {
-    fontSize: IS_COARSE_POINTER ? 14 : 11,
+    fontSize: IS_COARSE_POINTER ? rem(14) : rem(11),
     padding: IS_COARSE_POINTER ? "6px 10px" : "2px 6px",
     // Tokens, not `#ddd` / `#fff`: those drew white buttons on the dark surface (MIP-1202).
     border: `1px solid ${g.border.default}`,

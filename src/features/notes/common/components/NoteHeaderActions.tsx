@@ -38,7 +38,7 @@ import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { fmt, useTranslation } from "../../../../i18n";
 import { useNotificationsContext } from "../../../../services/notifications/notificationsContextState";
 import { shortcutText, useShortcutsVersion } from "../../../../shortcuts";
-import { g } from "../../../../theme/tokens";
+import { g, rem } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { TaskProps } from "../../../../types/tasks";
 import { taskNotePath } from "../../../../utils/note";
@@ -763,7 +763,7 @@ export const NoteHeaderActions = ({
                                     <Typography
                                         level="body-xs"
                                         sx={{
-                                            fontSize: 10,
+                                            fontSize: rem(10),
                                             fontWeight: 700,
                                             color: styles.textColor,
                                             lineHeight: 1,

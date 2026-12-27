@@ -39,7 +39,7 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { channelService } from "../../../../services/channel/channelService";
 import { emitRequestError } from "../../../../services/requestErrorNotifier";
 import { noRoomError } from "../../../../services/uploadRoomText";
-import { g } from "../../../../theme/tokens";
+import { g, rem } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { ChannelKind, type Channel } from "../../../../types/channel";
 import type { ChatProps } from "../../../../types/chat";
@@ -559,7 +559,7 @@ export const UserProfile = (props: UserProfileProps) => {
                                             color: g.text.primary,
                                             cursor: "pointer",
                                             transition: "all 0.2s ease",
-                                            fontSize: "14px",
+                                            fontSize: rem(14),
                                             "&:hover": {
                                                 color: g.accent.text,
                                             },
@@ -653,7 +653,7 @@ export const UserProfile = (props: UserProfileProps) => {
                                                 sx={{
                                                     userSelect: "text",
                                                     color: g.text.primary,
-                                                    fontSize: "14px",
+                                                    fontSize: rem(14),
                                                 }}
                                             >
                                                 {shownTeamName}
@@ -707,7 +707,7 @@ export const UserProfile = (props: UserProfileProps) => {
                                                     minWidth: 0,
                                                     userSelect: "text",
                                                     color: g.text.secondary,
-                                                    fontSize: "11px",
+                                                    fontSize: rem(11),
                                                     fontFamily: g.font.mono,
                                                     whiteSpace: "nowrap",
                                                     overflow: "hidden",
@@ -756,7 +756,7 @@ export const UserProfile = (props: UserProfileProps) => {
                                                     minWidth: 0,
                                                     userSelect: "text",
                                                     color: g.text.secondary,
-                                                    fontSize: "11px",
+                                                    fontSize: rem(11),
                                                     fontFamily: g.font.mono,
                                                     whiteSpace: "nowrap",
                                                     overflow: "hidden",
@@ -811,7 +811,7 @@ export const UserProfile = (props: UserProfileProps) => {
                                                 sx={{
                                                     userSelect: "text",
                                                     color: g.text.primary,
-                                                    fontSize: "13px",
+                                                    fontSize: rem(13),
                                                 }}
                                             >
                                                 {profileUser &&
