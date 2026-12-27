@@ -162,6 +162,20 @@ describe("what the section shows", () => {
         expect(rows()).toHaveLength(1);
     });
 
+    it("adds one in a Mac app that has the sheet of macOS (MIP-4077)", async () => {
+        vi.stubGlobal("genosDesktop", { passkeys: true });
+        vi.stubGlobal("navigator", { userAgent: MAC });
+        post.mockResolvedValueOnce(options);
+        startRegistration.mockRejectedValue(
+            Object.assign(new Error("x"), { name: "NotAllowedError" })
+        );
+        render();
+        await userEvent.click(await addButton());
+        // Refused at once: no sheet was there to be closed.
+        expect(await screen.findByRole("alert")).toBeInTheDocument();
+        expect(startRegistration).toHaveBeenCalledTimes(1);
+    });
+
     it("sends a person in the Mac app to the browser for a new one (MIP-4077)", async () => {
         vi.stubGlobal("genosDesktop", {});
         vi.stubGlobal("navigator", { userAgent: MAC });

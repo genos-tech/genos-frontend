@@ -14,6 +14,7 @@ import {
 import axios from "axios";
 
 import { authApi } from "../../../services/api";
+import { refusedWithoutSheet } from "../../../services/passkeyCeremony";
 import { RECENT_AUTH_REQUIRED } from "../../../services/recentAuth";
 
 export interface Passkey {
@@ -144,10 +145,12 @@ export type CeremonyResult =
 export const createPasskeyOnDevice = async (
     options: PublicKeyCredentialCreationOptionsJSON
 ): Promise<CeremonyResult> => {
+    const askedAt = Date.now();
     try {
         return { status: "ok", credential: await startRegistration({ optionsJSON: options }) };
     } catch (error) {
         const name = (error as { name?: string })?.name;
+        if (name === "NotAllowedError" && refusedWithoutSheet(askedAt)) return { status: "error" };
         if (name === "NotAllowedError" || name === "AbortError") return { status: "cancelled" };
         if (name === "InvalidStateError") return { status: "already_registered" };
         return { status: "error" };

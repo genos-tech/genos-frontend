@@ -556,6 +556,35 @@ describe("in the Mac app", () => {
         expect(useAPasskey()).toBeNull();
     });
 
+    it("takes a passkey where the app has the sheet of macOS, and opens none by itself", async () => {
+        inApp(MAC);
+        vi.stubGlobal("genosDesktop", { passkeys: true });
+        render(<App />);
+        fireEvent.click(await findPasskeyButton());
+        await waitFor(() => expect(where()).toBe("/jointeam"));
+        expect(autofillStarts()).toHaveLength(0);
+        expect(calls(VERIFY)[0][1]).toEqual({ challenge_id: "c1", credential: CREDENTIAL });
+    });
+
+    it.each([
+        ["says so when macOS refuses at once", 0, true],
+        ["says nothing when the person closes the sheet", 3000, false],
+    ])("%s", async (_name, after, said) => {
+        inApp(MAC);
+        vi.stubGlobal("genosDesktop", { passkeys: true });
+        render(<App />);
+        const button = await findPasskeyButton();
+        const now = Date.now();
+        sheet = async () => {
+            vi.spyOn(Date, "now").mockReturnValue(now + after);
+            throw named("NotAllowedError");
+        };
+        vi.spyOn(Date, "now").mockReturnValue(now);
+        fireEvent.click(button);
+        await act(async () => {});
+        expect(screen.queryByText(FAILED) !== null).toBe(said);
+    });
+
     it("keeps them in the app on Windows, where the system has a sheet", async () => {
         inApp("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
         render(<App />);

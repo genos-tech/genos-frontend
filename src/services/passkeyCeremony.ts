@@ -9,7 +9,7 @@ import type {
 } from "@simplewebauthn/browser";
 import type { AxiosInstance } from "axios";
 
-import { inMacApp } from "../features/desktop/macApp";
+import { inMacApp, macAppWithoutPasskeys } from "../features/desktop/macApp";
 import { inWebPart } from "../features/webPart/webPart";
 
 // The library is not part of the first download. It is fetched with the first challenge, so it
@@ -65,12 +65,16 @@ export const requestPasskeyChallenge = async (
 
 /** The library's `browserSupportsWebAuthn`, which screens need before it has loaded. */
 export const passkeysSupported = (): boolean =>
-    // A view inside the phone app may not use the passkeys of the site (MIP-3500), and the Mac
-    // app has the browser's functions but no passkey sheet: a request there never ends.
-    typeof globalThis.PublicKeyCredential === "function" && !inWebPart() && !inMacApp();
+    // A view inside the phone app may not use the passkeys of the site (MIP-3500), and a Mac app
+    // may have the browser's functions but no passkey sheet.
+    typeof globalThis.PublicKeyCredential === "function" &&
+    !inWebPart() &&
+    !macAppWithoutPasskeys();
 
 /** `PublicKeyCredential.isConditionalMediationAvailable()`: passkeys in the autofill list. */
 export const passkeyAutofillSupported = async (): Promise<boolean> => {
+    // The Mac app's sheet has no quiet form: it would open by itself with the page.
+    if (inMacApp()) return false;
     try {
         return await (await loadLibrary()).browserSupportsWebAuthnAutofill();
     } catch {
@@ -87,6 +91,14 @@ export type PasskeyDeviceResult =
 let started = 0;
 
 /**
+ * macOS refuses at once, with the same error as a closed sheet, when it does not take the app for
+ * the site's. Nobody reads a sheet and closes it this fast, so the person is told it did not work.
+ */
+const NO_SHEET_MS = 500;
+export const refusedWithoutSheet = (askedAt: number): boolean =>
+    inMacApp() && Date.now() - askedAt < NO_SHEET_MS;
+
+/**
  * Asks the browser for a passkey. `autofill` waits quietly in the email field's autofill list;
  * otherwise the browser's sheet opens at once. Only one request can be open in a page, so a new
  * one ends the one before it, and `cancel` does nothing once a newer one has started.
@@ -97,6 +109,7 @@ export const startPasskeyRequest = (
 ): { result: Promise<PasskeyDeviceResult>; cancel: () => void } => {
     const mine = ++started;
     let ended = false;
+    const askedAt = Date.now();
     const open = ({ startAuthentication }: Library) =>
         startAuthentication({ optionsJSON: options, useBrowserAutofill: autofill });
     // No await when the library is here, which it is for options from `requestPasskeyChallenge`:
@@ -114,6 +127,9 @@ export const startPasskeyRequest = (
             (credential): PasskeyDeviceResult => ({ status: "ok", credential }),
             (error: unknown): PasskeyDeviceResult => {
                 const name = (error as { name?: string })?.name;
+                if (name === "NotAllowedError" && !ended && refusedWithoutSheet(askedAt)) {
+                    return { status: "error" };
+                }
                 return name === "NotAllowedError" || name === "AbortError"
                     ? { status: "cancelled" }
                     : { status: "error" };
