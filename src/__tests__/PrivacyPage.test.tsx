@@ -78,7 +78,9 @@ describe("PrivacyPage", () => {
 
     it("says what the Mac app keeps and where it downloads from, in both languages", () => {
         renderPage();
-        expect(screen.getByText(/アプリは genosai\.dev を専用のウィンドウで表示する/)).toBeTruthy();
+        expect(
+            screen.getByText(/アプリは genosai\.dev を専用のウィンドウで表示する/)
+        ).toBeTruthy();
         expect(screen.getByText("Genos for Mac.")).toBeTruthy();
     });
 
