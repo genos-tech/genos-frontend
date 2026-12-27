@@ -3947,6 +3947,8 @@ export const es: DeepPartial<FullMessages> = {
                 "Has usado {used} de las {limit} creaciones de tareas mensuales de tu plan. Mejora tu plan para crear más tareas.",
             deleteEmptyTaskFailed: "No se pudo eliminar la tarea vacía",
             attachmentUploadFailed: "Error al subir el adjunto",
+            milestoneFilesNotAdded:
+                "Se creó el hito, pero no se añadieron estos archivos: {files}. Añádelos en sus adjuntos.",
             sendInboxMessageFailed: "No se pudo enviar el mensaje a la bandeja",
             updateTagFailed: "No se pudo actualizar la etiqueta",
             deleteTagFailed: "No se pudo eliminar la etiqueta",

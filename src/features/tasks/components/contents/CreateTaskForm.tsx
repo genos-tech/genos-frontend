@@ -61,6 +61,7 @@ import {
     updateTeamMembersOptions,
 } from "../../services/updateTaskAutoCompleteOptions";
 import { sendMilestoneCreatedMessage } from "../../sprint-milestone/services";
+import { addMilestoneFiles } from "../../sprint-milestone/services/addMilestoneFiles";
 import { MILESTONE_LIST_STATUSES } from "../../sprint-milestone/utils/sortMilestones";
 import { SimilarTaskHint } from "../../titleHint/SimilarTaskHint";
 import { useTitleHintOn } from "../../titleHint/titleHintSwitch";
@@ -1065,6 +1066,8 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
             // Milestone landed — the draft no longer represents in-progress
             // work, so drop it before we close the form.
             useTM.setTaskDraft(null);
+            // Before the reads below, so the preview opens with the files on it (MIP-4147).
+            await addMilestoneFiles(created.taskId, taskContent.attachments ?? [], accessToken);
             // Refresh milestones list. We
             // include "Closed" so the dashboard's sprint milestone list
             // can keep showing milestones that flip to Closed without
@@ -1143,6 +1146,9 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
             }
         } finally {
             setIsCreatingMilestone(false);
+            // Again: a save of the draft that was still to come may have run while the files
+            // went up, and the next form would make this milestone a second time.
+            useTM.setTaskDraft(null);
             useTM.setIsCreatingTask({
                 flag: false,
                 parentTaskId: null,
@@ -1674,9 +1680,12 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                             {t.tasks.createForm.attachments}
                         </SectionHeader>
                         <TaskCreateAttachmentBlock
-                            isUploading={isCreatingTask}
                             setTaskContent={setTaskContent}
                             taskContent={taskContent}
+                            isUploading={
+                                isCreatingTask ||
+                                (isCreatingMilestone && !!taskContent.attachments?.length)
+                            }
                         />
                     </Box>
 
@@ -1716,8 +1725,11 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                         )}
                         {creationKind === "milestone" ? (
                             <Stack direction="row" sx={{ justifyContent: "flex-end", gap: 1.5 }}>
+                                {/* As a task's footer: nothing to cancel once the create
+                                    (and its files) is on the way. */}
                                 <Button
                                     color="neutral"
+                                    disabled={isCreatingMilestone}
                                     size="sm"
                                     variant="plain"
                                     onClick={handleMilestoneCancelClick}

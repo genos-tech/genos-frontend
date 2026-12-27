@@ -7232,6 +7232,7 @@ export const zh: DeepPartial<FullMessages> = {
                 "你已使用本套餐每月 {limit} 次任务创建中的 {used} 次。升级套餐以创建更多任务。",
             deleteEmptyTaskFailed: "删除空任务失败",
             attachmentUploadFailed: "附件上传失败",
+            milestoneFilesNotAdded: "里程碑已创建，但以下文件未添加：{files}。请在其附件中添加。",
             sendInboxMessageFailed: "发送收件箱消息失败",
             updateTagFailed: "更新标签失败",
             deleteTagFailed: "删除标签失败",

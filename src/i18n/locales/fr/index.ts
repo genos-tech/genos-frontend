@@ -7694,6 +7694,8 @@ export const fr: DeepPartial<FullMessages> = {
                 "Vous avez utilisé {used} des {limit} créations de tâches mensuelles de votre forfait. Passez à un forfait supérieur pour créer plus de tâches.",
             deleteEmptyTaskFailed: "Échec de la suppression de la tâche vide",
             attachmentUploadFailed: "Échec de l'envoi de la pièce jointe",
+            milestoneFilesNotAdded:
+                "Jalon créé, mais ces fichiers n'ont pas été ajoutés : {files}. Ajoutez-les dans ses pièces jointes.",
             sendInboxMessageFailed: "Échec de l'envoi d'un message dans la boîte de réception",
             updateTagFailed: "Échec de la mise à jour du tag",
             deleteTagFailed: "Échec de la suppression du tag",

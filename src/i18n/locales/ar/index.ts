@@ -3866,6 +3866,8 @@ export const ar: DeepPartial<FullMessages> = {
                 "لقد استخدمت {used} من أصل {limit} من إنشاءات المهام الشهرية في خطتك. قم بترقية خطتك لإنشاء المزيد من المهام.",
             deleteEmptyTaskFailed: "تعذّر حذف المهمة الفارغة",
             attachmentUploadFailed: "فشل رفع المرفق",
+            milestoneFilesNotAdded:
+                "أُنشئ المعلم، لكن لم تُضف هذه الملفات: {files}. أضفها في قسم المرفقات الخاص به.",
             sendInboxMessageFailed: "تعذّر إرسال رسالة إلى صندوق الوارد",
             updateTagFailed: "تعذّر تحديث الوسم",
             deleteTagFailed: "تعذّر حذف الوسم",
