@@ -205,6 +205,8 @@ export interface PlanLimits {
      */
     webhooks_max?: number | null;
     schedules_max?: number | null;
+    /** Repeating tasks at a time in one project; 0 = not in the plan. Only while they are on. */
+    repeats_per_project_max?: number | null;
     mcp_calls_per_min?: number | null;
     mcp_calls_per_day?: number | null;
     mcp_max_api_keys?: number | null;

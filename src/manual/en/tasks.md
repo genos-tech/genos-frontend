@@ -38,6 +38,11 @@ A project holds tasks, milestones and sprints, and it has its own chat. Create o
 - **Task Weight (1–25):** combines priority with time pressure, and a bigger effort level starts the pressure earlier. It drives the **By weight** order in Up Next and **Top by Weight**. Team Capacity and Pace show the load on the project and how fast its work moves.
 - **Comments:** comments support @-mentions and reactions.
 - **Reminders:** use **Remind me…** in a task's or milestone's ⋮ menu to be reminded about it at a time you choose. Only you see it. It still comes if the task is closed by then.
+- **Repeat:** when your Genos has repeating tasks turned on, press **Repeat** next to a task's due date to have it created again: **Daily**, **Weekdays**, **Weekly** (on the days you pick) or **Monthly** (on a day of the month; a short month uses its last day). **Create it** makes a weekly or monthly task 1, 3 or 7 days before its due date. The panel shows the next dates before you save.
+    - Each new task is a copy of the newest one, with the next due date. An earlier task that is not done stays open: the task then shows how many earlier ones are still open, and a press opens one.
+    - **Pause** stops new tasks until you press **Resume**; nothing is made up for the time between. **Stop** ends the repeat. Its tasks stay in both cases.
+    - A repeat pauses itself and tells you in the Inbox when 10 of its tasks are open or all of them were deleted or moved.
+    - A small repeat mark shows these tasks in the table, on the board and in the phone list. Repeating tasks need the Core plan or higher, up to 20 at a time in a project.
 
 ## Milestones, sprints and views
 

@@ -951,6 +951,8 @@ export const settings = {
         matrixRowSchedules: "Scheduled reports",
         matrixHintPerTeam: "Per team",
         matrixHintPerPerson: "Per person",
+        matrixRowRepeats: "Repeating tasks at a time",
+        matrixHintPerProject: "Per project",
         matrixCustom: "Custom",
         matrixRowHistory: "Message history",
         matrixRowTasks: "Tasks per month",

@@ -52,6 +52,7 @@ export const inbox = {
         todoReminder: "To-do reminder",
         genosReport: "Genos report",
         trialNotice: "Free trial",
+        taskRepeat: "Repeating task",
         reportResult: "Your report",
         contentDeleted: "Deleted content",
     },
@@ -140,6 +141,17 @@ export const inbox = {
     todoReminder: {
         headline: "Reminder for this to-do",
         openTodo: "Open to-do",
+    },
+    // A repeat paused itself, or its new tasks have no assignee (item type 0).
+    taskRepeat: {
+        pausedTitle: "A repeating task was paused",
+        noAssigneeTitle: "A repeating task has no assignee",
+        tooManyOpen:
+            "“{title}” has 10 open tasks, so no new one was created. Close some of them, then resume it.",
+        noTasks: "All tasks of “{title}” were deleted or moved, so there is nothing to copy.",
+        plan: "Your plan does not include repeating tasks. “{title}” is kept and goes on when it does.",
+        noAssignee:
+            "The assignee of “{title}” left. New tasks have no assignee until you choose one.",
     },
     taskReminder: {
         headline: "Reminder for this task",

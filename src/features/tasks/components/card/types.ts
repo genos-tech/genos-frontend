@@ -1,4 +1,4 @@
-import { TagListProps } from "../../../../types/tasks";
+import { TagListProps, TaskRepeatRowProps } from "../../../../types/tasks";
 
 /**
  * What a task surface needs to draw a task. Structural on purpose: the table
@@ -22,4 +22,6 @@ export type TaskCardTask = {
     isMilestone?: boolean | null;
     /** AI sessions on it in the last minutes (MIP-3284); a hint, read by the chip. */
     agentsRecentlyOnIt?: unknown;
+    /** Its repeat (MIP-4106), for the small mark. */
+    repeat?: TaskRepeatRowProps | null;
 };
