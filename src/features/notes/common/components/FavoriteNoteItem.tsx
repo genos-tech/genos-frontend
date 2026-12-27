@@ -10,6 +10,7 @@ import { ChatNoteMetaProps, MyNoteMetaProps, TaskNoteMetaProps } from "../../../
 import { useNoteRowTags } from "../../tags/noteTagsStore";
 import { withNoteTags } from "../../tags/withNoteTags";
 import { useActiveNoteTab } from "../context/ActiveNoteTabContext";
+import { NOTE_ROW } from "../context/noteItemContext";
 import { useNoteUnread } from "../context/noteUnreadState";
 import { isHtmlNote } from "../utils/htmlNote";
 import { isNoteOpen } from "../utils/openNote";
@@ -77,6 +78,7 @@ function FavoriteNoteItemComponent({
 
     return (
         <NavItem
+            {...NOTE_ROW}
             icon={<NoteKindIcon note={note} />}
             label={note.title || t.notes.defaults.untitled}
             lines={subLabel || tags.length > 0 ? 2 : 1}

@@ -137,7 +137,7 @@ describe("the Notes sidebar sections", () => {
                 </CssVarsProvider>
             </NoteUnreadProvider>
         );
-        expect(container.querySelectorAll("li").length).toBeGreaterThan(1);
+        expect(container.querySelectorAll('li, [role="listitem"]').length).toBeGreaterThan(1);
         expect(listViolations(container)).toEqual([]);
     });
 });

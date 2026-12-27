@@ -1,9 +1,9 @@
 import { memo } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
-import { ListItem } from "@mui/joy";
 
 import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { useTranslation } from "../../../../i18n";
+import { NoteListItem } from "../../common/components/NoteListItem";
 import { NoteSidebarRowNM } from "../../common/components/noteSidebarSlices";
 import { BaseNoteTreeNode } from "../../common/types/noteTypes";
 
@@ -35,7 +35,7 @@ export const ChildNoteCreator = memo(function ChildNoteCreator({
     };
 
     return (
-        <ListItem component="li" sx={{ p: 0 }} nested>
+        <NoteListItem sx={{ p: 0 }} nested>
             <NavItem
                 as="div"
                 icon={<AddRoundedIcon />}
@@ -43,6 +43,6 @@ export const ChildNoteCreator = memo(function ChildNoteCreator({
                 variant="dashed"
                 onClick={handleCreateChildNote}
             />
-        </ListItem>
+        </NoteListItem>
     );
 });
