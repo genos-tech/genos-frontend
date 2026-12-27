@@ -1,9 +1,9 @@
 import { forwardRef, Fragment } from "react";
-import { Checkbox, FormControl, FormHelperText, Link } from "@mui/joy";
+import { Checkbox, FormControl, FormHelperText, Link, Typography } from "@mui/joy";
 
 import { visuallyHidden } from "../../../components/ui/a11y/visuallyHidden";
 import { useTranslation } from "../../../i18n";
-import { PRIVACY_PATH, TERMS_PATH } from "../legalPaths";
+import { COMMUNITY_RULES_PATH, PRIVACY_PATH, TERMS_PATH } from "../legalPaths";
 
 interface SignUpConsentProps {
     checked: boolean;
@@ -27,7 +27,7 @@ const TOKEN = /(\{terms\}|\{privacy\})/;
  * The required "I agree to the Terms of Service and the Privacy Policy" box.
  * Unchecked by default; the form owns the state so the OAuth buttons can ask
  * for the same consent. The links open in a new tab so a half-filled form is
- * not lost.
+ * not lost. Below it, without a box: where the community rules are, which are part of the terms.
  */
 export const SignUpConsent = forwardRef<HTMLInputElement, SignUpConsentProps>(
     function SignUpConsent(
@@ -69,6 +69,8 @@ export const SignUpConsent = forwardRef<HTMLInputElement, SignUpConsentProps>(
             return <Fragment key={i}>{part}</Fragment>;
         });
 
+        const [beforeRules, afterRules] = c.rulesLine.split("{rules}");
+
         return (
             <FormControl error={showError}>
                 <Checkbox
@@ -88,6 +90,11 @@ export const SignUpConsent = forwardRef<HTMLInputElement, SignUpConsentProps>(
                         {c.required}
                     </FormHelperText>
                 )}
+                <Typography level="body-sm" sx={{ mt: 1, color: textColor, lineHeight: 1.5 }}>
+                    {beforeRules}
+                    {link(COMMUNITY_RULES_PATH, c.rules)}
+                    {afterRules}
+                </Typography>
             </FormControl>
         );
     }

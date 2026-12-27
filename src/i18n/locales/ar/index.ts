@@ -7966,8 +7966,8 @@ export const ar: DeepPartial<FullMessages> = {
                 undo: "تراجع",
                 openLinks: "فتح روابط Genos في التطبيق",
                 openLinksHelp: "الروابط التي تنقرها في برامج أخرى، أثناء تشغيل التطبيق.",
-                asked: "طُلب من تطبيق Genos فتح هذا",
-                openHere: "الفتح هنا بدلاً من ذلك",
+                asked: "جارٍ الفتح في تطبيق Genos",
+                openHere: "استخدام المتصفح بدلاً من ذلك",
                 openInApp: "الفتح في التطبيق",
                 notRunning: "تطبيق Genos لا يعمل الآن",
                 titleInApp: "متصفحك على هذا الكمبيوتر",
@@ -8309,6 +8309,8 @@ export const ar: DeepPartial<FullMessages> = {
                     required:
                         "للمتابعة وإنشاء حساب، يجب الموافقة على شروط الخدمة وسياسة الخصوصية.",
                     opensInNewTab: "(يفتح في علامة تبويب جديدة)",
+                    rulesLine: "توضح {rules} ما هو غير مسموح به هنا.",
+                    rules: "قواعد المجتمع",
                 },
             },
             forgotPassword: {
@@ -10211,6 +10213,7 @@ export const ar: DeepPartial<FullMessages> = {
                 private_info: "معلومات خاصة",
                 other: "سبب آخر",
             },
+            rules: "قواعد المجتمع",
             noteLabel: "توضيح (اختياري)",
             notePlaceholder: "ما الذي ينبغي أن يعرفوه؟",
             sendTo: "إرسال إلى",

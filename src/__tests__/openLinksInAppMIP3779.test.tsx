@@ -1,7 +1,8 @@
 /**
  * A Genos link clicked in another program opens in the Mac app (MIP-3779): which page loads count,
- * what is handed over, when it is not, the banner, and the switch.
+ * what is handed over, when it is not, the page that stands in for the workspace, and the switch.
  */
+import { useEffect } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -9,8 +10,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { LinkedAppState } from "../hooks/common/useLinkedApp";
 import { enFull as en } from "../i18n/locales/en/full";
+import { fetchAppLink, mayBeLinked, requestAppLink } from "../services/notifications/linkedApp";
 import { LinkedAppRow } from "../services/notifications/LinkedAppRow";
-import { OpenedInAppNotice } from "../services/notifications/OpenedInAppNotice";
+import { OpenInAppGate } from "../services/notifications/OpenInAppGate";
 import {
     handOver,
     isOneItem,
@@ -26,6 +28,10 @@ import {
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), delete: vi.fn() }));
 vi.mock("../services/api", () => ({ authApi: () => api }));
+const auth = vi.hoisted(() => ({ accessToken: "token" as string | null }));
+const bootstrap = vi.hoisted(() => ({ holdBootstrap: vi.fn() }));
+vi.mock("../services/bootstrap/bootstrapAdapter", () => bootstrap);
+vi.mock("../context/authState", () => ({ useAuth: () => auth }));
 
 const UUID = "0b9a7a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b";
 const TASK = "/workspace/tasks/project/1/task/6201";
@@ -62,6 +68,8 @@ beforeEach(() => {
     sessionStorage.clear();
     localStorage.setItem("isSigningIn", "yes");
     api.get.mockReset().mockResolvedValue({ data: linked });
+    api.post.mockReset();
+    auth.accessToken = "token";
     assign.mockReset();
     loadedAs("navigate");
     referredBy("");
@@ -291,10 +299,11 @@ describe("handing over", () => {
         vi.stubGlobal("location", { ...nativeLocation, assign });
         return arrival;
     };
+    const wanted = () => true;
 
     it("asks the app for the path, when the browser is linked and the app runs", async () => {
         const arrival = arrive();
-        await expect(handOver("token", arrival)).resolves.toBe(true);
+        await expect(handOver("token", arrival, wanted)).resolves.toBe(true);
         expect(assign).toHaveBeenCalledWith(
             `dev.genosai.desktop:/open?path=${encodeURIComponent(TASK)}`
         );
@@ -306,64 +315,201 @@ describe("handing over", () => {
         ["the app does not run", { data: { ...linked, running: false } }],
     ])("not when %s", async (_name, answer) => {
         api.get.mockResolvedValue(answer);
-        await expect(handOver("token", arrive())).resolves.toBe(false);
+        await expect(handOver("token", arrive(), wanted)).resolves.toBe(false);
         expect(assign).not.toHaveBeenCalled();
     });
 
     it("not when the server does not answer", async () => {
         api.get.mockRejectedValue(new Error("offline"));
-        await expect(handOver("token", arrive())).resolves.toBe(false);
+        await expect(handOver("token", arrive(), wanted)).resolves.toBe(false);
         expect(assign).not.toHaveBeenCalled();
     });
 
-    it("not when the answer comes late", async () => {
-        const arrival = arrive();
-        vi.spyOn(performance, "now").mockReturnValue(TOO_LATE_MS + 1);
-        await expect(handOver("token", arrival)).resolves.toBe(false);
+    it("not when the page has been shown in the browser meanwhile", async () => {
+        await expect(handOver("token", arrive(), () => false)).resolves.toBe(false);
         expect(assign).not.toHaveBeenCalled();
     });
-
-    it.each(["pointerdown", "keydown", "wheel", "touchstart"])(
-        "not when the person has begun to use the page (%s)",
-        async (type) => {
-            const arrival = arrive();
-            window.dispatchEvent(new Event(type));
-            await expect(handOver("token", arrival)).resolves.toBe(false);
-            expect(assign).not.toHaveBeenCalled();
-        }
-    );
 
     it("not from a tab nobody looks at", async () => {
         const arrival = arrive();
         vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
-        await expect(handOver("token", arrival)).resolves.toBe(false);
+        await expect(handOver("token", arrival, wanted)).resolves.toBe(false);
         expect(assign).not.toHaveBeenCalled();
     });
 });
 
-describe("the page says so", () => {
-    const show = () =>
-        render(
-            <CssVarsProvider>
-                <OpenedInAppNotice accessToken="token" />
-            </CssVarsProvider>
-        );
+describe("what this browser knows about its link", () => {
+    it("may be linked until the server says it is not, and again once it says it is", async () => {
+        expect(mayBeLinked()).toBe(true);
+        api.get.mockResolvedValue({ data: { ...linked, linked: false } });
+        await fetchAppLink("token");
+        expect(mayBeLinked()).toBe(false);
+        api.get.mockResolvedValue({ data: linked });
+        await fetchAppLink("token");
+        expect(mayBeLinked()).toBe(true);
+    });
+
+    it("keeps what it knew when the server does not answer", async () => {
+        api.get.mockResolvedValue({ data: { ...linked, linked: false } });
+        await fetchAppLink("token");
+        api.get.mockRejectedValue(new Error("offline"));
+        await fetchAppLink("token");
+        expect(mayBeLinked()).toBe(false);
+    });
+
+    it("asking for a link forgets that it was not linked", async () => {
+        api.get.mockResolvedValue({ data: { ...linked, linked: false } });
+        await fetchAppLink("token");
+        api.post.mockResolvedValue({ data: { code: "abc" } });
+        await requestAppLink("token");
+        expect(mayBeLinked()).toBe(true);
+    });
+
+    it("another device id, after a sign-out, knows nothing", async () => {
+        api.get.mockResolvedValue({ data: { ...linked, linked: false } });
+        await fetchAppLink("token");
+        localStorage.removeItem("genos.deviceId");
+        expect(mayBeLinked()).toBe(true);
+    });
+});
+
+describe("the page in place of the workspace", () => {
+    const Workspace = () => {
+        // As the workspace's own first requests: in an effect of a child.
+        useEffect(() => mounted(bootstrap.holdBootstrap.mock.lastCall?.[0] ?? false), []);
+        return <p>the workspace</p>;
+    };
+    const mounted = vi.fn();
+    const gate = () => (
+        <CssVarsProvider>
+            <OpenInAppGate>
+                <Workspace />
+            </OpenInAppGate>
+        </CssVarsProvider>
+    );
     const arrive = () => {
         window.history.replaceState(null, "", TASK);
         noteArrival();
         vi.stubGlobal("location", { ...nativeLocation, assign });
     };
+    beforeEach(() => {
+        mounted.mockReset();
+        bootstrap.holdBootstrap.mockReset();
+    });
 
-    const banner = en.services.notifications.linkedApp;
+    const page = en.services.notifications.linkedApp;
     const link = `dev.genosai.desktop:/open?path=${encodeURIComponent(TASK)}`;
     const shown = async () => {
         arrive();
-        show();
-        await screen.findByText(banner.asked);
+        const view = render(gate());
+        await screen.findByRole("heading", { name: page.asked });
         expect(assign).toHaveBeenCalledTimes(1);
+        return view;
     };
-    const pressOpenInApp = () =>
-        userEvent.click(screen.getByRole("button", { name: banner.openInApp }));
+    const press = (name: string) => userEvent.click(screen.getByRole("button", { name }));
+    const pressOpenInApp = () => press(page.openInApp);
+
+    it("asks the app and offers it or the browser, without loading the workspace", async () => {
+        await shown();
+        expect(assign).toHaveBeenCalledWith(link);
+        expect(screen.getByRole("button", { name: page.openInApp })).toBeTruthy();
+        expect(screen.getByRole("button", { name: page.openHere })).toBeTruthy();
+        expect(screen.queryByText("the workspace")).toBeNull();
+        expect(mounted).not.toHaveBeenCalled();
+    });
+
+    it("loads nothing while it is asking", async () => {
+        api.get.mockReturnValue(new Promise(() => {}));
+        arrive();
+        render(gate());
+        await waitFor(() => expect(api.get).toHaveBeenCalled());
+        expect(mounted).not.toHaveBeenCalled();
+        expect(screen.queryByRole("button")).toBeNull();
+    });
+
+    it("waits for the sign-in to be renewed before it asks", async () => {
+        auth.accessToken = null;
+        arrive();
+        const view = render(gate());
+        expect(api.get).not.toHaveBeenCalled();
+        expect(mounted).not.toHaveBeenCalled();
+        auth.accessToken = "token";
+        view.rerender(gate());
+        await screen.findByRole("heading", { name: page.asked });
+        expect(api.get).toHaveBeenCalledTimes(1);
+    });
+
+    it("holds the bootstrap while the page shows, and lets it go before the workspace", async () => {
+        await shown();
+        expect(bootstrap.holdBootstrap.mock.lastCall).toEqual([true]);
+        await press(page.openHere);
+        expect(mounted).toHaveBeenCalledWith(false);
+    });
+
+    it("shows the workspace at once when the browser is chosen", async () => {
+        await shown();
+        await press(page.openHere);
+        expect(screen.getByText("the workspace")).toBeTruthy();
+        expect(screen.queryByRole("heading")).toBeNull();
+        expect(assign).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+        ["the app does not run", { data: { ...linked, running: false } }],
+        ["the browser is not linked", { data: { ...linked, linked: false } }],
+    ])("shows the workspace when %s", async (_name, answer) => {
+        api.get.mockResolvedValue(answer);
+        arrive();
+        render(gate());
+        await screen.findByText("the workspace");
+        expect(assign).not.toHaveBeenCalled();
+    });
+
+    it("shows the workspace when the server does not answer", async () => {
+        api.get.mockRejectedValue(new Error("offline"));
+        arrive();
+        render(gate());
+        await screen.findByText("the workspace");
+        expect(assign).not.toHaveBeenCalled();
+    });
+
+    it("gives up waiting, and a late answer then opens nothing", async () => {
+        vi.spyOn(performance, "now").mockReturnValue(TOO_LATE_MS - 20);
+        let answer: (value: unknown) => void = () => {};
+        api.get.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+        arrive();
+        render(gate());
+        await screen.findByText("the workspace");
+        await act(async () => answer({ data: linked }));
+        expect(assign).not.toHaveBeenCalled();
+        expect(screen.getByText("the workspace")).toBeTruthy();
+    });
+
+    it("does not hold the page back in a browser known not to be linked", () => {
+        api.get.mockResolvedValue({ data: { ...linked, linked: false } });
+        return fetchAppLink("token").then(() => {
+            api.get.mockClear();
+            arrive();
+            render(gate());
+            expect(screen.getByText("the workspace")).toBeTruthy();
+            expect(api.get).not.toHaveBeenCalled();
+        });
+    });
+
+    it("does not hold the page back without a network", () => {
+        vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+        arrive();
+        render(gate());
+        expect(screen.getByText("the workspace")).toBeTruthy();
+    });
+
+    it("shows the workspace at once for a load that does not count", () => {
+        window.history.replaceState(null, "", "/workspace");
+        noteArrival();
+        render(gate());
+        expect(screen.getByText("the workspace")).toBeTruthy();
+        expect(api.get).not.toHaveBeenCalled();
+    });
 
     it("Open in the app asks for the same link again, after the same question", async () => {
         await shown();
@@ -372,15 +518,7 @@ describe("the page says so", () => {
         expect(assign).toHaveBeenLastCalledWith(link);
         expect(api.get).toHaveBeenCalledTimes(2);
         expect(screen.getByTestId("CheckRoundedIcon")).toBeTruthy();
-        expect(screen.getByText(banner.asked)).toBeTruthy();
-    });
-
-    it("Open in the app also after the person has used the page, later", async () => {
-        await shown();
-        window.dispatchEvent(new Event("keydown"));
-        vi.spyOn(performance, "now").mockReturnValue(TOO_LATE_MS * 10);
-        await pressOpenInApp();
-        await waitFor(() => expect(assign).toHaveBeenCalledTimes(2));
+        expect(screen.getByRole("heading", { name: page.asked })).toBeTruthy();
     });
 
     it.each([
@@ -390,53 +528,30 @@ describe("the page says so", () => {
         await shown();
         api.get.mockResolvedValue(answer);
         await pressOpenInApp();
-        await screen.findByText(banner.notRunning);
+        await screen.findByRole("heading", { name: page.notRunning });
         expect(assign).toHaveBeenCalledTimes(1);
+        expect(mounted).not.toHaveBeenCalled();
     });
 
     it("says it did not work when the server does not answer, and works on a next try", async () => {
         await shown();
         api.get.mockRejectedValueOnce(new Error("offline"));
         await pressOpenInApp();
-        await screen.findByText(banner.retry);
+        await screen.findByRole("heading", { name: page.retry });
         expect(assign).toHaveBeenCalledTimes(1);
         await pressOpenInApp();
-        await screen.findByText(banner.asked);
+        await screen.findByRole("heading", { name: page.asked });
         expect(assign).toHaveBeenCalledTimes(2);
     });
 
-    it("does not open the app when the person chose to stay while it was asking", async () => {
+    it("does not open the app when the person chose the browser while it was asking", async () => {
         await shown();
         let answer: (value: unknown) => void = () => {};
         api.get.mockReturnValue(new Promise((resolve) => (answer = resolve)));
         await pressOpenInApp();
-        await userEvent.click(screen.getByRole("button", { name: banner.openHere }));
+        await press(page.openHere);
         await act(async () => answer({ data: linked }));
         expect(assign).toHaveBeenCalledTimes(1);
-    });
-
-    it("what was asked, with a button to stay, which closes it", async () => {
-        arrive();
-        show();
-        await screen.findByText(banner.asked);
-        await userEvent.click(screen.getByRole("button", { name: banner.openHere }));
-        expect(screen.queryByText(banner.asked)).toBeNull();
-        expect(assign).toHaveBeenCalledTimes(1);
-    });
-
-    it("nothing when nothing was handed over", async () => {
-        api.get.mockResolvedValue({ data: { linked: false } });
-        arrive();
-        show();
-        await waitFor(() => expect(api.get).toHaveBeenCalled());
-        expect(screen.queryByRole("button")).toBeNull();
-    });
-
-    it("asks nothing for a load that does not count", () => {
-        window.history.replaceState(null, "", "/workspace");
-        noteArrival();
-        show();
-        expect(api.get).not.toHaveBeenCalled();
     });
 });
 

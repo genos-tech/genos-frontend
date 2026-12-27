@@ -156,7 +156,6 @@ import { isTeamHydrated, markTeamHydrated } from "./services/hydrationState";
 import { intentDestination } from "./services/notifications/intentDestination";
 import { NotificationsProvider } from "./services/notifications/NotificationsContext";
 import { NotificationToastHost } from "./services/notifications/NotificationToastHost";
-import { OpenedInAppNotice } from "./services/notifications/OpenedInAppNotice";
 import { NotificationIntent } from "./services/notifications/types";
 import { startPerfRecorder, type PerfRecorder } from "./services/perf/startPerfRecorder";
 import { currentConnection, shouldPrewarm } from "./services/prewarmHomes";
@@ -1621,11 +1620,6 @@ const AppBody = () => {
                                                                     useNotif.subscribeToasts
                                                                 }
                                                                 onOpenIntent={openIntent}
-                                                            />
-                                                        )}
-                                                        {!webPart && (
-                                                            <OpenedInAppNotice
-                                                                accessToken={accessToken}
                                                             />
                                                         )}
                                                         {!webPart && (

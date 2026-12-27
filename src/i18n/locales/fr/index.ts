@@ -221,6 +221,8 @@ export const fr: DeepPartial<FullMessages> = {
                     required:
                         "Pour créer un compte, vous devez accepter les Conditions d'utilisation et la Politique de confidentialité.",
                     opensInNewTab: "(s'ouvre dans un nouvel onglet)",
+                    rulesLine: "Nos {rules} indiquent ce qui n'est pas autorisé ici.",
+                    rules: "Règles de la communauté",
                 },
             },
             forgotPassword: {
@@ -4835,8 +4837,8 @@ export const fr: DeepPartial<FullMessages> = {
                 openLinks: "Ouvrir les liens Genos dans l’application",
                 openLinksHelp:
                     "Les liens cliqués dans d’autres programmes, tant que l’application est ouverte.",
-                asked: "Ouverture demandée à l’application Genos",
-                openHere: "Ouvrir ici",
+                asked: "Ouverture dans l’application Genos",
+                openHere: "Utiliser le navigateur",
                 openInApp: "Ouvrir dans l’application",
                 notRunning: "L’application Genos n’est pas ouverte",
                 titleInApp: "Votre navigateur sur cet ordinateur",
@@ -10541,6 +10543,7 @@ export const fr: DeepPartial<FullMessages> = {
                 private_info: "Informations privées",
                 other: "Autre chose",
             },
+            rules: "Règles de la communauté",
             noteLabel: "Précision (facultatif)",
             notePlaceholder: "Que faut-il savoir ?",
             sendTo: "Envoyer à",

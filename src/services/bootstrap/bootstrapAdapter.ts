@@ -89,6 +89,14 @@ export const primeGet = (path: string, token: string): void => {
     });
 };
 
+let held = false;
+
+/** While the workspace is held back for the Mac app (MIP-3779) nothing is batched: the bootstrap
+ *  would bring the workspace's lists to a page that shows none of it. */
+export const holdBootstrap = (on: boolean): void => {
+    held = on;
+};
+
 export const createBootstrapAdapter = (real: AxiosAdapter): AxiosAdapter => {
     let parts: Promise<Map<string, unknown>> | null = null;
     let startedAt = 0;
@@ -147,7 +155,9 @@ export const createBootstrapAdapter = (real: AxiosAdapter): AxiosAdapter => {
                 return real(config);
             }
         }
-        if (bootOver || written || !token || !COVERED_PATHS.has(url.pathname)) return real(config);
+        if (bootOver || written || held || !token || !COVERED_PATHS.has(url.pathname)) {
+            return real(config);
+        }
         if (!parts) {
             startedAt = Date.now();
             owner = token;

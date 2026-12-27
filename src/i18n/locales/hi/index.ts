@@ -8458,8 +8458,8 @@ export const hi: DeepPartial<FullMessages> = {
                 undo: "वापस करें",
                 openLinks: "Genos के लिंक ऐप में खोलें",
                 openLinksHelp: "दूसरे प्रोग्राम में क्लिक किए गए लिंक, जब ऐप चल रहा हो।",
-                asked: "Genos ऐप से इसे खोलने को कहा गया है",
-                openHere: "यहीं खोलें",
+                asked: "Genos ऐप में खुल रहा है",
+                openHere: "ब्राउज़र इस्तेमाल करें",
                 openInApp: "ऐप में खोलें",
                 notRunning: "Genos ऐप नहीं चल रहा है",
                 titleInApp: "इस कंप्यूटर पर आपका ब्राउज़र",
@@ -8803,6 +8803,8 @@ export const hi: DeepPartial<FullMessages> = {
                     required:
                         "खाता बनाने के लिए सेवा की शर्तों और गोपनीयता नीति से सहमत होना ज़रूरी है.",
                     opensInNewTab: "(नए टैब में खुलता है)",
+                    rulesLine: "हमारे {rules} बताते हैं कि यहाँ किन चीज़ों की अनुमति नहीं है।",
+                    rules: "सामुदायिक नियम",
                 },
             },
             forgotPassword: {
@@ -10323,6 +10325,7 @@ export const hi: DeepPartial<FullMessages> = {
                 private_info: "निजी जानकारी",
                 other: "कुछ और",
             },
+            rules: "सामुदायिक नियम",
             noteLabel: "विवरण (वैकल्पिक)",
             notePlaceholder: "उन्हें क्या पता होना चाहिए?",
             sendTo: "किसे भेजें",
