@@ -7,7 +7,7 @@
 import { act, useState } from "react";
 import { BlockNoteEditor } from "@blocknote/core";
 import { CssVarsProvider } from "@mui/joy/styles";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BnTaskCommentEditor } from "../components/editors/bnTaskCommentEditor";
@@ -160,6 +160,17 @@ describe("the task's editors have a name (MIP-4136)", () => {
         await typingBox(en.common.editor.commentBoxName);
         for (const name of TOOLBAR_BUTTONS) {
             expect(screen.getByRole("button", { name })).toBeTruthy();
+        }
+    });
+
+    // "Wrap all content, pressed" would say the opposite of what is on.
+    it("keeps a wrap toggle's name when it is pressed", async () => {
+        mount(<BnTaskCommentEditor {...commentProps} />);
+        await typingBox(en.common.editor.commentBoxName);
+        for (const name of [en.common.editor.unwrapAll, en.common.editor.unwrapCode]) {
+            const toggle = screen.getByRole("button", { name });
+            fireEvent.click(toggle);
+            expect(screen.getByRole("button", { name }).getAttribute("aria-pressed")).toBe("true");
         }
     });
 
