@@ -79,6 +79,8 @@ describe("the pages that open the phone app", () => {
         "/plans",
         "/signin",
         "/oauth/app",
+        // Only the sign-in window that the app opened may take the code (MIP-4112).
+        "/oauth/app/return",
         "/oauth/success",
         "/jointeam",
         "/reset-password",
@@ -118,7 +120,7 @@ describe("the pages that open the phone app", () => {
 
 describe("the apps that may use the passkeys and saved passwords of genosai.dev (MIP-3569)", () => {
     // Whoever is on this list can ask for a sign-in to Genos: our own apps, and nobody else. The
-    // Mac app needs it for the return over https of a sign-in (MIP-4061).
+    // apps need it for the return over https of a sign-in (MIP-4061, MIP-4112).
     it("names our own apps and no other", () => {
         expect(webcredentials).toEqual({ apps: [...APPS, MAC_APP] });
     });
