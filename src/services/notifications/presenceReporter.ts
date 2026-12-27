@@ -63,6 +63,8 @@ const isPlaying = (): boolean =>
 export interface PresenceReporter {
     /** The conversation on screen, as `viewingSurfaceToken` names it. */
     setSurface(surface: string): void;
+    /** The team that is open. */
+    setTeam(teamId: string): void;
     /** The person has left, but the server was not told yet (or less than `graceMs` ago) and sends
      *  no push. */
     serverHoldsPush(graceMs?: number): boolean;
@@ -70,15 +72,18 @@ export interface PresenceReporter {
 }
 
 export const startPresenceReporter = (options: {
-    beat: (surface: string) => void;
+    beat: (surface: string, teamId: string) => void;
     withdraw: () => void;
     /** The window is in use again. */
     used?: () => void;
     surface?: string;
+    teamId?: string;
 }): PresenceReporter => {
     let surface = options.surface ?? "";
+    let teamId = options.teamId ?? "";
+    const saying = () => `${teamId} ${surface}`;
     let inUse = false;
-    /** What the server holds of this window: the surface of the last beat, or nothing. */
+    /** What the server holds of this window: what the last beat said, or nothing. */
     let told: string | null = null;
     let withdrawnAt = 0;
     let leaving: ReturnType<typeof setTimeout> | null = null;
@@ -101,8 +106,8 @@ export const startPresenceReporter = (options: {
 
     const beat = () => {
         claimInUse();
-        told = surface;
-        options.beat(surface);
+        told = saying();
+        options.beat(surface, teamId);
     };
 
     const stay = () => {
@@ -132,7 +137,7 @@ export const startPresenceReporter = (options: {
             inUse = true;
             stay();
             options.used?.();
-            if (told !== surface || anotherWindowTookOver()) beat();
+            if (told !== saying() || anotherWindowTookOver()) beat();
             else claimInUse();
         } else if (now) {
             claimInUse();
@@ -189,6 +194,11 @@ export const startPresenceReporter = (options: {
         setSurface(next) {
             if (next === surface) return;
             surface = next;
+            if (inUse) beat();
+        },
+        setTeam(next) {
+            if (next === teamId) return;
+            teamId = next;
             if (inUse) beat();
         },
         serverHoldsPush: (graceMs = 0) =>
