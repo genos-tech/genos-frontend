@@ -183,7 +183,8 @@ export const registerPushSubscription = async (
 //
 // `teamId` is the team that is open, and `computer` says what the browser's name may not. With
 // them the server keeps the person's iPhone quiet for what this page shows (MIP-4122). A page that
-// sends its team also shows the Inbox items of the other ones (`useOtherTeamInbox`).
+// sends its team also shows the Inbox items of the other ones (`useOtherTeamInbox`), and with
+// `all_teams` their mentions, comments and reactions too (`useOtherTeamActivity`, MIP-4154).
 export const sendPresenceHeartbeat = async (
     accessToken: string | null | undefined,
     surface: string = "",
@@ -196,7 +197,7 @@ export const sendPresenceHeartbeat = async (
             device_id: getDeviceId(),
             surface,
             computer: isSurelyComputer(),
-            ...(teamId ? { team_id: teamId } : {}),
+            ...(teamId ? { team_id: teamId, all_teams: true } : {}),
         });
     } catch {
         // Presence is a hint; a missed beat just means a push that could

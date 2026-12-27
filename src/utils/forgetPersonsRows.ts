@@ -1,4 +1,5 @@
 import { forgetAppDrafts } from "../features/chat/appDrafts/appDraftStore";
+import { forgetTeamChats } from "../features/chat/services/readTeamChat";
 import { forgetTaskCards } from "../features/chat/taskCards/taskCardStore";
 import { forgetFilterLines } from "../features/safety/filterLine/filterLineStore";
 import { resetProjectScopes } from "../features/tasks/state/projectStatusScopeStore";
@@ -22,4 +23,6 @@ export const forgetPersonsRows = (): void => {
     forgetFilterLines();
     // Nor the last "Today" they were shown (MIP-3884).
     forgetToday();
+    // Nor the names of chats in their other teams (MIP-4154).
+    forgetTeamChats();
 };

@@ -1,8 +1,5 @@
 import { useEffect, useRef } from "react";
 
-import { loadMyTeams, membershipTeams } from "../../features/admin/services/loadMyTeams";
-import { switchTeam } from "../../features/admin/services/switchTeam";
-import { cachedTeamList, rememberTeamList } from "../../features/admin/services/teamListCache";
 import {
     INBOX_RESYNC_EVENT,
     TEAM_INBOX_EVENT,
@@ -11,37 +8,35 @@ import {
 import { loadInbox } from "../../features/inbox/services/loadInbox";
 import { inWebPart } from "../../features/webPart/webPart";
 import { whenApiAnswers } from "../../services/api";
+import { wasCardShown } from "../../services/notifications/cardReceipts";
 import { announceInboxItems, NEWS_MS } from "../../services/notifications/inboxNotice";
 import type { NotificationManager } from "../../services/notifications/notificationManager";
+import {
+    isReminderNews,
+    notifyReminderDue,
+    reminderIntentId,
+} from "../../services/notifications/reminderNotice";
 import { isAnotherWindowInUse, isWindowInUse } from "../../services/notifications/windowInUse";
-import type { Team, UserProps } from "../../types/admin";
+import type { UserProps } from "../../types/admin";
+import type { OtherTeams } from "../common/useOtherTeams";
 
 interface OtherTeamInboxArgs {
     myself: UserProps;
-    setMyself: (me: UserProps) => void;
     accessToken: string | null;
     manager: NotificationManager | null | undefined;
-    navigate: (path: string) => void;
+    teams: OtherTeams;
 }
 
 /** A failed read is tried again when the API answers, this often. The server kept the person's
  *  iPhone quiet, because this page shows the item. */
 const TRIES = 4;
 
-const readTeams = async (accessToken: string, userId: string): Promise<Team[] | undefined> => {
-    const loaded = await loadMyTeams(accessToken, userId, undefined, true);
-    if (!Array.isArray(loaded)) return undefined;
-    const teams = membershipTeams(loaded);
-    rememberTeamList(userId, teams);
-    return teams;
-};
-
 /**
  * The message for a new Inbox item of a team that is not open (MIP-4139). The server sends no push
  * while Genos is in use, and says only that the Inbox of that team changed. This reads what is new
  * there and announces it by the same rules as the open team's (`inboxNotice.ts`), with the team's
- * name. Nothing is stored: the lists on the device are the open team's. A click changes to that
- * team, as the team menu does, and opens the item.
+ * name, and a reminder by its own. Nothing is stored: the lists on the device are the open team's. A
+ * click changes to that team, as the team menu does, and opens the item.
  */
 export const useOtherTeamInbox = (args: OtherTeamInboxArgs): void => {
     const latest = useRef(args);
@@ -60,38 +55,14 @@ export const useOtherTeamInbox = (args: OtherTeamInboxArgs): void => {
         const reading = new Map<string, boolean>();
         let stopped = false;
 
-        const openIn = async (team: Team, path: string) => {
-            const { myself, setMyself, accessToken } = latest.current;
-            if (myself.teamId !== team.teamId) {
-                await switchTeam({
-                    accessToken,
-                    myself,
-                    setMyself,
-                    teamId: team.teamId,
-                    teamName: team.teamName,
-                });
-                // Refused, or the person picked another team meanwhile.
-                if (localStorage.getItem("teamId") !== team.teamId) return;
-            }
-            latest.current.navigate(path);
-        };
-
         /** False: the server could not be read. */
         const announce = async (teamId: string): Promise<boolean> => {
-            const { myself, accessToken, manager } = latest.current;
+            const { myself, accessToken, manager, teams } = latest.current;
             if (!accessToken || !myself.userId || !manager) return true;
-            const inList = (teams?: Team[] | null) => teams?.find((t) => t.teamId === teamId);
-            let team = inList(cachedTeamList(myself.userId));
-            if (!team) {
-                // The list may be from before they joined.
-                const teams = await readTeams(accessToken, myself.userId);
-                if (!teams) return false;
-                team = inList(teams);
-            }
+            const team = await teams.find(teamId);
+            if (team === undefined) return false;
             // Not a member: the team cannot be opened.
             if (!team) return true;
-            const { teamName, teamImgPath } = team;
-            const opens = team;
             const askedAt = Date.now();
             const since = new Date(askedAt - NEWS_MS).toISOString();
             const answer = await loadInbox(teamId, myself.userId, accessToken, since, true);
@@ -108,10 +79,18 @@ export const useOtherTeamInbox = (args: OtherTeamInboxArgs): void => {
                     Date.parse(item.tsSent) + ahead > shown
             );
             for (const { itemId } of added) seen.add(itemId);
-            announceInboxItems(manager, added, teamImgPath, {
-                teamName,
-                open: (path) => void openIn(opens, path),
-            });
+            const from = {
+                teamName: team.teamName,
+                open: (path: string) => void teams.openIn(team, path),
+            };
+            announceInboxItems(manager, added, team.teamImgPath, from);
+            for (const item of added) {
+                // Its card was shown while the person was away.
+                const shownAsCard = wasCardShown({ tag: reminderIntentId(item) ?? "" });
+                if (!item.isRead && isReminderNews(item) && !shownAsCard) {
+                    notifyReminderDue(manager, item, from);
+                }
+            }
             return true;
         };
 
@@ -145,15 +124,15 @@ export const useOtherTeamInbox = (args: OtherTeamInboxArgs): void => {
             void check(teamId);
         };
 
-        // What the server said while the connection was down is not said again.
+        // What the server said while the connection was down is not said again. And a reminder's
+        // push shows no card when this window took it over: it may be another team's.
         const onResync = async (event: Event) => {
-            const { reason } = (event as CustomEvent<InboxResyncDetail>).detail;
-            if (reason !== "reconnect" || !isWindowInUse()) return;
-            const { myself, accessToken } = latest.current;
+            const { reason, deliveredTag } = (event as CustomEvent<InboxResyncDetail>).detail;
+            const tookOver = reason === "push" && !deliveredTag;
+            if (!(reason === "reconnect" || tookOver) || !isWindowInUse()) return;
+            const { myself, accessToken, teams } = latest.current;
             if (!accessToken || !myself.userId) return;
-            const teams =
-                cachedTeamList(myself.userId) ?? (await readTeams(accessToken, myself.userId));
-            for (const { teamId } of teams ?? []) {
+            for (const { teamId } of (await teams.list()) ?? []) {
                 if (teamId !== latest.current.myself.teamId) void check(teamId);
             }
         };

@@ -12,13 +12,29 @@ import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { fmt, getMessages } from "../../i18n";
 import { UserProps } from "../../types/admin";
-import { ActivityMessageProps, NewMessageProps, NewThreadMessageProps } from "../../types/chat";
+import {
+    ActivityMessageProps,
+    AllChatProps,
+    NewMessageProps,
+    NewThreadMessageProps,
+} from "../../types/chat";
 import { InboxItemProps } from "../../types/common";
 import { buildAvatarSrc } from "../../utils/avatarSrc";
 import { storedMentionName } from "../../utils/mentionName";
 import { CATEGORY_BY_KEY, NotificationCategory } from "./categories";
 import { taskPath } from "./intentDestination";
 import { NotificationIntent } from "./types";
+
+/** What a message takes from the chat list and from the team's people: no more, because news of
+ *  another team has neither (`useOtherTeamActivity`). */
+export interface KnownChats {
+    allChats: readonly (Pick<AllChatProps, "chatId" | "chatType" | "profileImagePath"> & {
+        project?: { projectId: number };
+    })[];
+}
+export interface KnownPeople {
+    teamMemberProfiles: Readonly<Record<string, { avatarImgPath?: string } | undefined>>;
+}
 
 // What the service worker shows for a push without a picture.
 const APP_ICON_URL = "/icons/icon-192.png";
@@ -81,7 +97,7 @@ const classifyMention = (activity: ActivityMessageProps): NotificationCategory =
 // ---------------------------------------------------------------------
 
 const lookupChatProfileImage = (
-    useCM: ChatManagementState,
+    useCM: KnownChats,
     chatType: number,
     chatId: number | string
 ): string | undefined => {
@@ -95,7 +111,7 @@ const lookupChatProfileImage = (
 };
 
 const lookupProjectImage = (
-    useCM: ChatManagementState,
+    useCM: KnownChats,
     projectId: number | undefined
 ): string | undefined => {
     if (projectId === undefined || projectId === null) return undefined;
@@ -328,10 +344,7 @@ const buildThreadIntent = (
 // task at the comment instead. The activity has the task but not its project; the project chat it
 // lives in does, and a member of the project has that chat loaded. Without it the chat stays the
 // target. A row the API sends with a task link goes there (`activityTaskHref`).
-const taskLinkOf = (
-    activity: ActivityMessageProps,
-    useCM: ChatManagementState
-): string | undefined => {
+const taskLinkOf = (activity: ActivityMessageProps, useCM: KnownChats): string | undefined => {
     const linked = activityTaskHref(activity);
     if (linked) return linked;
     if (!isTaskCommentActivity(activity) || !activity.taskId) return undefined;
@@ -347,8 +360,8 @@ const taskLinkOf = (
 const buildReactionIntent = (
     activity: ActivityMessageProps,
     myself: UserProps,
-    useTEM: TeamManagementState,
-    useCM: ChatManagementState
+    useTEM: KnownPeople,
+    useCM: KnownChats
 ): NotificationIntent | null => {
     const { emoji, sender } = activity.latestReaction;
     if (!sender?.userId || sender.userId === myself.userId) return null;
@@ -382,8 +395,8 @@ const buildReactionIntent = (
 export const buildActivityIntent = (
     activity: ActivityMessageProps,
     myself: UserProps,
-    useTEM: TeamManagementState,
-    useCM: ChatManagementState
+    useTEM: KnownPeople,
+    useCM: KnownChats
 ): NotificationIntent | null => {
     if (activity.activityType === 2) return buildReactionIntent(activity, myself, useTEM, useCM);
 

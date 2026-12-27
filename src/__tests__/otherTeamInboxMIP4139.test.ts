@@ -15,6 +15,7 @@ import {
     tellTeamInboxChanged,
 } from "../features/inbox/inboxResyncEvent";
 import { setupWebSocketHandlers } from "../hooks/common/handlers/websocket-handlers";
+import { useOtherTeams } from "../hooks/common/useOtherTeams";
 import { useOtherTeamInbox } from "../hooks/inbox/useOtherTeamInbox";
 import { pushCardShown, resetCardReceiptsForTests } from "../services/notifications/cardReceipts";
 import { intentDestination } from "../services/notifications/intentDestination";
@@ -50,6 +51,17 @@ const row = (itemId: number, over: Partial<InboxItemProps> = {}): InboxItemProps
 });
 const answer = (...items: object[]) => ({ serverTime: new Date().toISOString(), items });
 const at = (secondsFromNow: number) => new Date(Date.now() + secondsFromNow * 1000).toISOString();
+const reminder = (id: number, due = at(0)) =>
+    row(id, {
+        itemType: 9,
+        itemOptionals: {
+            kind: "todo_reminder",
+            reminder_id: `r-${id}`,
+            preview: "Call the printer",
+            href: "/workspace/todo/2027-01-04/item/6",
+            remind_at: due,
+        },
+    });
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const mount = (who: UserProps = myself) => {
@@ -59,14 +71,11 @@ const mount = (who: UserProps = myself) => {
     const navigate = vi.fn();
     const setMyself = vi.fn();
     const view = renderHook(
-        (props: { who: UserProps }) =>
-            useOtherTeamInbox({
-                myself: props.who,
-                setMyself,
-                accessToken: "token-1",
-                manager,
-                navigate,
-            }),
+        (props: { who: UserProps }) => {
+            const [myself, accessToken] = [props.who, "token-1"];
+            const teams = useOtherTeams({ myself, setMyself, accessToken, navigate });
+            useOtherTeamInbox({ myself, accessToken, manager, teams });
+        },
         { initialProps: { who } }
     );
     return { ...view, toasts, navigate, setMyself };
@@ -158,7 +167,7 @@ describe("an Inbox item of another team", () => {
         expect(toasts.map((t) => t.id)).toEqual(["inbox:9", "inbox:10"]);
     });
 
-    it("is quiet for what is read, old, deleted, a repeat's notice or a reminder", async () => {
+    it("is quiet for what is read, old, deleted or a repeat's notice", async () => {
         const { toasts } = mount();
         const old = new Date(Date.now() - 6 * 60_000).toISOString();
         loadInbox.mockResolvedValue(
@@ -167,11 +176,48 @@ describe("an Inbox item of another team", () => {
                 row(2, { tsSent: old }),
                 { ...row(3), isDeleted: true },
                 row(4, { itemOptionals: { kind: "task_repeat" } }),
-                row(5, { itemType: 9, itemOptionals: { kind: "todo_reminder", reminder_id: "5" } })
+                { ...reminder(5), isRead: true },
+                reminder(6, at(-31 * 60))
             )
         );
         await changed();
         expect(toasts).toEqual([]);
+    });
+
+    it("shows a reminder of that team, and a click opens it there (MIP-4154)", async () => {
+        const { toasts, navigate } = mount();
+        loadInbox.mockResolvedValue(answer(reminder(5)));
+        await changed();
+        expect(toasts).toHaveLength(1);
+        expect(toasts[0]).toMatchObject({
+            id: "todo_reminder:r-5",
+            category: "todo_reminder",
+            title: "Kiosk Works • Reminder about your to-do",
+            body: "Call the printer",
+        });
+        toasts[0].onOpen?.();
+        await waitFor(() =>
+            expect(navigate).toHaveBeenCalledWith("/workspace/todo/2027-01-04/item/6")
+        );
+    });
+
+    it("looks in the other teams when it took over a reminder's push, and tells it once", async () => {
+        const { toasts } = mount();
+        loadInbox.mockResolvedValue(answer(reminder(5)));
+        void requestInboxResync("push");
+        await waitFor(() => expect(toasts).toHaveLength(1));
+        expect(loadInbox.mock.calls.map(([teamId]) => teamId)).toEqual(["other"]);
+        await changed();
+        expect(toasts).toHaveLength(1);
+        // A card was shown for this one.
+        loadInbox.mockClear();
+        void requestInboxResync("push", "todo_reminder:r-6");
+        await settled();
+        expect(loadInbox).not.toHaveBeenCalled();
+        pushCardShown("todo_reminder:r-6");
+        loadInbox.mockResolvedValue(answer(reminder(6)));
+        await changed();
+        expect(toasts).toHaveLength(1);
     });
 
     it("is quiet for what came before Genos was opened", async () => {
@@ -192,8 +238,9 @@ describe("an Inbox item of another team", () => {
     it("is not repeated after the person leaves the team that showed it", async () => {
         const { toasts, rerender } = mount();
         const told = row(8, { tsSent: at(0) });
+        // Longer than the test itself takes: the two clocks are compared by it.
+        await new Promise((resolve) => setTimeout(resolve, 100));
         tellTeamInboxChanged("home");
-        await new Promise((resolve) => setTimeout(resolve, 5));
         rerender({ who: { ...myself, teamId: "other" } });
         loadInbox.mockResolvedValue(answer(told, row(9)));
         await changed("home");

@@ -14,8 +14,8 @@ import type { InboxItemProps } from "../../types/common";
 import { wasCardShown } from "./cardReceipts";
 import type { NotificationManager } from "./notificationManager";
 import { buildInboxIntent, isGenosNotice } from "./notificationRouter";
+import { fromOtherTeam, type OtherTeam } from "./otherTeam";
 import { ITEM_TYPE_REMINDER } from "./reminderNotice";
-import type { NotificationIntent } from "./types";
 import { isWindowInUse } from "./windowInUse";
 
 /** After sleep, a reload or a long time offline, an older item is in the list and that is enough. */
@@ -41,24 +41,6 @@ const isNews = (item: InboxItemProps): boolean => {
 };
 
 const sentAt = (item: InboxItemProps): number => Date.parse(item.tsSent) || 0;
-
-/** A team of the person that is not the open one. */
-export interface OtherTeam {
-    teamName: string;
-    /** Opens this page of that team. */
-    open: (path: string) => void;
-}
-
-/** The message names the team, and a click opens the item there (MIP-4139). The list on screen is
- *  the open team's, so the item is never in it. */
-const fromOtherTeam = (intent: NotificationIntent, team: OtherTeam): NotificationIntent => {
-    const { isOnScreen: _isOnScreen, url, ...rest } = intent;
-    return {
-        ...rest,
-        title: `${team.teamName} • ${intent.title}`,
-        onOpen: () => team.open(url ?? "/workspace/inbox"),
-    };
-};
 
 /** `added`: the rows this device did not have before the sync. `teamImgPath`: their team's. */
 export const announceInboxItems = (
