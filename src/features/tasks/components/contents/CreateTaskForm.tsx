@@ -791,7 +791,8 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                 tagDefaultsAppliedRef.current = true;
                 setTaskTitle(draft.taskTitle);
                 setBody(draft.body);
-                setAssignee(draft.assignee ?? myself);
+                // Unassigned is a choice too: never the viewer in its place (MIP-4145).
+                setAssignee(draft.assignee ?? null);
                 setReporter(draft.reporter ?? myself);
                 setTemplateId(draft.templateId);
                 setTaskContent({
@@ -1122,7 +1123,7 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                                 ? resolvedAssignees
                                 : assignee
                                   ? [assignee]
-                                  : [myself],
+                                  : [],
                         fromThread,
                     });
                 }
