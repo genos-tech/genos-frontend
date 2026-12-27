@@ -604,6 +604,8 @@ export const tasks = {
         kindTask: "Task",
         kindMilestone: "Milestone",
         alreadyOnThread: "Already on this thread",
+        /** Before the id and title of a task or a milestone. */
+        similar: { looksLike: "Looks like", open: "Open it" },
         selectFiles: "Select Files",
         discardTaskTitle: "Discard this draft?",
         discardTaskBody: "Your title, body, and attachments will be lost. This can't be undone.",

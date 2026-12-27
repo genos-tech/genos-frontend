@@ -8198,6 +8198,7 @@ export const fr: DeepPartial<FullMessages> = {
             kindTask: "Tâche",
             kindMilestone: "Jalon",
             alreadyOnThread: "Déjà dans ce fil",
+            similar: { looksLike: "Ressemble à", open: "Ouvrir" },
             selectFiles: "Sélectionner des fichiers",
             discardTaskTitle: "Abandonner ce brouillon ?",
             discardTaskBody:

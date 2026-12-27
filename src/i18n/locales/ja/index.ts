@@ -8040,6 +8040,7 @@ export const ja: DeepPartial<FullMessages> = {
             kindTask: "タスク",
             kindMilestone: "マイルストーン",
             alreadyOnThread: "このスレッドにすでにあるタスク",
+            similar: { looksLike: "似た項目", open: "開く" },
             selectFiles: "ファイルを選択",
             discardTaskTitle: "この下書きを破棄しますか?",
             discardTaskBody:
