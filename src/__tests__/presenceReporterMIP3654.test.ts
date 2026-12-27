@@ -15,7 +15,7 @@ import {
     startPresenceReporter,
     type PresenceReporter,
 } from "../services/notifications/presenceReporter";
-import { isWindowInUse } from "../services/notifications/windowInUse";
+import { isWindowInUse, somebodyIsHere } from "../services/notifications/windowInUse";
 
 let visibility: DocumentVisibilityState = "visible";
 let focus = true;
@@ -143,6 +143,23 @@ describe("requests", () => {
         expect(sent).toHaveLength(2);
         comeBack();
         expect(sent.at(-1)).toBe("beat channel:c2");
+    });
+
+    it("tells of another team at once, and withdraws when the person leaves as it opens", () => {
+        reporter = startPresenceReporter({
+            beat: (_surface, teamId) => sent.push(`beat ${teamId}`),
+            withdraw: () => sent.push("withdraw"),
+            teamId: "home",
+        });
+        reporter.setTeam("other");
+        expect(sent).toEqual(["beat home", "beat other"]);
+        leave();
+        reporter.setTeam("home");
+        expect(sent).toHaveLength(2);
+        vi.advanceTimersByTime(LEFT_MS);
+        expect(sent.at(-1)).toBe("withdraw");
+        comeBack();
+        expect(sent.at(-1)).toBe("beat home");
     });
 });
 
@@ -339,6 +356,25 @@ describe("a computer that nobody is at (MIP-4123)", () => {
         });
         vi.advanceTimersByTime(AWAY_MS);
         expect(sent).not.toContain("withdraw");
+    });
+
+    it("stays in use while an HTML note says somebody moves over it (MIP-4138)", () => {
+        start();
+        for (let i = 0; i < 4; i += 1) {
+            vi.advanceTimersByTime(AWAY_MS - 10_000);
+            somebodyIsHere();
+        }
+        expect(isWindowInUse()).toBe(true);
+        expect(sent).not.toContain("withdraw");
+    });
+
+    it("beats at once when the person comes back over an HTML note (MIP-4138)", () => {
+        start();
+        vi.advanceTimersByTime(AWAY_MS + LEFT_MS + LOOK_MS);
+        sent = [];
+        somebodyIsHere();
+        expect(isWindowInUse()).toBe(true);
+        expect(sent).toEqual(["beat"]);
     });
 
     it("never takes a phone or a tablet for left", () => {

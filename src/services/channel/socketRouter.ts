@@ -33,7 +33,7 @@ import {
 } from "../../features/huddle/liveHuddles";
 import { noteDismissed } from "../../features/huddle/ringing";
 import type { LiveHuddle } from "../../features/huddle/types";
-import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
+import { requestInboxResync, tellTeamInboxChanged } from "../../features/inbox/inboxResyncEvent";
 import { noteBlocksChanged } from "../../features/safety/blockStore";
 import { appCardArrived, type HandedCard } from "../../services/notifications/linkedApp";
 import type {
@@ -239,8 +239,10 @@ export function registerSocketRouter(socket: Socket): () => void {
     // The event carries no row: run the checkpointed delta sync the Sync button runs, which
     // coalesces with any sync already in flight. Fire-and-forget; the next refocus or reload
     // reconciles if this one is missed (MIP-1627).
-    on<{ teamId?: string | null }>("inbox.changed", () => {
+    // It names the team: for another one than the open one, `useOtherTeamInbox` looks there.
+    on<{ teamId?: string | null }>("inbox.changed", (e) => {
         void requestInboxResync("server");
+        if (e?.teamId) tellTeamInboxChanged(e.teamId);
     });
 
     // A notification handed to the Mac app in place of a push to the browser linked to it
