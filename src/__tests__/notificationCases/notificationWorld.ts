@@ -13,6 +13,7 @@ import { act, render, renderHook } from "@testing-library/react";
 import { vi } from "vitest";
 
 import { AvatarContextProvider } from "../../components/ui/avatars/AvatarContext";
+import { rememberTeamList } from "../../features/admin/services/teamListCache";
 import { HuddleRings } from "../../features/huddle/HuddleRings";
 import {
     refreshLiveHuddles,
@@ -26,6 +27,7 @@ import {
 } from "../../hooks/common/handlers/websocket-handlers";
 import { useLinkedApp } from "../../hooks/common/useLinkedApp";
 import { useInboxResync } from "../../hooks/inbox/useInboxResync";
+import { useOtherTeamInbox } from "../../hooks/inbox/useOtherTeamInbox";
 import { channelService } from "../../services/channel/channelService";
 import { registerSocketRouter } from "../../services/channel/socketRouter";
 import { notifyAgentRunComplete } from "../../services/notifications/agentRunNotice";
@@ -35,6 +37,7 @@ import { NotificationManager } from "../../services/notifications/notificationMa
 import { NotificationsContext } from "../../services/notifications/notificationsContextState";
 import { initPushBridge, resetPushBridgeForTests } from "../../services/notifications/pushBridge";
 import type { NotificationIntent } from "../../services/notifications/types";
+import type { Team } from "../../types/admin";
 import type { Channel } from "../../types/channel";
 import type { InboxItemProps } from "../../types/common";
 import { getDeviceId } from "../../utils/deviceId";
@@ -66,6 +69,8 @@ export type Case = {
 type Push = { title: string; body?: string; url?: string; tag?: string };
 export type Traffic = {
     live: { event: string; data: Record<string, unknown> }[];
+    /** Only where it is not the same for somebody with another team open. */
+    live_in_other_team?: Traffic["live"];
     push: Push[];
     push_while_in_genos: Push[];
     handed_to_mac_app: Record<string, unknown>[];
@@ -223,7 +228,11 @@ export const seenIn = async (
 
     const inUse = place === "in_genos" || place === "other_team";
     const team = place === "other_team" ? OPEN_TEAM : TEAM;
-    vi.useFakeTimers({ now: NOW, toFake: ["setTimeout", "clearTimeout", "Date"] });
+    // Genos was opened a moment before.
+    vi.useFakeTimers({
+        now: NOW.getTime() - 2_000,
+        toFake: ["setTimeout", "clearTimeout", "Date"],
+    });
     localStorage.clear();
     localStorage.setItem("userId", MIKA);
     localStorage.setItem("teamId", team);
@@ -287,7 +296,15 @@ export const seenIn = async (
         } as unknown as Channel);
     }
     server.stored = [];
-    server.inbox = [];
+    server.inbox = {};
+    server.openTeam = team;
+    server.teams = [
+        { teamId: TEAM, teamName: "Acme" },
+        { teamId: OPEN_TEAM, teamName: "Book club" },
+        { teamId: id(12), teamName: "Garden club" },
+    ] as Team[];
+    // The third is the one they join: the page does not have it yet.
+    rememberTeamList(MIKA, server.teams.slice(0, 2));
 
     const manager = new NotificationManager({
         currentUserId: MIKA,
@@ -335,6 +352,15 @@ export const seenIn = async (
     );
     const leave = registerSocketRouter(v3 as never);
     const inbox = renderHook(() => useInboxResync(myself(team), "token", manager, vi.fn()));
+    const otherTeams = renderHook(() =>
+        useOtherTeamInbox({
+            myself: myself(team),
+            setMyself: vi.fn(),
+            accessToken: "token",
+            manager,
+            navigate: vi.fn(),
+        })
+    );
     const linkedApp = renderHook(() =>
         useLinkedApp({ manager, accessToken: "token", getToken, session: MIKA, enabled: true })
     );
@@ -358,15 +384,22 @@ export const seenIn = async (
         )
     );
 
+    await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_000);
+    });
+
     const deliver = worker(cards, { visible: inUse });
     const play = async (sent: Traffic, pushes: Push[]) => {
         await act(async () => {
-            for (const { event, data } of sent.live) {
+            for (const { event, data } of (place === "other_team" && sent.live_in_other_team) ||
+                sent.live) {
                 if (event === "huddles.read") server.huddles = data as unknown as LiveList;
                 else if (event === "message") older.say("message", data);
                 else {
-                    if (event === "inbox.changed" && team === TEAM)
-                        server.inbox = [data as unknown as InboxItemProps];
+                    if (event === "inbox.changed") {
+                        const { teamId, items } = data as { teamId: string; items: never[] };
+                        server.inbox = { [teamId]: items as InboxItemProps[] };
+                    }
                     if (!v3.hears(event)) throw new Error(`the page does not hear ${event}`);
                     v3.say(event, data);
                 }
@@ -424,6 +457,7 @@ export const seenIn = async (
     } finally {
         page.unmount();
         inbox.unmount();
+        otherTeams.unmount();
         linkedApp.unmount();
         leave();
         cleanupWebSocketHandlers(older as never);

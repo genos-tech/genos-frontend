@@ -25,7 +25,9 @@ vi.mock("../../db/workers/channels", async () => {
     const { server } = await import("./fakeServer");
     const answer = async (method: string) => {
         if (method === "popInboxItems") return server.stored;
-        if (method === "loadInbox") server.stored = [...server.stored, ...server.inbox];
+        if (method === "loadInbox") {
+            server.stored = [...server.stored, ...(server.inbox[server.openTeam] ?? [])];
+        }
         return undefined;
     };
     return {
@@ -35,6 +37,16 @@ vi.mock("../../db/workers/channels", async () => {
     };
 });
 
+vi.mock("../../features/inbox/services/loadInbox", () => ({
+    loadInbox: async (teamId: string) => ({
+        serverTime: new Date().toISOString(),
+        items: (await import("./fakeServer")).server.inbox[teamId] ?? [],
+    }),
+}));
+vi.mock("../../features/admin/services/loadMyTeams", async (original) => ({
+    ...(await original<object>()),
+    loadMyTeams: async () => (await import("./fakeServer")).server.teams,
+}));
 vi.mock("../../features/huddle/huddleApi", async (original) => ({
     ...(await original<object>()),
     fetchLiveHuddles: async () => (await import("./fakeServer")).server.huddles,
@@ -189,7 +201,11 @@ describe("nothing is left out of the list", () => {
 
     it("every kind of Inbox item", () => {
         const items = Object.values(traffic).flatMap(({ live }) =>
-            live.filter(({ event }) => event === "inbox.changed").map(({ data }) => data)
+            live
+                .filter(({ event }) => event === "inbox.changed")
+                .flatMap(
+                    ({ data }) => data.items as { itemType: number; itemOptionals: unknown }[]
+                )
         );
         const types = new Set(items.map((item) => String(item.itemType)));
         // 6: the daily digest, which is no longer made.
