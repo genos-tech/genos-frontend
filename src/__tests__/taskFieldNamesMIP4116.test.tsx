@@ -103,6 +103,9 @@ const panel = (isMilestone: boolean) =>
                     taskContent={task}
                     useCM={{ allChats: [] } as never}
                     usePM={{ teamProjects: [project], currentProject: project } as never}
+                    useTEM={{ teamMembers: [me], teamMemberProfiles: {} } as never}
+                    useTM={{ taskDependencies: {}, taskFieldRules: null } as never}
+                    useUISM={{} as never}
                     useSM={
                         {
                             projectMilestones: {},
@@ -113,9 +116,6 @@ const panel = (isMilestone: boolean) =>
                             loadSprintsForProject: vi.fn(),
                         } as never
                     }
-                    useTEM={{ teamMembers: [me], teamMemberProfiles: {} } as never}
-                    useTM={{ taskDependencies: {}, taskFieldRules: null } as never}
-                    useUISM={{} as never}
                     onDeleteTask={vi.fn()}
                 />
             </CssVarsProvider>
@@ -219,6 +219,7 @@ const tableRow = () =>
                                         toggleExpand={vi.fn()}
                                         useCM={{} as never}
                                         useTEM={{} as never}
+                                        useUISM={{} as never}
                                         useTM={
                                             {
                                                 isTaskPreviewVisible: false,
@@ -226,7 +227,6 @@ const tableRow = () =>
                                                 currentPreviewMilestoneId: -1,
                                             } as unknown as TaskManagementState
                                         }
-                                        useUISM={{} as never}
                                         onDeleteTask={vi.fn()}
                                         onOpenDiagram={vi.fn()}
                                         onQuickAddChild={vi.fn()}

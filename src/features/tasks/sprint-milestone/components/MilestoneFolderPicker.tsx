@@ -91,10 +91,6 @@ export const MilestoneFolderPicker = ({
             isOptionEqualToValue={(a, b) => a.id === b.id}
             options={options}
             size={size}
-            slotProps={{
-                ...OPTION_LISTBOX_SLOT_PROPS,
-                input: { "aria-label": t.tasks.fields.folder },
-            }}
             sx={{ flex: 1, minWidth: 0 }}
             value={selected}
             renderOption={(props, option) => (
@@ -122,6 +118,10 @@ export const MilestoneFolderPicker = ({
                     </Stack>
                 </li>
             )}
+            slotProps={{
+                ...OPTION_LISTBOX_SLOT_PROPS,
+                input: { "aria-label": t.tasks.fields.folder },
+            }}
             disableClearable
             onChange={(_, v) => onChangeFolder(v?.id ?? null)}
         />

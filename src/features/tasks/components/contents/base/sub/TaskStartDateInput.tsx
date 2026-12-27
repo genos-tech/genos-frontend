@@ -25,11 +25,11 @@ export const TaskStartDateInput = (props: Props) => {
                 color="neutral"
                 disabled={disabled}
                 size="sm"
+                slotProps={{ input: { "aria-label": t.tasks.fields.startDate } }}
                 sx={datePickerSx}
                 type="date"
                 value={taskContent.startDate ?? ""}
                 variant="outlined"
-                slotProps={{ input: { "aria-label": t.tasks.fields.startDate } }}
                 onChange={(e) => {
                     setTaskContent({
                         ...taskContent,
