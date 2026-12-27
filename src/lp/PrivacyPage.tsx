@@ -65,7 +65,7 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * deleted (MIP-3522). Ken approved on 2026-12-27: the Sign in with Apple entry (MIP-3968). The
  * same day: the paragraph on the iPhone app's question before AI, Apple in the sign-in and
  * account-deletion lines, the AI-use count in the English "What we collect", and the app in the
- * GIPHY line.
+ * GIPHY line. The same day: the Genos for Mac paragraph (MIP-3503).
  */
 
 const LAST_UPDATED_JA = "最終更新日：2026年12月27日";
@@ -76,6 +76,10 @@ const LAST_UPDATED_EN = "Last updated: December 27, 2026";
 // that no line break adds a space to the Japanese.
 const SKILL_REPORTS_JA =
     "：スキルを公開すると、Genos にサインインしているすべての方が、公開した版のタイトル、説明、タグ、本文を閲覧・実行・コピーできるようになり、作成者として公開ハンドルと表示名（設定した場合）が表示されます。メールアドレスとチーム名は表示されません。公開はいつでも中止できます。ほかの方がすでに作成したコピーは、その方の手元に残ります。アカウントを削除すると、公開していたスキルは削除されます。スキル（公開されたもの、またはチームで共有されたもの）を報告すると、報告した方、対象のスキルと版、理由、記入したコメント（1,000 文字まで）を保存します。Genos の運営者が、報告と対象のスキルの本文を読んで判断します。作成者には、誰が報告したかを伝えません。コメントは対応を終えてから 90 日後に、報告のそのほかの記録は 1 年後に削除します。対応を待っている報告は、対応が終わるまで保存します。";
+
+// Approved by Ken on 2026-12-27 (MIP-3503). One string for the Japanese, as above.
+const MAC_APP_JA =
+    "：アプリは genosai.dev を専用のウィンドウで表示するため、本ポリシーのその他の内容がそのまま適用されます。お使いの Mac には、サインイン情報（ブラウザと同様に保存し、キーチェーンの鍵で暗号化します）、アプリの設定、クイックキャプチャに入力して未保存のテキストを保存します。アップデートのため、アプリは genosai.dev に新しいバージョンの有無を問い合わせ、GitHub からダウンロードします。ダウンロードページからの入手も GitHub から配信されます。ダウンロードの際、GitHub はお客様の IP アドレスを受け取ります。";
 
 type Section = { heading: string; body: React.ReactNode };
 
@@ -133,6 +137,10 @@ const JA_SECTIONS: Section[] = [
                     ：ログイン状態の維持のため、サインインを保つための Cookie（JavaScript
                     からは読み取れない設定です）とブラウザのストレージを使用します。プロダクト分析の識別子は、同意していただいた場合に限り
                     Cookie とブラウザのストレージに保存します。広告目的の Cookie は使用しません。
+                </li>
+                <li>
+                    <b>Mac版Genos</b>
+                    {MAC_APP_JA}
                 </li>
             </ul>
         ),
@@ -291,7 +299,22 @@ const JA_SECTIONS: Section[] = [
 const EN_SECTIONS: Section[] = [
     {
         heading: "What we collect",
-        body: "Account details (email, username, team; if you sign in with Google, GitHub or Apple, or connect Google or GitHub, the basic profile and whatever access you grant, such as calendar or repositories), the content you create (messages, tasks, notes, files), Stripe customer/plan references (card numbers never touch our servers), product analytics (PostHog — sent only with your consent, and you can change it in Settings → General → Privacy & analytics), and cookies/browser storage: a sign-in cookie that JavaScript cannot read, and, only with consent, the analytics identifier. No advertising cookies. We also keep the data that plan limits are measured by, such as the number of AI uses. When a page is opened through one of our tagged links, our server also notes the page, the link's tag and whether the visitor looks like a bot, with no cookie, IP address or account.",
+        body: (
+            <>
+                <p>
+                    {"Account details (email, username, team; if you sign in with Google, GitHub or Apple, or connect Google or GitHub, the basic profile and whatever access you grant, such as calendar or repositories), the content you create (messages, tasks, notes, files), Stripe customer/plan references (card numbers never touch our servers), product analytics (PostHog — sent only with your consent, and you can change it in Settings → General → Privacy & analytics), and cookies/browser storage: a sign-in cookie that JavaScript cannot read, and, only with consent, the analytics identifier. No advertising cookies. We also keep the data that plan limits are measured by, such as the number of AI uses. When a page is opened through one of our tagged links, our server also notes the page, the link's tag and whether the visitor looks like a bot, with no cookie, IP address or account."}
+                </p>
+                <p>
+                    <b>Genos for Mac.</b> The app shows genosai.dev in a window of its own, so the
+                    rest of this policy applies to it. On your Mac it keeps your sign-in (as a
+                    browser does, encrypted with a key in your keychain), its settings, and text
+                    typed into quick capture that is not saved yet. To update itself, the app asks
+                    genosai.dev whether there is a newer version and downloads it from GitHub. The
+                    download from our download page also comes from GitHub. GitHub receives your IP
+                    address when you download.
+                </p>
+            </>
+        ),
     },
     {
         heading: "How we use it",
