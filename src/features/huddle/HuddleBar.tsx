@@ -13,6 +13,7 @@ import { patchCall } from "./callStore";
 import { Control, DeviceControls, LeaveControl } from "./HuddleControls";
 import { HuddleFace } from "./HuddleFace";
 import { HuddleMessage } from "./HuddleMessage";
+import { HUDDLE_BAR_Z_INDEX } from "./layers";
 import { useLineHost } from "./lineBesideDialogs";
 import { takeLineFocus } from "./lineFocus";
 import { MiniWindowControl } from "./MiniWindowControl";
@@ -21,7 +22,6 @@ import { SignalMarks } from "./SignalMarks";
 import type { Call } from "./types";
 
 /** Over every page and dialog, so nobody is in a call they cannot leave; under toasts (13500). */
-export const HUDDLE_BAR_Z_INDEX = 13400;
 /** Added to `--app-top-inset` in index.css: every page and dialog starts below the line. */
 export const HUDDLE_BAR_HEIGHT_VAR = "--huddle-bar-h";
 

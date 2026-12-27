@@ -23,6 +23,7 @@ const listed = (huddles: LiveHuddle[], quiet: string[] = []) => ({
     dismissed: [],
     quiet,
     rings: [],
+    canStart: true,
 });
 
 vi.mock("../huddleApi", () => ({ fetchLiveHuddles: vi.fn() }));

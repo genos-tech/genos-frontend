@@ -27,6 +27,7 @@ import {
     refreshLiveHuddles,
     subscribeLiveHuddles,
 } from "./liveHuddles";
+import { sayPlanNeeded } from "./needsPlan";
 import { huddlePrefs, saveHuddlePrefs, subscribeHuddlePrefs } from "./prefs";
 import { RING_MS } from "./ringing";
 import type { CallPerson, DeviceName, DeviceProblem, HuddlePerson, JoinAnswer } from "./types";
@@ -196,6 +197,8 @@ const sayRefused = (channelId: string, refusal: HuddleRefused) => {
         setCallState({ full: { channelId, maxParticipants } });
         return;
     }
+    // The others left while I chose my camera and microphone.
+    if (refusal.code === "huddle_needs_plan") return void sayPlanNeeded();
     toast.error(refused[refusal.code], { id: "huddle" });
 };
 

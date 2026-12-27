@@ -3531,6 +3531,12 @@ export const fr: DeepPartial<FullMessages> = {
                 "L'appel s'est terminé pour vous. Si vous êtes toujours dans la discussion, vous pouvez le rejoindre à nouveau.",
             alone: "L'appel est terminé : personne d'autre n'était là depuis 10 minutes.",
         },
+        plan: {
+            needsPlanTitle: "Démarrer un appel nécessite le forfait Core ou supérieur",
+            needsPlanBody:
+                "Votre propre forfait ou celui de votre équipe convient. Vous pouvez rejoindre les appels des autres avec tous les forfaits.",
+            seePlans: "Voir les forfaits",
+        },
         refused: {
             huddle_full: "Cet appel est complet.",
             huddles_unavailable:
@@ -5863,6 +5869,8 @@ export const fr: DeepPartial<FullMessages> = {
             matrixRowHistory: "Historique des messages",
             matrixRowTasks: "Tâches par mois",
             matrixRowNotes: "Notes par mois",
+            matrixRowHuddleStart: "Démarrer un appel",
+            matrixHintHuddleJoin: "Rejoindre est possible avec tous les forfaits",
             matrixRowUpload: "Taille du téléchargement du fichier",
             matrixRowHtmlPages: "Pages HTML",
             matrixRowHtmlSize: "Taille d'une page HTML",

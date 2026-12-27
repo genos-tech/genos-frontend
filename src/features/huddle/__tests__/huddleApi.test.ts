@@ -23,6 +23,15 @@ describe("fetchLiveHuddles", () => {
         expect(get.mock.calls[0][1]).toEqual({ suppressErrorToast: true });
     });
 
+    it.each([
+        [{ huddles: [] }, true],
+        [{ huddles: [], canStart: false }, false],
+        [{ huddles: [], canStart: true }, true],
+    ])("says whether my plan can start one: %o", async (data, canStart) => {
+        get.mockResolvedValue({ data });
+        await expect(fetchLiveHuddles("t")).resolves.toMatchObject({ canStart });
+    });
+
     it("any other failure is not 'off'", async () => {
         get.mockRejectedValue(refusal(503));
         await expect(fetchLiveHuddles("t")).rejects.toEqual(refusal(503));
@@ -52,6 +61,13 @@ describe("requestJoin", () => {
     ])("a team with %s minutes a month is told %s", async (monthlyMinutes, code) => {
         post.mockRejectedValue(refusal(403, { code: "huddle_minutes_used", monthlyMinutes }));
         await expect(requestJoin("t", "c1")).rejects.toMatchObject({ code });
+    });
+
+    it("with `needsPlan` it is my plan that starts none, not a team without huddles", async () => {
+        post.mockRejectedValue(
+            refusal(403, { code: "huddle_minutes_used", monthlyMinutes: 0, needsPlan: "core" })
+        );
+        await expect(requestJoin("t", "c1")).rejects.toMatchObject({ code: "huddle_needs_plan" });
     });
 
     it.each([

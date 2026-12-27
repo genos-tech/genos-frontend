@@ -241,6 +241,13 @@ export const huddle = {
             "You were taken out of the huddle. If you are still in the chat, you can join again.",
         alone: "The huddle ended: you were alone for 10 minutes.",
     },
+    /** For somebody whose plan only lets them join. */
+    plan: {
+        needsPlanTitle: "Starting a huddle needs the Core plan or higher",
+        needsPlanBody:
+            "Your own plan or your team's plan both count. You can join huddles that other people start on any plan.",
+        seePlans: "See plans",
+    },
     refused: {
         huddle_full: "This huddle is full.",
         huddles_unavailable: "Huddles do not work right now. Try again in a minute.",

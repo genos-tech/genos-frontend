@@ -1173,6 +1173,8 @@ export const ar: DeepPartial<FullMessages> = {
             matrixRowHistory: "سجل الرسائل",
             matrixRowTasks: "المهام شهريًا",
             matrixRowNotes: "الملاحظات شهريًا",
+            matrixRowHuddleStart: "بدء مكالمة",
+            matrixHintHuddleJoin: "الانضمام متاح في كل الخطط",
             matrixRowUpload: "حجم رفع الملف",
             matrixRowHtmlPages: "صفحات HTML",
             matrixRowHtmlSize: "حجم صفحة HTML",
@@ -7346,6 +7348,12 @@ export const ar: DeepPartial<FullMessages> = {
             notConnected: "تعذّر الاتصال بالمكالمة. جرّب شبكة أخرى.",
             removed: "أُخرجت من المكالمة. إذا كنت لا تزال في الدردشة، يمكنك الانضمام مرة أخرى.",
             alone: "انتهت المكالمة: كنت وحدك لمدة 10 دقائق.",
+        },
+        plan: {
+            needsPlanTitle: "يتطلب بدء مكالمة خطة Core أو أعلى",
+            needsPlanBody:
+                "تكفي خطتك أو خطة فريقك. ويمكنك الانضمام إلى المكالمات التي يبدؤها الآخرون في أي خطة.",
+            seePlans: "عرض الخطط",
         },
         refused: {
             huddle_full: "هذه المكالمة ممتلئة.",

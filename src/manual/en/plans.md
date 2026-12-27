@@ -18,7 +18,7 @@ Settings > **Plan & Usage** shows your plan and how much of each limit you have 
 
 These are the limits your Genos ships with. Plan & Usage shows the numbers that apply to you.
 
-- **Free**: 20 AI asks a day; 50 tasks and 50 notes created a month; 180 days of message history; files up to 5 MB; 30 days of Genos conversation history. Genos answers questions, at Low effort, and sees only your workspace (no web search). No scheduled reports, no connected AI apps or MCP, no webhooks, no HTML notes, up to 3 skills.
+- **Free**: 20 AI asks a day; 50 tasks and 50 notes created a month; 180 days of message history; files up to 5 MB; 30 days of Genos conversation history. Genos answers questions, at Low effort, and sees only your workspace (no web search). No scheduled reports, no connected AI apps or MCP, no webhooks, no HTML notes, up to 3 skills. You can join huddles, but not start one.
 - **Core**: 100 AI asks and 25 web searches a day; 200 tasks and 200 notes a month; 365 days of message history; files up to 25 MB; 180 days of Genos history. Genos can take actions for you, at up to Medium effort, and remembers your own history. It can search the web and use Google Calendar. Connected AI apps (MCP), up to 5 scheduled reports, up to 25 skills.
 - **Pro**: 250 AI asks and 60 web searches a day; 500 tasks and 500 notes a month; unlimited message history; files up to 50 MB; 365 days of Genos history. Genos can organize whole plans, at up to High effort (tuned automatically), and draws on your team's knowledge. GitHub as well. Up to 20 scheduled reports, up to 100 skills.
 - **Max**: 500 AI asks and 150 web searches a day; unlimited tasks and notes; unlimited message history; files up to 95 MB; unlimited Genos history. Same reach and depth as Pro. Up to 20 scheduled reports, unlimited skills.
@@ -31,6 +31,7 @@ Before Genos creates or changes anything for you in the app, it shows you what i
 ## Other limits by plan
 
 - **Webhooks, per team**: Free none, Core 3, Pro 10, Max 25, Enterprise unlimited. The team's plan or the team owner's plan counts, whichever is better.
+- **Huddles** (when your Genos has them turned on): starting one takes Core or higher, by your own plan or your team's. Joining one is on every plan.
 - **Scheduled reports, per person**: Free none, Core 5, Pro 20, Max 20, Enterprise 20.
 - **Skills you own** (when your Genos has Skills turned on): Free 3, Core 25, Pro 100, Max and Enterprise unlimited.
 - **HTML notes** (when your Genos has them turned on): not on Free; there is no limit on how many you keep. Core: up to 512 KB a page and 200 MB of HTML storage. Pro and up: 1 MB a page and 1 GB of storage. Storage counts every kept version of the HTML notes you own (the last 20 of each note). When it is full, a save that would add to it is refused until you delete HTML notes, which frees all their versions at once. Saves are limited per hour across all your HTML notes: Core 30, Pro and up 60. The plan comparison (Settings → Plan & Usage, and the public Plans page) shows the page count (Unlimited), page size, storage and saves per hour. Plan & Usage also shows how much of your HTML storage is used.

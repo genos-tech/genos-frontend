@@ -188,6 +188,8 @@ export interface PlanLimits {
     agent_memory?: AgentMemoryLevel;
     agent_history_retention_days?: number | null;
     integrations?: IntegrationName[];
+    /** Starting a huddle is Core and up; joining is on every plan. Absent where huddles are off. */
+    huddle_start_enabled?: boolean;
     /** MCP is a Core-and-up capability; absent on a server that predates it. */
     mcp_enabled?: boolean;
     /**

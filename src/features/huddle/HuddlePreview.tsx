@@ -26,7 +26,7 @@ import {
     MicLevel,
     VideoQualitySelect,
 } from "./deviceParts";
-import { HUDDLE_BAR_Z_INDEX } from "./HuddleBar";
+import { HUDDLE_BAR_Z_INDEX } from "./layers";
 import { liveHuddleIn, useLiveHuddle } from "./liveHuddles";
 import { saveHuddlePrefs, useHuddlePrefs } from "./prefs";
 import { playRing } from "./ringSound";

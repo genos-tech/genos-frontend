@@ -1603,6 +1603,8 @@ export const hi: DeepPartial<FullMessages> = {
             matrixRowHistory: "संदेश इतिहास",
             matrixRowTasks: "प्रति माह कार्य",
             matrixRowNotes: "प्रति माह नोट्स",
+            matrixRowHuddleStart: "हडल शुरू करना",
+            matrixHintHuddleJoin: "जुड़ना हर प्लान में संभव है",
             matrixRowUpload: "फ़ाइल अपलोड आकार",
             matrixRowHtmlPages: "HTML पेज",
             matrixRowHtmlSize: "HTML पेज का आकार",
@@ -7428,6 +7430,12 @@ export const hi: DeepPartial<FullMessages> = {
             removed:
                 "आपको हडल से बाहर कर दिया गया। अगर आप अब भी चैट में हैं, तो फिर से जुड़ सकते हैं।",
             alone: "हडल खत्म हो गया: आप 10 मिनट से अकेले थे।",
+        },
+        plan: {
+            needsPlanTitle: "हडल शुरू करने के लिए Core प्लान या उससे ऊपर चाहिए",
+            needsPlanBody:
+                "आपका अपना प्लान या आपकी टीम का प्लान, दोनों चलेंगे। दूसरों के शुरू किए हडल में आप किसी भी प्लान पर जुड़ सकते हैं।",
+            seePlans: "प्लान देखें",
         },
         refused: {
             huddle_full: "यह हडल भर गया है।",

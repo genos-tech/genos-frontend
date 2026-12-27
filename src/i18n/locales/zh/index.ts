@@ -3336,6 +3336,12 @@ export const zh: DeepPartial<FullMessages> = {
             removed: "你已被移出语音会话。如果你仍在此聊天中，可以重新加入。",
             alone: "你已独自等待 10 分钟，语音会话已结束。",
         },
+        plan: {
+            needsPlanTitle: "发起语音会话需要 Core 或更高的套餐",
+            needsPlanBody:
+                "你自己的套餐或团队的套餐都可以。别人发起的语音会话，任何套餐都能加入。",
+            seePlans: "查看套餐",
+        },
         refused: {
             huddle_full: "此语音会话已满。",
             huddles_unavailable: "语音会话暂时不可用。请一分钟后重试。",
@@ -5519,6 +5525,8 @@ export const zh: DeepPartial<FullMessages> = {
             matrixRowHistory: "消息记录",
             matrixRowTasks: "每月任务",
             matrixRowNotes: "每月笔记",
+            matrixRowHuddleStart: "发起语音会话",
+            matrixHintHuddleJoin: "任何套餐都可以加入",
             matrixRowUpload: "文件上传大小",
             matrixRowHtmlPages: "HTML 页面数量",
             matrixRowHtmlSize: "HTML 页面大小",

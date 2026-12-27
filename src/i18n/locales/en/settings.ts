@@ -952,6 +952,8 @@ export const settings = {
         matrixRowHistory: "Message history",
         matrixRowTasks: "Tasks per month",
         matrixRowNotes: "Notes per month",
+        matrixRowHuddleStart: "Start a huddle",
+        matrixHintHuddleJoin: "Joining is on every plan",
         matrixRowUpload: "File upload size",
         matrixRowHtmlPages: "HTML pages",
         matrixRowHtmlSize: "HTML page size",
