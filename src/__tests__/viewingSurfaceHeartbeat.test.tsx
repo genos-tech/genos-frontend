@@ -116,6 +116,18 @@ describe("presence heartbeat carries the active surface", () => {
         expect(beats().at(-1)?.[1]).toBe("");
     });
 
+    it("says which team is open, and says it at once when another one is (MIP-4122)", () => {
+        const { rerender } = renderHook(
+            ({ teamId }) => useNotifications({ ...myself, teamId }, "token"),
+            { initialProps: { teamId: "home" } }
+        );
+        expect(beats().at(-1)?.[2]).toBe("home");
+        const before = beats().length;
+        rerender({ teamId: "other" });
+        expect(beats().length).toBe(before + 1);
+        expect(beats().at(-1)?.[2]).toBe("other");
+    });
+
     it("does not re-beat when the surface is unchanged", () => {
         // `App.tsx` recomputes the active surface on unrelated renders; an
         // unchanged value must not turn that into heartbeat traffic.

@@ -117,6 +117,14 @@ export const requestInboxResync = (
     });
 };
 
+export const TEAM_INBOX_EVENT = "inbox:team-changed";
+
+/** The server said that the person's Inbox in `teamId` changed. `useOtherTeamInbox` listens. */
+export const tellTeamInboxChanged = (teamId: string): void => {
+    if (typeof window === "undefined") return;
+    window.dispatchEvent(new CustomEvent<string>(TEAM_INBOX_EVENT, { detail: teamId }));
+};
+
 /**
  * When the inbox was last synced (or a sync last started). Read by the focus
  * resync so a tab that just ran the wake refresh, or a push-driven sync, is

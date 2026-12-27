@@ -15,6 +15,12 @@ export const isTouchDevice = (): boolean =>
     typeof window.matchMedia === "function" &&
     window.matchMedia("(pointer: coarse)").matches;
 
+/** Surely a computer, for the server, which cannot tell a Mac from an iPad or Linux from an Android
+ *  tablet by the browser's name (MIP-4122). Any touch point leaves it to that name: a tablet with a
+ *  mouse has them, and so does a Windows laptop with a touch screen, which its name gives away. */
+export const isSurelyComputer = (): boolean =>
+    typeof navigator !== "undefined" && navigator.maxTouchPoints === 0 && !isTouchDevice();
+
 /** `hasFocus()` stays true while the focus is inside a frame of the page (an HTML note). */
 export const isWindowInFront = (): boolean => {
     if (typeof document === "undefined") return true;
