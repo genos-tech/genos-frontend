@@ -89,9 +89,8 @@ type TaskCommentListProps = {
      * this id renders in the focused palette, and Virtuoso scrolls it
      * into view. */
     focusedCommentId?: number;
-    /** The list sits in a preview modal over another page (MIP-1755): the focused comment is also
-     *  brought into view of the modal, which scrolls as one, and a click on a comment does not
-     *  move the page behind to it. */
+    /** The list sits in a preview modal over another page (MIP-1755): a click on a comment does
+     *  not move the page behind to it. */
     inModal?: boolean;
     setTodoFromMessageBubble?: (
         todoFromMessageBubble: MessageProps | ThreadMessageProps | TaskCommentProps
@@ -219,7 +218,7 @@ export const TaskCommentList = ({
         taskComments,
         focusedCommentId
     );
-    useRevealFocusedComment(scrollerElRef, taskComments, inModal ? focusedCommentId : undefined);
+    useRevealFocusedComment(scrollerElRef, taskComments, focusedCommentId);
 
     // ...with one exception to "only when already at the bottom": a
     // comment *I* just posted always pulls the list down, even if I had

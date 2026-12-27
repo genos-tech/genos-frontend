@@ -3,6 +3,7 @@ import { VirtuosoHandle } from "react-virtuoso";
 
 import { TaskCommentProps } from "../../../types/tasks";
 import { smoothScrollBehavior } from "../../../utils/motion";
+import { taskCommentKey } from "../services/deleteTaskComment";
 
 export const useScrollToBottomOnNewTaskComment = (
     virtuosoRef: React.RefObject<VirtuosoHandle>,
@@ -71,40 +72,55 @@ const REVEAL_DELAY_MS = 900;
 const REVEAL_TRIES = 4;
 
 /**
- * Bring the focused comment into view of every scroller AROUND the list, up to the dialog. The list
- * hook above only scrolls the list itself, which in a preview modal can sit below the fold
- * (MIP-1755). Not `scrollIntoView`: that also scrolls `overflow: hidden` boxes and would shift the
- * dialog. Once per id, like the list scroll.
+ * Bring the focused comment into view of every scroller AROUND the list, up to the dialog or the
+ * page. The list hook above only scrolls the list itself, which on a task page (MIP-4148) and in a
+ * preview modal (MIP-1755) can sit below the fold. Not `scrollIntoView`: that also scrolls
+ * `overflow: hidden` boxes and would shift the dialog. Once per id, like the list scroll, and not
+ * at all for a row already in view (a click on a comment focuses it too) or once the person has
+ * started to scroll those boxes themselves.
  */
 export const useRevealFocusedComment = (
     scrollerRef: React.RefObject<HTMLElement | null>,
     taskComments: TaskCommentProps[],
     focusedCommentId: number | undefined
 ) => {
-    const revealedRef = useRef<number | undefined>(undefined);
+    const revealedRef = useRef<string | undefined>(undefined);
     useEffect(() => {
-        if (focusedCommentId === undefined || revealedRef.current === focusedCommentId) return;
-        if (!taskComments.some((c) => c.commentId === focusedCommentId)) return;
-        let tries = REVEAL_TRIES;
-        const reveal = () => {
-            const scroller = scrollerRef.current;
-            const row = scroller?.querySelector<HTMLElement>("[data-comment-focused]");
-            // A slow device may still be scrolling the list: the row is not drawn yet.
-            if (!scroller || !row) {
-                if (--tries > 0) timer = setTimeout(reveal, REVEAL_DELAY_MS);
-                return;
-            }
-            revealedRef.current = focusedCommentId;
+        if (focusedCommentId === undefined) {
+            revealedRef.current = undefined;
+            return;
+        }
+        const target = taskComments.find((c) => c.commentId === focusedCommentId);
+        if (!target) return;
+        // Comment numbers start again on every task, and one list serves task after task.
+        const key = taskCommentKey(target.taskId, focusedCommentId);
+        if (revealedRef.current === key) return;
+        const around = () => {
+            const boxes: HTMLElement[] = [];
             for (
-                let box = scroller.parentElement;
+                let box = scrollerRef.current?.parentElement;
                 box && box.getAttribute("role") !== "dialog";
                 box = box.parentElement
             ) {
                 const { overflowY } = getComputedStyle(box);
-                if (!/auto|scroll/.test(overflowY) || box.scrollHeight <= box.clientHeight)
-                    continue;
+                if (/auto|scroll/.test(overflowY) && box.scrollHeight > box.clientHeight)
+                    boxes.push(box);
+            }
+            return boxes;
+        };
+        let tries = REVEAL_TRIES;
+        const reveal = () => {
+            const row = scrollerRef.current?.querySelector<HTMLElement>("[data-comment-focused]");
+            // A slow device may still be scrolling the list: the row is not drawn yet.
+            if (!row) {
+                if (--tries > 0) timer = setTimeout(reveal, REVEAL_DELAY_MS);
+                return;
+            }
+            revealedRef.current = key;
+            for (const box of around()) {
                 const rowBox = row.getBoundingClientRect();
                 const view = box.getBoundingClientRect();
+                if (rowBox.top >= view.top && rowBox.bottom <= view.bottom) continue;
                 // A row taller than the view shows its top; a shorter one sits in the middle.
                 const space = Math.max(0, (view.height - rowBox.height) / 2);
                 box.scrollBy({
@@ -114,6 +130,18 @@ export const useRevealFocusedComment = (
             }
         };
         let timer = setTimeout(reveal, REVEAL_DELAY_MS);
-        return () => clearTimeout(timer);
+        const giveUp = (event: Event) => {
+            if (!around().some((box) => box.contains(event.target as Node))) return;
+            revealedRef.current = key;
+            clearTimeout(timer);
+        };
+        const listening = { capture: true, passive: true };
+        window.addEventListener("wheel", giveUp, listening);
+        window.addEventListener("touchmove", giveUp, listening);
+        return () => {
+            clearTimeout(timer);
+            window.removeEventListener("wheel", giveUp, listening);
+            window.removeEventListener("touchmove", giveUp, listening);
+        };
     }, [focusedCommentId, taskComments, scrollerRef]);
 };
