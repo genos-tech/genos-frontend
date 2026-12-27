@@ -8,8 +8,6 @@ import {
 } from "../../features/chat/utils/aiAppNotice";
 import { isActivityItemType } from "../../features/inbox/utils/inboxItemTypes";
 import { VIA_APP_NAMES } from "../../features/tasks/utils/viaSource";
-import { ChatManagementState } from "../../hooks/chats/useChatManagement";
-import { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { fmt, getMessages } from "../../i18n";
 import { UserProps } from "../../types/admin";
 import {
@@ -126,8 +124,8 @@ const resolveChatIcon = (
     chatId: number,
     senderId: string,
     projectId: number | undefined,
-    useCM: ChatManagementState,
-    useTEM: TeamManagementState
+    useCM: KnownChats,
+    useTEM: KnownPeople
 ): string | undefined => {
     const senderPath = useTEM.teamMemberProfiles[senderId]?.avatarImgPath || undefined;
 
@@ -208,8 +206,8 @@ const labelForChatType = (chatType: number, chatName?: string): string => {
 const buildChatIntent = (
     msg: NewMessageProps,
     myself: UserProps,
-    useTEM: TeamManagementState,
-    useCM: ChatManagementState
+    useTEM: KnownPeople,
+    useCM: KnownChats
 ): NotificationIntent | null => {
     if (msg.isEdited || msg.isDeleted || msg.isReactionUpdated) return null;
     if (!msg.sender || msg.sender.userId === myself.userId) return null;
@@ -283,8 +281,8 @@ const buildChatIntent = (
 const buildThreadIntent = (
     msg: NewThreadMessageProps,
     myself: UserProps,
-    useTEM: TeamManagementState,
-    useCM: ChatManagementState
+    useTEM: KnownPeople,
+    useCM: KnownChats
 ): NotificationIntent | null => {
     if (msg.isEdited || msg.isDeleted || msg.isReactionUpdated) return null;
     if (!msg.sender || msg.sender.userId === myself.userId) return null;
@@ -603,8 +601,8 @@ export const buildActivityIntent = (
 export const buildMissedReplyIntent = (
     activity: ActivityMessageProps,
     myself: UserProps,
-    useTEM: TeamManagementState,
-    useCM: ChatManagementState
+    useTEM: KnownPeople,
+    useCM: KnownChats
 ): NotificationIntent | null => {
     if (activity.activityType !== 1 || !activity.isThread) return null;
     if (!activity.senderId || activity.senderId === myself.userId) return null;
@@ -732,8 +730,8 @@ type WSNotificationMessage = {
 export const buildIntentFromMessage = (
     message: WSNotificationMessage | null | undefined,
     myself: UserProps,
-    useTEM: TeamManagementState,
-    useCM: ChatManagementState
+    useTEM: KnownPeople & { currentTeam?: { teamImgPath?: string } | null },
+    useCM: KnownChats
 ): NotificationIntent | null => {
     if (!message || !message.wsType) return null;
     if (!myself || !myself.userId) return null;
