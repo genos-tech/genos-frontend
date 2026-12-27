@@ -142,8 +142,15 @@ export const ReportDialog = ({ target, onClose }: Props) => {
             <Link
                 href={COMMUNITY_RULES_PATH}
                 rel="noopener noreferrer"
-                sx={{ ...type("body-sm"), minHeight: { xs: 44, md: 28 } }}
                 target="_blank"
+                underline="always"
+                sx={{
+                    ...type("body-sm"),
+                    alignSelf: "flex-start",
+                    color: g.link.default,
+                    minHeight: { xs: 44, md: 28 },
+                    textUnderlineOffset: "2px",
+                }}
             >
                 {r.rules}
             </Link>
