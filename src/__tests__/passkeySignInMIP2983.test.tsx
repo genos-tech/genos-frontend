@@ -3,7 +3,7 @@
 // when each control shows, what ends the autofill request, and what the person is told.
 import { useState } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AxiosError } from "axios";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -512,6 +512,54 @@ describe("Confirm it's you", () => {
                 },
             })
         ).toBe("passkey");
+    });
+});
+
+// MIP-4077: the Mac app has the browser's functions but no passkey sheet, so a request never ends.
+describe("in the Mac app", () => {
+    const inApp = (agent: string) => {
+        vi.stubGlobal("genosDesktop", {});
+        vi.spyOn(navigator, "userAgent", "get").mockReturnValue(agent);
+    };
+    const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)";
+    afterEach(() => vi.restoreAllMocks());
+
+    it("offers none on the sign-in page, and starts no autofill", async () => {
+        inApp(MAC);
+        render(<App />);
+        await act(async () => {});
+        expect(passkeyButton()).toBeNull();
+        expect(calls(OPTIONS)).toHaveLength(0);
+        expect(web.start).not.toHaveBeenCalled();
+    });
+
+    it("leaves the code and the recovery codes in the second step", () => {
+        inApp(MAC);
+        codeStep(["totp", "passkey"]);
+        expect(instead()).toBeNull();
+        expect(
+            screen.getByLabelText(new RegExp(en.security.signIn.codeLabel))
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole("button", { name: en.security.signIn.useRecovery })
+        ).toBeInTheDocument();
+    });
+
+    it("asks for the password alone, or for a new sign-in without one", async () => {
+        inApp(MAC);
+        await openPrompt(true);
+        expect(passwordField()).toBeInTheDocument();
+        expect(useAPasskey()).toBeNull();
+        cleanup();
+        await openPrompt("passkey");
+        expect(screen.getByText(en.common.recentAuth.signInAgain)).toBeInTheDocument();
+        expect(useAPasskey()).toBeNull();
+    });
+
+    it("keeps them in the app on Windows, where the system has a sheet", async () => {
+        inApp("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
+        render(<App />);
+        expect(await findPasskeyButton()).toBeInTheDocument();
     });
 });
 

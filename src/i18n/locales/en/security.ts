@@ -33,6 +33,7 @@ export const security = {
         removed: "Passkey removed",
         limitReached: "You have 20 passkeys, the most allowed. Remove one first.",
         unsupported: "This browser can't create passkeys. Try Safari, Chrome or Edge.",
+        unsupportedMacApp: "The Mac app can't create passkeys. Add one in your browser.",
         confirmDescription:
             "For your security, enter your password before adding or removing a passkey. You won't be asked again for a few minutes.",
         signInAgain:
