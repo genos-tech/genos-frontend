@@ -156,7 +156,7 @@ export const ProjectWorkloadRow = ({
             data-testid="project-workload-row"
             sx={{
                 display: "grid",
-                gridTemplateColumns: "minmax(0, 1fr) 148px 150px",
+                gridTemplateColumns: `minmax(0, 1fr) ${rem(148)} ${rem(150)}`,
                 columnGap: 1.5,
                 rowGap: 0.25,
                 alignItems: "center",

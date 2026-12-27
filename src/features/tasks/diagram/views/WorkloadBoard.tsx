@@ -90,8 +90,9 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
         for (const b of BUCKETS) inWindow[b] += person.buckets[b] ?? 0;
 
     const doneCount = [...done.values()].reduce((n, list) => n + list.length, 0);
-    const columns = `150px ${BUCKETS.map((b) =>
-        inWindow[b] > 0 ? "minmax(0, 1fr)" : "74px"
+    // In rem: the headings in them grow with the browser's text size.
+    const columns = `${rem(150)} ${BUCKETS.map((b) =>
+        inWindow[b] > 0 ? "minmax(0, 1fr)" : rem(74)
     ).join(" ")}${doneCount > 0 ? " minmax(0, 1fr)" : ""}`;
     const doneName = t.tasks.diagram.runway.groupDone;
 
