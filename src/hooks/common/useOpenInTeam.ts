@@ -17,11 +17,11 @@ interface OpenInTeamArgs {
     teams: OtherTeams;
 }
 
-const CHAT = /^\/workspace\/chat\/[a-z]+\/([^/?#]+)/;
+const DIRECT_CHAT = /^\/workspace\/chat\/m?dm\/([^/?#]+)/;
 
 /** A direct chat is listed in every team both people are on: it opens where the person is. */
 const isListedHere = (path: string): boolean => {
-    const chatId = CHAT.exec(path)?.[1];
+    const chatId = DIRECT_CHAT.exec(path)?.[1];
     return !!chatId && channelService.getSnapshot().channels.has(chatId);
 };
 
@@ -63,7 +63,7 @@ export const useOpenInTeam = (args: OpenInTeamArgs): void => {
 
         // Its page is on screen already, as one of the open team.
         const openLoaded = async (page: TeamPage, tries = TRIES): Promise<void> => {
-            if (CHAT.test(page.path)) await chatsAreRead();
+            if (DIRECT_CHAT.test(page.path)) await chatsAreRead();
             // The person may have moved on meanwhile.
             const isLeft = !page.path.startsWith(window.location.pathname);
             if (isLeft || isHere(page)) return;

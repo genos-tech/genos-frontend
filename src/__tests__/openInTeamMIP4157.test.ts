@@ -101,6 +101,14 @@ describe("a click while Genos is open", () => {
         expect(openIn).not.toHaveBeenCalled();
     });
 
+    it("opens a group chat in its team, also when this device has it from there", async () => {
+        mount();
+        listed.set("c-1", {});
+        openAppUrl("/workspace/chat/gm/c-1?team=other");
+        await settled();
+        expect(openIn).toHaveBeenCalledWith(OTHER, "/workspace/chat/gm/c-1");
+    });
+
     it("leaves a person who is not on that team any more where they are", async () => {
         mount();
         find.mockResolvedValue(null);
