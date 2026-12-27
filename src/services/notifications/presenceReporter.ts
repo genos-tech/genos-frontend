@@ -22,6 +22,7 @@ import {
     isWindowInFront,
     releaseInUse,
     setNobodyThere,
+    SOMEBODY_HERE_EVENT,
 } from "./windowInUse";
 
 export const BEAT_MS = 45_000;
@@ -40,6 +41,8 @@ const INPUT_EVENTS = [
     "wheel",
     "touchstart",
     "touchmove",
+    // The mouse or the wheel inside an HTML note's frame (MIP-4138).
+    SOMEBODY_HERE_EVENT,
 ] as const;
 const INPUT_OPTIONS = { capture: true, passive: true };
 
