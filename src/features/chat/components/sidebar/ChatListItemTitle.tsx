@@ -20,6 +20,20 @@ interface ChatListItemTitleProps {
     useTEM: TeamManagementState;
 }
 
+/**
+ * The name is cut off at its end and always starts with its first letter (MIP-4140). With
+ * `overflow: hidden` the box can still be scrolled sideways, by a scroll into view or by the
+ * browser bringing a match or a selection on screen, and it stays there: "eral · Product…".
+ * `clip` cuts off the same way and cannot be scrolled; `hidden` is for a browser without it.
+ */
+const NAME_BOX_SX = {
+    minWidth: 0,
+    overflow: "hidden",
+    "@supports (overflow: clip)": { overflow: "clip" },
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+} as const;
+
 export const ChatListItemTitle: React.FC<ChatListItemTitleProps> = ({
     useTEM,
     chat,
@@ -78,15 +92,7 @@ export const ChatListItemTitle: React.FC<ChatListItemTitleProps> = ({
                             }}
                         />
                     )}
-                    <Box
-                        component="span"
-                        sx={{
-                            minWidth: 0,
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                        }}
-                    >
+                    <Box component="span" sx={NAME_BOX_SX}>
                         <bdi className="g-bidi-island">{displayName}</bdi>
                         {isYou ? ` ${t.chat.sidebar.youSuffix}` : ""}
                     </Box>
