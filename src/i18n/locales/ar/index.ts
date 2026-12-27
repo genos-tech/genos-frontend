@@ -4470,7 +4470,6 @@ export const ar: DeepPartial<FullMessages> = {
             stop: "إنهاء",
             stopQuestion: "هل تريد إنهاء التكرار؟ ستبقى مهامه.",
             paused: "متوقف مؤقتًا",
-            pausedChip: "التكرار متوقف مؤقتًا",
             pausedNoNext: "لا مهمة تالية أثناء الإيقاف المؤقت",
             pausedDetail: "يبدأ الاستئناف من التاريخ التالي",
             pausedTooManyOpen: "متوقف مؤقتًا: 10 من مهامه مفتوحة. أغلق بعضها ثم استأنفه.",

@@ -8139,7 +8139,6 @@ export const ja: DeepPartial<FullMessages> = {
             stop: "終了",
             stopQuestion: "繰り返しを終了しますか？作成済みのタスクは残ります。",
             paused: "一時停止中",
-            pausedChip: "繰り返しは一時停止中",
             pausedNoNext: "一時停止中は次のタスクを作成しません",
             pausedDetail: "再開すると次の日付から続きます",
             pausedTooManyOpen:

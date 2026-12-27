@@ -7810,7 +7810,6 @@ export const zh: DeepPartial<FullMessages> = {
             stop: "停止",
             stopQuestion: "停止重复？已创建的任务会保留。",
             paused: "已暂停",
-            pausedChip: "重复已暂停",
             pausedNoNext: "暂停期间不会创建下一个任务",
             pausedDetail: "继续后从下一个日期开始",
             pausedTooManyOpen: "已暂停：有 10 个任务未完成。请先完成一些，再继续。",

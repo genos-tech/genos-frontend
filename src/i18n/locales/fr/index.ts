@@ -8298,7 +8298,6 @@ export const fr: DeepPartial<FullMessages> = {
             stop: "Arrêter",
             stopQuestion: "Arrêter la répétition ? Ses tâches restent.",
             paused: "En pause",
-            pausedChip: "Répétition en pause",
             pausedNoNext: "Pas de prochaine tâche pendant la pause",
             pausedDetail: "La reprise part de la prochaine date",
             pausedTooManyOpen:
