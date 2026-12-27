@@ -5,7 +5,7 @@ import { Box, Button, IconButton, Typography } from "@mui/joy";
 
 import { WebNotificationPermission } from "../../hooks/common/useNotifications";
 import { useTranslation } from "../../i18n";
-import { focusRing, g, rem, type } from "../../theme/tokens";
+import { focusRing, g, type } from "../../theme/tokens";
 
 interface PermissionBannerProps {
     permission: WebNotificationPermission;
@@ -57,7 +57,7 @@ const writeStored = (key: string, on: boolean) => {
 export const PERMISSION_BANNER_HEIGHT = 44;
 /** The bar's height as CSS. The status-bar inset of a notched iPhone is not in it: the body pads
  *  that away for the whole shell (`--app-top-inset`, MIP-1665), so the bar already starts below it. */
-export const PERMISSION_BANNER_HEIGHT_CSS = rem(PERMISSION_BANNER_HEIGHT);
+export const PERMISSION_BANNER_HEIGHT_CSS = `${PERMISSION_BANNER_HEIGHT / 16}rem`;
 const BANNER_HEIGHT_VAR = "--app-banner-h";
 
 /**
