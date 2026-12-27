@@ -109,7 +109,7 @@ export const PillChip = ({
                 gap: "4px",
                 boxSizing: "border-box",
                 maxWidth: "100%",
-                height: 24,
+                height: "1.5rem",
                 px: "8px",
                 borderRadius: "16px",
                 fontSize: "var(--g-type-body-sm-size, 0.8125rem)",
@@ -193,7 +193,7 @@ export const CellButton = ({
         sx={{
             display: "inline-flex",
             alignItems: "center",
-            height: 24,
+            height: "1.5rem",
             maxWidth: "100%",
             px: "6px",
             borderRadius: g.radius.sm,
@@ -631,7 +631,7 @@ export const TagAutocomplete = <T,>({
                         variant="outlined"
                         sx={{
                             minHeight: 0,
-                            height: 22,
+                            height: "1.375rem",
                             fontSize: "var(--g-type-body-xs-size, 0.75rem)",
                             fontWeight: 600,
                             borderColor: getColor(option),

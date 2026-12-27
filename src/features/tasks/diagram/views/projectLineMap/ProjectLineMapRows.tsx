@@ -2,7 +2,7 @@ import { Box } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
-import { g, type } from "../../../../../theme/tokens";
+import { g, textScale, type } from "../../../../../theme/tokens";
 import { START_R } from "../../utils/lineMapGeometry";
 import { WORD } from "../verdictColors";
 import { MilestoneTitle } from "./MilestoneTitle";
@@ -38,9 +38,13 @@ export const ProjectLineMapRows = ({
     const { onMap, links } = model;
     const { words } = shared;
     const rowOf = new Map(onMap.map((r, i) => [r.taskId, i]));
-    const height = onMap.length * ROW_H;
+    // A row holds three lines of text, so it grows with the browser's text size.
+    const scale = textScale();
+    const rowH = ROW_H * scale;
+    const height = onMap.length * rowH;
     const x = (ltr: number) => (rtl ? RAIL_W - ltr : ltr);
-    const y = (i: number) => i * ROW_H + 20;
+    // Level with the title: the row's top padding, then half a title line.
+    const y = (i: number) => i * rowH + 8 + 12 * scale;
 
     return (
         <Box sx={{ position: "relative" }}>
@@ -146,7 +150,7 @@ export const ProjectLineMapRows = ({
                         key={row.taskId}
                         role="listitem"
                         sx={{
-                            height: ROW_H,
+                            height: rowH,
                             boxSizing: "border-box",
                             paddingInlineStart: `${RAIL_W + 12}px`,
                             paddingInlineEnd: 2,

@@ -739,7 +739,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                             fontWeight: 500,
                             minWidth: 0,
                             minHeight: 0,
-                            height: 24,
+                            height: "1.5rem",
                             px: 0.75,
                             // One line, whatever the key's length (it wrapped, MIP-1175).
                             whiteSpace: "nowrap",
@@ -1281,7 +1281,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                                 fontWeight: 500,
                                 fontSize: "var(--g-type-body-xs-size)",
                                 borderRadius: g.radius.xs,
-                                height: 20,
+                                height: "1.25rem",
                                 // Italicize the fallback so the user can tell at a
                                 // glance that the sprint hasn't been loaded yet.
                                 fontStyle: resolved ? "normal" : "italic",

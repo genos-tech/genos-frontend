@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Box } from "@mui/joy";
 
 import { fmt } from "../../../../../i18n";
-import { g, type } from "../../../../../theme/tokens";
+import { g, textScale, type } from "../../../../../theme/tokens";
 import { START_R, type Ruler } from "../../utils/lineMapGeometry";
 import { DENSE_LINKS, useLineMapText, type LineMapModel } from "./lineMapModel";
 import { plainPlus } from "./linkRules";
@@ -85,7 +85,7 @@ export const LineMapRows = ({
         ids.map((id) => [id, waitsText(info.get(id)!, info, model.isMilestone)])
     );
     // A row is taller when rows say what they wait on.
-    const rowH = [...waits.values()].some(Boolean) ? ROW_H + 16 : ROW_H;
+    const rowH = ([...waits.values()].some(Boolean) ? ROW_H + 16 : ROW_H) * textScale();
     const yOf = (row: number) => row * rowH + rowH / 2;
     const dim = (id: number) => (chain && !chain.has(id) ? 0.2 : 1);
 

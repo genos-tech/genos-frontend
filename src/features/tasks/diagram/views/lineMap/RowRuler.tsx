@@ -1,6 +1,6 @@
 import { Box } from "@mui/joy";
 
-import { g, type } from "../../../../../theme/tokens";
+import { g, textScale, type } from "../../../../../theme/tokens";
 import {
     labelWidth,
     RULER_DAY_PX,
@@ -46,6 +46,7 @@ export const RowRuler = ({
     workingDays,
 }: Props) => {
     const at = useDotAt(mover);
+    const chipH = CHIP_H * textScale();
     const x = (day: number) => rulerX(ruler, day, rtl);
     const y = height - 22;
     const ends = [rulerDay(ruler, 0, rtl), rulerDay(ruler, ruler.width, rtl)];
@@ -55,7 +56,7 @@ export const RowRuler = ({
         (_, i) => first + i
     );
     const dotX = x(at ?? move.day);
-    const half = labelWidth(text) / 2 + 12;
+    const half = (labelWidth(text) * textScale()) / 2 + 12;
     const chipX = Math.max(half, Math.min(dotX, ruler.width - half));
     return (
         <>
@@ -142,7 +143,7 @@ export const RowRuler = ({
                 data-testid="line-map-move"
                 // The first row has no room above it: its date stands below.
                 style={{
-                    top: top >= CHIP_H + 4 ? top - CHIP_H - 4 : top + height + 4,
+                    top: top >= chipH + 4 ? top - chipH - 4 : top + height + 4,
                     left: chipX,
                 }}
                 sx={{
@@ -150,7 +151,7 @@ export const RowRuler = ({
                     position: "absolute",
                     zIndex: 2,
                     transform: "translateX(-50%)",
-                    height: CHIP_H,
+                    height: chipH,
                     display: "flex",
                     alignItems: "center",
                     px: 1,

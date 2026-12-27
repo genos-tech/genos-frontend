@@ -1,6 +1,7 @@
 /** What the boxes and arrows of a status flow say, in the reader's language (MIP-2623). */
 import { fmt, useTranslation } from "../../../i18n";
 import { withTasks } from "../../../i18n/sections/tasks";
+import { textScale } from "../../../theme/tokens";
 import type { RuleTarget } from "../automation/types";
 import { statusRowName } from "../utils/projectStatus";
 import { actionTitle } from "../utils/quickActions";
@@ -16,8 +17,10 @@ import { MAX_LABEL_WIDTH } from "./layoutStatusFlow";
 
 export type FlowText = ReturnType<typeof useFlowText>;
 
-/** Roughly how wide 12px text is drawn: a CJK or Devanagari character takes about two. */
+/** Roughly how wide 12px text is drawn: a CJK or Devanagari character takes about two. It grows
+ *  with the browser's text size, as the label does. */
 const textWidth = (text: string): number =>
+    textScale() *
     [...text].reduce((sum, c) => sum + ((c.codePointAt(0) ?? 0) > 0x08ff ? 12 : 7), 0);
 
 export const useFlowText = (flow: StatusFlow, target: RuleTarget) => {
