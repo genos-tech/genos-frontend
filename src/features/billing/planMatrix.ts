@@ -315,8 +315,17 @@ export const planMatrixGroups = (
         quota("tasks", p.matrixRowTasks, (L) => L.task_create_monthly, p.matrixUnlimited),
         quota("notes", p.matrixRowNotes, (L) => L.note_create_monthly, p.matrixUnlimited),
     ];
-    // Absent on a server without huddles, or from before the rule (MIP-4071).
-    if (has("huddle_start_enabled")) {
+    // Both absent on a server without huddles; the first also on one from before the minutes (MIP-4074).
+    if (has("huddle_minutes_month")) {
+        workspace.push({
+            ...row("huddle-minutes", p.matrixRowHuddleMinutes, ({ huddle_minutes_month: v }) => {
+                if (v === 0) return { kind: "no" };
+                if (v == null) return { kind: "value", label: p.matrixUnlimited, emphasis: true };
+                return { kind: "value", label: num(v, locale) };
+            }),
+            hint: p.matrixHintHuddleMinutes,
+        });
+    } else if (has("huddle_start_enabled")) {
         workspace.push({
             ...row("huddle-start", p.matrixRowHuddleStart, (L) => ({
                 kind: L.huddle_start_enabled === false ? "no" : "yes",

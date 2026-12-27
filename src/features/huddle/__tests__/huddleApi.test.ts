@@ -71,6 +71,15 @@ describe("requestJoin", () => {
     });
 
     it.each([
+        ["you", "huddle_my_minutes_used"],
+        ["starter", "huddle_starter_minutes_used"],
+        [undefined, "huddle_total_minutes_used"],
+    ])("says whose minutes are used up: %s", async (minutesOf, code) => {
+        post.mockRejectedValue(refusal(403, { code: "huddle_total_minutes_used", minutesOf }));
+        await expect(requestJoin("t", "c1")).rejects.toMatchObject({ code });
+    });
+
+    it.each([
         [refusal(404), "not_in_chat"],
         [refusal(429), "too_many_tries"],
         [refusal(502), "unreachable"],

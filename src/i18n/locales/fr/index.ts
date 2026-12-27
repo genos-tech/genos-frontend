@@ -3545,6 +3545,10 @@ export const fr: DeepPartial<FullMessages> = {
                 "Votre équipe a utilisé ses minutes d'appel du mois. De nouvelles minutes arrivent le 1er.",
             huddle_total_minutes_used:
                 "Les minutes d'appel de ce mois sont épuisées. De nouvelles minutes arrivent le 1er.",
+            huddle_my_minutes_used:
+                "Vous avez utilisé vos minutes d'appel du mois. De nouvelles minutes arrivent le 1er (UTC).",
+            huddle_starter_minutes_used:
+                "La personne qui a démarré cet appel a utilisé ses minutes du mois. De nouvelles minutes arrivent le 1er (UTC).",
             huddle_not_in_plan: "Le forfait de votre équipe n'inclut pas les appels.",
             huddle_ended:
                 "Cet appel vient de se terminer. Cliquez sur le casque pour en démarrer un autre.",
@@ -5870,6 +5874,9 @@ export const fr: DeepPartial<FullMessages> = {
             matrixRowTasks: "Tâches par mois",
             matrixRowNotes: "Notes par mois",
             matrixRowHuddleStart: "Démarrer un appel",
+            matrixRowHuddleMinutes: "Minutes d'appel par mois",
+            matrixHintHuddleMinutes:
+                "Dans les appels que vous démarrez, pour tous les participants. Rejoindre est possible avec tous les forfaits",
             matrixHintHuddleJoin: "Rejoindre est possible avec tous les forfaits",
             matrixRowUpload: "Taille du téléchargement du fichier",
             matrixRowHtmlPages: "Pages HTML",
