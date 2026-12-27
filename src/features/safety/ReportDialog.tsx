@@ -3,6 +3,7 @@ import {
     Box,
     FormControl,
     FormLabel,
+    Link,
     Option,
     Radio,
     RadioGroup,
@@ -19,6 +20,7 @@ import { fmt, useTranslation } from "../../i18n";
 import { withSafety } from "../../i18n/sections/safety";
 import { g, type } from "../../theme/tokens";
 import { extractYYYYMMDDHHMM } from "../../utils/dateUtils";
+import { COMMUNITY_RULES_PATH } from "../admin/legalPaths";
 import { deriveBodyText } from "../channel/components/messageComposerV3Helpers";
 import { useBlockList } from "./blockStore";
 import { ReportIcon } from "./ReportIcon";
@@ -137,6 +139,14 @@ export const ReportDialog = ({ target, onClose }: Props) => {
                     />
                 ))}
             </RadioGroup>
+            <Link
+                href={COMMUNITY_RULES_PATH}
+                rel="noopener noreferrer"
+                sx={{ ...type("body-sm"), minHeight: { xs: 44, md: 28 } }}
+                target="_blank"
+            >
+                {r.rules}
+            </Link>
             <FormControl sx={{ mt: 1 }}>
                 <FormLabel>{r.noteLabel}</FormLabel>
                 <Textarea

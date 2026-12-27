@@ -85,6 +85,8 @@ export const admin = {
                 required:
                     "Please agree to the Terms of Service and the Privacy Policy to create an account.",
                 opensInNewTab: "(opens in a new tab)",
+                rulesLine: "Our {rules} say what is not allowed here.",
+                rules: "Community Rules",
             },
         },
         forgotPassword: {

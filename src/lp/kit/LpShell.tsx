@@ -62,6 +62,7 @@ const SHELL = {
             subprocessors: "サブプロセッサー一覧",
             cookies: "Cookie と分析",
             terms: "利用規約",
+            communityRules: "コミュニティルール",
             legalNotice: "特定商取引法に基づく表記",
             signup: "無料で始める",
             about: "Genosについて",
@@ -118,6 +119,7 @@ const SHELL = {
             subprocessors: "Subprocessors",
             cookies: "Cookies & analytics",
             terms: "Terms of Service",
+            communityRules: "Community Rules",
             legalNotice: "Legal notice",
             signup: "Start free",
             about: "About",
@@ -487,6 +489,9 @@ export function LpShell({
                                 </li>
                                 <li>
                                     <Link to="/terms">{t.links.terms}</Link>
+                                </li>
+                                <li>
+                                    <Link to="/community-rules">{t.links.communityRules}</Link>
                                 </li>
                                 <li>
                                     <Link to="/legal">{t.links.legalNotice}</Link>

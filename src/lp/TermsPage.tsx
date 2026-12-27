@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 
+import { COMMUNITY_RULES_PATH } from "../features/admin/legalPaths";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { CONTACT_EMAIL } from "./kit/links";
 import { LpShell } from "./kit/LpShell";
@@ -8,7 +9,11 @@ import {
     ENACTED_ON_JA,
     LAST_CHANGED_ON_EN,
     LAST_CHANGED_ON_JA,
+    RULES_NAME,
     TERMS_ARTICLES,
+    TERMS_BEFORE,
+    TERMS_BEFORE_LABEL,
+    TERMS_CHANGE_NOTICE,
     TERMS_CHANGED_LABEL_EN,
     TERMS_CHANGED_LABEL_JA,
     TERMS_CONTACT_HEADING_EN,
@@ -26,6 +31,18 @@ import {
     TERMS_TITLE_JA,
     TERMS_TOC_LABEL,
 } from "./termsContent";
+
+/** The sentence after an article's clauses, with the community rules as a link. */
+const After = ({ text, lang }: { text: string; lang: "ja" | "en" }) => {
+    const [before, after] = text.split("{rules}");
+    return (
+        <p lang={lang}>
+            {before}
+            <Link to={COMMUNITY_RULES_PATH}>{RULES_NAME[lang]}</Link>
+            {after}
+        </p>
+    );
+};
 
 /**
  * `/terms` — 利用規約 (Terms of Service), interim v1 (MIP-1843).
@@ -70,11 +87,28 @@ export default function TermsPage() {
                                     <span lang="en">{TERMS_INTERIM_NOTICE.en}</span>
                                 </p>
                             )}
+                            <p className="lp-note" data-testid="terms-change-notice" role="note">
+                                <span lang="ja">{TERMS_CHANGE_NOTICE.ja}</span>
+                                <br />
+                                <span lang="en">{TERMS_CHANGE_NOTICE.en}</span>
+                            </p>
                         </div>
                     </header>
 
                     <div className="lp-container lp-container--narrow lp-pagebody">
                         <article className="lp-prose">
+                            <details data-testid="terms-before">
+                                <summary>{TERMS_BEFORE_LABEL}</summary>
+                                <ul>
+                                    {TERMS_BEFORE.map(({ ja, en }) => (
+                                        <li key={ja}>
+                                            <span lang="ja">{ja}</span>
+                                            <br />
+                                            <span lang="en">{en}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </details>
                             <nav aria-label={TERMS_TOC_LABEL} className="lp-toc">
                                 {TERMS_ARTICLES.map((article) => (
                                     <a key={article.id} href={`#${article.id}`} lang="ja">
@@ -100,12 +134,18 @@ export default function TermsPage() {
                                                 <li key={item}>{item}</li>
                                             ))}
                                         </ol>
+                                        {article.ja.after && (
+                                            <After lang="ja" text={article.ja.after} />
+                                        )}
                                         <h3 lang="en">{article.en.heading}</h3>
                                         <ol lang="en">
                                             {article.en.items.map((item) => (
                                                 <li key={item}>{item}</li>
                                             ))}
                                         </ol>
+                                        {article.en.after && (
+                                            <After lang="en" text={article.en.after} />
+                                        )}
                                     </section>
                                 ))}
                             </div>
@@ -134,6 +174,10 @@ export default function TermsPage() {
                             </section>
 
                             <p className="lp-small">
+                                <Link to={COMMUNITY_RULES_PATH}>
+                                    コミュニティルール / Community Rules
+                                </Link>
+                                <span className="lp-sep">·</span>
                                 <Link to="/privacy">プライバシーポリシー / Privacy Policy</Link>
                                 <span className="lp-sep">·</span>
                                 <Link to="/legal">特定商取引法に基づく表記 / Legal Notice</Link>

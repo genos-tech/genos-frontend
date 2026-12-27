@@ -78,6 +78,7 @@ export const NOT_RENDERED: readonly string[] = [
     "/cookies",
     "/legal",
     "/terms",
+    "/community-rules",
 ];
 
 /** What a static copy cannot use: controls, pictures, decoration and second copies of a list. */

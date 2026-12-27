@@ -15,6 +15,12 @@ import { describe, expect, it } from "vitest";
 
 import PrivacyPage from "../lp/PrivacyPage";
 import { PROCESSORS } from "../lp/privacyProcessors";
+import {
+    IN_FORCE_ON_EN,
+    IN_FORCE_ON_JA,
+    PUBLISHED_ON_EN,
+    PUBLISHED_ON_JA,
+} from "../lp/reportTextsDates";
 
 const EXPECTED_PROCESSORS = [
     "Railway",
@@ -67,8 +73,12 @@ describe("PrivacyPage", () => {
 
     it("says when it was last updated, in both languages, under the title", () => {
         renderPage();
-        const ja = screen.getByText("最終更新日：2026年12月27日");
-        const en = screen.getByText("Last updated: December 27, 2026");
+        const ja = screen.getByText(
+            new RegExp(`^最終更新日：${PUBLISHED_ON_JA}.*${IN_FORCE_ON_JA}`)
+        );
+        const en = screen.getByText(
+            new RegExp(`^Last updated: ${PUBLISHED_ON_EN}.*${IN_FORCE_ON_EN}`)
+        );
         const header = screen.getByRole("heading", { level: 1 }).closest("header");
         expect(header).toContainElement(ja);
         expect(header).toContainElement(en);
@@ -89,6 +99,24 @@ describe("PrivacyPage", () => {
             const log = screen.getByText(before, { selector: "b" }).closest("p");
             expect(log?.nextElementSibling?.textContent).toBe(paragraph);
         }
+    });
+
+    it("says what is kept about reports and blocks, who sees it and for how long (MIP-3634)", () => {
+        renderPage();
+        const text = screen.getByRole("main").textContent ?? "";
+        for (const sentence of [
+            "保存するのは送信を止めた回数のみで、本文は保存しません。",
+            "AI 機能が通報の内容を読み取ることはありません。",
+            "通報された本人が見ることはできません。",
+            "写しと補足は対応の完了から 90 日後、通報のその他の記録は対応の完了から 1 年後に削除されます。",
+            "誰かがあなたを通報またはブロックしたかどうかは記載されません。",
+            "We store only how often something was stopped, not the text.",
+            "The AI features do not read them.",
+            "The reported person cannot see them.",
+            "deleted 90 days after the report was answered, and the rest of the report one year",
+            "It does not say whether someone reported or blocked you.",
+        ])
+            expect(text).toContain(sentence);
     });
 
     it("lists exactly the expected processors, in both languages", () => {
@@ -309,7 +337,7 @@ describe("PrivacyPage", () => {
         );
         expect(en).not.toContain("content has no automatic deletion period yet");
         // The 7-year billing redaction is not scheduled, so the page does not promise it.
-        expect(`${ja}${en}`).not.toMatch(/7 ?years|7 ?年/);
+        expect(`${ja}${en}`).not.toMatch(/(?<!\d)(?:7 ?years|7 ?年)/);
     });
 
     it("says deleting the account ends the paid plan at once, with no refund", () => {

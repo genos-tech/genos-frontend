@@ -196,6 +196,8 @@ export const zh: DeepPartial<FullMessages> = {
                     privacy: "隐私政策",
                     required: "请先同意服务条款和隐私政策，才能创建账号。",
                     opensInNewTab: "（在新标签页中打开）",
+                    rulesLine: "Genos 上不允许的行为，请见{rules}。",
+                    rules: "社区规则",
                 },
             },
             forgotPassword: {
@@ -9916,6 +9918,7 @@ export const zh: DeepPartial<FullMessages> = {
                 private_info: "隐私信息",
                 other: "其他",
             },
+            rules: "社区规则",
             noteLabel: "备注（可选）",
             notePlaceholder: "有什么需要说明的？",
             sendTo: "发送给",

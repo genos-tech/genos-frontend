@@ -26,6 +26,7 @@ import AboutPage from "../lp/AboutPage";
 import AccessibilityPage from "../lp/AccessibilityPage";
 import BlogPage from "../lp/BlogPage";
 import ChangelogPage from "../lp/ChangelogPage";
+import CommunityRulesPage from "../lp/CommunityRulesPage";
 import ComparePage from "../lp/ComparePage";
 import ContactPage from "../lp/ContactPage";
 import CookiesPage from "../lp/CookiesPage";
@@ -82,6 +83,7 @@ const PAGES: [string, ReactElement][] = [
     ["/changelog", <ChangelogPage key="p" />],
     ["/privacy", <PrivacyPage key="p" />],
     ["/terms", <TermsPage key="p" />],
+    ["/community-rules", <CommunityRulesPage key="p" />],
     ["/subprocessors", <SubprocessorsPage key="p" />],
     ["/cookies", <CookiesPage key="p" />],
     ["/legal", <LegalPage key="p" />],
