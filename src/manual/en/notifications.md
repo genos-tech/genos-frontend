@@ -7,18 +7,20 @@ settings: [notifications, notifications.master, notifications.quietHours, notifi
 ## The three channels
 
 - **In-app:** your Inbox, plus a toast while Genos is the window you are working in.
-- **Push:** one desktop or phone notification when you are working in another window or tab, or Genos is closed, also when Genos is still visible at the side. It goes away by itself and stays in your computer's list of notifications. Allow it next to "Browser permission" in Settings > Notifications. The device you are using Genos on does not get a push for news it already shows, but your other devices still do. On an iPhone, notifications work only after you add Genos to your Home Screen.
+- **Push:** one desktop or phone notification when you are working in another window or tab, or Genos is closed, also when Genos is still visible at the side. It goes away by itself and stays in your computer's list of notifications. Allow it next to "Browser permission" in Settings > Notifications. The device you are using Genos on does not get a push for news it already shows, but your other devices still do (for your iPhone, see below). On an iPhone, notifications work only after you add Genos to your Home Screen.
 - **Email:** for when you are away. Genos waits until you have been away for a while, then sends one email with what you missed, not one email per event. Anything you read in the app before then is left out. Email is sent only when your Genos has email turned on.
 
 ## What shows where
 
-| Where         | While you work in Genos      | While you work somewhere else                   |
-| ------------- | ---------------------------- | ----------------------------------------------- |
-| This computer | A small message inside Genos | One notification from your computer             |
-| Your phone    | A notification               | A notification                                  |
-| Email         | Nothing                      | One email, after you have been away for a while |
+| Where         | While you work in Genos                                                               | While you work somewhere else                   |
+| ------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| This computer | A small message inside Genos                                                          | One notification from your computer             |
+| Your phone    | iPhone: nothing, except calls and reminders (see below). Other phones: a notification | A notification                                  |
+| Email         | Nothing                                                                               | One email, after you have been away for a while |
 
 This is the same for chats, replies, mentions, task comments, new Inbox items and, once you turn them on, reactions. The small message is left out when what is new is already on your screen. If you were away for more than a few minutes, new Inbox items are in the list without a message.
+
+**Your iPhone while you work on a computer:** While you work in Genos on a computer, your iPhone stays quiet: only calls and reminders come through, and everything else starts again when you leave Genos. If you are in more than one team, Inbox items also come through. After 3 minutes without a key, the mouse or a touch on the computer, you count as away, until you move again. In a huddle, or while a video or sound plays in Genos, you do not. This works on a Mac, a Windows computer or a Chromebook, not yet on Linux or in Safari on a Mac that is not linked to the Genos app.
 
 ## Settings > Notifications
 
