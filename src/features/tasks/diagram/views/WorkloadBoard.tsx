@@ -5,7 +5,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { InfoTip } from "../../../../components/ui/InfoTip";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
-import { g, type } from "../../../../theme/tokens";
+import { g, rem, type } from "../../../../theme/tokens";
 import {
     formatMonthDay,
     localCalendarIso,
@@ -173,7 +173,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                                                 width: "100%",
                                                 mb: 0.5,
                                                 px: "8px",
-                                                minHeight: POINT_HEIGHT,
+                                                minHeight: rem(POINT_HEIGHT),
                                                 overflow: "hidden",
                                                 textOverflow: "ellipsis",
                                                 whiteSpace: "nowrap",
@@ -249,7 +249,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                     maxWidth: "100%",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
-                    lineHeight: `${LINE}px`,
+                    lineHeight: rem(LINE),
                     whiteSpace: "nowrap",
                     color: g.text.secondary,
                 }}
@@ -283,7 +283,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                     display: "flex",
                     alignItems: "flex-start",
                     gap: "7px",
-                    height: points * POINT_HEIGHT,
+                    height: rem(points * POINT_HEIGHT),
                     mb: 0.5,
                     px: "8px",
                     overflow: "hidden",
@@ -336,7 +336,7 @@ export const WorkloadBoard = ({ work, todayIso, openTask, project, done }: Props
                                     WebkitLineClamp: Math.max(1, points - 1),
                                     overflow: "hidden",
                                     ...type("body-xs"),
-                                    lineHeight: `${LINE}px`,
+                                    lineHeight: rem(LINE),
                                     fontWeight: 500,
                                     overflowWrap: "anywhere",
                                 }}

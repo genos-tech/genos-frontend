@@ -14,7 +14,7 @@ const chip: CSSProperties = {
     alignItems: "center",
     boxSizing: "border-box",
     maxWidth: 120,
-    height: 20,
+    height: "1.25rem",
     padding: "0 6px",
     flexShrink: 0,
     overflow: "hidden",

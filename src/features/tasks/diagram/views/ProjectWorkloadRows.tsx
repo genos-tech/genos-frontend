@@ -8,7 +8,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { InfoTip } from "../../../../components/ui/InfoTip";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
-import { focusRing, g, type } from "../../../../theme/tokens";
+import { focusRing, g, rem, type } from "../../../../theme/tokens";
 import { formatMonthDay } from "../../../../utils/calendarDate";
 import { WeightChip } from "../../components/meta/WeightChip";
 import { TaskMentionHoverCard } from "../../components/TaskMentionHoverCard";
@@ -275,7 +275,7 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                 display: "flex",
                 alignItems: "flex-start",
                 gap: "7px",
-                height,
+                height: rem(height),
                 mb: 0.5,
                 px: "8px",
                 overflow: "hidden",
@@ -294,7 +294,7 @@ export const ProjectWorkloadBlock = ({ task, openMilestone }: Props) => {
                     flexDirection: oneLine ? "row" : "column",
                     gap: oneLine ? 0.75 : 0,
                     ...type("body-xs"),
-                    lineHeight: "17px",
+                    lineHeight: rem(17),
                 }}
             >
                 <Box sx={{ minWidth: 0, flex: oneLine ? "1 1 0" : "0 0 auto" }}>

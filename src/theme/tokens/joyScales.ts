@@ -16,12 +16,11 @@
  *    makes that role AA-readable for exactly that reason.
  */
 
-import { RADIUS, TYPE_SCALE } from "./scales";
+import { RADIUS, rem, TYPE_SCALE } from "./scales";
 
 /** Joy has no `caption` level; the token exists for the new components. */
 type JoyLevel = Exclude<keyof typeof TYPE_SCALE, "caption">;
 
-const rem = (px: number) => `${px / 16}rem`;
 const ratio = (line: number, size: number) => Number((line / size).toFixed(4));
 
 const level = (name: JoyLevel) => {

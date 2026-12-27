@@ -1281,7 +1281,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                                 fontWeight: 500,
                                 fontSize: "var(--g-type-body-xs-size)",
                                 borderRadius: g.radius.xs,
-                                height: 20,
+                                height: "1.25rem",
                                 // Italicize the fallback so the user can tell at a
                                 // glance that the sprint hasn't been loaded yet.
                                 fontStyle: resolved ? "normal" : "italic",

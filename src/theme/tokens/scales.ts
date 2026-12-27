@@ -30,6 +30,10 @@ export const TYPE_SCALE = {
 
 export type TypeLevel = keyof typeof TYPE_SCALE;
 
+/** A scale value in px as rem (16px root), so text and its line box follow
+ *  the browser's text size. Exact at the default size. */
+export const rem = (px: number): string => `${px / 16}rem`;
+
 /** Three weights only. 700 is retired: at these sizes 600 already reads
  *  as bold, and two bold weights side by side look like a mistake. */
 export const WEIGHTS = { regular: 400, medium: 500, semibold: 600 } as const;

@@ -14,7 +14,7 @@ import { BaseAvatar } from "../../../components/ui/avatars/BaseAvatar";
 import { GroupChatAvatar, ProjectChatAvatar } from "../../../components/ui/avatars/ChatKindAvatar";
 import { MDMAvatar } from "../../../components/ui/avatars/MDMAvatar";
 import { UserAvatar } from "../../../components/ui/avatars/UserAvatar";
-import { TYPE_SCALE } from "../../../theme/tokens";
+import { type } from "../../../theme/tokens";
 import { withAvatarVersion } from "../../../utils/avatarSrc";
 import { useGMProfileImageVersion } from "../../../utils/gmProfileImageVersion";
 import type { ReportChatMark } from "../utils/reportChatMarks";
@@ -34,7 +34,7 @@ const ChatIconSlot = ({ children, width }: { children: ReactNode; width: number 
             flexShrink: 0,
             width,
             // One line of the text beside it, so the avatar is centred on the first line.
-            height: TYPE_SCALE["body-sm"].line,
+            height: type("body-sm").lineHeight,
         }}
     >
         {children}

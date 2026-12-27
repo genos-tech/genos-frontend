@@ -19,7 +19,7 @@ export const EffortLabel = ({ level }: { level: string }) => {
                 alignItems: "center",
                 gap: "6px",
                 maxWidth: "100%",
-                height: 22,
+                height: "1.375rem",
                 px: "8px",
                 borderRadius: g.radius.sm,
                 boxSizing: "border-box",
