@@ -71,7 +71,8 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * deleted (MIP-3522). Ken approved on 2026-12-27: the Sign in with Apple entry (MIP-3968). The
  * same day: the paragraph on the iPhone app's question before AI, Apple in the sign-in and
  * account-deletion lines, the AI-use count in the English "What we collect", and the app in the
- * GIPHY line. Reports, blocks and the check before sending (MIP-3634).
+ * GIPHY line. Reports, blocks and the check before sending (MIP-3634). The same day: the Genos
+ * for Mac paragraph (MIP-3503).
  */
 
 const LAST_UPDATED_JA = `最終更新日：${PUBLISHED_ON_JA}（通報、ブロック、送信前の確認についての記載は、${IN_FORCE_ON_JA}から適用します）`;
@@ -117,6 +118,10 @@ const REPORTS_EXPORT_JA =
     "書き出しには、あなたが送った通報（補足を含みます）と、あなたがブロックした人も含まれます。誰かがあなたを通報またはブロックしたかどうかは記載されません。この点についてお問い合わせいただいた場合は、法令で認められる範囲でお答えし、相手の方を保護します。";
 const REPORTS_EXPORT_EN =
     "The export also includes the reports you sent, with your note, and the people you blocked. It does not say whether someone reported or blocked you. If you ask us about this, we answer as far as the law allows and protect the other person.";
+
+// Approved by Ken on 2026-12-27 (MIP-3503). One string for the Japanese, as above.
+const MAC_APP_JA =
+    "：アプリは genosai.dev を専用のウィンドウで表示するため、本ポリシーのその他の内容がそのまま適用されます。お使いの Mac には、サインイン情報（ブラウザと同様に保存し、キーチェーンの鍵で暗号化します）、アプリの設定、クイックキャプチャに入力して未保存のテキストを保存します。アップデートのため、アプリは genosai.dev に新しいバージョンの有無を問い合わせ、GitHub からダウンロードします。ダウンロードページからの入手も GitHub から配信されます。ダウンロードの際、GitHub はお客様の IP アドレスを受け取ります。";
 
 type Section = { heading: string; body: React.ReactNode };
 
@@ -178,6 +183,10 @@ const JA_SECTIONS: Section[] = [
                 <li>
                     <b>通報とブロック</b>
                     {REPORTS_COLLECTED_JA}
+                </li>
+                <li>
+                    <b>Mac版Genos</b>
+                    {MAC_APP_JA}
                 </li>
             </ul>
         ),
@@ -345,6 +354,15 @@ const EN_SECTIONS: Section[] = [
                 <p>{WHAT_WE_COLLECT_EN}</p>
                 <p>
                     <b>Reports and blocks:</b> {REPORTS_COLLECTED_EN}
+                </p>
+                <p>
+                    <b>Genos for Mac.</b> The app shows genosai.dev in a window of its own, so the
+                    rest of this policy applies to it. On your Mac it keeps your sign-in (as a
+                    browser does, encrypted with a key in your keychain), its settings, and text
+                    typed into quick capture that is not saved yet. To update itself, the app asks
+                    genosai.dev whether there is a newer version and downloads it from GitHub. The
+                    download from our download page also comes from GitHub. GitHub receives your IP
+                    address when you download.
                 </p>
             </>
         ),

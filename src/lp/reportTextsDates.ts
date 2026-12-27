@@ -6,8 +6,8 @@
  * and the day it takes effect. The notice is 14 days. So when the pages go out, or people are told,
  * later than PUBLISHED_ON, move both: IN_FORCE_ON is at least 14 days after the day people are told.
  */
-export const PUBLISHED_ON_JA = "2026年12月28日";
-export const PUBLISHED_ON_EN = "December 28, 2026";
+export const PUBLISHED_ON_JA = "2026年12月27日";
+export const PUBLISHED_ON_EN = "December 27, 2026";
 
-export const IN_FORCE_ON_JA = "2027年1月12日";
-export const IN_FORCE_ON_EN = "January 12, 2027";
+export const IN_FORCE_ON_JA = "2027年1月10日";
+export const IN_FORCE_ON_EN = "January 10, 2027";
