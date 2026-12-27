@@ -13,9 +13,9 @@ afterEach(() => vi.restoreAllMocks());
 const tree = (label: string) => (
     <List>
         <Toggler
-            defaultExpanded
             renderToggle={() => <div data-testid="row">{label}</div>}
             asListItem
+            defaultExpanded
         >
             <List>
                 <ListItem>inside</ListItem>
