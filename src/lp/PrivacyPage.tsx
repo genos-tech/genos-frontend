@@ -302,7 +302,9 @@ const EN_SECTIONS: Section[] = [
         body: (
             <>
                 <p>
-                    {"Account details (email, username, team; if you sign in with Google, GitHub or Apple, or connect Google or GitHub, the basic profile and whatever access you grant, such as calendar or repositories), the content you create (messages, tasks, notes, files), Stripe customer/plan references (card numbers never touch our servers), product analytics (PostHog — sent only with your consent, and you can change it in Settings → General → Privacy & analytics), and cookies/browser storage: a sign-in cookie that JavaScript cannot read, and, only with consent, the analytics identifier. No advertising cookies. We also keep the data that plan limits are measured by, such as the number of AI uses. When a page is opened through one of our tagged links, our server also notes the page, the link's tag and whether the visitor looks like a bot, with no cookie, IP address or account."}
+                    {
+                        "Account details (email, username, team; if you sign in with Google, GitHub or Apple, or connect Google or GitHub, the basic profile and whatever access you grant, such as calendar or repositories), the content you create (messages, tasks, notes, files), Stripe customer/plan references (card numbers never touch our servers), product analytics (PostHog — sent only with your consent, and you can change it in Settings → General → Privacy & analytics), and cookies/browser storage: a sign-in cookie that JavaScript cannot read, and, only with consent, the analytics identifier. No advertising cookies. We also keep the data that plan limits are measured by, such as the number of AI uses. When a page is opened through one of our tagged links, our server also notes the page, the link's tag and whether the visitor looks like a bot, with no cookie, IP address or account."
+                    }
                 </p>
                 <p>
                     <b>Genos for Mac.</b> The app shows genosai.dev in a window of its own, so the
