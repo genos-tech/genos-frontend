@@ -3193,6 +3193,7 @@ export const zh: DeepPartial<FullMessages> = {
             isCallingInto: "邀请你加入 {chat} 的通话",
             calling: "{name} 正在呼叫你",
             missed: "未接的抱团通话",
+            missedFrom: "错过了 {name} 的抱团通话",
             join: "加入",
             notNow: "暂不",
             callBack: "回拨",

@@ -98,9 +98,11 @@ export const setupWebSocketHandlers = (
                 // Skip self-sends — the legacy intent builders also
                 // skip these, but a self-skip here avoids the extra
                 // snapshot lookups inside the adapter for a no-op call.
-                if (m.sender && m.sender.userId === myself.userId) return;
-                // A rule's "moved a task" line rings nobody (MIP-2500).
-                if (!m.sender && m.metadata?.systemNotice === "task_moved_by_rule") return;
+                if (m.sender?.userId === myself.userId) return;
+                // Genos wrote it itself: a report, a rule's "moved a task" line, the card of a
+                // repeating task's next one (`quiet`). The chat turns unread and nobody is
+                // called, as on the server (MIP-2500, MIP-4152).
+                if (!m.sender || m.metadata?.quiet) return;
                 const intent = intentOfMessage(m, myself, useTEM, useCM);
                 if (!intent) return;
                 if (channelService.getSnapshot().channels.has(m.channelId)) {

@@ -7442,6 +7442,7 @@ export const es: DeepPartial<FullMessages> = {
             isCallingInto: "te llama para unirte a {chat}",
             calling: "{name} te está llamando",
             missed: "Huddle perdido",
+            missedFrom: "Huddle perdido de {name}",
             join: "Unirse",
             notNow: "Ahora no",
             callBack: "Devolver llamada",

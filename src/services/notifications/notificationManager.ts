@@ -526,9 +526,8 @@ export class NotificationManager {
 
         // The server handed it to the app before the page heard of it.
         const event = eventOf(intent);
-        if (event && this.seenIds.has(`handed:${event}`)) {
-            return "ignored-duplicate";
-        }
+        const handedAt = event && this.seenIds.get(`handed:${event}`);
+        if (handedAt && handedAt >= (intent.since ?? 0)) return "ignored-duplicate";
 
         const inUse = isWindowInUse();
         if (inUse && (matchesActiveSurface(intent, this.activeSurface) || intent.isOnScreen?.())) {
@@ -771,7 +770,7 @@ export class NotificationManager {
             }
             this.onOpenIntent?.(intent);
         };
-        const options = { body: intent.body, icon: intent.icon, tag: intent.id };
+        const options = { body: intent.body, icon: intent.icon, tag: intent.cardTag ?? intent.id };
         try {
             if (window.genosDesktop?.notify) {
                 // The desktop app raises it, with the sound the person chose there.

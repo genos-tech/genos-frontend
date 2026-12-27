@@ -396,6 +396,8 @@ export const buildActivityIntent = (
     useTEM: KnownPeople,
     useCM: KnownChats
 ): NotificationIntent | null => {
+    // The server announces it nowhere, on purpose: a repeating task made its next one (MIP-4152).
+    if (activity.isQuiet) return null;
     if (activity.activityType === 2) return buildReactionIntent(activity, myself, useTEM, useCM);
 
     // "Your AI app did X" (MIP-1432). The actor IS the recipient (an MCP write
@@ -407,16 +409,20 @@ export const buildActivityIntent = (
     if (activity.aiApp) {
         const strings = getMessages().chat.activity.aiApp;
         const first = activity.aiApp.items[0];
+        const category = aiAppCategory(
+            activity.aiApp.verb,
+            activity.aiApp.kind,
+            activity.aiApp.bulk
+        ) as NotificationCategory;
         return {
             body: truncate(first?.title || first?.displayId || ""),
-            category: aiAppCategory(
-                activity.aiApp.verb,
-                activity.aiApp.kind,
-                activity.aiApp.bulk
-            ) as NotificationCategory,
-            // A bulk push is filed under `ai_app` by the API (webpush_dispatch), so share its tag.
-            id: `${activity.aiApp.bulk ? "ai_app" : aiAppCategory(activity.aiApp.verb, activity.aiApp.kind)}:${activity.activityId}`,
-            source: { surfaceType: AI_APP_SURFACE },
+            category,
+            // What answers to the group's own switch (a bulk change, a leaked key) is `ai_app` on
+            // the server, so its card is known by that name.
+            id: `${category === "ai_apps" ? "ai_app" : category}:${activity.activityId}`,
+            // The task it is about, so that a muted task stays silent. The server's push goes by the
+            // same one (`_activity_targets`).
+            source: { surfaceType: AI_APP_SURFACE, taskId: first?.taskId ?? undefined },
             // Where the change is (the created task, the edited note), as the Activity row opens
             // it. Without it a click had nothing to go on and fell through to the chat page.
             ...(inAppPath(activity.aiApp.url) ? { url: inAppPath(activity.aiApp.url)! } : {}),
