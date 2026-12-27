@@ -2,11 +2,13 @@ import { Socket } from "socket.io-client";
 
 import { addInboxItem } from "../../../features/admin/services/addInboxItem";
 import { addUser } from "../../../features/admin/services/addUser";
+import { isOnSeveralTeams } from "../../../features/admin/services/teamListCache";
 import {
     v3MessageToLegacyChatPayload,
     v3MessageToLegacyThreadPayload,
 } from "../../../features/chat/adapters/v3MessageToNotification";
 import { rememberInboxSender } from "../../../features/inbox/components/inboxActor";
+import { requestInboxResync } from "../../../features/inbox/inboxResyncEvent";
 import { inboxItemNamesAMissingChat } from "../../../features/inbox/utils/resolveInboxTarget";
 import { noteSocketConnected } from "../../../features/tasks/services/commentsResync";
 import { emitCommentsResync, emitTaskTouched } from "../../../features/tasks/services/taskEvents";
@@ -131,6 +133,21 @@ export const setupWebSocketHandlers = (
     }
 
     socket.on("message", async (message) => {
+        // A relayed Inbox row does not say which of the person's teams it is of. On several, the
+        // row is read from the server instead, which does: the open team's by the sync asked for
+        // here, another one's by `useOtherTeamInbox` (MIP-4139).
+        if (
+            message?.wsType === "inbox" &&
+            message.alreadyExist === false &&
+            isOnSeveralTeams(myself.userId)
+        ) {
+            void requestInboxResync("server");
+            if (inboxItemNamesAMissingChat(message.data, useCM.allChats)) {
+                void useCM.funcSetAllChats();
+            }
+            return;
+        }
+
         // Run the notification router alongside the existing data-sync
         // dispatch. Failures here must never break sync, hence the
         // try/catch.

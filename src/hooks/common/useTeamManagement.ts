@@ -9,8 +9,9 @@ import {
 } from "../../features/admin/services/departedTeam";
 import { findTeam } from "../../features/admin/services/findTeam";
 import { joinTeam } from "../../features/admin/services/joinTeam";
-import { loadMyTeams } from "../../features/admin/services/loadMyTeams";
+import { loadMyTeams, membershipTeams } from "../../features/admin/services/loadMyTeams";
 import { popTeamMembers } from "../../features/admin/services/popTeamMembers";
+import { rememberTeamList } from "../../features/admin/services/teamListCache";
 import { askWhen } from "../../features/webPart/askWhen";
 import { setGuestTeam } from "../../services/productEvents";
 import { FindTeamResponse, Team, UserProps } from "../../types/admin";
@@ -135,6 +136,7 @@ export const useTeamManagement = (
             findTeam(accessToken, myself.teamId),
             loadMyTeams(accessToken, myself.userId),
         ]);
+        if (Array.isArray(teams)) rememberTeamList(myself.userId, membershipTeams(teams));
         // A list that does not name the stored team suggests the person left or was removed
         // (a guest's host team IS listed). The list is cached for a while on the server, so it
         // can lag behind a join: `/team/join/`, which is not cached and writes nothing for a

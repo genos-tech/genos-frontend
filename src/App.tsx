@@ -141,6 +141,7 @@ import { useWakeRefresh } from "./hooks/common/useWakeRefresh";
 import { useWebSocket } from "./hooks/common/useWebSocket";
 import { useWindowSize } from "./hooks/common/useWindowSize";
 import { useInboxResync } from "./hooks/inbox/useInboxResync";
+import { useOtherTeamInbox } from "./hooks/inbox/useOtherTeamInbox";
 import { useShareAcceptedRefresh } from "./hooks/inbox/useShareAcceptedRefresh";
 import type { NoteListName } from "./hooks/notes/useNoteManagement";
 import { useTodoGroups } from "./hooks/useTodoGroups";
@@ -1007,6 +1008,8 @@ const AppBody = () => {
         useIM.setInboxItems,
         useTEM.currentTeam?.teamImgPath
     );
+    // The same for the person's other teams: a message only, their lists are not here.
+    useOtherTeamInbox({ myself, setMyself, accessToken, manager: useNotif.manager, navigate });
     // A profile is opened by a click and its code is apart from the first load: fetch it early.
     useEffect(() => preloadWhenIdle(UserProfileDialog.preload), []);
     // In the Mac app: the cards for what it did not hear while the computer slept or was offline.
