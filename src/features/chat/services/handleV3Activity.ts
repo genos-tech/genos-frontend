@@ -107,8 +107,9 @@ export async function handleV3Activity(payload: unknown): Promise<void> {
         // other team's entries while this team is on screen. Ignore them
         // rather than storing them: nothing is lost, because switching
         // teams wipes this store and re-syncs the new team's feed from
-        // the server. The person is told of it all the same (MIP-4154). A row with no `teamId` comes from a backend that
-        // predates the field and is kept.
+        // the server. The person is told of it all the same (MIP-4154). A row
+        // with no `teamId` comes from a backend that predates the field and
+        // is kept.
         if (legacy.teamId && myself.teamId && legacy.teamId !== myself.teamId) {
             // A direct chat is listed in every team both its people are on, and its
             // entries are filed under the team the chat was started in. When this team
