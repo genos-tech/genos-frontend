@@ -19,13 +19,18 @@ export const membershipTeams = (teams: Team[] | undefined): Team[] =>
 export const loadMyTeams = async (
     accessToken: string | null,
     userId: string,
-    setErrorMessage?: (value: string) => void
+    setErrorMessage?: (value: string) => void,
+    /** Read behind the person's back: an error shows no message. */
+    quiet = false
 ) => {
     try {
         const api = authApi(accessToken);
         const query = `user_id=${userId}`;
         if (api) {
-            const res = await api.get(`/team/getMyTeams/?${query}`);
+            const res = await api.get(
+                `/team/getMyTeams/?${query}`,
+                ...(quiet ? [{ suppressErrorToast: true }] : [])
+            );
             return res.data;
         } else {
             console.error("Unauthorized. Authentication token was not found.");

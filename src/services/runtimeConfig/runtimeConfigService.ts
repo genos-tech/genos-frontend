@@ -44,6 +44,8 @@ export interface RuntimeConfig {
     chat_drafts?: boolean;
     /** Repeating project tasks. Sent only while the server's switch is on. */
     task_repeats?: boolean;
+    /** The hint that a task like the title being typed exists. Sent only while the switch is on. */
+    task_title_hint?: boolean;
     /** Report content and block a person. Sent only while the server's switch is on. */
     report_and_block?: boolean;
     /** With it: the reasons whose reports go to Genos support, not to the team's managers. */
@@ -258,6 +260,7 @@ class RuntimeConfigService {
             panic_switch: obj.panic_switch === true,
             ...(obj.chat_drafts === true ? { chat_drafts: true } : {}),
             ...(obj.task_repeats === true ? { task_repeats: true } : {}),
+            ...(obj.task_title_hint === true ? { task_title_hint: true } : {}),
             ...(obj.report_and_block === true
                 ? {
                       report_and_block: true,

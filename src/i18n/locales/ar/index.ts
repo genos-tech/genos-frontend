@@ -4372,6 +4372,7 @@ export const ar: DeepPartial<FullMessages> = {
             kindTask: "مهمة",
             kindMilestone: "معلم",
             alreadyOnThread: "موجودة بالفعل في هذا الموضوع",
+            similar: { looksLike: "يشبه", open: "فتح" },
             selectFiles: "اختيار الملفات",
             discardTaskTitle: "تجاهل هذه المسودة؟",
             discardTaskBody: "سيتم فقدان العنوان والنص والمرفقات. لا يمكن التراجع عن هذا الإجراء.",
