@@ -62,18 +62,16 @@ export const useThreadTasks = ({
     const chatType = thread?.chatType;
     const chatId = thread?.chatId != null ? String(thread.chatId) : null;
     const isPm = chatType === PM;
-    // Thread-declared task (root/card metadata), else the context slot
-    // (set by an earlier lookup).
-    const knownTaskId =
-        thread?.taskId != null && thread.taskId > 0
-            ? thread.taskId
-            : currentThreadTaskId > 0
-              ? currentThreadTaskId
-              : null;
-    // What a new read is for: in a project chat another task, elsewhere another card.
+    // Thread-declared task (root/card metadata). In a project chat, else the context slot; elsewhere
+    // the slot may still hold the thread that was open before.
+    const declared = thread?.taskId != null && thread.taskId > 0 ? thread.taskId : null;
+    const knownTaskId = declared ?? (isPm && currentThreadTaskId > 0 ? currentThreadTaskId : null);
+    // What a new read is for: in a project chat another task, elsewhere another card, or a task
+    // just made here whose card is still on its way.
     const cards = isPm
         ? String(knownTaskId)
         : [
+              declared,
               ...new Set(
                   (thread?.messages ?? [])
                       .filter((m) => m.taskExist && m.taskId != null)
@@ -81,6 +79,7 @@ export const useThreadTasks = ({
               ),
           ].join(",");
     const latest = useLatestRef({
+        hasLoaded: loaded.key === threadKey,
         knownTaskId,
         myself,
         setCurrentThreadTaskId,
@@ -93,7 +92,7 @@ export const useThreadTasks = ({
         const token = getToken();
         if (!token || !threadKey || chatType === undefined || chatId === null) return;
         let cancelled = false;
-        const { knownTaskId, myself, setCurrentThreadTaskId, thread, useCM, useTM } =
+        const { hasLoaded, knownTaskId, myself, setCurrentThreadTaskId, thread, useCM, useTM } =
             latest.current;
 
         const loadKnown = async (): Promise<TaskProps[] | null> => {
@@ -121,14 +120,16 @@ export const useThreadTasks = ({
                 tasks = await loadKnown();
             } else {
                 tasks = await loadTasksByThreadId(myself, chatType, chatId, threadKey, token);
-                if (!cancelled && tasks?.length === 0) tasks = await loadKnown();
+                // No link, or no answer and nothing to show yet: the task the card names,
+                // which may be stored on this device.
+                if (!cancelled && (tasks ? tasks.length === 0 : !hasLoaded)) {
+                    tasks = await loadKnown();
+                }
             }
             if (cancelled || tasks === null) return;
             setLoaded({ key: threadKey, tasks });
             const first = Number(tasks[0]?.id);
-            if (knownTaskId == null && Number.isFinite(first) && first > 0) {
-                setCurrentThreadTaskId(first);
-            }
+            if (knownTaskId == null) setCurrentThreadTaskId(first > 0 ? first : -1);
         })();
 
         return () => {

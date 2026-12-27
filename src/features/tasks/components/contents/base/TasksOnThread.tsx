@@ -67,6 +67,7 @@ export const TasksOnThread = ({ myself, thread }: TasksOnThreadProps) => {
                     listStyle: "none",
                     maxHeight: 180,
                     overflowY: "auto",
+                    overscrollBehavior: "contain",
                     background: g.surface.default,
                     border: `1px solid ${g.border.default}`,
                     borderRadius: g.radius.md,

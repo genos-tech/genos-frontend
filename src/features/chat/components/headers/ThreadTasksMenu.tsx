@@ -53,6 +53,7 @@ export const ThreadTasksMenu = ({
                     border: `1px solid ${g.border.default}`,
                     borderRadius: g.radius.md,
                     transition: `background ${g.motion.fast} ${g.ease}`,
+                    "@media (prefers-reduced-motion: reduce)": { transition: "none" },
                     "&:hover": { background: g.hover },
                     "&[aria-expanded='true']": { background: g.active },
                     "&:focus-visible": focusRing,
@@ -77,6 +78,7 @@ export const ThreadTasksMenu = ({
                     width: "min(440px, calc(100vw - 24px))",
                     maxHeight: "min(420px, 70vh)",
                     overflowY: "auto",
+                    overscrollBehavior: "contain",
                 }}
             >
                 {tasks.map((task) => (

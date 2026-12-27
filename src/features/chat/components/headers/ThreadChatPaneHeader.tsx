@@ -271,21 +271,6 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
         if (hostedTaskHref) urlLinkModal?.openModalByHref(hostedTaskHref);
     };
 
-    const openTaskHandler = () => {
-        if (isModalHosted) return openTaskInDialog();
-        useCM.setIsMainChatVisible(false);
-        useCM.setIsThreadVisible(true);
-        useTM.setCurrentPreviewTaskId(currentThreadTaskId);
-        useTM.setIsTaskPreviewVisible(true);
-        useTM.setIsCreatingTask({
-            flag: false,
-            parentTaskId: null,
-            rootTaskId: null,
-            creationKind: "task",
-            milestoneId: null,
-        });
-    };
-
     // Open the thread's task from the breadcrumb tail. Same panel flips
     // as the legacy pill, but the project seed comes from the resolved
     // meta — which carries the task's REAL project even when the thread
@@ -427,7 +412,7 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
     );
 
     if (isMobile) {
-        const hasTask = currentThreadTaskId !== -1;
+        const hasTask = threadTaskMeta !== null || currentThreadTaskId !== -1;
         const chatType = useCM.currentThreadChat?.chatType;
         return (
             <Stack
@@ -503,7 +488,10 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
                         </MenuRow>
                         {/* Same order as the desktop MoreMenu (moreMenuOrder.ts). */}
                         {hasTask && !hasSeveralTasks && canOpenTask && (
-                            <MenuRow onClick={openTaskHandler} icon={<AssignmentRoundedIcon />}>
+                            <MenuRow
+                                onClick={() => openTaskFromMeta()}
+                                icon={<AssignmentRoundedIcon />}
+                            >
                                 {t.chat.headers.openTask}
                             </MenuRow>
                         )}
@@ -690,7 +678,7 @@ export const ThreadChatPaneHeader = (props: ThreadChatPaneHeaderProps) => {
                     thread, PM always (a PM thread IS a task thread).
                     Clicking opens the task preview. A thread with several
                     tasks has one button with the list instead. */}
-                {threadTaskMeta && currentThreadTaskId !== -1 && canOpenTask && (
+                {threadTaskMeta && canOpenTask && (
                     <Box
                         data-testid="thread-header-task"
                         sx={{

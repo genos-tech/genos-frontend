@@ -157,6 +157,14 @@ describe("the thread header with one task (MIP-653)", () => {
         expect(screen.getByText("Thread task")).toBeTruthy();
     });
 
+    it("the phone's Open Task opens the listed task, not the first card's", () => {
+        mobile.value = true;
+        const { useTM } = renderHeader([THREE[1]]);
+        fireEvent.click(more());
+        fireEvent.click(screen.getByText("Open Task"));
+        expect(useTM.setCurrentPreviewTaskId).toHaveBeenCalledWith(2);
+    });
+
     it("a project chat's thread is one task's own: none can be made from it", () => {
         mobile.value = true;
         renderHeader([THREE[0]], { chatType: 3 });

@@ -37,11 +37,11 @@ const task = (id: number) => ({
 const card = (taskId: number) => ({ taskExist: true, taskId });
 const setId = vi.fn();
 type Thread = Record<string, unknown>;
-const hook = (thread: Thread) =>
+const hook = (thread: Thread, slot = -1) =>
     renderHook(
         (p: { thread: Thread }) =>
             useThreadTasks({
-                currentThreadTaskId: -1,
+                currentThreadTaskId: slot,
                 myself: { teamId: "team" } as never,
                 setCurrentThreadTaskId: setId,
                 useCM: { currentThreadChat: p.thread, currentMainChat: null } as never,
@@ -110,6 +110,29 @@ describe("useThreadTasks", () => {
         byId.mockResolvedValue([task(9)]);
         const { result } = hook(dm({ messages: [card(9)], project: { projectId: 7 }, taskId: 9 }));
         await waitFor(() => expect(ids(result)).toEqual([9]));
+    });
+
+    it("shows the card's task when the list cannot be read and nothing is shown yet", async () => {
+        byThread.mockResolvedValue(null);
+        byId.mockResolvedValue([task(9)]);
+        const { result } = hook(dm({ messages: [card(9)], project: { projectId: 7 }, taskId: 9 }));
+        await waitFor(() => expect(ids(result)).toEqual([9]));
+    });
+
+    it("reads again for a task made here before its card arrives", async () => {
+        byThread.mockResolvedValue([task(1)]);
+        const { result, rerender } = hook(dm({ messages: [card(1)], taskId: 1 }));
+        await waitFor(() => expect(ids(result)).toEqual([1]));
+        byThread.mockResolvedValue([task(1), task(2)]);
+        rerender({ thread: dm({ messages: [card(1)], taskId: 2 }) });
+        await waitFor(() => expect(ids(result)).toEqual([1, 2]));
+    });
+
+    it("a thread without a task never borrows the one that was open before", async () => {
+        const { result } = hook(dm({ project: { projectId: 7 } }), 10);
+        await waitFor(() => expect(setId).toHaveBeenCalledWith(-1));
+        expect(byId).not.toHaveBeenCalled();
+        expect(ids(result)).toEqual([]);
     });
 
     it("a project chat's thread is one task, by id", async () => {
