@@ -38,6 +38,7 @@ import { smoothScrollBehavior } from "../../../../utils/motion";
 import { PrStatusCell } from "../../../integrations/components/PrStatusCell";
 import type { TaskGraphScope } from "../../diagram/types";
 import { toneSolid } from "../../meta/taskTone";
+import { RepeatMark } from "../../repeat/RepeatMark";
 import {
     parseCustomFieldColKey,
     resolveTagOptions,
@@ -946,6 +947,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                         >
                             {task.title}
                         </Typography>
+                        <RepeatMark repeat={task.repeat} />
                         <AgentPresenceChip size={14} taskId={task.id} />
                     </Clickable>
                 );

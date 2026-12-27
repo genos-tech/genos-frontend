@@ -35,6 +35,7 @@ import { wasTypedHere } from "../../../../integrations/utils/typedPrUrls";
 import { joinOpenLanding, useTaskOpenLanding } from "../../../hooks/TaskOpenLandingContext";
 import { useIsOutsideProject } from "../../../hooks/useIsOutsideProject";
 import { useTaskDeliveries } from "../../../hooks/useTaskDeliveries";
+import { TaskRepeatControl } from "../../../repeat/TaskRepeatControl";
 import { loadSpecificTask } from "../../../services/loadSpecificTask";
 import {
     differsFromStored,
@@ -637,6 +638,16 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
         isPreviewMode === true;
     // A task's holder edits it from outside the project; a milestone's only reads it (MIP-3621).
     const readOnly = outside && isMilestone === true;
+    // Another task of the same project, where this one is shown: a hosting dialog re-targets
+    // itself, for the global setters would change the page behind it.
+    const openTaskHere = (id: number) => {
+        if (hostZIndex != null && urlLinkModal) {
+            urlLinkModal.openModalByHref(`/workspace/tasks/project/${projectId}/task/${id}`);
+        } else {
+            // With its project: the open one may be another (a chat's side pane).
+            useTM.setCurrentPreviewTaskId(id, projectId);
+        }
+    };
     const holderIds = collaboratorHolderIds({
         isMilestone,
         assigneeId: taskContent.assignee?.userId ?? assignee?.userId,
@@ -1135,6 +1146,16 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                                     <AddRoundedIcon sx={{ fontSize: 18 }} />
                                 </IconButton>
                             </AppTooltip>
+                        )}
+                        {isPreviewMode && !isMilestone && (
+                            <TaskRepeatControl
+                                getToken={getToken}
+                                hostZIndex={hostZIndex}
+                                openTask={openTaskHere}
+                                readOnly={outside}
+                                setTaskContent={setTaskContent}
+                                taskContent={taskContent}
+                            />
                         )}
                     </Stack>
                 </ListItem>

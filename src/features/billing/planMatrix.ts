@@ -398,7 +398,7 @@ export const planMatrixGroups = (
     const count = (
         key: string,
         label: string,
-        limitKey: "webhooks_max" | "schedules_max",
+        limitKey: "webhooks_max" | "schedules_max" | "repeats_per_project_max",
         hint: string
     ) => {
         if (!has(limitKey)) return;
@@ -415,6 +415,7 @@ export const planMatrixGroups = (
     };
     count("webhooks", p.matrixRowWebhooks, "webhooks_max", p.matrixHintPerTeam);
     count("schedules", p.matrixRowSchedules, "schedules_max", p.matrixHintPerPerson);
+    count("repeats", p.matrixRowRepeats, "repeats_per_project_max", p.matrixHintPerProject);
     if (automation.length) {
         groups.push({ key: "automation", label: p.matrixGroupAutomation, rows: automation });
     }

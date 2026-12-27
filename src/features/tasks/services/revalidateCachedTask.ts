@@ -37,6 +37,8 @@ export const revalidateCachedTask = async (
     if (!fresh) return null;
     const unchanged =
         String(fresh.updatedAt) === String(shown.updatedAt) &&
-        attachmentIds(fresh) === attachmentIds(shown);
+        attachmentIds(fresh) === attachmentIds(shown) &&
+        // A change to a repeat does not move the updated time of its tasks (MIP-4106).
+        JSON.stringify(fresh.repeat ?? null) === JSON.stringify(shown.repeat ?? null);
     return unchanged ? null : fresh;
 };

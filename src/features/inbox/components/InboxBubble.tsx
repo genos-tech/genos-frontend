@@ -41,6 +41,7 @@ import {
     OWNERSHIP_CLAIM,
     pickConfig,
     TEAM_CONNECTION,
+    TodoReminderIcon,
 } from "./inboxItemConfig";
 import { InboxItemContext } from "./InboxItemContext";
 import { InboxItemMeta } from "./InboxItemMeta";
@@ -49,6 +50,7 @@ import { reminderParts } from "./inboxReminder";
 import { InboxRequestActions } from "./InboxRequestActions";
 import { InboxTargetChip } from "./InboxTargetChip";
 import { joinRequestSentBody } from "./joinRequestSentBody";
+import { taskRepeatNoticeBody, taskRepeatNoticeHref } from "./taskRepeatNotice";
 import { useInboxResponse } from "./useInboxResponse";
 
 /** The digest as it came, for while the formatter loads and for when it cannot. */
@@ -196,8 +198,11 @@ export const InboxBubble = (props: InboxBubbleProps) => {
         (openableNote !== null && Boolean(urlLinkModal));
     const plainTarget = joinKey && !targetOpens ? fallbackTargetName(inboxItem) : "";
 
-    // The "request sent" notice is said in the reader's language; every other card as stored.
-    const blockBody = joinRequestSentBody(inboxItem, t) ?? itemBody;
+    // The "request sent" and repeating task notices are said in the reader's language; every
+    // other card as stored.
+    const blockBody =
+        joinRequestSentBody(inboxItem, t) ?? taskRepeatNoticeBody(inboxItem, t) ?? itemBody;
+    const repeatHref = taskRepeatNoticeHref(inboxItem);
     const hasBlockBody =
         itemType !== DIGEST &&
         itemType !== GENOS_REPORT &&
@@ -363,6 +368,15 @@ export const InboxBubble = (props: InboxBubbleProps) => {
                             urlLinkModal.openModalByHref(reminder.href, {
                                 fullPageHref: reminder.href,
                             })
+                        }
+                    />
+                )}
+                {repeatHref && urlLinkModal && (
+                    <InboxLinkChip
+                        Icon={TodoReminderIcon}
+                        label={t.inbox.taskReminder.openTask}
+                        onClick={() =>
+                            urlLinkModal.openModalByHref(repeatHref, { fullPageHref: repeatHref })
                         }
                     />
                 )}

@@ -5,6 +5,7 @@ import { useResolvedUserName } from "../../../../components/ui/avatars/AvatarCon
 import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../../theme/tokens";
+import { RepeatMark } from "../../repeat/RepeatMark";
 import { AgentPresenceChip } from "../AgentPresenceChip";
 import { PriorityIcon } from "../meta/PriorityIcon";
 import { StatusLabel } from "../meta/StatusLabel";
@@ -267,6 +268,7 @@ export const TaskCard = ({
                         status={shownStatus}
                     />
                 )}
+                <RepeatMark repeat={task.repeat} />
                 <PriorityIcon priority={task.priority} />
                 {headerEnd}
             </Box>

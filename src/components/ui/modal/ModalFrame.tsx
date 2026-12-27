@@ -52,7 +52,7 @@ const stopInReact = (e: SyntheticEvent) => {
  *  held on a dialog button as a long-press on the message under it. (A
  *  CAPTURE handler on an ancestor still sees everything: mount the dialog
  *  outside such an element.) */
-const FENCE = {
+export const FENCE = {
     onClick: stop,
     onDoubleClick: stop,
     onKeyDown: stop,

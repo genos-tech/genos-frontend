@@ -157,6 +157,21 @@ describe("plan table, tier plan v2 rows (MIP-1614)", () => {
         expect(shown(g, "mcp-per-day")).toEqual(["no", "3,000", "10,000", "30,000", "Unlimited"]);
     });
 
+    it("names repeating tasks only when the server does (MIP-4106)", () => {
+        expect(groups.flatMap((x) => x.rows).some((r) => r.key === "repeats")).toBe(false);
+        const on = payload.tiers.map((t) => ({
+            ...t,
+            limits: { ...t.limits, repeats_per_project_max: t.tier === "free" ? 0 : 20 },
+        })) as unknown as PlanTier[];
+        expect(shown(planMatrixGroups(on, p, "en"), "repeats")).toEqual([
+            "no",
+            "20",
+            "20",
+            "20",
+            "20",
+        ]);
+    });
+
     it("leaves every new row out for a server that does not send the keys", () => {
         const KEYS = [
             "webhooks_max",

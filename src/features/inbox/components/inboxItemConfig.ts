@@ -8,6 +8,7 @@ import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import HubRoundedIcon from "@mui/icons-material/HubRounded";
 import NotificationsActiveRoundedIcon from "@mui/icons-material/NotificationsActiveRounded";
+import RepeatRoundedIcon from "@mui/icons-material/RepeatRounded";
 import ShareRoundedIcon from "@mui/icons-material/ShareRounded";
 import ShieldRoundedIcon from "@mui/icons-material/ShieldRounded";
 import StickyNote2RoundedIcon from "@mui/icons-material/StickyNote2Rounded";
@@ -53,6 +54,9 @@ export const TRIAL_NOTICE_KIND = "core_trial_notice";
 export const REPORT_RESULT_KIND = "content_report_result";
 export const CONTENT_DELETED_KIND = "content_deleted";
 
+/** A repeating task paused itself, or has no assignee any more (MIP-4106). */
+export const TASK_REPEAT_KIND = "task_repeat";
+
 /** The request types answered over HTTP rather than a socket event. Their rules live in a locked
  *  Django transaction, so they carry no socket events. */
 export const HTTP_ANSWERED = [OWNERSHIP_CLAIM, TEAM_CONNECTION, EXTERNAL_SHARE];
@@ -71,7 +75,8 @@ export type RequestLabelKey =
     | "genosReport"
     | "trialNotice"
     | "reportResult"
-    | "contentDeleted";
+    | "contentDeleted"
+    | "taskRepeat";
 
 /** The colour a type's mark takes. A status ROLE where the hue IS that status (blue info, green
  *  success, amber warning, red danger), the accent for what Genos or your own reminders say, and
@@ -169,6 +174,7 @@ const NOTICE_CONFIG: Record<string, InboxItemConfig> = {
         Icon: DeleteOutlineRoundedIcon,
         tone: "neutral",
     },
+    [TASK_REPEAT_KIND]: { labelKey: "taskRepeat", Icon: RepeatRoundedIcon, tone: "accent" },
 };
 
 export const TodoReminderIcon = TaskAltRoundedIcon;
