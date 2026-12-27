@@ -24,7 +24,7 @@ A huddle is a call inside a chat: voice, and your camera or your screen if you w
 - A muted chat, paused notifications or a switch you turned off keep huddles quiet. A person you blocked cannot ring you.
 - After you choose **Not now** on a call, or leave 3 calls from one person unanswered within 10 minutes, that person's calls in that chat show quietly for 10 minutes: no sound and no ringing, and you can still join.
 - In Settings > Huddles you can turn ringing or the notices off, and choose the ring sound.
-- The Genos phone app has no calls, so it does not ring. Use Genos in a browser to take part.
+- The Genos phone app rings and joins differently: see **In the iPhone app** below.
 
 ## Ring someone into a call
 
@@ -51,9 +51,22 @@ A call has one window at a time: the call window, the line at the top, or the mi
 - If the connection drops, Genos reconnects by itself. If that takes a while, click **Rejoin**.
 - A person who is removed from the chat, the project or the team is taken out of the call. Archiving or deleting the chat ends the call.
 
+## In the iPhone app
+
+In the Genos app you can start and join huddles too.
+
+- **Start or join:** tap the headset in the chat's header. Starting opens a window first, with your picture and the microphone and camera switches, then **Start**.
+- **Being rung:** while the app is open, a call to you shows a card with **Join** and **Not now**, and the phone buzzes.
+- **In the call:** mute, camera, switch between the front and back camera, choose the speaker, **React** with an emoji or **Raise hand**, and **Leave**. **Minimize** keeps the call going while you use the rest of the app.
+- **People:** see who is in the call and ring members of the chat who are not.
+- **Chat, tasks and notes:** open the call's chat, and open the tasks and notes that are on the call. From a task's page you can put it on the call.
+- **Settings:** **Huddle settings** on your account screen, also in the call: how you join, the speaker, the camera, the video quality, ringing and notices. There are no backgrounds in the app.
+- **Screens:** you can watch a screen that somebody shares. Sharing your own screen needs a browser on a computer.
+
 ## If you cannot be heard
 
 - **Genos can't use your microphone:** click **How to allow** and follow the steps for your browser. Your computer or phone can also block the browser in its own privacy settings.
+- **In the iPhone app:** tap **Open Settings** and allow Genos to use the microphone and camera.
 - **Your browser keeps the sound off:** click **Turn on sound**.
 - **In the Genos desktop app:** on a Mac, allow Genos to use the microphone and camera when macOS asks, or turn it on in your computer's privacy settings. On Windows and Linux, open the app's Settings and set **Microphone and camera** to **Allow**, then check your computer's privacy settings. If Genos is not listed there, update the app.
 - **The call does not connect:** try another network. Some office networks block calls.

@@ -55,7 +55,7 @@ The main switch, Pause notifications, browser permission, notification groups, E
 
 ## Huddles
 
-Only when your Genos has huddles turned on. Not in the phone app.
+Only when your Genos has huddles turned on. This is the tab in Genos in a browser; the phone app has its own, shorter huddle settings (see the Huddles page).
 
 - **Joining:** join with your microphone on (on by default) and with your camera on (off by default). Starting a huddle always opens a window first, with your picture, your voice level, a speaker test, your devices, the background and the video quality, and **Start** and **Cancel**. **Check before you join** (on by default) opens the same window when you join one. **Remove background noise** (on by default).
 - **Microphone, camera and speaker:** pick a device and test it: a level bar for the microphone, your picture for the camera, a test sound for the speaker. **Video quality** sets what your camera sends: Low (360p), Standard (720p, the default) or High (1080p, which uses the most data). The choices are kept on this computer, and a change counts from your next huddle. The speaker is used in calls; the ring plays on the computer's default speaker. Safari does not let a page pick the speaker.
