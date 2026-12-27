@@ -8175,6 +8175,7 @@ export const ar: DeepPartial<FullMessages> = {
                 threadReplyTitle: "ردّ {senderName} في {parentLabel}",
                 mentionTitle: "أشار {senderName} إليك في {subjectLabel}",
                 mentionTitleByBot: "تمت الإشارة إليك في {subjectLabel}",
+                ownAiApp: "تطبيق الذكاء الاصطناعي الخاص بك",
                 reactionTitle: "تفاعل {senderName} بـ {emoji}",
                 taskCommentTitle: "علّق {senderName} على مهمة",
                 commentTitle: "ترك {senderName} تعليقًا",

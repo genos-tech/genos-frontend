@@ -4713,6 +4713,7 @@ export const zh: DeepPartial<FullMessages> = {
                 threadReplyTitle: "{senderName} 在 {parentLabel} 中回复了你",
                 mentionTitle: "{senderName} 在 {subjectLabel} 中提到了你",
                 mentionTitleByBot: "在 {subjectLabel} 中被提到",
+                ownAiApp: "你的 AI 应用",
                 reactionTitle: "{senderName} 回应了 {emoji}",
                 taskCommentTitle: "{senderName} 在任务下发表了评论",
                 commentTitle: "{senderName} 留下了评论",

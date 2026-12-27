@@ -1476,6 +1476,67 @@ describe("notificationRouter", () => {
             expect(result!.category).toBe("mention_task_comment");
         });
 
+        describe("what my own AI app wrote, under my account (MIP-4120)", () => {
+            const mention = {
+                ...baseActivity,
+                senderId: "me",
+                senderName: "Me",
+                mentionedUserIds: ["me"],
+                viaAi: true,
+                viaApp: "claude",
+            };
+            const built = (over: object = {}) =>
+                buildActivityIntent({ ...mention, ...over } as never, myself, useTEM, useCM);
+
+            it("announces its @mention of me, by the app's name", () => {
+                const intent = built()!;
+                expect(intent.title).toMatch(/^Claude mentioned you in /);
+                expect(intent.viaApp).toBe("claude");
+                expect(built({ viaApp: "chatgpt" })!.title).toMatch(/^ChatGPT mentioned you/);
+                expect(built({ viaApp: undefined })!.title).toMatch(/^Your AI app mentioned you/);
+            });
+
+            it("reaches the screen: the manager does not take it for my own", () => {
+                const mgr = new NotificationManager({ currentUserId: "me" });
+                expect(mgr.notify(built()!)).not.toBe("ignored-self");
+            });
+
+            it("stays silent for what I typed, and for its comment without a mention", () => {
+                expect(built({ viaAi: undefined, viaApp: undefined })).toBeNull();
+                expect(built({ mentionedUserIds: [], isTaskComment: true, taskId: 9 })).toBeNull();
+            });
+
+            it("a colleague's app is announced as the colleague", () => {
+                const intent = built({ senderId: "other", senderName: "Bob" })!;
+                expect(intent.title).toMatch(/^Bob mentioned you/);
+                expect(intent.senderId).toBe("other");
+            });
+        });
+
+        it("an official app's notice uses its short name, any other its own (MIP-4120)", () => {
+            const title = (aiApp: object) =>
+                buildActivityIntent(
+                    {
+                        ...baseActivity,
+                        aiApp: {
+                            verb: "created",
+                            kind: "note",
+                            count: 1,
+                            url: "",
+                            items: [],
+                            ...aiApp,
+                        },
+                    } as never,
+                    myself,
+                    useTEM,
+                    useCM
+                )!.title;
+            expect(
+                title({ app: "Claude Code (plugin:genos:genos)", appFamily: "claude" })
+            ).toMatch(/^Claude created/);
+            expect(title({ app: "My bot" })).toMatch(/^My bot created/);
+        });
+
         describe("a project chat's own thread (not a task comment)", () => {
             const line = {
                 ...baseActivity,

@@ -4912,6 +4912,7 @@ export const ja: DeepPartial<FullMessages> = {
                 threadReplyTitle: "{senderName} が {parentLabel} で返信しました",
                 mentionTitle: "{senderName} が {subjectLabel} であなたをメンションしました",
                 mentionTitleByBot: "{subjectLabel} でメンションされました",
+                ownAiApp: "あなたの AI アプリ",
                 reactionTitle: "{senderName} が {emoji} でリアクションしました",
                 taskCommentTitle: "{senderName} がタスクにコメントしました",
                 commentTitle: "{senderName} さんがコメントしました",

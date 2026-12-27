@@ -362,6 +362,7 @@ export const services = {
             // user (the PM bot) — saying "{projectName} mentioned you
             // in Project • {projectName}" reads as a duplicate.
             mentionTitleByBot: "Mentioned you in {subjectLabel}",
+            ownAiApp: "Your AI app",
             reactionTitle: "{senderName} reacted {emoji}",
             taskCommentTitle: "{senderName} commented on a task",
             // BlockNote inline comment left on a task body / note, fanned out

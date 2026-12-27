@@ -7,6 +7,7 @@ import {
     inAppPath,
 } from "../../features/chat/utils/aiAppNotice";
 import { isActivityItemType } from "../../features/inbox/utils/inboxItemTypes";
+import { VIA_APP_NAMES } from "../../features/tasks/utils/viaSource";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { fmt, getMessages } from "../../i18n";
@@ -408,7 +409,17 @@ export const buildActivityIntent = (
             // Where the change is (the created task, the edited note), as the Activity row opens
             // it. Without it a click had nothing to go on and fell through to the chat page.
             ...(inAppPath(activity.aiApp.url) ? { url: inAppPath(activity.aiApp.url)! } : {}),
-            title: aiAppHeadline(activity.aiApp, strings),
+            // An official app by its short name, as in the push: the Activity row has the
+            // connection's own.
+            title: aiAppHeadline(
+                {
+                    ...activity.aiApp,
+                    app: activity.aiApp.appFamily
+                        ? VIA_APP_NAMES[activity.aiApp.appFamily]
+                        : activity.aiApp.app,
+                },
+                strings
+            ),
             // The official app's mark on the toast (MIP-1608); `appFamily` was already
             // reduced to the two exact strings when the notice was parsed.
             ...(activity.aiApp.appFamily ? { viaApp: activity.aiApp.appFamily } : {}),
@@ -416,9 +427,11 @@ export const buildActivityIntent = (
     }
 
     // A task closed by a merged pull request has no actor (MIP-3057): it still tells the person.
-    if ((!activity.senderId && !activity.isTaskClosed) || activity.senderId === myself.userId) {
-        return null;
-    }
+    if (!activity.senderId && !activity.isTaskClosed) return null;
+    // An AI app writes under its owner's account: what it writes to them is news, what they typed
+    // themselves is not (MIP-4120). As for the push, it is an @mention that tells them.
+    const byOwnApp = activity.senderId === myself.userId && activity.viaAi === true;
+    if (activity.senderId === myself.userId && !byOwnApp) return null;
 
     // Task comments are mirrored as PM thread replies (chatType 3 +
     // isThread) but are authored by a REAL user, not the project bot —
@@ -468,10 +481,14 @@ export const buildActivityIntent = (
         // (MIP-3072) under Task comments.
         category = "task_closed";
     }
-    if (!category) return null;
+    if (!category || (byOwnApp && !mentionsMe)) return null;
 
     const routerMessages = getMessages().services.notifications.router;
-    const senderName = activity.senderName || routerMessages.someone;
+    const senderName = byOwnApp
+        ? activity.viaApp
+            ? VIA_APP_NAMES[activity.viaApp]
+            : routerMessages.ownAiApp
+        : activity.senderName || routerMessages.someone;
     // A row with a task link is about the task for someone who has no project chat to name
     // (MIP-3596): the toast names the task by its display id.
     const subjectLabel = activity.taskUrl
@@ -539,7 +556,8 @@ export const buildActivityIntent = (
         icon,
         id: `activity:${category}:${activity.activityId}`,
         pushKey: String(activity.activityId),
-        senderId: activity.senderId,
+        // The manager leaves out what the person did themselves; this was their app.
+        ...(byOwnApp ? {} : { senderId: activity.senderId }),
         source: {
             chatId: hasParentChat
                 ? String(activity.noteChatId)

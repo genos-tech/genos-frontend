@@ -5008,6 +5008,7 @@ export const fr: DeepPartial<FullMessages> = {
                 threadReplyTitle: "{senderName} a répondu dans {parentLabel}",
                 mentionTitle: "{senderName} vous a mentionné dans {subjectLabel}",
                 mentionTitleByBot: "Vous avez été mentionné dans {subjectLabel}",
+                ownAiApp: "Votre application IA",
                 reactionTitle: "{senderName} a réagi avec {emoji}",
                 taskCommentTitle: "{senderName} a commenté une tâche",
                 commentTitle: "{senderName} a laissé un commentaire",

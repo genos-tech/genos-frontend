@@ -8686,6 +8686,7 @@ export const hi: DeepPartial<FullMessages> = {
                 threadReplyTitle: "{senderName} ने {parentLabel} में जवाब दिया",
                 mentionTitle: "{senderName} ने आपको {subjectLabel} में मेंशन किया",
                 mentionTitleByBot: "{subjectLabel} में आपका मेंशन हुआ",
+                ownAiApp: "आपका एआई ऐप",
                 reactionTitle: "{senderName} ने {emoji} रिएक्शन दिया",
                 taskCommentTitle: "{senderName} ने एक टास्क पर टिप्पणी किया",
                 commentTitle: "{senderName} ने टिप्पणी की",
