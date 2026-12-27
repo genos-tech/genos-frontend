@@ -31,7 +31,7 @@ Before Genos creates or changes anything for you in the app, it shows you what i
 ## Other limits by plan
 
 - **Webhooks, per team**: Free none, Core 3, Pro 10, Max 25, Enterprise unlimited. The team's plan or the team owner's plan counts, whichever is better.
-- **Huddles** (when your Genos has them turned on): starting one takes Core or higher, by your own plan or your team's. Joining one is on every plan.
+- **Huddles** (when your Genos has them turned on): starting one takes Core or higher, by your own plan or your team's. Joining one is on every plan. Minutes a month in the huddles you start, counted for everyone in them: Core 800, Pro 1,500, Max and Enterprise 3,000. They are yours, not a team's: more teams do not give more minutes.
 - **Scheduled reports, per person**: Free none, Core 5, Pro 20, Max 20, Enterprise 20.
 - **Skills you own** (when your Genos has Skills turned on): Free 3, Core 25, Pro 100, Max and Enterprise unlimited.
 - **File storage, per person**: Free 500 MB, Core 5 GB, Pro 10 GB, Max and Enterprise 20 GB. It counts every file you upload, in any team: files and pictures in chats, tasks and notes, custom emoji, and profile pictures. HTML notes have their own storage, below. A file that does not fit is refused; files you already have stay, also after a downgrade. To make room, delete files you no longer need: a file you remove from a task, a chat message with files in it, or a note is taken off at once. The files of a deleted task are taken off when the task is removed for good, about 30 days later. If you upload and delete a lot in a short time, the deleted files can hold up new uploads for up to 30 days. Plan & Usage shows how much is left.

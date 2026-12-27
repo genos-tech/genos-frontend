@@ -1214,6 +1214,9 @@ export const es: DeepPartial<FullMessages> = {
             matrixRowTasks: "Tareas por mes",
             matrixRowNotes: "Notas por mes",
             matrixRowHuddleStart: "Iniciar una llamada",
+            matrixRowHuddleMinutes: "Minutos de llamada al mes",
+            matrixHintHuddleMinutes:
+                "En las llamadas que inicias, sumando a todos los participantes. Unirse es posible con cualquier plan",
             matrixHintHuddleJoin: "Unirse es posible con cualquier plan",
             matrixRowUpload: "Tamaño de carga del archivo",
             matrixRowFileStorage: "Almacenamiento total de archivos",
@@ -7538,6 +7541,10 @@ export const es: DeepPartial<FullMessages> = {
                 "Tu equipo ha gastado los minutos de llamada de este mes. Habrá minutos nuevos el día 1.",
             huddle_total_minutes_used:
                 "Los minutos de llamada de este mes se han agotado. Habrá minutos nuevos el día 1.",
+            huddle_my_minutes_used:
+                "Has gastado tus minutos de llamada de este mes. Habrá minutos nuevos el día 1 (UTC).",
+            huddle_starter_minutes_used:
+                "La persona que inició esta llamada ha gastado sus minutos de este mes. Habrá minutos nuevos el día 1 (UTC).",
             huddle_not_in_plan: "El plan de tu equipo no incluye llamadas.",
             huddle_ended:
                 "Esta llamada acaba de terminar. Haz clic en los auriculares para iniciar otra.",

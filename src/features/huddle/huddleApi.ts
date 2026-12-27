@@ -35,12 +35,18 @@ const asRefusal = (error: unknown): HuddleRefused => {
             maxParticipants?: number;
             monthlyMinutes?: number;
             needsPlan?: string;
+            minutesOf?: "you" | "starter";
         }>
     )?.response;
     if (!response) return new HuddleRefused("unreachable");
-    const { code, maxParticipants, monthlyMinutes, needsPlan } = response.data ?? {};
+    const { code, maxParticipants, monthlyMinutes, needsPlan, minutesOf } = response.data ?? {};
     if (code === "huddle_minutes_used" && monthlyMinutes === 0) {
         return new HuddleRefused(needsPlan ? "huddle_needs_plan" : "huddle_not_in_plan");
+    }
+    if (code === "huddle_total_minutes_used" && minutesOf) {
+        return new HuddleRefused(
+            minutesOf === "you" ? "huddle_my_minutes_used" : "huddle_starter_minutes_used"
+        );
     }
     if (code && SERVER_CODES.has(code)) {
         return new HuddleRefused(code as RefusalCode, maxParticipants);

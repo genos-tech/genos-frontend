@@ -3497,6 +3497,10 @@ export const ja: DeepPartial<FullMessages> = {
                 "チームの今月のハドル時間を使い切りました。毎月1日に新しい時間が加わります。",
             huddle_total_minutes_used:
                 "今月のハドル時間はすべて使い切られました。毎月1日に新しい時間が加わります。",
+            huddle_my_minutes_used:
+                "あなたの今月のハドル時間を使い切りました。毎月1日(UTC)に新しい時間が加わります。",
+            huddle_starter_minutes_used:
+                "このハドルを始めた人の今月のハドル時間が使い切られました。毎月1日(UTC)に新しい時間が加わります。",
             huddle_not_in_plan: "チームのプランにはハドルが含まれていません。",
             huddle_ended:
                 "このハドルは終了しました。ヘッドセットをクリックすると、新しく始められます。",
@@ -5758,6 +5762,9 @@ export const ja: DeepPartial<FullMessages> = {
             matrixRowTasks: "月ごとのタスク",
             matrixRowNotes: "毎月のノート",
             matrixRowHuddleStart: "ハドルを始める",
+            matrixRowHuddleMinutes: "月ごとのハドル時間(分)",
+            matrixHintHuddleMinutes:
+                "自分が始めたハドルで、参加者全員分を合計します。参加はどのプランでもできます",
             matrixHintHuddleJoin: "参加はどのプランでもできます",
             matrixRowUpload: "ファイルアップロードサイズ",
             matrixRowFileStorage: "ファイルの合計容量",

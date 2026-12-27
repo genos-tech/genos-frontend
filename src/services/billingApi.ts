@@ -192,6 +192,8 @@ export interface PlanLimits {
     integrations?: IntegrationName[];
     /** Starting a huddle is Core and up; joining is on every plan. Absent where huddles are off. */
     huddle_start_enabled?: boolean;
+    /** Minutes a month in the huddles this person starts, counted for everybody in them. 0 = starts none. */
+    huddle_minutes_month?: number | null;
     /** MCP is a Core-and-up capability; absent on a server that predates it. */
     mcp_enabled?: boolean;
     /**

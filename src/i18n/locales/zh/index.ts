@@ -3353,6 +3353,9 @@ export const zh: DeepPartial<FullMessages> = {
             huddles_unavailable: "语音会话暂时不可用。请一分钟后重试。",
             huddle_minutes_used: "你的团队本月的语音会话时长已用完。每月 1 日会有新的时长。",
             huddle_total_minutes_used: "本月的语音会话时长已用完。每月 1 日会有新的时长。",
+            huddle_my_minutes_used: "你本月的语音会话时长已用完。每月 1 日（UTC）会有新的时长。",
+            huddle_starter_minutes_used:
+                "此语音会话发起人本月的时长已用完。每月 1 日（UTC）会有新的时长。",
             huddle_not_in_plan: "你的团队套餐不包含语音会话。",
             huddle_ended: "此语音会话刚刚结束。点击耳机图标可发起新的会话。",
             huddle_demo: "演示环境中不提供语音会话。",
@@ -5534,6 +5537,8 @@ export const zh: DeepPartial<FullMessages> = {
             matrixRowTasks: "每月任务",
             matrixRowNotes: "每月笔记",
             matrixRowHuddleStart: "发起语音会话",
+            matrixRowHuddleMinutes: "每月语音会话分钟数",
+            matrixHintHuddleMinutes: "计算你发起的会话中所有人的时长。任何套餐都可以加入",
             matrixHintHuddleJoin: "任何套餐都可以加入",
             matrixRowUpload: "文件上传大小",
             matrixRowFileStorage: "文件总存储空间",
