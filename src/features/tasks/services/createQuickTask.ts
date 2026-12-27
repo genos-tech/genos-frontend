@@ -1,12 +1,10 @@
-import { fmt, getMessages } from "../../../i18n";
-import { withTasks } from "../../../i18n/sections/tasks";
 import { ANALYTICS_EVENTS } from "../../../services/analytics";
 import { LimitReachedError, parseLimitReached } from "../../../services/limitErrors";
 import { trackProductEvent } from "../../../services/productEvents";
 import { UserProps } from "../../../types/admin";
 import { TagListProps } from "../../../types/tasks";
-import { canBuyHere } from "../../webPart/webPart";
 import { getTaskContentTemplate } from "../utils/taskTemplates";
+import { taskLimitMessage } from "./taskLimitMessage";
 
 const base_url = import.meta.env.VITE_API_BASE_URL;
 
@@ -119,18 +117,7 @@ export const createQuickTask = async (
         // generic failure copy.
         const limitErr = await parseLimitReached(res);
         if (limitErr) {
-            const errMsgs = withTasks(getMessages()).tasks.errors;
-            throw new LimitReachedError(
-                !canBuyHere()
-                    ? getMessages().app.snackbar.limitReachedInApp
-                    : limitErr.limit != null
-                      ? fmt(errMsgs.taskLimitReached, {
-                            used: String(limitErr.used ?? limitErr.limit),
-                            limit: String(limitErr.limit),
-                        })
-                      : limitErr.message || errMsgs.createTaskFailed,
-                limitErr
-            );
+            throw new LimitReachedError(taskLimitMessage(limitErr), limitErr);
         }
         throw new Error(`Quick task create failed (${res.status})`);
     }

@@ -3625,6 +3625,24 @@ export const ja: DeepPartial<FullMessages> = {
             answerGone: "そのタスクはもうありません。",
             answerFailed: "保存できませんでした。もう一度お試しください。",
             answerUndoFailed: "元に戻せませんでした。もう一度お試しください。",
+            statTidySame: "同じ作業",
+            statTidyStatus: "ステータス",
+            statTidyDates: "日付",
+            statTidyQuiet: "動きなし",
+            statTidyNoPlace: "場所なし",
+            tidyPair: "{task} と {other}",
+            tidySameWork: "同じ作業のようです",
+            tidyNotSame: "別の作業",
+            tidyNotSameNamed: "別の作業: {task} と {other}",
+            tidyNotSameTip: "今後この2つは組み合わせません。どちらのタスクも変わりません。",
+            tidyNotSameDone: "記録しました。今後この2つは組み合わせません。",
+            tidyUndoNamed: "{task} と {other} の「別の作業」を取り消す",
+            tidyDeeper: "さらに詳しく調べる (AI クレジットを使用)",
+            tidyDeeperCost: "約 {from}〜{to} AI クレジット",
+            tidyDeeperBody:
+                "Genos がタスクを読み、ほかの直し方を提案します。質問が入力された状態で開きます。送信するまでクレジットは使われず、承認するまで何も変わりません。",
+            tidyDeeperOpen: "Genos を開く",
+            tidyDeeperCancel: "今はしない",
         },
         aiUsage: {
             used: "使用した AI クレジット: {credits}",
@@ -5919,13 +5937,15 @@ export const ja: DeepPartial<FullMessages> = {
             createFirst: "最初のスケジュールを作成",
             suggestedHeading: "あなたへのおすすめ",
             suggestedHint:
-                "通常のスケジュールを2つご提案します。追加すると、変更・一時停止・削除はご自身でできます。",
+                "通常のスケジュールです。追加すると、変更・一時停止・削除はご自身でできます。",
             suggestAdd: "追加",
             suggestAddFailed: "スケジュールを追加できませんでした。もう一度お試しください。",
             suggestMorningName: "朝のプラン",
             suggestMorningBlurb: "今日やること",
             suggestEveningName: "夕方の振り返り",
             suggestEveningBlurb: "今日やったこと",
+            suggestTidyName: "整理チェック",
+            suggestTidyBlurb: "プロジェクトで整理できること",
             suggestDaily: "毎日 {time}",
             ruleDaily: "毎日 {time}",
             ruleWeekdays: "毎週月曜〜金曜 {time}",
@@ -6031,6 +6051,11 @@ export const ja: DeepPartial<FullMessages> = {
                     title: "プロジェクトの更新",
                     description:
                         "1 つのプロジェクトで最近動いたこと、遅れたこと、止まっていることをまとめます。ここ数日に完了・移動したタスク、締切超過や締切が後ろ倒しになったタスク、ブロックされているタスクが対象です。",
+                },
+                tidy_check: {
+                    title: "整理チェック",
+                    description:
+                        "1 つのプロジェクト、または参加中のすべてのプロジェクトで整理できるものをまとめます。同じ作業に見えるタスク、実態と合わないステータス、ありえない日付、動きのないタスク、場所のないタスクが対象です。決まったルールで調べ、AI は使いません。整理するものがあるときだけ届きます。",
                 },
                 milestone_updates: {
                     title: "マイルストーンの更新",
