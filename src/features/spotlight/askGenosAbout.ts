@@ -255,8 +255,14 @@ export const onAskGenosWithDraft = (handler: (draft: string) => void): (() => vo
     return () => window.removeEventListener(DRAFT_EVENT_NAME, listener);
 };
 
-/** `existing` with the question added: as it is if already there, alone if empty. */
+/** `existing` with the question added: as it is if already there, alone if empty. A skill
+ *  (`/tidy-board ...`) goes in front: it is read as one only at the very start (MIP-4097). */
 export const withAskGenosDraft = (existing: string, draft: string): string => {
+    if (draft.startsWith("/") && existing.trim() !== "") {
+        const typed = existing.trimStart();
+        const there = typed.startsWith(draft) && !/^\S/.test(typed.slice(draft.length));
+        return there ? existing : `${draft}\n${typed}`;
+    }
     if (existing.includes(draft)) return existing;
     if (existing.trim() === "") return draft;
     return `${existing.trimEnd()}\n${draft}`;
