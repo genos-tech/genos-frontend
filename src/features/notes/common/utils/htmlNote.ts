@@ -37,6 +37,11 @@ export const HTML_NOTE_LOADED_KEY = "genosHtmlNoteLoaded";
  *  revision's links are caught. */
 export const HTML_NOTE_OPEN_KEY = "genosHtmlNoteOpen";
 
+/** "Somebody is here": the mouse, the wheel or a finger moved over the page, or a video in it plays.
+ *  The app cannot see that inside the frame (MIP-4138). No data, only the nonce; the page's first
+ *  script sends it at most once every few seconds (genos-api `html_note_pages`). */
+export const HTML_NOTE_HERE_KEY = "genosHtmlNoteHere";
+
 /** A Cmd/Ctrl chord pressed while the page has the focus: the app gets no keydown then, so the
  *  page's first script passes the press on, with the nonce. */
 export const HTML_NOTE_KEY_KEY = "genosHtmlNoteKey";
