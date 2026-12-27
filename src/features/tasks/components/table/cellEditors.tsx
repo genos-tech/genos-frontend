@@ -280,6 +280,7 @@ export const ChipSelect = ({
     minWidth,
     fullWidth = true,
     autoFocus,
+    ariaLabel,
 }: {
     value: string;
     options: ChipSelectOption[];
@@ -297,6 +298,7 @@ export const ChipSelect = ({
      *  button was: without this, focus is lost with the button and a keyboard
      *  user cannot move through the open list (MIP-1230). */
     autoFocus?: boolean;
+    ariaLabel?: string;
 }) => {
     const all: ChipSelectOption[] = empty ? [{ value: "", node: empty }, ...options] : options;
 
@@ -341,7 +343,10 @@ export const ChipSelect = ({
                 listbox: { sx: popupSx },
                 // The closed select shows the chip at its natural width: a chip's own
                 // minimum (for the option list) would truncate it in a narrow cell.
-                button: { sx: { "& .pill-chip": { minWidth: 0, px: "4px", gap: "2px" } } },
+                button: {
+                    "aria-label": ariaLabel,
+                    sx: { "& .pill-chip": { minWidth: 0, px: "4px", gap: "2px" } },
+                },
             }}
             onChange={(_, next) => {
                 if (next !== null && next !== undefined) onChange(next);
@@ -393,6 +398,7 @@ export const CellTextInput = ({
     busy,
     error,
     autoFocus,
+    ariaLabel,
     sx,
 }: {
     value: string;
@@ -406,6 +412,7 @@ export const CellTextInput = ({
     /** An error message: turns the field red and is shown under it. */
     error?: string | null;
     autoFocus?: boolean;
+    ariaLabel?: string;
     sx?: SxProps;
 }) => (
     <FormControl error={!!error} sx={{ width: "100%", minWidth: 0 }}>
@@ -416,6 +423,7 @@ export const CellTextInput = ({
             error={!!error}
             placeholder={placeholder}
             size="sm"
+            slotProps={{ input: { "aria-label": ariaLabel } }}
             sx={[fieldSx, titleFieldSx, ...asArray(sx)]}
             value={value}
             onBlur={onBlur}
@@ -502,6 +510,7 @@ export const MemberAutocomplete = ({
     blurOnSelect,
     clearOnBlur,
     minWidth,
+    ariaLabel,
 }: {
     members: UserProps[];
     value: UserProps | null;
@@ -514,6 +523,7 @@ export const MemberAutocomplete = ({
     blurOnSelect?: boolean;
     clearOnBlur?: boolean;
     minWidth?: number;
+    ariaLabel?: string;
 }) => (
     <Autocomplete
         autoFocus={autoFocus}
@@ -530,7 +540,7 @@ export const MemberAutocomplete = ({
         slotProps={{
             // `dir="auto"`: a name like "(DY) Ken Kamiya" or an Arabic one keeps its reading
             // order and its start in the input (MIP-1180).
-            input: { dir: "auto" },
+            input: { dir: "auto", "aria-label": ariaLabel },
             listbox: { sx: { ...popupSx, maxHeight: 280 } },
         }}
         {...(open !== undefined ? { open } : {})}
@@ -576,6 +586,7 @@ export const TagAutocomplete = <T,>({
     persistent,
     onBlur,
     onKeyDown,
+    ariaLabel,
 }: {
     options: T[];
     value: T[];
@@ -591,6 +602,7 @@ export const TagAutocomplete = <T,>({
     persistent?: boolean;
     onBlur?: () => void;
     onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
+    ariaLabel?: string;
 }) => (
     <Autocomplete
         autoFocus={autoFocus}
@@ -600,7 +612,7 @@ export const TagAutocomplete = <T,>({
         options={options}
         placeholder={value.length === 0 ? placeholder : ""}
         size="sm"
-        slotProps={{ listbox: { sx: popupSx } }}
+        slotProps={{ input: { "aria-label": ariaLabel }, listbox: { sx: popupSx } }}
         sx={[fieldSx, { width: "100%", minWidth, py: "2px", px: "6px" }]}
         value={value}
         multiple

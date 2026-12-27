@@ -748,6 +748,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                                     />
                                     <ACTeamUsers
                                         disabled={readOnly}
+                                        field={{ label: t.tasks.fields.assignee }}
                                         initialUser={taskContent.assignee}
                                         isAssignee={true}
                                         isOpenTeamMembersList={isOpenTeamMembersList}
@@ -798,6 +799,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                                     />
                                     <ACTeamUsers
                                         disabled={readOnly}
+                                        field={{ label: t.tasks.fields.reporter }}
                                         initialUser={taskContent.reporter}
                                         isAssignee={false}
                                         isOpenTeamMembersList={isOpenTeamMembersList}
@@ -838,6 +840,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                             disabled={outside}
                             dropDisallowed={!isPreviewMode}
                             holderIds={holderIds}
+                            label={t.tasks.fields.collaborators}
                             myself={myself}
                             ownerUserId={collaboratorOwnerId}
                             placeholder={t.tasks.picker.addCollaborators}
@@ -898,6 +901,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                                         <Box sx={{ minWidth: 0 }}>
                                             <ACTeamProjects
                                                 disabled={projectLocked || readOnly}
+                                                field={{ label: t.tasks.fields.project }}
                                                 isOpenProjectList={isOpenProjectList}
                                                 // Create mounts only (see the prop doc). Sub-task
                                                 // creation is excluded: its parentTaskId comes from
@@ -931,6 +935,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                                 <Box sx={{ flex: 1, minWidth: 0 }}>
                                     <ACProjectTags
                                         disabled={outside}
+                                        field={{ label: t.tasks.fields.tags }}
                                         isOpenTagList={isOpenTagList}
                                         projectTags={projectTags}
                                         setIsOpenTagList={setIsOpenTagList}

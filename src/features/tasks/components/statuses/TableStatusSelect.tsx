@@ -86,6 +86,7 @@ export const TableStatusSelect = ({
 
     return (
         <ChipSelect
+            ariaLabel={t.tasks.table.columns.status}
             fullWidth={false}
             minWidth={110}
             options={options}

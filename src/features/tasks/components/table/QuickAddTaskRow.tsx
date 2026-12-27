@@ -269,6 +269,7 @@ export const QuickAddTaskRow = (props: QuickAddTaskRowProps) => {
             case "status":
                 return (
                     <ChipSelect
+                        ariaLabel={t.tasks.table.columns.status}
                         disabled={isSubmitting}
                         value={status}
                         options={statusOptions.map((opt) => ({
@@ -283,6 +284,7 @@ export const QuickAddTaskRow = (props: QuickAddTaskRowProps) => {
                 return (
                     <Box sx={{ pl: depth * 1.5, flex: 1, minWidth: 0 }}>
                         <CellTextInput
+                            ariaLabel={t.tasks.table.columns.title}
                             busy={isSubmitting}
                             disabled={isSubmitting}
                             error={error}
@@ -299,6 +301,7 @@ export const QuickAddTaskRow = (props: QuickAddTaskRowProps) => {
                     teamMembers.find((member) => member.userId === assigneeId) || null;
                 return (
                     <MemberAutocomplete
+                        ariaLabel={t.tasks.table.columns.assignee}
                         disabled={isSubmitting}
                         members={teamMembers}
                         placeholder={t.tasks.table.searchMembersPlaceholder}
@@ -311,6 +314,7 @@ export const QuickAddTaskRow = (props: QuickAddTaskRowProps) => {
             case "priority":
                 return (
                     <ChipSelect
+                        ariaLabel={t.tasks.table.columns.priority}
                         disabled={isSubmitting}
                         empty={emptyValueLabel}
                         value={priority ?? ""}
@@ -325,6 +329,7 @@ export const QuickAddTaskRow = (props: QuickAddTaskRowProps) => {
             case "effortLevel":
                 return (
                     <ChipSelect
+                        ariaLabel={t.tasks.table.columns.effortLevel}
                         disabled={isSubmitting}
                         empty={emptyValueLabel}
                         value={effortLevel ?? ""}
@@ -349,6 +354,7 @@ export const QuickAddTaskRow = (props: QuickAddTaskRowProps) => {
             case "tags":
                 return (
                     <TagAutocomplete
+                        ariaLabel={t.tasks.table.columns.tags}
                         disabled={isSubmitting}
                         getColor={(tag) => tag.tagColor || "#888"}
                         getLabel={(tag) => tag.tagName}
