@@ -124,6 +124,8 @@ export interface ScheduleSuggestion {
     params: Record<string, ParamValue>;
     frequency: ScheduleFrequency;
     timeOfDay: string;
+    /** A weekly suggestion only (MIP-4097). 0 = Monday. */
+    weekdays?: number[];
 }
 
 export interface ScheduleList {

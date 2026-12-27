@@ -90,14 +90,15 @@ export const settings = {
         empty: "You have no schedules yet.",
         createFirst: "Create your first schedule",
         suggestedHeading: "Suggested for you",
-        suggestedHint:
-            "Two ordinary schedules. Add one and it is yours to change, pause or delete.",
+        suggestedHint: "Ordinary schedules. Add one and it is yours to change, pause or delete.",
         suggestAdd: "Add",
         suggestAddFailed: "Couldn't add that schedule. Try again.",
         suggestMorningName: "Morning plan",
         suggestMorningBlurb: "What to do today",
         suggestEveningName: "Evening recap",
         suggestEveningBlurb: "What you did today",
+        suggestTidyName: "Tidy check",
+        suggestTidyBlurb: "What to tidy in your projects",
         suggestDaily: "Every day at {time}",
         ruleDaily: "Every day at {time}",
         ruleWeekdays: "Every Monday to Friday at {time}",
@@ -201,6 +202,11 @@ export const settings = {
                 title: "Project updates",
                 description:
                     "What moved, what slipped and what is blocked in one project lately: tasks done and moved in the last days, tasks that went overdue or had their due date pushed later, and tasks that are blocked.",
+            },
+            tidy_check: {
+                title: "Tidy check",
+                description:
+                    "What can be tidied in one project, or in all your projects: tasks that look like the same work, a status that is no longer true, impossible dates, quiet tasks and tasks with no place. Fixed rules, no AI. Sent only when there is something to tidy.",
             },
             milestone_updates: {
                 title: "Milestone updates",

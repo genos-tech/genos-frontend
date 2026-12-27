@@ -1308,13 +1308,15 @@ export const es: DeepPartial<FullMessages> = {
             createFirst: "Crea tu primera programación",
             suggestedHeading: "Sugerido para ti",
             suggestedHint:
-                "Dos programaciones normales. Añade una y será tuya para cambiarla, pausarla o eliminarla.",
+                "Programaciones normales. Añade una y será tuya para cambiarla, pausarla o eliminarla.",
             suggestAdd: "Añadir",
             suggestAddFailed: "No se pudo añadir esa programación. Inténtalo de nuevo.",
             suggestMorningName: "Plan de la mañana",
             suggestMorningBlurb: "Qué hacer hoy",
             suggestEveningName: "Resumen de la tarde",
             suggestEveningBlurb: "Lo que hiciste hoy",
+            suggestTidyName: "Revisión de orden",
+            suggestTidyBlurb: "Qué ordenar en tus proyectos",
             suggestDaily: "Todos los días a las {time}",
             ruleDaily: "Todos los días a las {time}",
             ruleWeekdays: "De lunes a viernes a las {time}",
@@ -1420,6 +1422,11 @@ export const es: DeepPartial<FullMessages> = {
                     title: "Novedades del proyecto",
                     description:
                         "Qué avanzó, qué se retrasó y qué está bloqueado en un proyecto últimamente: tareas terminadas y movidas en los últimos días, tareas que vencieron o cuya fecha límite se aplazó, y tareas bloqueadas.",
+                },
+                tidy_check: {
+                    title: "Revisión de orden",
+                    description:
+                        "Lo que se puede ordenar en un proyecto o en todos los tuyos: tareas que parecen el mismo trabajo, un estado que ya no es cierto, fechas imposibles, tareas sin actividad y tareas sin lugar. Reglas fijas, sin IA. Solo llega cuando hay algo que ordenar.",
                 },
                 milestone_updates: {
                     title: "Novedades del hito",
@@ -7731,6 +7738,24 @@ export const es: DeepPartial<FullMessages> = {
             answerGone: "Esa tarea ya no existe.",
             answerFailed: "No se pudo guardar. Inténtalo de nuevo.",
             answerUndoFailed: "No se pudo deshacer. Inténtalo de nuevo.",
+            statTidySame: "mismo trabajo",
+            statTidyStatus: "estado",
+            statTidyDates: "fechas",
+            statTidyQuiet: "sin actividad",
+            statTidyNoPlace: "sin lugar",
+            tidyPair: "{task} y {other}",
+            tidySameWork: "Probablemente el mismo trabajo",
+            tidyNotSame: "No es lo mismo",
+            tidyNotSameNamed: "No es lo mismo: {task} y {other}",
+            tidyNotSameTip: "Genos no volverá a emparejarlas. Ninguna de las dos tareas cambia.",
+            tidyNotSameDone: "Anotado. Genos no volverá a emparejarlas.",
+            tidyUndoNamed: "Deshacer «No es lo mismo» para {task} y {other}",
+            tidyDeeper: "Mirar más a fondo (usa créditos de IA)",
+            tidyDeeperCost: "Entre {from} y {to} créditos de IA, aproximadamente",
+            tidyDeeperBody:
+                "Genos lee las tareas y propone más arreglos. Se abre con la pregunta escrita: no se gasta nada hasta que la envíes y nada cambia sin tu sí.",
+            tidyDeeperOpen: "Abrir Genos",
+            tidyDeeperCancel: "Ahora no",
         },
         aiUsage: {
             used: "Créditos de IA usados: {credits}",
