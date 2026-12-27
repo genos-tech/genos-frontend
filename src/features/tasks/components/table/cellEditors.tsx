@@ -29,6 +29,7 @@ import type { SxProps } from "@mui/joy/styles/types";
 import { alpha } from "@mui/system";
 
 import { UserAvatar } from "../../../../components/ui/avatars/UserAvatar";
+import { datePickerSx } from "../../../../components/ui/datePickerSx";
 import { Spinner } from "../../../../components/ui/feedback/Skeleton";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
@@ -434,19 +435,16 @@ export const CellTextInput = ({
 // (`#1e1e1e` / `#555` / `#ccc`), their own height and radius. This is the same
 // compact field as every other cell editor, from the tokens.
 //
-// The browser draws the date text, the segments and the calendar icon from the
-// element's `color-scheme`, which `index.css` leaves at `light dark` (the OS
-// preference). Mode here is the app's own, so it is set from the root attribute
-// Joy writes: a dark app on a light OS no longer gets a black icon on a dark field.
+// The colour of its calendar icon follows the app's theme: see `datePickerSx`.
 
 const dateFieldSx = {
     // A date column is ~110px wide: "yyyy/mm/dd" and the picker icon must both fit.
     fontSize: "0.7rem",
     "--Input-paddingInline": "3px",
-    "& input": { colorScheme: "light", minWidth: 0 },
-    '[data-joy-color-scheme="dark"] & input': { colorScheme: "dark" },
+    ...datePickerSx,
+    "& input": { ...datePickerSx["& input"], minWidth: 0 },
     "& input::-webkit-calendar-picker-indicator": {
-        cursor: "pointer",
+        ...datePickerSx["& input::-webkit-calendar-picker-indicator"],
         margin: 0,
         marginInlineStart: "2px",
         padding: 0,

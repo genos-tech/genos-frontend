@@ -665,15 +665,13 @@ describe("the nodes carry no old chip, literal color or color-scheme subscriptio
         );
     });
 
-    it("nodeParts: tokens only, and the one color-scheme hook is the date editor's", () => {
+    it("nodeParts: tokens only, and no color-scheme hook", () => {
         const text = code("features/tasks/diagram/components/nodeParts.tsx");
         expect(text).not.toMatch(
             /#[0-9a-fA-F]{3,8}\b|rgba?\(|--gp-|gradient|purplePalette|alpha\(|\bChip\b|fontWeight:\s*[7-9]00/
         );
-        expect(text.match(/useColorScheme\(\)/g)?.length).toBe(1);
-        expect(text.indexOf("useColorScheme()")).toBeGreaterThan(
-            text.indexOf("export const NodeDateEditor")
-        );
+        // The date editor's picker icons follow the theme in CSS (MIP-4102).
+        expect(text).not.toMatch(/useColorScheme/);
     });
 });
 

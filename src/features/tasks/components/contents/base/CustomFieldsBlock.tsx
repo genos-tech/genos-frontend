@@ -15,6 +15,7 @@ import {
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { UserAvatar } from "../../../../../components/ui/avatars/UserAvatar";
+import { datePickerSx } from "../../../../../components/ui/datePickerSx";
 import { TeamManagementState } from "../../../../../hooks/common/useTeamManagement";
 import { useProjectCustomFields } from "../../../../../hooks/tasks/useProjectCustomFields";
 import { useTranslation } from "../../../../../i18n";
@@ -134,15 +135,10 @@ const DateFieldEditor = ({
         <Input
             color="neutral"
             size="sm"
+            sx={datePickerSx}
             type="date"
             value={stored}
             variant="outlined"
-            sx={{
-                "& input::-webkit-calendar-picker-indicator": {
-                    filter: isDark ? "invert()" : "none",
-                    cursor: "pointer",
-                },
-            }}
             onChange={(e) => {
                 // Unlike Due Date there is no min — custom dates can
                 // legitimately be in the past ("agreed on", "shipped").
