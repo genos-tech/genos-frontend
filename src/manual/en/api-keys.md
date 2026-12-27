@@ -90,7 +90,7 @@ Below your own keys, Settings → Developer also shows a few sections to team ow
 ## Things that don't exist yet
 
 - Public links. Nothing in your workspace can be opened by someone who is not signed in and allowed. A link you paste anywhere still checks the reader's access.
-- Spreadsheet export. Settings → Account → "Download my data" exports your own data as JSON, and a note can be exported as Markdown from its menu. There is no CSV export of tasks or chat.
+- Spreadsheet export. Settings → Account → "Download my data" exports your own data as JSON, a project's tasks can be exported as CSV from the project's menu, and a note can be exported as Markdown from its menu. There is no CSV export of chat.
 - Live connections to Slack, Notion, Jira and Asana. Google and GitHub are the two integrations. You can import tasks from CSV, Jira and Notion exports, notes from a Notion export folder, and (team owner) a Slack export into group chats.
 
 ## The full reference

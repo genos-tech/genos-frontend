@@ -24,6 +24,7 @@ A project holds tasks, milestones and sprints, and it has its own chat. Create o
 - **Project profile:** press the project's picture at the top of Tasks (on a phone, the project's name) to see its members and to set its **Working days**, Monday to Friday unless you change them.
 - **Labels:** project labels group projects in the Tasks sidebar, and you can filter the sidebar by label.
 - **Import tasks from CSV…** brings in tasks from a CSV file. A Jira or Notion export is recognized, and a Jira JSON export also brings comments. Only the owner or an editor of the project can import.
+- **Export tasks as CSV** downloads the project's tasks as one file for a spreadsheet: title, description, status, priority, assignee (email), dates, tags, parent and ID. Deleted tasks are left out, and so are comments and attachments. Any member of the project's team who is on the project can export; guests and people from a connected team cannot. The file imports back with "Import tasks from CSV…", up to 1,000 tasks and 5 MB at a time: split a larger file and import the parts in order. The import does not bring back milestones (each comes back as an ordinary task) or your own status names (the built-in status is kept), and it cuts a description longer than 20,000 characters. A cell that a spreadsheet would read as a formula starts with an apostrophe (so does a description that starts with a bulleted list); the import takes it off.
 - **Archiving:** the owner can archive a project. It keeps everything but is read-only until it is unarchived.
 
 ## Tasks

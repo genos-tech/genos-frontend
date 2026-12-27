@@ -3920,6 +3920,14 @@ export const ar: DeepPartial<FullMessages> = {
             filterProjectsPlaceholder: "تصفية المشاريع…",
             pastMilestones: "المعالم الماضية",
         },
+        exportCsv: {
+            menuItem: "تصدير المهام بصيغة CSV",
+            preparing: "جارٍ تجهيز ملف CSV…",
+            done: "تم تنزيل ملف CSV",
+            failed: "فشل التصدير. حاول مرة أخرى.",
+            rateLimited: "عمليات تصدير كثيرة جدًا. حاول مرة أخرى بعد ساعة.",
+            forbidden: "لا يمكنك تصدير مهام هذا المشروع.",
+        },
         // TODO(copy): MIP-1835 draft wording for a native reader (task import from CSV).
         importCsv: {
             menuItem: "استيراد المهام من CSV…",

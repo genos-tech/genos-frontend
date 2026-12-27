@@ -4003,6 +4003,14 @@ export const es: DeepPartial<FullMessages> = {
             filterProjectsPlaceholder: "Filtrar proyectos…",
             pastMilestones: "Hitos pasados",
         },
+        exportCsv: {
+            menuItem: "Exportar tareas como CSV",
+            preparing: "Preparando el archivo CSV…",
+            done: "Archivo CSV descargado",
+            failed: "La exportación falló. Inténtalo de nuevo.",
+            rateLimited: "Demasiadas exportaciones. Inténtalo de nuevo dentro de una hora.",
+            forbidden: "No puedes exportar las tareas de este proyecto.",
+        },
         // TODO(copy): MIP-1835 draft wording for a native reader (task import from CSV).
         importCsv: {
             menuItem: "Importar tareas desde CSV…",

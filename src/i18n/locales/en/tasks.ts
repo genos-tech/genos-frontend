@@ -126,6 +126,14 @@ export const tasks = {
         noSprint: "No sprint",
     },
 
+    exportCsv: {
+        menuItem: "Export tasks as CSV",
+        preparing: "Preparing the CSV file…",
+        done: "CSV file downloaded",
+        failed: "The export failed. Try again.",
+        rateLimited: "Too many exports. Try again in an hour.",
+        forbidden: "You can't export this project's tasks.",
+    },
     // TODO(copy): MIP-1835 draft wording for a native reader (task import from CSV).
     importCsv: {
         menuItem: "Import tasks from CSV…",
