@@ -18,6 +18,7 @@
         "format": "prettier --write .",
         "manual:export": "node scripts/manual-export.mjs",
         "manual:check": "node scripts/manual-export.mjs --check",
+        "notification-cases": "node scripts/notification-cases.mjs",
         "blocknote-compat": "node scripts/blocknote-compat.mjs",
         "ratchet:update": "node scripts/design-ratchet.mjs",
         "ratchet:slack": "node scripts/design-ratchet.mjs --slack",
