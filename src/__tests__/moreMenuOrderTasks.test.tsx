@@ -211,8 +211,44 @@ describe("project header menu", () => {
             "Archive project",
             // MIP-1835: the CSV task import is a "content" action, after the organize group.
             en.tasks.importCsv.menuItem,
+            // MIP-2743: and the export beside it.
+            en.tasks.exportCsv.menuItem,
             h.deleteProjectMenuItem,
         ]);
+    });
+
+    // MIP-2743: the server refuses a guest and the members of a team a project is shared with.
+    it.each([
+        ["a guest of the team", { currentTeam: { isGuest: true } }, {}],
+        ["a project another team shared", {}, { isExternal: true }],
+    ])("offers no CSV export to %s", (_who, team, project) => {
+        render(
+            <MemoryRouter initialEntries={["/workspace/tasks"]}>
+                <CssVarsProvider>
+                    <TaskHeader
+                        myself={myself}
+                        setMyself={vi.fn()}
+                        socket={null}
+                        useCM={{ allChats: [] } as never}
+                        useSM={{} as never}
+                        useTEM={{ teamMembers: [], ...team } as never}
+                        useUISM={{} as never}
+                        usePM={
+                            {
+                                currentProject: { projectId: 7, projectName: "P", ...project },
+                                projects: [],
+                            } as never
+                        }
+                        useTM={{ isCreatingTask: { flag: false } } as never}
+                        onCloseTaskHome={vi.fn()}
+                        onCreateProject={vi.fn()}
+                        onDeleteProject={vi.fn()}
+                        onManageTags={vi.fn()}
+                    />
+                </CssVarsProvider>
+            </MemoryRouter>
+        );
+        expect(menuLabels()).not.toContain(en.tasks.exportCsv.menuItem);
     });
 });
 

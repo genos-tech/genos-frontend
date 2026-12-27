@@ -7251,6 +7251,14 @@ export const zh: DeepPartial<FullMessages> = {
             noSprint: "无冲刺",
         },
         // TODO(copy): MIP-1835 draft wording for a native reader (task import from CSV).
+        exportCsv: {
+            menuItem: "将任务导出为 CSV",
+            preparing: "正在生成 CSV 文件…",
+            done: "CSV 文件已下载",
+            failed: "导出失败，请重试。",
+            rateLimited: "导出次数过多，请一小时后再试。",
+            forbidden: "您无法导出此项目的任务。",
+        },
         importCsv: {
             menuItem: "从 CSV 导入任务…",
             title: "从 CSV 导入任务",

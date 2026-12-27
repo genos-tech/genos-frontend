@@ -24,6 +24,7 @@ import { TaskSidebar } from "./components/sidebar/TaskSidebarMain";
 import { ModalProjectStatuses } from "./components/statuses/ModalProjectStatuses";
 import { useIsOutsideProject } from "./hooks/useIsOutsideProject";
 import { useOpenSearchedTask } from "./hooks/useOpenSearchedTask";
+import { exportTaskCsv } from "./services/taskCsvExport";
 
 import { MobileOverlay } from "../../components/layout/MobileOverlay";
 import { MenuRow, MenuSurface } from "../../components/ui/MoreMenu";
@@ -234,6 +235,14 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
     const [graphProjectId, setGraphProjectId] = useState<number | null>(null);
     // A person outside the project creates nothing in it and has no milestone graph (MIP-3620).
     const outside = useIsOutsideProject(usePM.currentProject?.projectId, usePM.teamProjects);
+    // MIP-2743: who may take a copy, as in the desktop header. Not inside the phone app, whose
+    // web view saves no file.
+    const canExportCsv =
+        openProjectId != null &&
+        !outside &&
+        !useTEM.currentTeam?.isGuest &&
+        !usePM.currentProject?.isExternal &&
+        !inWebPart();
     const graphProject = hasProject && !outside ? usePM.currentProject : null;
     if (
         graphProjectId !== null &&
@@ -631,6 +640,20 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                             {importProjectId != null && !importArchived && !outside && (
                                 <MenuRow onClick={() => setOpenImportCsv(true)}>
                                     {t.tasks.importCsv.menuItem}
+                                </MenuRow>
+                            )}
+                            {canExportCsv && (
+                                <MenuRow
+                                    onClick={() =>
+                                        void exportTaskCsv({
+                                            accessToken,
+                                            projectId: openProjectId!,
+                                            projectCode: usePM.currentProject?.projectCode,
+                                            strings: t.tasks.exportCsv,
+                                        })
+                                    }
+                                >
+                                    {t.tasks.exportCsv.menuItem}
                                 </MenuRow>
                             )}
                             <MenuRow onClick={() => usePM.setOpenCreateProject(true)}>

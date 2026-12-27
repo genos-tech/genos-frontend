@@ -4,6 +4,7 @@ import ArchiveOutlinedIcon from "@mui/icons-material/ArchiveOutlined";
 import CancelIcon from "@mui/icons-material/Cancel";
 import DeleteIcon from "@mui/icons-material/Delete";
 import DonutLargeRoundedIcon from "@mui/icons-material/DonutLargeRounded";
+import FileDownloadRoundedIcon from "@mui/icons-material/FileDownloadRounded";
 import FlagRoundedIcon from "@mui/icons-material/FlagRounded";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import LockOutlineIcon from "@mui/icons-material/LockOutline";
@@ -38,6 +39,7 @@ import { useArchiveState } from "../../../archive/archiveState";
 import { canCustomizeTaskFields, isOwnerOfProject } from "../../../archive/projectOwner";
 import { useIsOutsideProject } from "../../hooks/useIsOutsideProject";
 import { useOpenSearchedTask } from "../../hooks/useOpenSearchedTask";
+import { exportTaskCsv } from "../../services/taskCsvExport";
 import { ModalCustomizeTaskFields } from "../modals/ModalCustomizeTaskFields";
 import { ModalImportTasksCsv } from "../modals/ModalImportTasksCsv";
 import { ModalProjectStatuses } from "../statuses/ModalProjectStatuses";
@@ -223,6 +225,29 @@ export const TaskHeader = ({
             icon: <UploadFileRoundedIcon sx={{ fontSize: 18 }} />,
             visible: !archived && !outside && currentProjectId != null,
             onClick: () => setOpenImportCsv(true),
+        },
+        {
+            // MIP-2743: a member on the project's team takes a copy; not a guest, and not the
+            // members of a team the project is shared with (the server refuses them too). A
+            // read, so an archived project keeps it.
+            id: "exportCsv",
+            kind: "export",
+            label: t.tasks.exportCsv.menuItem,
+            icon: <FileDownloadRoundedIcon sx={{ fontSize: 18 }} />,
+            visible:
+                !outside &&
+                !useTEM.currentTeam?.isGuest &&
+                !usePM.currentProject?.isExternal &&
+                currentProjectId != null,
+            onClick: () => {
+                if (currentProjectId == null) return;
+                void exportTaskCsv({
+                    accessToken,
+                    projectId: currentProjectId,
+                    projectCode: usePM.currentProject?.projectCode,
+                    strings: t.tasks.exportCsv,
+                });
+            },
         },
         {
             id: "newProject",

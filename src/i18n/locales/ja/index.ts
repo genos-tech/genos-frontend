@@ -7559,6 +7559,14 @@ export const ja: DeepPartial<FullMessages> = {
             noSprint: "スプリントなし",
         },
         // TODO(copy): MIP-1835 draft wording for a native reader (task import from CSV).
+        exportCsv: {
+            menuItem: "タスクをCSVで書き出す",
+            preparing: "CSVファイルを作成しています…",
+            done: "CSVファイルをダウンロードしました",
+            failed: "書き出しに失敗しました。もう一度お試しください。",
+            rateLimited: "書き出しの回数が多すぎます。1時間後にもう一度お試しください。",
+            forbidden: "このプロジェクトのタスクは書き出せません。",
+        },
         importCsv: {
             menuItem: "CSVからタスクをインポート…",
             title: "CSVからタスクをインポート",
