@@ -346,7 +346,10 @@ export const RepeatPanel = (props: Props) => {
                                     disabled={locked || !planAllows || !isWholeRule(rule)}
                                     loading={busy === "save"}
                                     size="sm"
-                                    sx={{ minWidth: 64 }}
+                                    sx={{
+                                        minWidth: 64,
+                                        "@media (pointer: coarse)": { minHeight: 36 },
+                                    }}
                                     onClick={() => void save()}
                                 >
                                     <RepeatRoundedIcon />

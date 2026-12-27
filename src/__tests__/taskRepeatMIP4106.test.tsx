@@ -171,7 +171,7 @@ describe("with the feature on", () => {
         fireEvent.touchStart(button, { touches: [{ clientX: 1, clientY: 1 }] });
         await act(() => vi.advanceTimersByTimeAsync(900));
         fireEvent.touchEnd(button);
-        fireEvent.click(button);
+        fireEvent.click(button, { detail: 1 });
         expect(screen.getByRole("tooltip").textContent).toBe("Repeat");
         expect(screen.queryByRole("dialog")).toBeNull();
         // A plain tap presses it.

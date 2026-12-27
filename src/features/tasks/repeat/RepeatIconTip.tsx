@@ -19,10 +19,16 @@ export const RepeatIconTip = ({ label, children }: { label: string; children: Re
         <AppTooltip title={<>{label}</>}>
             <Box
                 component="span"
-                sx={{ display: "inline-flex", userSelect: "none", WebkitTouchCallout: "none" }}
+                sx={{
+                    display: "inline-flex",
+                    touchAction: "manipulation",
+                    userSelect: "none",
+                    WebkitTouchCallout: "none",
+                }}
                 {...touch}
                 onClickCapture={(event) => {
-                    if (!consumedTap()) return;
+                    // `detail` 0 is the keyboard: a hold that sent no click must not eat it.
+                    if (!consumedTap() || event.detail === 0) return;
                     event.preventDefault();
                     event.stopPropagation();
                 }}
