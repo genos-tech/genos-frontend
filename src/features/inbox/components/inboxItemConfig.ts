@@ -166,7 +166,7 @@ export const TRIAL_NOTICE_CONFIG: InboxItemConfig = {
 };
 
 /** As the trial notice: picked by `kind`, for the same reason. */
-const NOTICE_CONFIG: Record<string, InboxItemConfig> = {
+export const NOTICE_CONFIG: Record<string, InboxItemConfig> = {
     [TRIAL_NOTICE_KIND]: TRIAL_NOTICE_CONFIG,
     [REPORT_RESULT_KIND]: { labelKey: "reportResult", Icon: ReportIcon, tone: "neutral" },
     [CONTENT_DELETED_KIND]: {
