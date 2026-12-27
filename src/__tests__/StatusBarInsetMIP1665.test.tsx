@@ -27,6 +27,7 @@ import {
     PERMISSION_BANNER_HEIGHT_CSS,
     PermissionBanner,
 } from "../services/notifications/PermissionBanner";
+import { rem } from "../theme/tokens";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = join(here, "..");
@@ -69,8 +70,8 @@ describe("the notification banner no longer pads for the status bar itself", () 
     // It used to add the inset to its own height, which was right while nothing else did: a page
     // with no banner (anyone who had answered the prompt) had no padding at all. Now the body pads,
     // and a banner that padded again would be a second strip.
-    it("is its own 44px tall, and reserves that much", () => {
-        expect(PERMISSION_BANNER_HEIGHT_CSS).toBe(`${PERMISSION_BANNER_HEIGHT}px`);
+    it("is its own 44px tall (2.75rem), and reserves that much", () => {
+        expect(PERMISSION_BANNER_HEIGHT_CSS).toBe(rem(PERMISSION_BANNER_HEIGHT));
         render(
             <CssVarsProvider>
                 <PermissionBanner
@@ -80,7 +81,7 @@ describe("the notification banner no longer pads for the status bar itself", () 
                 />
             </CssVarsProvider>
         );
-        expect(document.documentElement.style.getPropertyValue("--app-banner-h")).toBe("44px");
+        expect(document.documentElement.style.getPropertyValue("--app-banner-h")).toBe("2.75rem");
         expect(screen.getByTestId("permission-banner")).toBeTruthy();
     });
 

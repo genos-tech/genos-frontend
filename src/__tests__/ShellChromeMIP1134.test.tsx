@@ -30,6 +30,7 @@ import {
     PERMISSION_BANNER_HEIGHT_CSS,
     PermissionBanner,
 } from "../services/notifications/PermissionBanner";
+import { rem } from "../theme/tokens";
 
 vi.mock("../hooks/common/useIsMobile", () => ({ useIsMobile: () => true }));
 
@@ -87,7 +88,7 @@ describe("the notification banner is in the layout", () => {
         // added here: the body pads it for the whole shell (`--app-top-inset`, MIP-1665), so a
         // banner that added it too would be a second strip. See StatusBarInsetMIP1665.test.tsx.
         const src = code("services/notifications/PermissionBanner.tsx");
-        expect(PERMISSION_BANNER_HEIGHT_CSS).toBe(`${PERMISSION_BANNER_HEIGHT}px`);
+        expect(PERMISSION_BANNER_HEIGHT_CSS).toBe(rem(PERMISSION_BANNER_HEIGHT));
         expect(src).toMatch(/height: PERMISSION_BANNER_HEIGHT_CSS/);
         expect(src).not.toContain("safe-area-inset-top");
     });
