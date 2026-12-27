@@ -62,6 +62,21 @@ describe("plan table, tier plan v2 rows (MIP-1614)", () => {
         expect(shown(groups, key)).toEqual(cells);
     });
 
+    it("shows who can start a huddle, and premium models from Pro up (MIP-4072)", () => {
+        expect(shown(groups, "huddle-start")).toEqual(["no", "yes", "yes", "yes", "yes"]);
+        expect(shown(groups, "premium-models")).toEqual(["no", "no", "yes", "yes", "yes"]);
+    });
+
+    it("has no huddle row from a server that does not send it", () => {
+        const off = payload.tiers.map((t) => {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { huddle_start_enabled, ...rest } = t.limits;
+            return { ...t, limits: rest };
+        }) as unknown as PlanTier[];
+        const keys = planMatrixGroups(off, p, "en").flatMap((g) => g.rows.map((r) => r.key));
+        expect(keys).not.toContain("huddle-start");
+    });
+
     it("groups the MCP rows under one heading and the counts under Automation", () => {
         const mcp = groups.find((g) => g.key === "mcp");
         expect(mcp?.label).toBe("Connected AI apps (MCP)");

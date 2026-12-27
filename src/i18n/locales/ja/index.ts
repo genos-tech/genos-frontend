@@ -3477,6 +3477,12 @@ export const ja: DeepPartial<FullMessages> = {
                 "ハドルから外されました。まだこのチャットのメンバーなら、もう一度参加できます。",
             alone: "10分間ひとりだったため、ハドルが終了しました。",
         },
+        plan: {
+            needsPlanTitle: "ハドルを始めるには Core プラン以上が必要です",
+            needsPlanBody:
+                "あなた自身のプランでも、チームのプランでもかまいません。ほかの人が始めたハドルには、どのプランでも参加できます。",
+            seePlans: "プランを見る",
+        },
         refused: {
             huddle_full: "このハドルは満員です。",
             huddles_unavailable:
@@ -5742,6 +5748,8 @@ export const ja: DeepPartial<FullMessages> = {
             matrixRowHistory: "メッセージ履歴",
             matrixRowTasks: "月ごとのタスク",
             matrixRowNotes: "毎月のノート",
+            matrixRowHuddleStart: "ハドルを始める",
+            matrixHintHuddleJoin: "参加はどのプランでもできます",
             matrixRowUpload: "ファイルアップロードサイズ",
             matrixRowHtmlPages: "HTML ページ数",
             matrixRowHtmlSize: "HTML ページのサイズ",

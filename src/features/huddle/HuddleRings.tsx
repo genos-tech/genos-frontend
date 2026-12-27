@@ -21,6 +21,7 @@ import { joinHuddle } from "./huddle";
 import { HuddleFace } from "./HuddleFace";
 import { useLineHost } from "./lineBesideDialogs";
 import { liveHuddleIn, useHuddlesOn } from "./liveHuddles";
+import { isStoppedByPlan } from "./needsPlan";
 import { CALL_HEADER_HEIGHT_VAR } from "./publishedHeight";
 import { closeRing, dismissRing, joinAsked, Ring, useRings } from "./ringing";
 import { startRinging } from "./ringSound";
@@ -99,8 +100,9 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
 
     const join = () => {
         // A missed notice is done for good; a ringing one ends by my being in the call.
-        if (ring.state === "missed" && !ring.live) dismissRing(ring.huddleId, accessToken);
-        else closeRing(ring.huddleId);
+        // It stays when my plan does not let me call back.
+        if (ring.state !== "missed" || ring.live) closeRing(ring.huddleId);
+        else if (!isStoppedByPlan(ring.channelId)) dismissRing(ring.huddleId, accessToken);
         void joinHuddle(ring.channelId, chat || name);
     };
 

@@ -5,7 +5,7 @@ import { useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { g, type } from "../../theme/tokens";
 import { browserKind } from "./browserKind";
-import { HUDDLE_BAR_Z_INDEX } from "./HuddleBar";
+import { HUDDLE_BAR_Z_INDEX } from "./layers";
 
 type Props = { open: boolean; onClose: () => void; onDone: () => void };
 

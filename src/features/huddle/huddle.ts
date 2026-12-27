@@ -7,6 +7,8 @@ import type { ComponentType } from "react";
 import { toast } from "../../components/ui/feedback/toastStore";
 import { getMessages } from "../../i18n";
 import { callState, patchCall, setCallState } from "./callStore";
+import { refreshLiveHuddles } from "./liveHuddles";
+import { isStoppedByPlan, sayPlanNeeded } from "./needsPlan";
 
 type Controller = typeof import("./callController");
 
@@ -32,6 +34,12 @@ export const joinHuddle = async (channelId: string, chatName: string): Promise<v
         return;
     }
     setCallState({ joining: channelId, full: null });
+    if (isStoppedByPlan(channelId)) {
+        // My plan, or who is in the huddle, may have changed since the list was read.
+        await refreshLiveHuddles();
+        if (callState().joining !== channelId) return;
+        if (isStoppedByPlan(channelId)) return sayPlanNeeded();
+    }
     let ready: Controller;
     try {
         ready = await load();

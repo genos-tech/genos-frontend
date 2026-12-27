@@ -1204,6 +1204,8 @@ export const es: DeepPartial<FullMessages> = {
             matrixRowHistory: "Historial de mensajes",
             matrixRowTasks: "Tareas por mes",
             matrixRowNotes: "Notas por mes",
+            matrixRowHuddleStart: "Iniciar una llamada",
+            matrixHintHuddleJoin: "Unirse es posible con cualquier plan",
             matrixRowUpload: "Tamaño de carga del archivo",
             matrixRowHtmlPages: "Páginas HTML",
             matrixRowHtmlSize: "Tamaño de una página HTML",
@@ -7511,6 +7513,12 @@ export const es: DeepPartial<FullMessages> = {
             notConnected: "No se pudo conectar a la llamada. Prueba con otra red.",
             removed: "Se te sacó de la llamada. Si sigues en el chat, puedes volver a unirte.",
             alone: "La llamada terminó: estuviste a solas durante 10 minutos.",
+        },
+        plan: {
+            needsPlanTitle: "Para iniciar una llamada necesitas el plan Core o superior",
+            needsPlanBody:
+                "Sirve tu propio plan o el de tu equipo. A las llamadas que inician otras personas puedes unirte con cualquier plan.",
+            seePlans: "Ver planes",
         },
         refused: {
             huddle_full: "Esta llamada está completa.",

@@ -205,7 +205,10 @@ export const planMatrixGroups = (
     ai.push({
         key: "premium-models",
         label: p.matrixRowPremiumModels,
-        cells: tiers.map((t) => (t.tier === "free" ? { kind: "no" } : { kind: "yes" })),
+        // Core has none either: `tier_caps.core.highend` is 0 in the api's llm_models.yaml.
+        cells: tiers.map((t) =>
+            t.tier === "free" || t.tier === "core" ? { kind: "no" } : { kind: "yes" }
+        ),
     });
 
     groups.push({ key: "ai", label: p.matrixGroupAi, rows: ai });
@@ -312,6 +315,15 @@ export const planMatrixGroups = (
         quota("tasks", p.matrixRowTasks, (L) => L.task_create_monthly, p.matrixUnlimited),
         quota("notes", p.matrixRowNotes, (L) => L.note_create_monthly, p.matrixUnlimited),
     ];
+    // Absent on a server without huddles, or from before the rule (MIP-4071).
+    if (has("huddle_start_enabled")) {
+        workspace.push({
+            ...row("huddle-start", p.matrixRowHuddleStart, (L) => ({
+                kind: L.huddle_start_enabled === false ? "no" : "yes",
+            })),
+            hint: p.matrixHintHuddleJoin,
+        });
+    }
     if (has("upload_max_mb")) {
         workspace.push(
             row("upload", p.matrixRowUpload, (L) =>

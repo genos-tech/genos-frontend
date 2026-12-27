@@ -13,7 +13,7 @@ A huddle is a call inside a chat: voice, and your camera or your screen if you w
 - **Microphone and camera:** your microphone is on and your camera off, unless you change that in the window or in Settings > Huddles. Your browser may ask you to allow them first.
 - **Video quality:** Low (360p), Standard (720p, the default) or High (1080p, which uses the most data) sets what your camera sends. Choose it in the window or in Settings > Huddles.
 - **Background:** none by default. In the window, in Settings > Huddles, or with the arrow beside the camera button in the call, choose your room blurred or one of four pictures to show behind you. It is worked out on your computer and applies at once. Where the browser cannot do it, the list says so. If a background does not start, your picture is not sent.
-- **Who:** everyone in the chat can start or join, guests and people with View only too. Huddles work in direct messages, multi-person DMs, group chats and project chats. There are none in your chat with yourself, in an archived chat or in the demo.
+- **Who:** everyone in the chat can join, guests and people with View only too. Starting one takes the Core plan or higher: your own, your team's, or your free first month of Core. On Free, the headset says so and shows the plans. Huddles work in direct messages, multi-person DMs, group chats and project chats. There are none in your chat with yourself, in an archived chat or in the demo.
 - A huddle holds up to 25 people.
 
 ## Ringing and notices

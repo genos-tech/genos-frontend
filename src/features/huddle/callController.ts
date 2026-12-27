@@ -27,6 +27,7 @@ import {
     refreshLiveHuddles,
     subscribeLiveHuddles,
 } from "./liveHuddles";
+import { sayPlanNeeded } from "./needsPlan";
 import { huddlePrefs, saveHuddlePrefs, subscribeHuddlePrefs } from "./prefs";
 import { RING_MS } from "./ringing";
 import type { CallPerson, DeviceName, DeviceProblem, HuddlePerson, JoinAnswer } from "./types";
@@ -196,6 +197,8 @@ const sayRefused = (channelId: string, refusal: HuddleRefused) => {
         setCallState({ full: { channelId, maxParticipants } });
         return;
     }
+    // The others left while I chose my camera and microphone.
+    if (refusal.code === "huddle_needs_plan") return void sayPlanNeeded();
     toast.error(refused[refusal.code], { id: "huddle" });
 };
 
@@ -293,7 +296,15 @@ const comeBack = async (mine: number) => {
     } catch (error) {
         if (mine !== turn) return;
         const code = error instanceof HuddleRefused ? error.code : "unreachable";
-        const mends = ["unreachable", "huddles_unavailable", "too_many_tries", "failed"];
+        // `huddle_needs_plan`: a break took everybody out, and only a paid plan may be the first
+        // one back. Somebody else's retry opens the call, so mine is tried again.
+        const mends = [
+            "unreachable",
+            "huddles_unavailable",
+            "too_many_tries",
+            "failed",
+            "huddle_needs_plan",
+        ];
         if (!mends.includes(code)) {
             finish();
             sayRefused(call.channelId, error as HuddleRefused);
