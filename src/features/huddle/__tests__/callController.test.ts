@@ -394,6 +394,16 @@ describe("when the connection closes", () => {
         expect(ask).toHaveBeenCalledTimes(2);
     });
 
+    it("my plan starts none: waits for somebody whose plan does to come back first", async () => {
+        list.mockResolvedValue(listed([]));
+        ask.mockRejectedValueOnce(new HuddleRefused("huddle_needs_plan"));
+        room().events.onClosed("lost");
+        await settle();
+        expect(call()?.phase).toBe("lost");
+        await vi.advanceTimersByTimeAsync(2_000);
+        expect(call()?.phase).toBe("connected");
+    });
+
     it("no longer in the chat when it comes back: stops, and says so", async () => {
         ask.mockRejectedValue(new HuddleRefused("not_in_chat"));
         room().events.onClosed("lost");
