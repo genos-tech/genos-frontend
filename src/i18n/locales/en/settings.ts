@@ -360,8 +360,10 @@ export const settings = {
         kindMine: "My progress",
         periodWeek: "Last week",
         periodMonth: "Last month",
-        periodQuarter: "Last quarter",
+        periodQuarter: "Last 3 months",
         periodYear: "Last year",
+        periodThisQuarter: "This quarter",
+        periodLastQuarter: "Last quarter",
         paramSkillInput: "What to give it",
         paramSkillInputHint:
             "Optional. The words you would type after the skill's name, such as a project or a week.",

@@ -2014,8 +2014,10 @@ export const hi: DeepPartial<FullMessages> = {
             kindMine: "मेरी प्रगति",
             periodWeek: "पिछला सप्ताह",
             periodMonth: "पिछला महीना",
-            periodQuarter: "पिछली तिमाही",
+            periodQuarter: "पिछले 3 महीने",
             periodYear: "पिछला साल",
+            periodThisQuarter: "यह तिमाही",
+            periodLastQuarter: "पिछली तिमाही",
             paramSkillInput: "इसे क्या दें",
             paramSkillInputHint:
                 "वैकल्पिक। स्किल के नाम के बाद आप जो शब्द लिखते, जैसे कोई प्रोजेक्ट या कोई सप्ताह।",
@@ -8988,6 +8990,8 @@ export const hi: DeepPartial<FullMessages> = {
             reasons: {
                 update_mac_app:
                     "Mac के लिए Genos अपडेट करें, फिर कोशिश करें। इसके लिए macOS 14.4 या उसके बाद का संस्करण चाहिए; पुराने Mac पर ऐप में अपने ईमेल और पासवर्ड से साइन इन करें।",
+                update_phone_app:
+                    "अपने iPhone पर Genos अपडेट करें, फिर कोशिश करें। इसके लिए iOS 17.4 या उसके बाद का संस्करण चाहिए; पुराने iPhone पर ऐप में अपने ईमेल और पासवर्ड से साइन इन करें।",
                 app_request_invalid: "यह लिंक अधूरा है या बहुत पुराना है।",
                 over: "इस अनुरोध का जवाब दिया जा चुका है, या इसका समय समाप्त हो गया।",
                 invalid_state:

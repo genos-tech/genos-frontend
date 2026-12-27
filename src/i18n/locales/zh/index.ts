@@ -340,6 +340,8 @@ export const zh: DeepPartial<FullMessages> = {
             reasons: {
                 update_mac_app:
                     "请更新 Mac 版 Genos 后重试。需要 macOS 14.4 或更高版本；在较旧的 Mac 上，请在应用中使用邮箱和密码登录。",
+                update_phone_app:
+                    "请更新 iPhone 上的 Genos 后重试。需要 iOS 17.4 或更高版本；在较旧的 iPhone 上，请在应用中使用邮箱和密码登录。",
                 app_request_invalid: "此链接不完整或已过期。",
                 over: "此请求已处理，或等待时间过长。",
                 invalid_state: "此请求已过期，或是在其他浏览器中发起的。",
@@ -5922,8 +5924,10 @@ export const zh: DeepPartial<FullMessages> = {
             kindMine: "我的进度",
             periodWeek: "最近一周",
             periodMonth: "最近一个月",
-            periodQuarter: "最近一个季度",
+            periodQuarter: "最近三个月",
             periodYear: "最近一年",
+            periodThisQuarter: "本季度",
+            periodLastQuarter: "上季度",
             paramSkillInput: "提供给技能的内容",
             paramSkillInputHint: "可选。你会在技能名称后输入的文字，例如某个项目或某一周。",
             skillPlaceholder: "选择技能",

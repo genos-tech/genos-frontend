@@ -1534,8 +1534,10 @@ export const ar: DeepPartial<FullMessages> = {
             kindMine: "تقدمي",
             periodWeek: "الأسبوع الماضي",
             periodMonth: "الشهر الماضي",
-            periodQuarter: "الربع الماضي",
+            periodQuarter: "آخر 3 أشهر",
             periodYear: "العام الماضي",
+            periodThisQuarter: "هذا الربع",
+            periodLastQuarter: "الربع الماضي",
             paramSkillInput: "ما الذي يُعطى لها",
             paramSkillInputHint:
                 "اختياري. الكلمات التي كنت ستكتبها بعد اسم المهارة، مثل مشروع أو أسبوع.",
@@ -8498,6 +8500,8 @@ export const ar: DeepPartial<FullMessages> = {
             reasons: {
                 update_mac_app:
                     "حدّث Genos لنظام Mac ثم حاول مرة أخرى. يتطلب هذا macOS 14.4 أو أحدث؛ على أجهزة Mac الأقدم، سجّل الدخول في التطبيق ببريدك الإلكتروني وكلمة المرور.",
+                update_phone_app:
+                    "حدّث Genos على جهاز iPhone ثم حاول مرة أخرى. يتطلب هذا iOS 17.4 أو أحدث؛ على أجهزة iPhone الأقدم، سجّل الدخول في التطبيق ببريدك الإلكتروني وكلمة المرور.",
                 app_request_invalid: "هذا الرابط غير مكتمل أو قديم جدًا.",
                 over: "تمت الإجابة عن هذا الطلب بالفعل، أو انتهت مهلته.",
                 invalid_state: "هذا الطلب قديم جدًا، أو بدأ في متصفح آخر.",

@@ -75,10 +75,12 @@ A schedule (Settings > Genos > Schedules, Core and above) prepares a report at t
 - **A project:** its headline numbers, a progress bar for each milestone, the status of the work, the pace of closing and adding tasks, who holds the open work and what needs attention.
 - **My progress:** how many tasks you closed compared with the period before, what needs you, and what is next by due date.
 
+With This quarter or Last quarter, a project or My progress becomes a look back, for a self-review or a team retro: the milestones that were finished, the large tasks (effort High or Extensive), what was closed each week, and what was due and is not finished. My progress also shows your share of each milestone and, when you worked in more than one, the numbers by project. The project page names no person. This quarter is compared with the same days of the quarter before. A finished task counts once, for its assignee, on the day it was last closed.
+
 "On track", "Tight" or "At risk" is worked out from what was closed in the last 14 days and assumes no new tasks. With too little to go on, the page says nothing. The page's own words are in your app language. A page made by a skill shows the blocks that suit that skill. Choose:
 
 - **Dashboard of:** one milestone, one project, or My progress.
-- **Period:** Last week, Last month (the default), Last quarter or Last year. This is how far back the numbers go, not how often the schedule runs. A schedule runs on its own at most once a day (Run now is extra).
+- **Period:** Last week, Last month (the default), Last 3 months, Last year, This quarter or Last quarter. This is how far back the numbers go, not how often the schedule runs. A quarter is a calendar quarter in your time zone: January to March, April to June, July to September or October to December. A schedule runs on its own at most once a day (Run now is extra).
 - **Focus:** optional, a few words on what the page should look at.
 
 **Links.** The names on the page (the project or milestone in the title, and the tasks it lists) are links: click one to open it in Genos. A page made by a skill can link the tasks, milestones, projects and notes that its run read. Genos writes every link itself, and only to things the page's readers can open. A page you or an AI app saved by hand has no such links.

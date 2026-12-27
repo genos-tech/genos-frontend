@@ -19,7 +19,7 @@ type Phase =
     /** The browser was sent to the app; it often stays on this page, so the page says what next. */
     | { kind: "opened"; app: string; url: string }
     | { kind: "cancelled" }
-    /** A browser loaded the Mac app's return address itself: the app did not receive it. */
+    /** A browser loaded the apps' https return address itself: the app did not receive it. */
     | { kind: "stray" }
     | { kind: "failed"; reason: string; primary?: string | null; also?: string | null }
     | { kind: "unreachable" };

@@ -378,6 +378,8 @@ export const ja: DeepPartial<FullMessages> = {
             reasons: {
                 update_mac_app:
                     "Mac 版 Genos をアップデートしてから、もう一度お試しください。macOS 14.4 以降が必要です。それより古い Mac では、アプリでメールアドレスとパスワードを使ってログインしてください。",
+                update_phone_app:
+                    "iPhone の Genos をアップデートしてから、もう一度お試しください。iOS 17.4 以降が必要です。それより古い iPhone では、アプリでメールアドレスとパスワードを使ってログインしてください。",
                 app_request_invalid: "このリンクは不完全か、古すぎます。",
                 over: "このリクエストはすでに回答済みか、時間切れです。",
                 invalid_state: "このリクエストは古すぎるか、別のブラウザで始められたものです。",
@@ -6171,6 +6173,8 @@ export const ja: DeepPartial<FullMessages> = {
             periodMonth: "直近1か月",
             periodQuarter: "直近3か月",
             periodYear: "直近1年",
+            periodThisQuarter: "今四半期",
+            periodLastQuarter: "前四半期",
             paramSkillInput: "スキルに渡す内容",
             paramSkillInputHint: "任意。スキル名の後に入力する言葉です（プロジェクトや週など）。",
             skillPlaceholder: "スキルを選択",
