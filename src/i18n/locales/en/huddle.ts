@@ -80,6 +80,7 @@ export const huddle = {
         isCallingInto: "is calling you into {chat}",
         calling: "{name} is calling you",
         missed: "Missed huddle",
+        missedFrom: "Missed huddle from {name}",
         join: "Join",
         notNow: "Not now",
         callBack: "Call back",

@@ -99,7 +99,8 @@ describe("the toast carries the page the change is on", () => {
 
     it("keeps everything else the toast had", () => {
         const intent = intentFor({ url: "/workspace/tasks/project/1/task/7" })!;
-        expect(intent.source).toEqual({ surfaceType: 10 });
+        // The task, so that a muted one stays silent (MIP-4150). The page to open is still `url`.
+        expect(intent.source).toEqual({ surfaceType: 10, taskId: 7 });
         expect(intent.body).toBe("Fix login");
         expect(intent.id).toMatch(/:act-1$/);
     });

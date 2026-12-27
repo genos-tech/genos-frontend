@@ -223,6 +223,8 @@ export type ActivityMessageProps = {
     // The change was made through an AI app at all (`meta.via`, any app): the card opens what it
     // names in the chat's preview modal (MIP-1755).
     viaAi?: boolean;
+    // The server announces this row nowhere, on purpose (`meta.quiet`, MIP-4152).
+    isQuiet?: boolean;
 };
 
 export type AiAppNoticeItem = {

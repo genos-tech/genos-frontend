@@ -7280,6 +7280,7 @@ export const ar: DeepPartial<FullMessages> = {
             isCallingInto: "يدعوك إلى المكالمة في {chat}",
             calling: "{name} يتصل بك",
             missed: "مكالمة هدل فائتة",
+            missedFrom: "فاتتك مكالمة هدل من {name}",
             join: "انضمام",
             notNow: "ليس الآن",
             callBack: "معاودة الاتصال",
