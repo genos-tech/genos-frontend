@@ -16,7 +16,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { toast } from "../components/ui/feedback/toastStore";
 import { buildCreate, validateForm } from "../features/schedules/scheduleForm";
-import { paramApplies, paramRequiredNow } from "../features/schedules/scheduleParams";
+import {
+    enumLabelKey,
+    paramApplies,
+    paramRequiredNow,
+} from "../features/schedules/scheduleParams";
 import { CustomDashboardsTab } from "../features/tasks/components/dashboard/customDashboards/CustomDashboardsTab";
 import { loadCustomDashboards } from "../features/tasks/services/loadCustomDashboards";
 import { fmt } from "../i18n";
@@ -66,7 +70,10 @@ const DASHBOARD: ScheduleJob = {
         kind: { type: "string", enum: ["milestone", "project", "mine"], required: true },
         milestone_id: { type: "integer", minimum: 1 },
         project_id: { type: "integer", minimum: 1 },
-        period: { type: "string", enum: ["week", "month", "quarter", "year"] },
+        period: {
+            type: "string",
+            enum: ["week", "month", "quarter", "year", "this_quarter", "last_quarter"],
+        },
         focus: { type: "string" },
     },
 };
@@ -124,6 +131,21 @@ describe("which parameters apply", () => {
         // The project reports have no `kind`: their project is never gated.
         expect(paramApplies(OTHER, "project_id", {})).toBe(true);
         expect(paramRequiredNow(OTHER, "project_id", OTHER.params.project_id, {})).toBe(false);
+    });
+
+    it("names every period, the calendar quarters apart from the last three months (MIP-661)", () => {
+        const text = getMessages().settings.schedules as unknown as Record<string, string>;
+        const named = (DASHBOARD.params.period.enum ?? []).map(
+            (v) => text[enumLabelKey(String(v)) ?? ""]
+        );
+        expect(named).toEqual([
+            "Last week",
+            "Last month",
+            "Last 3 months",
+            "Last year",
+            "This quarter",
+            "Last quarter",
+        ]);
     });
 
     it("requires the project of a project dashboard and sends nothing the kind does not use", () => {

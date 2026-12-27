@@ -6293,8 +6293,10 @@ export const fr: DeepPartial<FullMessages> = {
             kindMine: "Ma progression",
             periodWeek: "Dernière semaine",
             periodMonth: "Dernier mois",
-            periodQuarter: "Dernier trimestre",
+            periodQuarter: "3 derniers mois",
             periodYear: "Dernière année",
+            periodThisQuarter: "Ce trimestre",
+            periodLastQuarter: "Trimestre dernier",
             paramSkillInput: "Ce qu'il faut lui donner",
             paramSkillInputHint:
                 "Facultatif. Les mots que vous taperiez après le nom de la compétence, comme un projet ou une semaine.",

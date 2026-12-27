@@ -6167,6 +6167,8 @@ export const ja: DeepPartial<FullMessages> = {
             periodMonth: "直近1か月",
             periodQuarter: "直近3か月",
             periodYear: "直近1年",
+            periodThisQuarter: "今四半期",
+            periodLastQuarter: "前四半期",
             paramSkillInput: "スキルに渡す内容",
             paramSkillInputHint: "任意。スキル名の後に入力する言葉です（プロジェクトや週など）。",
             skillPlaceholder: "スキルを選択",
