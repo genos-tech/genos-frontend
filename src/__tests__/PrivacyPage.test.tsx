@@ -76,6 +76,14 @@ describe("PrivacyPage", () => {
         expect(en).toHaveAttribute("lang", "en");
     });
 
+    it("says what the Mac app keeps and where it downloads from, in both languages", () => {
+        renderPage();
+        expect(
+            screen.getByText(/アプリは genosai\.dev を専用のウィンドウで表示する/)
+        ).toBeTruthy();
+        expect(screen.getByText("Genos for Mac.")).toBeTruthy();
+    });
+
     // MIP-3663: the approved paragraph, word for word, after the AI-app call log one.
     it("says what publishing and reporting a skill keeps, after the AI-app call log", () => {
         renderPage();
