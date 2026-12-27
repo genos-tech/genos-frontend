@@ -19,8 +19,8 @@ interface OtherTeamInboxArgs {
     navigate: (path: string) => void;
 }
 
-/** The computer's clock and the server's are never quite the same. */
-const CLOCKS_MS = 30_000;
+/** The clocks of the computer and the server differ a little. Short, so that a reload repeats nothing. */
+const CLOCKS_MS = 5_000;
 
 /** A team the person is on, so that it can be opened. A list from before they joined is read again. */
 const teamOf = async (
