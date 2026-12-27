@@ -6,7 +6,7 @@
  */
 import { useState } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -155,6 +155,32 @@ describe("with the feature on", () => {
         expect(sent("put")[0].data).not.toHaveProperty("weekdays");
     });
 
+    it("draws the button and the confirm button as the icon alone, each under its name", async () => {
+        render(<Host />);
+        expect(screen.getByRole("button", { name: "Repeat" }).textContent).toBe("");
+        const panel = await openPanel(/^Repeat$/);
+        const confirm = panel.getByRole("button", { name: "Repeat" });
+        expect(confirm.textContent).toBe("");
+        expect(confirm.className).toContain("MuiButton-variantSolid");
+    });
+
+    it("a finger held on the icon reads its name and does not press it", async () => {
+        vi.useFakeTimers({ now: new Date("2026-12-26T09:00:00Z") });
+        render(<Host />);
+        const button = screen.getByRole("button", { name: "Repeat" });
+        fireEvent.touchStart(button, { touches: [{ clientX: 1, clientY: 1 }] });
+        await act(() => vi.advanceTimersByTimeAsync(900));
+        fireEvent.touchEnd(button);
+        fireEvent.click(button);
+        expect(screen.getByRole("tooltip").textContent).toBe("Repeat");
+        expect(screen.queryByRole("dialog")).toBeNull();
+        // A plain tap presses it.
+        fireEvent.touchStart(button, { touches: [{ clientX: 1, clientY: 1 }] });
+        fireEvent.touchEnd(button);
+        fireEvent.click(button);
+        expect(screen.getByRole("dialog")).toBeTruthy();
+    });
+
     it("weekly needs a day, and daily sends nothing but itself", async () => {
         render(<Host />);
         const panel = await openPanel(/^Repeat$/);
@@ -209,13 +235,13 @@ describe("with the feature on", () => {
         const paused = { ...monthly, state: "paused", nextDate: null } as TaskRepeatProps;
         answers({ ...paused, pausedReason: "too_many_open" }, false);
         const first = render(<Host repeat={paused} />);
-        const panel = await openPanel(/Repeat paused/);
+        const panel = await openPanel(/^Paused$/);
         await panel.findByText(/10 of its tasks are open/);
         expect(panel.queryByRole("button", { name: "Resume" })).toBeNull();
         first.unmount();
         answers({ ...paused, pausedReason: "plan" }, false);
         render(<Host repeat={paused} />);
-        const held = await openPanel(/Repeat paused/);
+        const held = await openPanel(/^Paused$/);
         await held.findByText(/This one is kept and goes on when it does/);
         expect(held.queryByText(/^Paused/)).toBeNull();
     });

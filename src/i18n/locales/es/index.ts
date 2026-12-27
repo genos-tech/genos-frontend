@@ -4560,7 +4560,6 @@ export const es: DeepPartial<FullMessages> = {
             stop: "Detener",
             stopQuestion: "¿Dejar de repetir? Sus tareas se conservan.",
             paused: "En pausa",
-            pausedChip: "Repetición en pausa",
             pausedNoNext: "No habrá próxima tarea mientras esté en pausa",
             pausedDetail: "Al reanudar, sigue desde la próxima fecha",
             pausedTooManyOpen:

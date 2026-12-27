@@ -9,6 +9,7 @@ import { fmt, useTranslation } from "../../../i18n";
 import { withTasks } from "../../../i18n/sections/tasks";
 import { focusRing, g, type } from "../../../theme/tokens";
 import type { TaskProps, TaskRepeatProps } from "../../../types/tasks";
+import { RepeatIconTip } from "./RepeatIconTip";
 import { RepeatPanel } from "./RepeatPanel";
 import { RepeatSurface } from "./RepeatSurface";
 import { ruleWords } from "./repeatWords";
@@ -57,6 +58,14 @@ const OWN_LINE = {
     flexBasis: "100%",
     minWidth: 0,
     "&&&": { m: 0, mt: 0.75 },
+} as const;
+
+/** The button before the task repeats: the icon alone, as a square. */
+const ICON_ONLY = {
+    justifyContent: "center",
+    width: g.control.sm,
+    px: 0,
+    "@media (pointer: coarse)": { width: 36, minHeight: 36 },
 } as const;
 
 /**
@@ -124,15 +133,24 @@ const Control = (props: Props) => {
     const iconSx = { fontSize: 16, flexShrink: 0 };
     return (
         <Box sx={repeat ? OWN_LINE : { display: "inline-flex" }}>
-            {!repeat
-                ? opener("bare", <RepeatRoundedIcon sx={iconSx} />, s.button)
-                : repeat.state === "paused"
-                  ? opener("quiet", <PauseRoundedIcon sx={iconSx} />, s.pausedChip)
-                  : opener(
-                        "accent",
-                        <RepeatRoundedIcon sx={iconSx} />,
-                        ruleWords(repeat, s, locale)
-                    )}
+            {!repeat ? (
+                <RepeatIconTip label={s.button}>
+                    <PlainButton
+                        ref={anchor}
+                        aria-expanded={open}
+                        aria-haspopup="dialog"
+                        aria-label={s.button}
+                        sx={[chipSx("bare"), ICON_ONLY]}
+                        onClick={() => setOpenFor(taskId)}
+                    >
+                        <RepeatRoundedIcon sx={{ fontSize: 18 }} />
+                    </PlainButton>
+                </RepeatIconTip>
+            ) : repeat.state === "paused" ? (
+                opener("quiet", <PauseRoundedIcon sx={iconSx} />, s.paused)
+            ) : (
+                opener("accent", <RepeatRoundedIcon sx={iconSx} />, ruleWords(repeat, s, locale))
+            )}
             {earlier && earlier.count > 0 && earlier.taskId != null && (
                 <PlainButton sx={chipSx("warning")} onClick={() => openTask(earlier.taskId!)}>
                     {fmt(s.earlierOpen, { count: earlier.count })}
