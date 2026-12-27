@@ -46,6 +46,8 @@ export interface RuntimeConfig {
     task_repeats?: boolean;
     /** The hint that a task like the title being typed exists. Sent only while the switch is on. */
     task_title_hint?: boolean;
+    /** The weekly tidy report. Sent only while the server's switch is on. */
+    tidy_report?: boolean;
     /** Report content and block a person. Sent only while the server's switch is on. */
     report_and_block?: boolean;
     /** With it: the reasons whose reports go to Genos support, not to the team's managers. */
@@ -261,6 +263,7 @@ class RuntimeConfigService {
             ...(obj.chat_drafts === true ? { chat_drafts: true } : {}),
             ...(obj.task_repeats === true ? { task_repeats: true } : {}),
             ...(obj.task_title_hint === true ? { task_title_hint: true } : {}),
+            ...(obj.tidy_report === true ? { tidy_report: true } : {}),
             ...(obj.report_and_block === true
                 ? {
                       report_and_block: true,

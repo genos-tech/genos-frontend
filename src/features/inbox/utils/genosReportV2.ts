@@ -41,6 +41,18 @@ export type ReportPriority = (typeof REPORT_PRIORITIES)[number];
 
 export type ReportProject = { id: number; name: string; code: string };
 
+/** The second task of a line about two (a tidy report's "same work", MIP-4097). */
+export type ReportOther = {
+    taskId: number;
+    displayId: string;
+    title: string;
+    status: ReportStatus | null;
+    link: string | null;
+};
+
+/** What "Look deeper" runs, and its estimated cost in thousandths of an AI credit. */
+export type ReportDeeper = { skill: string; from: number; to: number };
+
 export type ReportItemV2 = {
     text: string;
     link: string | null;
@@ -72,6 +84,7 @@ export type ReportItemV2 = {
      *  that also has a valid `taskId`. A report with recording off, or one stored before the
      *  buttons, never has it. */
     canAnswer: boolean;
+    other: ReportOther | null;
 };
 
 export type ReportStat = { key: string; count: number; emoji: string };
@@ -88,6 +101,8 @@ export type GenosReportV2 = {
     summary: string;
     stats: ReportStat[];
     sections: ReportSectionV2[];
+    /** A tidy report only (MIP-4097): the one project it is about ("" for all), and "Look deeper". */
+    tidy: { projectName: string; deeper: ReportDeeper | null } | null;
 };
 
 // The server's own caps, applied again so a hand-written row cannot make the card unbounded.
@@ -103,6 +118,8 @@ const MAX_DISPLAY_ID = 24;
 const MAX_COUNT = 99999;
 const MAX_OVERDUE_DAYS = 36500;
 
+/** A skill's name as it is typed after "/": nothing else may reach the question. */
+const SKILL_PATTERN = /^[a-z][a-z0-9-]{1,63}$/;
 const KEY_PATTERN = /^[a-z][a-z_]{0,31}$/;
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -135,6 +152,13 @@ export const REPORT_EMOJI: Readonly<Record<string, string>> = {
     quieted: "🔕",
     comments: "💭",
     items: "📋",
+    tidy_first: "🧹",
+    tidy_rest: "📋",
+    tidy_same: "👯",
+    tidy_status: "🚦",
+    tidy_dates: "📅",
+    tidy_quiet: "💤",
+    tidy_no_place: "🧭",
 };
 
 const own = (o: object, key: string): boolean => Object.prototype.hasOwnProperty.call(o, key);
@@ -195,6 +219,36 @@ const asProject = (value: unknown): ReportProject | null => {
     return { id, name, code: asText(raw.code, MAX_PROJECT_CODE) };
 };
 
+const record = (value: unknown): Record<string, unknown> | null =>
+    value !== null && typeof value === "object" && !Array.isArray(value)
+        ? (value as Record<string, unknown>)
+        : null;
+
+const asOther = (value: unknown): ReportOther | null => {
+    const raw = record(value);
+    const taskId = raw ? asInt(raw.task_id, 1, Number.MAX_SAFE_INTEGER) : null;
+    if (raw === null || taskId === null) return null;
+    const displayId = asText(raw.display_id, MAX_DISPLAY_ID);
+    const title = asText(raw.title, MAX_TEXT);
+    if (displayId === "" && title === "") return null;
+    const status = oneOf(REPORT_STATUSES, raw.status);
+    return { taskId, displayId, title, status, link: safeReportLink(raw.link) };
+};
+
+const asTidy = (value: unknown): GenosReportV2["tidy"] => {
+    const raw = record(value);
+    if (raw === null) return null;
+    const deeper = record(raw.deeper);
+    const skill = deeper && typeof deeper.skill === "string" ? deeper.skill : "";
+    const from = deeper ? asInt(deeper.from, 0, MAX_COUNT) : null;
+    const to = deeper ? asInt(deeper.to, 0, MAX_COUNT) : null;
+    return {
+        projectName: asProject(raw.project)?.name ?? "",
+        deeper:
+            SKILL_PATTERN.test(skill) && from !== null && to !== null ? { skill, from, to } : null,
+    };
+};
+
 const parseItem = (entry: unknown): ReportItemV2 | null => {
     if (entry === null || typeof entry !== "object" || Array.isArray(entry)) return null;
     const raw = entry as Record<string, unknown>;
@@ -225,6 +279,7 @@ const parseItem = (entry: unknown): ReportItemV2 | null => {
         taskId,
         why: isTask ? asText(raw.why, MAX_WHY) : "",
         canAnswer: isTask && taskId !== null && raw.can_answer === true,
+        other: isTask && taskId !== null ? asOther(raw.other) : null,
     };
 };
 
@@ -284,5 +339,6 @@ export const parseGenosReportV2 = (itemBody: unknown): GenosReportV2 | null => {
         summary: asText(body.text, 280),
         stats: parseStats(body.stats),
         sections,
+        tidy: asTidy(body.tidy),
     };
 };
