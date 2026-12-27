@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GenosReportBody } from "../features/inbox/components/GenosReportBody";
 import { resetNotSame } from "../features/inbox/tidy/notSame";
 import { parseGenosReportV2 } from "../features/inbox/utils/genosReportV2";
-import { onAskGenosWithDraft } from "../features/spotlight/askGenosAbout";
+import { onAskGenosWithDraft, withAskGenosDraft } from "../features/spotlight/askGenosAbout";
 
 const api = vi.hoisted(() => ({ request: vi.fn() }));
 const config = vi.hoisted(() => ({ on: true }));
@@ -72,11 +72,11 @@ const body = (over: Record<string, unknown> = {}) => ({
     ...over,
 });
 
-const show = (itemBody: unknown = body()) =>
+const show = (itemBody: unknown = body(), userId = "u1") =>
     render(
         <CssVarsProvider>
             <MemoryRouter>
-                <GenosReportBody itemBody={itemBody} teamId="t1" userId="u1" />
+                <GenosReportBody itemBody={itemBody} teamId="t1" userId={userId} />
             </MemoryRouter>
         </CssVarsProvider>
     );
@@ -156,6 +156,30 @@ describe("the tidy report", () => {
         expect(api.request).not.toHaveBeenCalled();
     });
 
+    it("does not show one member's answer to the next who signs in", async () => {
+        const first = show();
+        await press(NOT_SAME);
+        expect(screen.getByRole("button", { name: UNDO })).toBeTruthy();
+        first.unmount();
+        show(body(), "u2");
+        expect(screen.getByRole("button", { name: NOT_SAME })).toBeTruthy();
+    });
+
+    it("puts the skill in front of what the person had typed: only there it is one", () => {
+        expect(withAskGenosDraft("", "/tidy-board Web")).toBe("/tidy-board Web");
+        expect(withAskGenosDraft("what is due?", "/tidy-board Web")).toBe(
+            "/tidy-board Web\nwhat is due?"
+        );
+        const there = "/tidy-board Web\nwhat is due?";
+        expect(withAskGenosDraft(there, "/tidy-board Web")).toBe(there);
+        expect(withAskGenosDraft("/tidy-board Website", "/tidy-board Web")).toBe(
+            "/tidy-board Web\n/tidy-board Website"
+        );
+        expect(withAskGenosDraft("what is due?", "How is it going?")).toBe(
+            "what is due?\nHow is it going?"
+        );
+    });
+
     it("draws no button of its own while the server does not name the feature", () => {
         config.on = false;
         show();
@@ -176,6 +200,21 @@ describe("what the card accepts", () => {
         ]) {
             expect(parse({ tidy: { total: 1, deeper } }).tidy?.deeper).toBeNull();
         }
+    });
+
+    it("keeps the second task's own status, or none", () => {
+        const other = { task_id: 12, display_id: "DEMO-12", title: "Task 12", status: "WIP" };
+        const read = (value: Record<string, unknown>) =>
+            parseGenosReportV2(
+                body({
+                    sections: [
+                        { heading: "A", key: "tidy_first", items: [row(61, { other: value })] },
+                    ],
+                })
+            )?.sections[0].items[0].other?.customStatusId;
+        expect(read({ ...other, custom_status_id: 7 })).toBe(7);
+        expect(read(other)).toBeNull();
+        expect(read({ ...other, custom_status_id: "7; drop" })).toBeNull();
     });
 
     it("draws a pair without a valid second task as an ordinary line", () => {

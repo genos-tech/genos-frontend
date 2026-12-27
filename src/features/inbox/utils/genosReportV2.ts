@@ -47,6 +47,7 @@ export type ReportOther = {
     displayId: string;
     title: string;
     status: ReportStatus | null;
+    customStatusId: number | null;
     link: string | null;
 };
 
@@ -232,7 +233,14 @@ const asOther = (value: unknown): ReportOther | null => {
     const title = asText(raw.title, MAX_TEXT);
     if (displayId === "" && title === "") return null;
     const status = oneOf(REPORT_STATUSES, raw.status);
-    return { taskId, displayId, title, status, link: safeReportLink(raw.link) };
+    return {
+        taskId,
+        displayId,
+        title,
+        status,
+        customStatusId: asInt(raw.custom_status_id, 1, Number.MAX_SAFE_INTEGER),
+        link: safeReportLink(raw.link),
+    };
 };
 
 const asTidy = (value: unknown): GenosReportV2["tidy"] => {

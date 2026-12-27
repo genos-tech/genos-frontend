@@ -444,9 +444,11 @@ const PairRow = ({
     onOpen,
     todayIso,
     reserveAnswers,
+    userId,
 }: {
     item: ReportItemV2;
     other: ReportOther;
+    userId: string;
     reserveAnswers: boolean;
     onOpen: Open;
     todayIso: string;
@@ -457,7 +459,6 @@ const PairRow = ({
         ...other,
         text: other.title || other.displayId,
         statusOther: "",
-        customStatusId: null,
         priority: null,
         dueDate: null,
         overdueDays: null,
@@ -470,6 +471,7 @@ const PairRow = ({
             otherId={other.taskId}
             otherName={nameOf(second)}
             taskId={item.taskId!}
+            userId={userId}
         >
             <TaskRow
                 item={first}
@@ -835,6 +837,7 @@ const Section = ({
                                             <PairRow
                                                 item={item}
                                                 other={item.other}
+                                                userId={answerer?.userId ?? ""}
                                                 reserveAnswers={reserveAnswers}
                                                 todayIso={todayIso}
                                                 onOpen={onOpen}

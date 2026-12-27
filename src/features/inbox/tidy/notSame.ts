@@ -11,8 +11,10 @@ export type NotSamePhase = "saving" | "saved" | "undoing" | "failed" | "undo-fai
 const phases = new Map<string, NotSamePhase>();
 const listeners = new Set<() => void>();
 
-/** One key per pair, whichever of the two is named first. */
-export const pairKey = (a: number, b: number): string => `${Math.min(a, b)}|${Math.max(a, b)}`;
+/** One key per member and pair, whichever of the two is named first: what one member was answered
+ *  is not shown to the next who signs in. */
+export const pairKey = (userId: string, a: number, b: number): string =>
+    `${userId}|${Math.min(a, b)}|${Math.max(a, b)}`;
 
 export const subscribeNotSame = (listener: () => void): (() => void) => {
     listeners.add(listener);
@@ -53,8 +55,13 @@ const send = async (
     }
 };
 
-export const sayNotSame = async (accessToken: string | null, a: number, b: number) => {
-    const key = pairKey(a, b);
+export const sayNotSame = async (
+    accessToken: string | null,
+    userId: string,
+    a: number,
+    b: number
+) => {
+    const key = pairKey(userId, a, b);
     const now = phases.get(key);
     if (now !== undefined && now !== "failed") return; // a double tap sends once
     set(key, "saving");
@@ -62,8 +69,13 @@ export const sayNotSame = async (accessToken: string | null, a: number, b: numbe
     set(key, res === "ok" ? "saved" : res);
 };
 
-export const undoNotSame = async (accessToken: string | null, a: number, b: number) => {
-    const key = pairKey(a, b);
+export const undoNotSame = async (
+    accessToken: string | null,
+    userId: string,
+    a: number,
+    b: number
+) => {
+    const key = pairKey(userId, a, b);
     const now = phases.get(key);
     if (now !== "saved" && now !== "undo-failed") return;
     set(key, "undoing");
