@@ -41,7 +41,13 @@ import { lazyScreen, screenWhenLoaded } from "./utils/preloadableLazy";
 
 import { App } from "./App";
 import { AuthLayout } from "./AuthLayout";
-import { applyDocumentLocale, bootI18n, resolveInitialLocale } from "./i18n";
+import {
+    applyDocumentLocale,
+    bootI18n,
+    loadLocale,
+    resolveInitialLocale,
+    resolveOwnLocale,
+} from "./i18n";
 import { LangPathRoutes } from "./lp/LangPathRoutes";
 import type { SegmentKey } from "./lp/segments";
 import { DESKTOP_DOWNLOAD_ON } from "./lp/seo/desktopDownload";
@@ -399,6 +405,11 @@ const initialLocale = resolveInitialLocale();
 // had previously switched away and back still lands on a document whose
 // attributes match, rather than inheriting whatever the last locale set.
 applyDocumentLocale(initialLocale);
+
+// On a Japanese address of a public page the locale is not the person's own (MIP-4080). Their
+// catalog is fetched too, without waiting, so the app they may go on to opens in it.
+const ownLocale = resolveOwnLocale();
+if (ownLocale !== initialLocale) void loadLocale(ownLocale);
 
 // An address that opens on one of the screens in `authScreens` waits for that screen's code too,
 // behind the boot splash, so it still draws in one step.
