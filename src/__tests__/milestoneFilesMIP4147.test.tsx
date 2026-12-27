@@ -93,6 +93,7 @@ const createNewMilestone = vi.fn(async () => ({
     assignees: [],
 }));
 const openMilestone = vi.fn();
+const saveDraft = vi.fn();
 
 const Form = () => {
     const [initialEmptyTaskId, setInitialEmptyTaskId] = useState<number>();
@@ -106,6 +107,7 @@ const Form = () => {
         taskFieldRules: {},
         templatesDirty: false,
         setCurrentPreviewMilestoneId: openMilestone,
+        setTaskDraft: saveDraft,
         // The title comes from a kept draft: the title field itself is not on screen here.
         getTaskDraft: () => ({
             taskContent: {
@@ -175,6 +177,7 @@ beforeEach(() => {
     createNewMilestone.mockClear();
     openMilestone.mockClear();
     toastError.mockClear();
+    saveDraft.mockClear();
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal(
         "fetch",
@@ -205,6 +208,21 @@ describe("files staged for a new milestone (MIP-4147)", () => {
         ]);
         expect(openMilestone).toHaveBeenCalledWith(3);
         expect(toastError).not.toHaveBeenCalled();
+    });
+
+    it("Cancel waits, and a draft saved while they go up is cleared after", async () => {
+        let answer: (r: Response) => void = () => {};
+        const held = new Promise<Response>((resolve) => (answer = resolve));
+        vi.mocked(fetch).mockImplementation(async (url) =>
+            String(url).endsWith("/task/attachment/") ? held : new Response("{}")
+        );
+        await createWithFiles();
+        expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
+        saveDraft.mockClear();
+        saveDraft({ taskTitle: "Launch" }); // the delayed save, during the upload
+        await act(async () => answer(new Response("{}", { status: 500 })));
+        await settle();
+        expect(saveDraft).toHaveBeenLastCalledWith(null);
     });
 
     it("one that fails is named, the others still go, and the milestone is made once", async () => {

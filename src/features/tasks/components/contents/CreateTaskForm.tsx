@@ -1139,6 +1139,9 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
             }
         } finally {
             setIsCreatingMilestone(false);
+            // Again: a save of the draft that was still to come may have run while the files
+            // went up, and the next form would make this milestone a second time.
+            useTM.setTaskDraft(null);
             useTM.setIsCreatingTask({
                 flag: false,
                 parentTaskId: null,
@@ -1706,8 +1709,11 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                             <Stack direction="row" sx={{ justifyContent: "flex-end", gap: 1.5 }}>
                                 <Button
                                     color="neutral"
-                                    size="sm"
+                                    disabled={isCreatingMilestone}
                                     variant="plain"
+                                    // As a task's footer: nothing to cancel once the create
+                                    // (and its files) is on the way.
+                                    size="sm"
                                     onClick={handleMilestoneCancelClick}
                                 >
                                     {t.tasks.createForm.cancel}

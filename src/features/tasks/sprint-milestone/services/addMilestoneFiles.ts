@@ -30,6 +30,7 @@ export const addMilestoneFiles = async (
         fmt(withTasks(getMessages()).tasks.errors.milestoneFilesNotAdded, {
             files: failed.join(", "),
         }),
-        { id: "milestone-files-not-added", duration: null }
+        // One per milestone: a second one's message must not replace the first's.
+        { id: `milestone-files-not-added-${taskId}`, duration: null }
     );
 };
