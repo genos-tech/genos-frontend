@@ -124,6 +124,9 @@ function viaAppOf(meta: Record<string, unknown> | null | undefined): {
     return source.app ? { viaAi: true, viaApp: source.app } : { viaAi: true };
 }
 
+const quietOf = (meta: Record<string, unknown> | null | undefined) =>
+    meta?.quiet === true ? { isQuiet: true } : {};
+
 function aiAppActivity(
     a: V3ActivityWire,
     myself: UserProps,
@@ -266,6 +269,7 @@ export function v3ActivityToLegacy(a: V3ActivityWire, myself: UserProps): Activi
             // "This task was closed" (MIP-3057): its own flag, so it is neither a comment nor a mention.
             isTaskClosed: !!meta.taskClosed,
             ...viaAppOf(meta),
+            ...quietOf(meta),
         } as ActivityMessageProps;
     }
 
@@ -350,5 +354,6 @@ export function v3ActivityToLegacy(a: V3ActivityWire, myself: UserProps): Activi
         ...taskCommentIdOf(msg.metadata),
         ...taskUrlOf(a.meta),
         ...viaAppOf(a.meta),
+        ...quietOf(a.meta),
     } as ActivityMessageProps;
 }

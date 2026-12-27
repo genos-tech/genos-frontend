@@ -3330,6 +3330,7 @@ export const ja: DeepPartial<FullMessages> = {
             isCallingInto: "{chat}の通話に呼んでいます",
             calling: "{name}さんから着信中",
             missed: "ハドルに出られませんでした",
+            missedFrom: "{name}さんからのハドルに出られませんでした",
             join: "参加",
             notNow: "あとで",
             callBack: "かけ直す",
