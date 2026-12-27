@@ -3,21 +3,27 @@
  * and one clear sentence when a file does not fit, whichever way it was sent.
  */
 
-import { render, screen } from "@testing-library/react";
+import { act, render, renderHook, screen } from "@testing-library/react";
 import axios, { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PlanUsageSection } from "../components/layout/settings/PlanUsageSection";
+import { toast } from "../components/ui/feedback/toastStore";
+import { useImageUpload } from "../components/ui/feedback/useImageUpload";
 import { planMatrixGroups } from "../features/billing/planMatrix";
-import { refusedUpload, wasRefusedFile } from "../features/safety/filterLine/uploadRefusals";
+import {
+    dropRefusedBlock,
+    refusedUpload,
+    wasRefusedFile,
+} from "../features/safety/filterLine/uploadRefusals";
 import { uploadTaskAttachments } from "../features/tasks/services/uploadTaskAttachments";
 import { I18nProvider } from "../i18n";
 import { enFull as en } from "../i18n/locales/en/full";
 import { attachRefusalToasts, authApi } from "../services/api";
 import type { PlanTier } from "../services/billingApi";
 import { subscribeRequestErrors } from "../services/requestErrorNotifier";
-import { uploadRoomKind } from "../services/uploadRoom";
-import { uploadRoomText } from "../services/uploadRoomText";
+import { isNoRoom, uploadRoomKind, withNoRoom } from "../services/uploadRoom";
+import { noRoomError, uploadRoomText } from "../services/uploadRoomText";
 import payload from "./fixtures/plansPayloadTierPlanV2.json";
 
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));
@@ -112,6 +118,39 @@ describe("why an upload was refused", () => {
         expect(refusedUpload(overTotal, file, "a.png")).toBeInstanceOf(Error);
         expect(heard).toEqual(["uploadStorageFull"]);
         expect(wasRefusedFile(file)).toBe(true);
+    });
+
+    it("leaves no empty block behind, in a note or a task's text", async () => {
+        const remove = vi.fn();
+        const file = new File(["x"], "a.png");
+        const upload = dropRefusedBlock(async () => {
+            throw refusedUpload(diskFull, file, "a.png");
+        }, remove);
+        await expect(upload(file, "block-1")).rejects.toThrow();
+        expect(remove).toHaveBeenCalledWith("block-1");
+    });
+
+    it("a chat's own error still says there was no room", () => {
+        expect(isNoRoom(withNoRoom(new Error("x"), overTotal))).toBe(true);
+        expect(isNoRoom(withNoRoom(new Error("x"), { category: "upload_size" }))).toBe(false);
+        expect(isNoRoom(null)).toBe(false);
+    });
+
+    it.each([
+        ["why", () => noRoomError(overTotal), words.uploadStorageFull],
+        ["the usual line", () => new Error("x"), en.common.feedback.imageUploadFailed],
+    ])("a profile picture that is refused gets %s", async (_name, error, text) => {
+        const said = vi.spyOn(toast, "error").mockReturnValue(undefined as never);
+        const { result } = renderHook(
+            () =>
+                useImageUpload(async () => {
+                    throw error();
+                }),
+            { wrapper: I18nProvider }
+        );
+        const input = { files: [new File(["x"], "me.png")], value: "me.png" };
+        await act(() => result.current.onFileChange({ target: input } as never));
+        expect(said).toHaveBeenCalledWith(text);
     });
 
     it("a task keeps the files that fit", async () => {

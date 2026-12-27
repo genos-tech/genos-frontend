@@ -651,11 +651,11 @@ export const es: DeepPartial<FullMessages> = {
             archived: "Está archivado y es de solo lectura. Desarchívalo para hacer cambios.",
             actionFailed: "No se pudo completar la acción. Inténtalo de nuevo.",
             uploadStorageFull:
-                "Este archivo no cabe en tu almacenamiento de archivos. Elimina los archivos que ya no necesites y vuelve a intentarlo.",
+                "Este archivo no se ha añadido: no cabe en tu almacenamiento de archivos. Elimina los archivos que ya no necesites y vuelve a añadirlo.",
             uploadStorageDeleted:
                 "Has eliminado muchos archivos en los últimos 30 días y todavía ocupan espacio. Vuelve a intentarlo dentro de unos días.",
             uploadsPaused:
-                "Genos no puede recibir archivos nuevos en este momento. No se ha perdido nada. Vuelve a intentarlo más tarde.",
+                "Este archivo no se ha añadido: Genos no puede recibir archivos nuevos en este momento. Todo lo ya guardado está a salvo. Vuelve a añadirlo más tarde.",
             limitReachedInApp: "Has alcanzado un límite del plan de tu equipo.",
             notInPlanInApp: "No está incluido en el plan de tu equipo.",
             limitReached:

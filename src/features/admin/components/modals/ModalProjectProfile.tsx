@@ -53,7 +53,7 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { addMembersToProjectWithNotice } from "../../../../services/addMembersWithNotice";
 import { channelService } from "../../../../services/channel/channelService";
 import { loadProjectProfile } from "../../../../services/loadProjectProfile";
-import { uploadRoomText } from "../../../../services/uploadRoomText";
+import { noRoomError } from "../../../../services/uploadRoomText";
 import { g } from "../../../../theme/tokens";
 import { ProjectProfileProps, UserProps } from "../../../../types/admin";
 import { ChannelKind } from "../../../../types/channel";
@@ -497,8 +497,9 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
             const uploadProfileImageData = await uploadProfileImageResponse.json();
 
             if (!uploadProfileImageResponse.ok) {
-                throw new Error(
-                    uploadRoomText(uploadProfileImageData) ?? t.admin.projectProfile.uploadFailed
+                throw (
+                    noRoomError(uploadProfileImageData) ??
+                    new Error(t.admin.projectProfile.uploadFailed)
                 );
             }
             // The PUT returns the updated ProjectMaster row.

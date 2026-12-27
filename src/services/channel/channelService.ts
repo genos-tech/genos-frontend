@@ -69,6 +69,7 @@ import { attachRefusalToasts } from "../api";
 import { notifyNonMemberMentions } from "../nonMemberMentionBus";
 import { trackProductEvent } from "../productEvents";
 import { syncStatus } from "../syncStatus";
+import { withNoRoom } from "../uploadRoom";
 import { retryOnBackendError } from "./backendRetry";
 
 // A page of the chat list. The server pages at the size it is asked for (capped
@@ -167,9 +168,11 @@ function unwrapAxiosError(err: unknown): ChannelServiceError {
         if (status === 401) return new ChannelServiceError("UNAUTHENTICATED", detail);
         if (status === 403) return new ChannelServiceError("FORBIDDEN", detail);
         if (status === 404) return new ChannelServiceError("NOT_FOUND", detail);
-        if (status >= 500) return new ChannelServiceError("BACKEND_ERROR", detail);
+        if (status >= 500)
+            return withNoRoom(new ChannelServiceError("BACKEND_ERROR", detail), body);
         // A file the content filter did not take says so in `code` (MIP-3694).
-        return withRefusal(new ChannelServiceError("VALIDATION_FAILED", detail), body);
+        const refused = withRefusal(new ChannelServiceError("VALIDATION_FAILED", detail), body);
+        return withNoRoom(refused, body);
     }
     return new ChannelServiceError("INTERNAL", String((err as Error)?.message ?? err));
 }

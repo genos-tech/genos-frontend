@@ -41,7 +41,7 @@ import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../../../i18n";
-import { uploadRoomText } from "../../../../services/uploadRoomText";
+import { noRoomError } from "../../../../services/uploadRoomText";
 import { g } from "../../../../theme/tokens";
 import { TeamProfileProps, UserProps } from "../../../../types/admin";
 import { buildAvatarSrc } from "../../../../utils/avatarSrc";
@@ -318,8 +318,9 @@ export const ModalTeamProfile = (props: ModalTeamProfileProps) => {
             const uploadProfileImageData = await uploadProfileImageResponse.json();
 
             if (!uploadProfileImageResponse.ok) {
-                throw new Error(
-                    uploadRoomText(uploadProfileImageData) ?? t.admin.teamProfile.uploadFailed
+                throw (
+                    noRoomError(uploadProfileImageData) ??
+                    new Error(t.admin.teamProfile.uploadFailed)
                 );
             } else {
                 localStorage.setItem(

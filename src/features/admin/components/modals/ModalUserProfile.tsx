@@ -38,7 +38,7 @@ import { UIStateManagementState } from "../../../../hooks/common/useUIStateManag
 import { fmt, useTranslation } from "../../../../i18n";
 import { channelService } from "../../../../services/channel/channelService";
 import { emitRequestError } from "../../../../services/requestErrorNotifier";
-import { uploadRoomText } from "../../../../services/uploadRoomText";
+import { noRoomError } from "../../../../services/uploadRoomText";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { ChannelKind, type Channel } from "../../../../types/channel";
@@ -227,8 +227,8 @@ export const UserProfile = (props: UserProfileProps) => {
         const uploadProfileImageData = await uploadProfileImageResponse.json();
 
         if (!uploadProfileImageResponse.ok) {
-            throw new Error(
-                uploadRoomText(uploadProfileImageData) ?? t.admin.userProfile.uploadFailed
+            throw (
+                noRoomError(uploadProfileImageData) ?? new Error(t.admin.userProfile.uploadFailed)
             );
         } else {
             const newPath = uploadProfileImageData.profile_image_file_name as string;

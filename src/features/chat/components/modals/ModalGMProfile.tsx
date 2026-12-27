@@ -59,7 +59,7 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { addMembersToGMWithNotice } from "../../../../services/addMembersWithNotice";
 import { channelService } from "../../../../services/channel/channelService";
 import { emitRequestError } from "../../../../services/requestErrorNotifier";
-import { uploadRoomText } from "../../../../services/uploadRoomText";
+import { noRoomError } from "../../../../services/uploadRoomText";
 import { v3ApiBaseURL } from "../../../../services/v3Api";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
@@ -486,7 +486,7 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
 
         if (!uploadProfileImageResponse.ok) {
             const answer = await uploadProfileImageResponse.json().catch(() => null);
-            throw new Error(uploadRoomText(answer) ?? t.chat.modals.gmProfile.uploadImageError);
+            throw noRoomError(answer) ?? new Error(t.chat.modals.gmProfile.uploadImageError);
         }
 
         // The v3 REST endpoint doesn't fan out a socket broadcast (the

@@ -16,3 +16,15 @@ export const uploadRoomKind = (data: unknown): UploadRoomKind | null => {
     if (category === "upload_storage_deleted") return "uploadStorageDeleted";
     return code === "storage_full" ? "uploadsPaused" : null;
 };
+
+const noRoomErrors = new WeakSet<object>();
+
+/** Marks the error about to be thrown when `data` says there is no room, for `isNoRoom`. */
+export const withNoRoom = <E extends object>(error: E, data: unknown): E => {
+    if (uploadRoomKind(data)) noRoomErrors.add(error);
+    return error;
+};
+
+/** Was the upload that failed with `error` refused because there is no room for it? */
+export const isNoRoom = (error: unknown): boolean =>
+    typeof error === "object" && error !== null && noRoomErrors.has(error);

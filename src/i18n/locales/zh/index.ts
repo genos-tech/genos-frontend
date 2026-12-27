@@ -1169,10 +1169,11 @@ export const zh: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "此内容已归档，为只读状态。取消归档后才能修改。",
             uploadStorageFull:
-                "文件存储空间不足，无法添加此文件。请删除不再需要的文件，然后重试。",
+                "文件存储空间不足，此文件未添加。请删除不再需要的文件，然后重新添加。",
             uploadStorageDeleted:
                 "你在过去 30 天内删除了许多文件，它们仍占用存储空间。请过几天再试。",
-            uploadsPaused: "Genos 目前无法接收新文件。没有任何内容丢失。请稍后再试。",
+            uploadsPaused:
+                "Genos 目前无法接收新文件，此文件未添加。已保存的内容不受影响。请稍后重新添加。",
             limitReachedInApp: "你已达到团队套餐的一项限制。",
             notInPlanInApp: "你团队的套餐不包含此功能。",
             limitReached: "你已达到套餐限制。请前往“设置 → 套餐与用量”查看详情。",

@@ -4,7 +4,7 @@
  * the file, which the server does not send back. So does an upload there is no room for (MIP-4075).
  */
 import { emitRequestError } from "../../../services/requestErrorNotifier";
-import { uploadRoomKind } from "../../../services/uploadRoom";
+import { isNoRoom, uploadRoomKind, withNoRoom } from "../../../services/uploadRoom";
 import { filterLineText } from "./filterLineText";
 import { refusalFrom, refusalOf, withRefusal } from "./textRefusal";
 
@@ -21,7 +21,7 @@ export const refusedUpload = (data: unknown, file: Blob, name: string): Error | 
     if (noRoom) {
         refused.add(file);
         emitRequestError(noRoom);
-        return new Error("There is no room for this file.");
+        return withNoRoom(new Error("There is no room for this file."), data);
     }
     const refusal = refusalFrom(data);
     if (!refusal) return null;
@@ -41,7 +41,7 @@ export const dropRefusedBlock =
     ): ((file: File, blockId?: string) => Promise<string>) =>
     (file, blockId) =>
         upload(file).catch((error: unknown) => {
-            if (blockId && refusalOf(error)) removeBlock(blockId);
+            if (blockId && (refusalOf(error) || isNoRoom(error))) removeBlock(blockId);
             throw error;
         });
 
