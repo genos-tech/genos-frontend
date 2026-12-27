@@ -149,6 +149,10 @@ describe("the tidy report", () => {
         show();
         await press("Look deeper (uses AI credits)");
         expect(screen.getByText("About 0.2 to 1 AI credits")).toBeTruthy();
+        await press("Not now");
+        expect(screen.queryByText("About 0.2 to 1 AI credits")).toBeNull();
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: /Look deeper/ }));
+        await press("Look deeper (uses AI credits)");
         expect(drafts).toEqual([]);
         await press("Open Genos");
         stop();

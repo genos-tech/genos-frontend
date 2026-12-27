@@ -2,7 +2,7 @@
 // The first press shows what it is expected to cost and spends nothing; the second opens Genos with
 // the skill written in the question, and the person sends it (or not) themselves.
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import { Box, Button, Typography } from "@mui/joy";
 
@@ -27,6 +27,7 @@ export const LookDeeper = ({ deeper, projectName }: Props) => {
     const on = useTidyReportOn();
     const [open, setOpen] = useState(false);
     const uid = useId();
+    const toggleRef = useRef<HTMLButtonElement>(null);
     if (!on) return null;
     return (
         <Box
@@ -35,6 +36,7 @@ export const LookDeeper = ({ deeper, projectName }: Props) => {
             onClick={(event) => event.stopPropagation()}
         >
             <Button
+                ref={toggleRef}
                 aria-controls={open ? uid : undefined}
                 aria-expanded={open}
                 color="neutral"
@@ -83,7 +85,11 @@ export const LookDeeper = ({ deeper, projectName }: Props) => {
                             size="sm"
                             sx={buttonSx}
                             variant="plain"
-                            onClick={() => setOpen(false)}
+                            onClick={() => {
+                                setOpen(false);
+                                // The box goes, and with it the button that had the focus.
+                                toggleRef.current?.focus();
+                            }}
                         >
                             {c.tidyDeeperCancel}
                         </Button>
