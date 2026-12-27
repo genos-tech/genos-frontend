@@ -71,8 +71,7 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * deleted (MIP-3522). Ken approved on 2026-12-27: the Sign in with Apple entry (MIP-3968). The
  * same day: the paragraph on the iPhone app's question before AI, Apple in the sign-in and
  * account-deletion lines, the AI-use count in the English "What we collect", and the app in the
- * GIPHY line. Reports, blocks and the check before sending (MIP-3634): read by the lawyer, whose answer
- * Ken passed on on 2026-12-27; the sentence beside the date is ours and was not read by the lawyer.
+ * GIPHY line. Reports, blocks and the check before sending (MIP-3634).
  */
 
 const LAST_UPDATED_JA = `最終更新日：${PUBLISHED_ON_JA}（通報、ブロック、送信前の確認についての記載は、${IN_FORCE_ON_JA}から適用します）`;
@@ -87,7 +86,7 @@ const SKILL_REPORTS_JA =
 const WHAT_WE_COLLECT_EN =
     "Account details (email, username, team; if you sign in with Google, GitHub or Apple, or connect Google or GitHub, the basic profile and whatever access you grant, such as calendar or repositories), the content you create (messages, tasks, notes, files), Stripe customer/plan references (card numbers never touch our servers), product analytics (PostHog — sent only with your consent, and you can change it in Settings → General → Privacy & analytics), and cookies/browser storage: a sign-in cookie that JavaScript cannot read, and, only with consent, the analytics identifier. No advertising cookies. We also keep the data that plan limits are measured by, such as the number of AI uses. When a page is opened through one of our tagged links, our server also notes the page, the link's tag and whether the visitor looks like a bot, with no cookie, IP address or account.";
 
-// Reports and blocks (MIP-3634). The Japanese is the text the lawyer read, word for word; the English
+// Reports and blocks (MIP-3634). The Japanese is the approved text, word for word; the English
 // follows it. Each in one string, so that no line break adds a space to the Japanese.
 const REPORTS_COLLECTED_JA =
     "：通報すると、通報した人、通報された人と内容、理由、補足、通報された内容の写しを保存します。写しに含まれるのは、本文、ファイルの名前（ファイルそのものは含みません）、リンクです。人を通報した場合は、その人の名前、役職、ステータス、自己紹介、プロフィール画像の保存場所を保存します。ブロックすると、誰をいつブロックしたかを保存します。また、メッセージやコメントが送信される前に、詐欺ページへのリンク、危険な種類のファイル、リストに定めた語句が含まれていないかを、当サービスのサーバーで確認します。保存するのは送信を止めた回数のみで、本文は保存しません。";

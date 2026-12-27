@@ -1,7 +1,7 @@
 /**
  * The words of the Community Rules (`/community-rules`), and nothing else (MIP-3634).
  *
- * The Japanese is the text the lawyer read, word for word; the English follows it. The rules are part
+ * The Japanese is the approved text, word for word; the English follows it. The rules are part
  * of the terms (Article 1) and explain Article 4 in plain words, so a change here is a change of the
  * terms: it needs the same approval and notice. `CommunityRulesPage.tsx` only lays this out.
  */

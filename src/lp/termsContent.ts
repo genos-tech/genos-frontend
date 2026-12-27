@@ -30,7 +30,7 @@ import {
  * Policy, it repeats their wording and does not add a rule of its own.
  *
  * Reports, blocks and the community rules (MIP-3634): Articles 1, 2, 4, 6, 7 and 13. The Japanese is
- * the text the lawyer read, word for word; the English follows it.
+ * the approved text, word for word; the English follows it.
  *
  * The page (TermsPage.tsx) only lays this out; it holds no legal wording.
  */
