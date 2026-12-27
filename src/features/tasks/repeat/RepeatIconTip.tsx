@@ -31,15 +31,15 @@ export const RepeatIconTip = ({ label, children }: { label: string; children: Re
                     WebkitTouchCallout: "none",
                 }}
                 {...touch}
-                onPointerDownCapture={(event) => {
-                    // A hold that sent no click must not eat the next click of a mouse.
-                    if (event.pointerType !== "touch") consumedTap();
-                }}
                 onClickCapture={(event) => {
                     // `detail` 0 is the keyboard: a hold that sent no click must not eat it.
                     if (!consumedTap() || event.detail === 0) return;
                     event.preventDefault();
                     event.stopPropagation();
+                }}
+                onPointerDownCapture={(event) => {
+                    // A hold that sent no click must not eat the next click of a mouse.
+                    if (event.pointerType !== "touch") consumedTap();
                 }}
             >
                 {children}
