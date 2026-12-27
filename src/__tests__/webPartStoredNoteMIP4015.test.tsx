@@ -57,10 +57,11 @@ describe("asking the app for its copy", () => {
         putStoredNote();
         expect(said).toEqual([{ type: "copy-wanted", visit: 3 }]);
         await act(async () => say({ type: "copy", visit: 3, ...copy }));
-        await waitFor(() => expect(inCopy()?.textContent).toContain("Buy milk"), {
-            timeout: 20000,
+        // The mention chip is a view of its own, drawn a moment after the text around it.
+        await waitFor(() => {
+            expect(inCopy()?.textContent).toContain("Buy milk");
+            expect(inCopy()?.textContent).toContain("@Ana");
         });
-        expect(inCopy()?.textContent).toContain("@Ana");
         expect(notePage.loaded).toBe(true);
         await act(async () => takeStoredNoteAway());
         expect(inCopy()).toBeNull();
