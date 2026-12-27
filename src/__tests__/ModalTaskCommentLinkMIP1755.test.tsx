@@ -72,9 +72,13 @@ const content = (id: number) =>
 const row = (id: number, over: Partial<TaskTableProps> = {}) =>
     ({ id: String(id), parentTaskId: null, lastProgressAt: null, ...over }) as TaskTableProps;
 
-const tabs = (taskId: number, allTasks: TaskTableProps[]) => (
+const tabs = (
+    taskId: number,
+    allTasks: TaskTableProps[],
+    { at = "/", setTabIndex = vi.fn() as (index: number) => void } = {}
+) => (
     <CssVarsProvider>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[at]}>
             <UrlLinkModalProvider value={{ openModalByHref: vi.fn() }}>
                 <TaskTabBlock
                     editTargetComment={undefined}
@@ -84,7 +88,7 @@ const tabs = (taskId: number, allTasks: TaskTableProps[]) => (
                     setEditTargetComment={vi.fn()}
                     setIsInEdit={vi.fn()}
                     setMyself={vi.fn()}
-                    setTabIndex={vi.fn()}
+                    setTabIndex={setTabIndex}
                     setTaskCommentLines={vi.fn()}
                     setTaskComments={vi.fn()}
                     setTaskContent={vi.fn()}
@@ -144,5 +148,24 @@ describe("a comment list over a project chat (MIP-1755)", () => {
         const list = screen.getByTestId("comment-list");
         expect(list.getAttribute("data-link")).toBe(link);
         expect(list.getAttribute("data-in-modal")).toBe(flag);
+    });
+});
+
+describe("a link to a comment followed while another tab is open (MIP-4148)", () => {
+    const link = "/workspace/tasks/project/7/task/42/comment/41";
+
+    it("shows the comments", () => {
+        const setTabIndex = vi.fn();
+        render(tabs(42, [row(42)], { at: link, setTabIndex }));
+        expect(setTabIndex).toHaveBeenCalledWith(0);
+    });
+
+    it.each([
+        ["a task with no comment in its address", "/workspace/tasks/project/7/task/42"],
+        ["another task's comment", "/workspace/tasks/project/7/task/9/comment/41"],
+    ])("leaves the tab for %s", (_name, at) => {
+        const setTabIndex = vi.fn();
+        render(tabs(42, [row(42)], { at, setTabIndex }));
+        expect(setTabIndex).not.toHaveBeenCalled();
     });
 });

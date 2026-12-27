@@ -248,6 +248,17 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
         return Number.isFinite(parsed) ? parsed : undefined;
     }, [location.pathname, currentTaskId, modalFocus]);
 
+    // Kept here, above the tab panels: the comment list is unmounted with its tab (MIP-4148).
+    const revealedCommentRef = useRef<string | undefined>(undefined);
+
+    // A link to a comment followed while another tab is open shows the comments (MIP-4148). Only
+    // when the linked comment changes: a later tab click must not be undone. A preview window has
+    // tabs of its own that start on the comments.
+    useEffect(() => {
+        if (focusedCommentId !== undefined && !modalFocus) setTabIndex(0);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [focusedCommentId, currentTaskId]);
+
     // A link with `?activity=<id>,<id>` (the Agent Activity tab's "See both changes", MIP-2834)
     // opens this task on its Activity tab, the last one.
     const activityLink = parseActivityRows(location.search).join(",");
@@ -668,6 +679,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                 hostZIndex={hostZIndex}
                                 inModal={modalFocus !== null}
                                 myself={myself}
+                                revealedRef={revealedCommentRef}
                                 setEditTargetComment={setEditTargetComment}
                                 setIsInEdit={setIsInEdit}
                                 setMyself={setMyself}

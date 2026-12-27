@@ -54,6 +54,8 @@ export const tasks = {
             "You've used {used} of your plan's {limit} monthly task creations. Upgrade your plan to create more tasks.",
         deleteEmptyTaskFailed: "Failed to delete the empty task",
         attachmentUploadFailed: "Attachment Upload Failed",
+        milestoneFilesNotAdded:
+            "Milestone created, but these files were not added: {files}. Add them in its Attachments.",
         sendInboxMessageFailed: "Failed to send a inbox message",
         updateTagFailed: "Failed to update tag",
         deleteTagFailed: "Failed to delete tag",

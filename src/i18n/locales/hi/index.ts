@@ -1746,13 +1746,15 @@ export const hi: DeepPartial<FullMessages> = {
             createFirst: "अपना पहला शेड्यूल बनाएँ",
             suggestedHeading: "आपके लिए सुझाव",
             suggestedHint:
-                "दो सामान्य शेड्यूल। एक जोड़ें और उसे बदलना, रोकना या हटाना आपके हाथ में है।",
+                "सामान्य शेड्यूल। एक जोड़ें और उसे बदलना, रोकना या हटाना आपके हाथ में है।",
             suggestAdd: "जोड़ें",
             suggestAddFailed: "वह शेड्यूल जोड़ा नहीं जा सका। फिर कोशिश करें।",
             suggestMorningName: "सुबह की योजना",
             suggestMorningBlurb: "आज क्या करना है",
             suggestEveningName: "शाम का सार",
             suggestEveningBlurb: "आज आपने क्या किया",
+            suggestTidyName: "सफ़ाई जाँच",
+            suggestTidyBlurb: "आपके प्रोजेक्ट में क्या ठीक करना है",
             suggestDaily: "हर दिन {time} बजे",
             ruleDaily: "हर दिन {time} बजे",
             ruleWeekdays: "सोमवार से शुक्रवार, {time} बजे",
@@ -1857,6 +1859,11 @@ export const hi: DeepPartial<FullMessages> = {
                     title: "प्रोजेक्ट अपडेट",
                     description:
                         "किसी एक प्रोजेक्ट में हाल में क्या आगे बढ़ा, क्या पिछड़ा और क्या रुका है: पिछले कुछ दिनों में पूरे और आगे बढ़ाए गए टास्क, जो देर से हो गए या जिनकी नियत तारीख आगे खिसकी, और अटके हुए टास्क।",
+                },
+                tidy_check: {
+                    title: "सफ़ाई जाँच",
+                    description:
+                        "एक प्रोजेक्ट में या आपके सभी प्रोजेक्ट में क्या ठीक किया जा सकता है: एक ही काम जैसे दिखने वाले टास्क, स्थिति जो अब सही नहीं, असंभव तारीखें, शांत पड़े टास्क और बिना जगह के टास्क। तय नियम, कोई AI नहीं। कुछ ठीक करने को हो तभी भेजी जाती है।",
                 },
                 milestone_updates: {
                     title: "माइलस्टोन अपडेट",
@@ -3901,6 +3908,8 @@ export const hi: DeepPartial<FullMessages> = {
                 "आपने अपनी योजना की {limit} मासिक कार्य-सीमा में से {used} का उपयोग कर लिया है। और कार्य बनाने के लिए प्लान अपग्रेड करें।",
             deleteEmptyTaskFailed: "खाली टास्क नहीं हटाया जा सका",
             attachmentUploadFailed: "अटैचमेंट अपलोड नहीं हो सका",
+            milestoneFilesNotAdded:
+                "माइलस्टोन बन गया, पर ये फ़ाइलें नहीं जुड़ीं: {files}। इन्हें उसके अटैचमेंट में जोड़ें।",
             sendInboxMessageFailed: "इनबॉक्स मेसेज नहीं भेजा जा सका",
             updateTagFailed: "टैग अपडेट नहीं हो सका",
             deleteTagFailed: "टैग नहीं हटाया जा सका",
@@ -7639,6 +7648,24 @@ export const hi: DeepPartial<FullMessages> = {
             answerGone: "वह कार्य अब नहीं है।",
             answerFailed: "सहेजा नहीं जा सका। फिर कोशिश करें।",
             answerUndoFailed: "पूर्ववत नहीं हो सका। फिर कोशिश करें।",
+            statTidySame: "एक ही काम",
+            statTidyStatus: "स्थिति",
+            statTidyDates: "तारीखें",
+            statTidyQuiet: "शांत",
+            statTidyNoPlace: "बिना जगह",
+            tidyPair: "{task} और {other}",
+            tidySameWork: "शायद एक ही काम",
+            tidyNotSame: "एक ही नहीं",
+            tidyNotSameNamed: "एक ही नहीं: {task} और {other}",
+            tidyNotSameTip: "Genos इन दोनों को फिर साथ नहीं दिखाएगा। कोई भी टास्क नहीं बदलता।",
+            tidyNotSameDone: "नोट कर लिया। Genos इन दोनों को फिर साथ नहीं दिखाएगा।",
+            tidyUndoNamed: "{task} और {other} के लिए “एक ही नहीं” पूर्ववत करें",
+            tidyDeeper: "और गहराई से देखें (AI क्रेडिट लगते हैं)",
+            tidyDeeperCost: "लगभग {from} से {to} AI क्रेडिट",
+            tidyDeeperBody:
+                "Genos टास्क पढ़कर और सुधार सुझाता है। वह लिखे हुए सवाल के साथ खुलता है: भेजने तक कुछ खर्च नहीं होता, और आपकी हाँ के बिना कुछ नहीं बदलता।",
+            tidyDeeperOpen: "Genos खोलें",
+            tidyDeeperCancel: "अभी नहीं",
         },
         aiUsage: {
             used: "उपयोग किए गए AI क्रेडिट: {credits}",
