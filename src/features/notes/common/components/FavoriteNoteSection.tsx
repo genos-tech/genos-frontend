@@ -1,8 +1,9 @@
 import { memo, ReactNode, useState } from "react";
-import { Box, List, ListItem } from "@mui/joy";
+import { Box, List } from "@mui/joy";
 
 import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { navNestedListSx } from "../../../../components/ui/nav/navStyles";
+import { NoteListItem } from "./NoteListItem";
 
 interface FavoriteNoteSectionProps {
     groupKey: string;
@@ -23,7 +24,7 @@ function FavoriteNoteSectionComponent({
 
     return (
         <Box key={groupKey} role="none">
-            <ListItem component="li" sx={{ p: 0 }} nested>
+            <NoteListItem sx={{ p: 0 }} nested>
                 <NavItem
                     as="div"
                     expanded={isExpanded}
@@ -47,7 +48,7 @@ function FavoriteNoteSectionComponent({
                         {children}
                     </List>
                 </Box>
-            </ListItem>
+            </NoteListItem>
         </Box>
     );
 }

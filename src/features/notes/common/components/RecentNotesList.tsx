@@ -5,6 +5,7 @@ import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { fmt, useTranslation } from "../../../../i18n";
 import { ChatNoteMetaProps, MyNoteMetaProps, TaskNoteMetaProps } from "../../../../types/notes";
+import { NOTE_ROW } from "../context/noteItemContext";
 import { isNoteOpen } from "../utils/openNote";
 import { hiddenRecentsCount, visibleRecents } from "../utils/recentNotesLimit";
 import { NoteSidebarRowNM } from "./noteSidebarSlices";
@@ -50,6 +51,7 @@ export const RecentNotesList = ({
             ))}
             {hidden > 0 && (
                 <NavItem
+                    {...NOTE_ROW}
                     key="recents-toggle"
                     label={expanded ? t.notes.sidebar.recentsLess : t.notes.sidebar.recentsMore}
                     labelSx={{ fontWeight: 500 }}

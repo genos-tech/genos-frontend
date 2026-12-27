@@ -1,7 +1,7 @@
 import { memo, ReactNode, useCallback, useEffect, useState } from "react";
 import FolderOpenRoundedIcon from "@mui/icons-material/FolderOpenRounded";
 import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
-import { Box, List, ListItem } from "@mui/joy";
+import { Box, List } from "@mui/joy";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { MoreMenu, MoreMenuItem } from "../../../../components/ui/MoreMenu";
@@ -12,6 +12,7 @@ import { DroppableHeader, SidebarDndKind } from "../dnd/sidebarNoteDnd";
 import type { OpenNoteTab } from "../utils/openNote";
 import { useIsRevealHighlighted, useIsRevealOpen, useRevealNonce } from "../utils/sidebarReveal";
 import { highlightedFolderSx } from "./folderFavoriteStarHelpers";
+import { NoteListItem } from "./NoteListItem";
 import { WhenNoteOpens } from "./WhenNoteOpens";
 
 interface GroupedNoteSectionProps {
@@ -173,7 +174,7 @@ function GroupedNoteSectionComponent({
     return (
         <Box key={groupKey} data-note-group-key={groupKey} role="none">
             {holdsTab && <WhenNoteOpens holds={holdsTab} onOpens={unfold} />}
-            <ListItem component="li" sx={{ p: 0 }} nested>
+            <NoteListItem sx={{ p: 0 }} nested>
                 {droppableId && droppableKind ? (
                     <DroppableHeader containerId={droppableId} kind={droppableKind}>
                         {(isDraggingOver) => headerButton(isDraggingOver)}
@@ -197,7 +198,7 @@ function GroupedNoteSectionComponent({
                         {hasBeenOpened ? children : null}
                     </List>
                 </Box>
-            </ListItem>
+            </NoteListItem>
         </Box>
     );
 }

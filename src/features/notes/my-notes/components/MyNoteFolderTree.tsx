@@ -8,7 +8,7 @@ import FolderOpenRoundedIcon from "@mui/icons-material/FolderOpenRounded";
 import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import FolderZipRoundedIcon from "@mui/icons-material/FolderZipRounded";
 import NoteAddRoundedIcon from "@mui/icons-material/NoteAddRounded";
-import { Box, List, ListItem, Typography } from "@mui/joy";
+import { Box, List, Typography } from "@mui/joy";
 
 import { MoreMenu, MoreMenuItem } from "../../../../components/ui/MoreMenu";
 import { NavItem } from "../../../../components/ui/nav/NavItem";
@@ -18,6 +18,7 @@ import { g } from "../../../../theme/tokens";
 import { MyNoteFolderTreeNode, MyNoteMetaTreeNode } from "../../../../types/notes";
 import { FolderFavoriteStar } from "../../common/components/FolderFavoriteStar";
 import { highlightedFolderSx } from "../../common/components/folderFavoriteStarHelpers";
+import { NoteListItem } from "../../common/components/NoteListItem";
 import { NoteSidebarRowNM } from "../../common/components/noteSidebarSlices";
 import {
     DraggableNoteRow,
@@ -165,7 +166,7 @@ function MyNoteFolderTreeComponent(props: MyNoteFolderTreeProps) {
 
     return (
         <Box role="none">
-            <ListItem component="li" sx={{ p: 0 }} nested>
+            <NoteListItem sx={{ p: 0 }} nested>
                 {/* Folder header — always a drop target so notes can be
                     filed into a COLLAPSED folder too. */}
                 <DroppableHeader containerId={myFolderContainerId(folder.folderId)} kind={1}>
@@ -217,7 +218,7 @@ function MyNoteFolderTreeComponent(props: MyNoteFolderTreeProps) {
                         )}
                     </List>
                 )}
-            </ListItem>
+            </NoteListItem>
         </Box>
     );
 }
