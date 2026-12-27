@@ -62,6 +62,8 @@ import {
 } from "../../services/updateTaskAutoCompleteOptions";
 import { sendMilestoneCreatedMessage } from "../../sprint-milestone/services";
 import { MILESTONE_LIST_STATUSES } from "../../sprint-milestone/utils/sortMilestones";
+import { SimilarTaskHint } from "../../titleHint/SimilarTaskHint";
+import { useTitleHintOn } from "../../titleHint/titleHintSwitch";
 import { isNoMainPanelVisible } from "../../utils/mainPanelVisibility";
 import {
     applyRuleDefaults,
@@ -155,6 +157,7 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const { t } = useTranslation(withTasks);
+    const titleHintOn = useTitleHintOn();
 
     // Init task contents
     const [taskContent, setTaskContent] = useState<TaskProps>();
@@ -1354,6 +1357,8 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                         sx={{
                             p: 2.5,
                             pt: 3,
+                            // The hint keeps a place of its own under the title.
+                            ...(titleHintOn && { pb: 0.5 }),
                             borderBottom: "1px solid",
                             borderColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)",
                         }}
@@ -1376,6 +1381,15 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                             useTM={useTM}
                             useUISM={useUISM}
                         />
+                        {titleHintOn && (
+                            <SimilarTaskHint
+                                milestoneId={taskContent.milestoneId}
+                                parentTaskId={taskContent.parentTaskId}
+                                projectId={taskContent.project?.projectId}
+                                // Being created: the new one would be found as its own double.
+                                title={isCreatingTask || isCreatingMilestone ? "" : taskTitle}
+                            />
+                        )}
                     </Box>
 
                     {/* Main Content Section */}
@@ -1507,6 +1521,7 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                                     </IconButton>
                                 </AppTooltip>
                                 <Select
+                                    aria-label={t.tasks.createForm.templatePickerName}
                                     size="sm"
                                     value={templateId}
                                     renderValue={(opt) => {

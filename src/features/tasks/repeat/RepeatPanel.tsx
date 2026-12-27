@@ -14,6 +14,7 @@ import { g, type } from "../../../theme/tokens";
 import type { RepeatRule, TaskRepeatProps } from "../../../types/tasks";
 import { canBuyHere } from "../../webPart/webPart";
 import { isWholeRule, monthDayOf, nextDates, todayIn, weekdayOf } from "./repeatDates";
+import { RepeatIconTip } from "./RepeatIconTip";
 import { RepeatRuleFields } from "./RepeatRuleFields";
 import { longDate, shortDate, type RepeatStrings } from "./repeatWords";
 import {
@@ -328,14 +329,33 @@ export const RepeatPanel = (props: Props) => {
                         <Button color="neutral" size="sm" variant="plain" onClick={onClose}>
                             {t.common.actions.cancel}
                         </Button>
-                        <Button
-                            disabled={locked || !planAllows || !isWholeRule(rule)}
-                            loading={busy === "save"}
-                            size="sm"
-                            onClick={() => void save()}
-                        >
-                            {repeat ? t.common.actions.save : s.button}
-                        </Button>
+                        {repeat ? (
+                            <Button
+                                disabled={locked || !planAllows || !isWholeRule(rule)}
+                                loading={busy === "save"}
+                                size="sm"
+                                onClick={() => void save()}
+                            >
+                                {t.common.actions.save}
+                            </Button>
+                        ) : (
+                            // The one filled thing in the panel: nothing is set until it is pressed.
+                            <RepeatIconTip label={s.button}>
+                                <Button
+                                    aria-label={s.button}
+                                    disabled={locked || !planAllows || !isWholeRule(rule)}
+                                    loading={busy === "save"}
+                                    size="sm"
+                                    sx={{
+                                        minWidth: 64,
+                                        "@media (pointer: coarse)": { minHeight: 36 },
+                                    }}
+                                    onClick={() => void save()}
+                                >
+                                    <RepeatRoundedIcon />
+                                </Button>
+                            </RepeatIconTip>
+                        )}
                     </Box>
                 </Box>
             )}

@@ -38,6 +38,7 @@ import { useGenosSchema } from "./genos/genosSchema";
 import { GenosSuggestionMenus } from "./genos/GenosSuggestionMenus";
 import { GenosChatToolbar } from "./genos/GenosToolbars";
 import { EditorSendButton } from "./sub/EditorSendButton";
+import { useEditorName } from "./sub/useEditorName";
 
 type BnTaskCommentEditorProps = {
     useTEM: TeamManagementState;
@@ -276,6 +277,7 @@ export const BnTaskCommentEditor = (props: BnTaskCommentEditorProps) => {
     }, [numEditorLines]);
 
     useInsertSelectedEmoji(selectedEmoji, insertEmoji);
+    useEditorName(editor, t.common.editor.commentBoxName);
 
     // Picker is rendered via portal into document.body with position:fixed so it
     // can never be clipped by an overflow:hidden ancestor and always stacks on top.

@@ -7,7 +7,7 @@ import { onNextInput, onUrlLinkModalClosed } from "../../../../../hooks/common/u
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { localeDirection } from "../../../../../i18n/types";
-import { g } from "../../../../../theme/tokens";
+import { g, textScale } from "../../../../../theme/tokens";
 import { useArchiveState } from "../../../../archive/archiveState";
 import { useProjectReadOnly } from "../../../../archive/useProjectReadOnly";
 import { useDiagramZIndex } from "../../diagramZIndex";
@@ -46,7 +46,7 @@ const LineMapView = ({ data, schedule, hideClosed }: TaskGraphViewProps) => {
     const model = useLineMapModel(schedule, data.graph, showAll, hideClosed);
     const { el: box, ref, width } = useWidth();
     const { ref: scrollRef, width: mapWidth } = useWidth();
-    const upright = width > 0 && width < UPRIGHT_BELOW;
+    const upright = width > 0 && width < UPRIGHT_BELOW * textScale();
     const hidden = model.map.lines.length - model.firstCount;
 
     // Moving a dot to change its due date (MIP-3147). An archived project is read-only, and a

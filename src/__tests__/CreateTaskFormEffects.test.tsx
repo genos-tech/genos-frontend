@@ -15,6 +15,10 @@ const seen = vi.hoisted(() => ({
     content: [] as { id?: number; parentTaskId?: number | null; threadId?: unknown }[],
     intent: {} as Record<string, unknown>,
     draft: null as Record<string, unknown> | null,
+    /** What the hint under the title was last asked about. */
+    hinted: "",
+    setTitle: (_: string) => {},
+    setCreating: (_: boolean) => {},
 }));
 const calls = vi.hoisted(() => ({
     templates: vi.fn(async () => []),
@@ -53,7 +57,17 @@ vi.mock("../features/tasks/components/contents/base/TaskMainBlock", () => ({
     },
 }));
 vi.mock("../features/tasks/components/contents/base/TaskTitleBlock", () => ({
-    TaskTitleBlock: () => null,
+    TaskTitleBlock: (p: { setTaskTitle: (title: string) => void }) => {
+        seen.setTitle = p.setTaskTitle;
+        return null;
+    },
+}));
+vi.mock("../features/tasks/titleHint/titleHintSwitch", () => ({ useTitleHintOn: () => true }));
+vi.mock("../features/tasks/titleHint/SimilarTaskHint", () => ({
+    SimilarTaskHint: (p: { title: string }) => {
+        seen.hinted = p.title;
+        return null;
+    },
 }));
 vi.mock("../features/tasks/components/contents/base/TaskCreateBodyBlock", () => ({
     TaskCreateBodyBlock: () => null,
@@ -62,7 +76,10 @@ vi.mock("../features/tasks/components/contents/base/TaskCreateAttachmentBlock", 
     TaskCreateAttachmentBlock: () => null,
 }));
 vi.mock("../features/tasks/components/contents/base/TaskCreateFooter", () => ({
-    TaskCreateFooter: () => null,
+    TaskCreateFooter: (p: { setIsCreatingTask: (creating: boolean) => void }) => {
+        seen.setCreating = p.setIsCreatingTask;
+        return null;
+    },
 }));
 vi.mock("../features/tasks/components/modals/ModalManageTaskTemplates", () => ({
     ModalManageTaskTemplates: () => null,
@@ -194,5 +211,17 @@ describe("create form: loaders and seeding", () => {
             expect.objectContaining({ title: "Launch", draftTaskId: 501 }),
             expect.anything()
         );
+    });
+
+    it("looks for a similar task only until Create is pressed: the new one is no double (MIP-4098)", async () => {
+        render(form(7));
+        await settle();
+        act(() => seen.setTitle("CSV export"));
+        expect(seen.hinted).toBe("CSV export");
+        act(() => seen.setCreating(true));
+        expect(seen.hinted).toBe("");
+        // It failed: the form is still there.
+        act(() => seen.setCreating(false));
+        expect(seen.hinted).toBe("CSV export");
     });
 });

@@ -291,6 +291,8 @@ export const es: DeepPartial<FullMessages> = {
             },
             emoji: "Emoji",
             attachFile: "Adjuntar imagen o archivo",
+            descriptionBoxName: "Descripción",
+            commentBoxName: "Comentario",
             emojiTypingHint: ":+escritura",
             askGenosSelection: "Preguntar a Genos sobre el texto seleccionado",
             emojiGroup: "Emoji",
@@ -4459,6 +4461,7 @@ export const es: DeepPartial<FullMessages> = {
             kindTask: "Tarea",
             kindMilestone: "Hito",
             alreadyOnThread: "Ya en este hilo",
+            similar: { looksLike: "Se parece a", open: "Abrir" },
             selectFiles: "Seleccionar archivos",
             discardTaskTitle: "¿Descartar este borrador?",
             discardTaskBody:
@@ -4491,6 +4494,7 @@ export const es: DeepPartial<FullMessages> = {
                 milestoneDescription: "Objetivo, alcance, criterios de éxito, riesgos.",
             },
             templatePrefix: "Plantilla: ",
+            templatePickerName: "Plantilla",
             missingRequired: "Obligatorio: {fields}",
             sprintFallback: "Sin sprint",
             preparing: "Preparando tarea…",
@@ -4560,7 +4564,6 @@ export const es: DeepPartial<FullMessages> = {
             stop: "Detener",
             stopQuestion: "¿Dejar de repetir? Sus tareas se conservan.",
             paused: "En pausa",
-            pausedChip: "Repetición en pausa",
             pausedNoNext: "No habrá próxima tarea mientras esté en pausa",
             pausedDetail: "Al reanudar, sigue desde la próxima fecha",
             pausedTooManyOpen:

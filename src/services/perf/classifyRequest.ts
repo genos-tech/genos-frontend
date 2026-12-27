@@ -28,6 +28,8 @@ const BACKGROUND_ROUTES = new Set([
     "/user/presence/heartbeat",
     "/runtime-config",
     "/task/recent",
+    // Asked while somebody types a title; nothing waits for it (MIP-4098).
+    "/task/titleHint",
     "/task/recent/open",
     "/milestone/favorite/opened",
 ]);

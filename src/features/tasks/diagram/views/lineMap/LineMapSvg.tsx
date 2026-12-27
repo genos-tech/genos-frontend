@@ -3,7 +3,7 @@ import { Box } from "@mui/joy";
 
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
-import { g } from "../../../../../theme/tokens";
+import { g, textScale } from "../../../../../theme/tokens";
 import { formatMonthDay } from "../../../../../utils/calendarDate";
 import {
     AXIS_HEIGHT,
@@ -102,7 +102,7 @@ const FROM_MAX_PX = 120;
  */
 export const LineMapSvg = ({
     model,
-    width,
+    width: boxWidth,
     rtl,
     onOpen,
     mover,
@@ -120,6 +120,11 @@ export const LineMapSvg = ({
     onAddWait,
 }: Props) => {
     const { locale } = useTranslation(withTasks);
+    // The map is laid out as at the default text size and drawn `zoom` times as large, words and
+    // all (MIP-4117). Inside the SVG everything is in layout units; what lies over it is not.
+    const zoom = textScale();
+    // Whole units, down: rounded up, a map that fits would still scroll by a pixel.
+    const width = Math.floor(boxWidth / zoom);
     const { text, nameOf, waitsText } = useLineMapText();
     const { map, visibleCount, info, critical, criticalLinks } = model;
     const decidingId = model.facts.deciding?.task.taskId;
@@ -519,8 +524,8 @@ export const LineMapSvg = ({
             <ArrowAction
                 ariaLabel={fmt(text.removeLinkOf, linking.names(first, waiting))}
                 tip={direct ? text.removeLink : text.linkInherited}
-                x={hotArrow.at.x}
-                y={hotArrow.at.y}
+                x={hotArrow.at.x * zoom}
+                y={hotArrow.at.y * zoom}
                 onEnter={arrow.keep}
                 onLeave={arrow.leave}
                 onRemove={
@@ -545,10 +550,10 @@ export const LineMapSvg = ({
         const ly = place ? labelY(y, place.side, place.level) : y;
         const top = Math.min(y - 12, ly - 11);
         return {
-            left: x(cardStop.day) - HANDLE_DX - 11,
-            top: Math.min(top, y - HANDLE_DY - 11),
-            width: (HANDLE_DX + 11) * 2,
-            height: Math.max(y + 12, ly + 4) - Math.min(top, y - HANDLE_DY - 11),
+            left: (x(cardStop.day) - HANDLE_DX - 11) * zoom,
+            top: Math.min(top, y - HANDLE_DY - 11) * zoom,
+            width: (HANDLE_DX + 11) * 2 * zoom,
+            height: (Math.max(y + 12, ly + 4) - Math.min(top, y - HANDLE_DY - 11)) * zoom,
         };
     };
     const card = cardBox();
@@ -717,8 +722,12 @@ export const LineMapSvg = ({
             <Box
                 ref={keepMarks}
                 component="svg"
-                style={{ width: view.width, height: AXIS_HEIGHT, marginBottom: -AXIS_HEIGHT }}
                 viewBox={`0 0 ${view.width} ${AXIS_HEIGHT}`}
+                style={{
+                    width: view.width * zoom,
+                    height: AXIS_HEIGHT * zoom,
+                    marginBottom: -AXIS_HEIGHT * zoom,
+                }}
                 sx={{
                     display: "block",
                     position: "sticky",
@@ -808,7 +817,7 @@ export const LineMapSvg = ({
                     aria-label={text.ariaLabel}
                     component="svg"
                     role="group"
-                    style={{ width: view.width, height }}
+                    style={{ width: view.width * zoom, height: height * zoom }}
                     viewBox={`0 0 ${view.width} ${height}`}
                     sx={{
                         display: "block",
@@ -817,7 +826,7 @@ export const LineMapSvg = ({
                             outline: "none",
                             cursor: "pointer",
                             // Kept clear of the sticky dates when scrolled to.
-                            scrollMarginTop: `${AXIS_HEIGHT + 8}px`,
+                            scrollMarginTop: `${(AXIS_HEIGHT + 8) * zoom}px`,
                         },
                         // No text selection or touch menu under a drag.
                         userSelect: "none",
@@ -832,7 +841,7 @@ export const LineMapSvg = ({
                             : {}),
                         "& [data-start-handle]": {
                             outline: "none",
-                            scrollMarginTop: `${AXIS_HEIGHT + 8}px`,
+                            scrollMarginTop: `${(AXIS_HEIGHT + 8) * zoom}px`,
                         },
                         "& [data-start-handle]:focus-visible .start-hit": {
                             stroke: g.focus,
@@ -1464,8 +1473,8 @@ export const LineMapSvg = ({
                         key={`handle-${handleId}`}
                         held={held != null}
                         taskId={handleId!}
-                        x={handleAt.x}
-                        y={handleAt.y}
+                        x={handleAt.x * zoom}
+                        y={handleAt.y * zoom}
                         label={fmt(text.linkHandle, {
                             first: linking.names(handleId!, handleId!).first,
                         })}

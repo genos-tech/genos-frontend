@@ -2797,6 +2797,8 @@ export const fr: DeepPartial<FullMessages> = {
             gifLoadMore: "Charger plus",
             gifLoading: "Chargement…",
             gifAttribution: "Propulsé par GIPHY",
+            descriptionBoxName: "Description",
+            commentBoxName: "Commentaire",
             emojiTypingHint: ":+saisie",
             askGenosSelection: "Demander à Genos à propos du texte sélectionné",
             emojiGroup: "Emoji",
@@ -8198,6 +8200,7 @@ export const fr: DeepPartial<FullMessages> = {
             kindTask: "Tâche",
             kindMilestone: "Jalon",
             alreadyOnThread: "Déjà dans ce fil",
+            similar: { looksLike: "Ressemble à", open: "Ouvrir" },
             selectFiles: "Sélectionner des fichiers",
             discardTaskTitle: "Abandonner ce brouillon ?",
             discardTaskBody:
@@ -8230,6 +8233,7 @@ export const fr: DeepPartial<FullMessages> = {
                 isDefault: "Modèle par défaut du projet",
             },
             templatePrefix: "Modèle : ",
+            templatePickerName: "Modèle",
             sprintFallback: "Aucun sprint",
             missingRequired: "Obligatoire : {fields}",
         },
@@ -8298,7 +8302,6 @@ export const fr: DeepPartial<FullMessages> = {
             stop: "Arrêter",
             stopQuestion: "Arrêter la répétition ? Ses tâches restent.",
             paused: "En pause",
-            pausedChip: "Répétition en pause",
             pausedNoNext: "Pas de prochaine tâche pendant la pause",
             pausedDetail: "La reprise part de la prochaine date",
             pausedTooManyOpen:

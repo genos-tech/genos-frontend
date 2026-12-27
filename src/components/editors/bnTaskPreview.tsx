@@ -58,6 +58,7 @@ import { CommentsWithMentions, type CommentedDocument } from "./sub/CommentEdito
 import { CustomDragHandleMenu } from "./sub/CustomDragHandleMenu";
 import { isFromElsewhere, seedingEditors } from "./sub/remoteChange";
 import { useCommentMentionEmitter } from "./sub/useCommentMentionEmitter";
+import { useEditorName } from "./sub/useEditorName";
 import { wrapViews } from "./sub/useNoteViewInAppBar";
 import { WrapToggleButtons } from "./sub/WrapToggleButtons";
 
@@ -361,6 +362,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
     }, [flushRef, flushBodySync]);
 
     useInsertSelectedEmoji(selectedEmoji, insertEmoji);
+    useEditorName(editor, t.common.editor.descriptionBoxName);
 
     // State for modal
     const [opened, setOpened] = useState(false);
