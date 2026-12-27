@@ -296,7 +296,15 @@ const comeBack = async (mine: number) => {
     } catch (error) {
         if (mine !== turn) return;
         const code = error instanceof HuddleRefused ? error.code : "unreachable";
-        const mends = ["unreachable", "huddles_unavailable", "too_many_tries", "failed"];
+        // `huddle_needs_plan`: a break took everybody out, and only a paid plan may be the first
+        // one back. Somebody else's retry opens the call, so mine is tried again.
+        const mends = [
+            "unreachable",
+            "huddles_unavailable",
+            "too_many_tries",
+            "failed",
+            "huddle_needs_plan",
+        ];
         if (!mends.includes(code)) {
             finish();
             sayRefused(call.channelId, error as HuddleRefused);
