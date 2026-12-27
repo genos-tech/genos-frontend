@@ -126,8 +126,8 @@ const resolveChatIcon = (
     chatId: number,
     senderId: string,
     projectId: number | undefined,
-    useCM: ChatManagementState,
-    useTEM: TeamManagementState
+    useCM: KnownChats,
+    useTEM: KnownPeople
 ): string | undefined => {
     const senderPath = useTEM.teamMemberProfiles[senderId]?.avatarImgPath || undefined;
 
@@ -205,11 +205,11 @@ const labelForChatType = (chatType: number, chatName?: string): string => {
     }
 };
 
-const buildChatIntent = (
+export const buildChatIntent = (
     msg: NewMessageProps,
     myself: UserProps,
-    useTEM: TeamManagementState,
-    useCM: ChatManagementState
+    useTEM: KnownPeople,
+    useCM: KnownChats
 ): NotificationIntent | null => {
     if (msg.isEdited || msg.isDeleted || msg.isReactionUpdated) return null;
     if (!msg.sender || msg.sender.userId === myself.userId) return null;
@@ -280,11 +280,11 @@ const buildChatIntent = (
     };
 };
 
-const buildThreadIntent = (
+export const buildThreadIntent = (
     msg: NewThreadMessageProps,
     myself: UserProps,
-    useTEM: TeamManagementState,
-    useCM: ChatManagementState
+    useTEM: KnownPeople,
+    useCM: KnownChats
 ): NotificationIntent | null => {
     if (msg.isEdited || msg.isDeleted || msg.isReactionUpdated) return null;
     if (!msg.sender || msg.sender.userId === myself.userId) return null;

@@ -4,20 +4,25 @@ import {
     OTHER_TEAM_ACTIVITY_EVENT,
     type OtherTeamActivity,
 } from "../../features/chat/services/handleV3Activity";
-import { readTeamChat } from "../../features/chat/services/readTeamChat";
+import { readTeamChat, type TeamChat } from "../../features/chat/services/readTeamChat";
 import { inWebPart } from "../../features/webPart/webPart";
 import { whenApiAnswers } from "../../services/api";
 import { linkMessageToActivity } from "../../services/notifications/cardReceipts";
 import { NEWS_MS } from "../../services/notifications/inboxNotice";
+import {
+    intentOfMessage,
+    OTHER_TEAM_MESSAGE_EVENT,
+} from "../../services/notifications/messageIntent";
 import type { NotificationManager } from "../../services/notifications/notificationManager";
 import {
     buildActivityIntent,
     type KnownChats,
-    type KnownPeople,
 } from "../../services/notifications/notificationRouter";
 import { fromOtherTeam } from "../../services/notifications/otherTeam";
+import type { NotificationIntent } from "../../services/notifications/types";
 import { isAnotherWindowInUse, isWindowInUse } from "../../services/notifications/windowInUse";
 import type { UserProps } from "../../types/admin";
+import { ChannelKind, type Message } from "../../types/channel";
 import type { OtherTeams } from "./useOtherTeams";
 
 interface OtherTeamActivityArgs {
@@ -32,10 +37,45 @@ const TRIES = 4;
 
 const NO_CHATS: KnownChats = { allChats: [] };
 
+interface News {
+    /** Its team, where the server said it. A chat message does not: its chat is of one. */
+    teamId?: string;
+    channelId?: string | null;
+    intent: (myself: UserProps, chat: TeamChat | null) => NotificationIntent | null;
+    /** Shown also when the person is not on that team: a direct chat goes on without it. */
+    direct?: boolean;
+}
+
+const ofActivity = ({ activity, channelId, people }: OtherTeamActivity): News => ({
+    teamId: activity.teamId,
+    channelId,
+    intent: (myself, chat) =>
+        buildActivityIntent(
+            // Without its name the chat is "Group": better than no message.
+            channelId ? { ...activity, chatName: chat?.chatName ?? "" } : activity,
+            myself,
+            { teamMemberProfiles: people },
+            chat ? { allChats: [chat] } : NO_CHATS
+        ),
+});
+
+const ofMessage = (message: Message): News => ({
+    channelId: message.channelId,
+    direct: message.channelKind === ChannelKind.DM,
+    intent: (myself, chat) => {
+        const { sender } = message;
+        const avatarImgPath = sender?.avatarImgPath ?? undefined;
+        const people = sender ? { [sender.userId]: { avatarImgPath } } : {};
+        const chats = chat ? { allChats: [chat] } : NO_CHATS;
+        return intentOfMessage(message, myself, { teamMemberProfiles: people }, chats, chat);
+    },
+});
+
 /**
  * The message for a mention, a comment, a reaction and the like in a team that is not open
- * (MIP-4154). The open team's go through `setupWebSocketHandlers`; the page keeps no list of the
- * other ones, so it asks for the team's and the chat's name here. Nothing is stored.
+ * (MIP-4154), and for a chat message there (MIP-4156). The open team's go through
+ * `setupWebSocketHandlers`; the page keeps no list of the other ones, so it asks for the team's
+ * and the chat's name here. Nothing is stored.
  */
 export const useOtherTeamActivity = (args: OtherTeamActivityArgs): void => {
     const latest = useRef(args);
@@ -46,40 +86,46 @@ export const useOtherTeamActivity = (args: OtherTeamActivityArgs): void => {
         if (typeof window === "undefined" || inWebPart()) return;
         let stopped = false;
 
-        const tell = async (told: OtherTeamActivity, heardAt: number, tries = TRIES) => {
+        const tell = async (news: News, heardAt: number, tries = TRIES) => {
             const { myself, accessToken, manager, teams } = latest.current;
             if (!accessToken || !myself.userId || !manager) return;
-            const { activity, people } = told;
-            const known: KnownPeople = { teamMemberProfiles: people };
             // Most rows announce nothing: no request for those.
-            if (!buildActivityIntent(activity, myself, known, NO_CHATS)) return;
-            const teamId = activity.teamId ?? "";
-            const team = await teams.find(teamId);
-            if (team === undefined) {
+            if (!news.intent(myself, null)) return;
+            const { channelId } = news;
+            const read = () => (channelId ? readTeamChat(accessToken, channelId) : null);
+            let chat = news.teamId ? null : await read();
+            const teamId = news.teamId ?? chat?.teamId;
+            const team = teamId ? await teams.find(teamId) : undefined;
+            if (!teamId || team === undefined) {
                 // The server kept the person's iPhone quiet, because this page shows it.
                 if (tries <= 1) return;
                 whenApiAnswers(() => {
                     if (stopped || Date.now() - heardAt > NEWS_MS) return;
-                    void tell(told, heardAt, tries - 1);
+                    void tell(news, heardAt, tries - 1);
                 });
                 return;
             }
             // Not a member: the team cannot be opened.
-            if (!team) return;
-            const chat = told.channelId ? await readTeamChat(accessToken, told.channelId) : null;
-            const intent = buildActivityIntent(
-                // Without its name the chat is "Group": better than no message.
-                told.channelId ? { ...activity, chatName: chat?.chatName ?? "" } : activity,
-                myself,
-                known,
-                chat ? { allChats: [chat] } : NO_CHATS
-            );
+            if (!team && !news.direct) return;
+            chat ??= await read();
+            const intent = news.intent(myself, chat);
             if (!intent || stopped) return;
-            // The person may have gone there meanwhile.
-            const isOpen = latest.current.myself.teamId === teamId;
-            const open = (path: string) => void teams.openIn(team, path);
+            // The person may have gone there meanwhile, or the chat is a new one of the open team.
+            const isOpen = !team || latest.current.myself.teamId === teamId;
             manager.notify(
-                isOpen ? intent : fromOtherTeam(intent, { teamName: team.teamName, open })
+                isOpen
+                    ? intent
+                    : fromOtherTeam(intent, {
+                          teamName: team.teamName,
+                          open: (path) => void teams.openIn(team, path),
+                      })
+            );
+        };
+
+        const start = (news: News) => {
+            if (!isWindowInUse() && isAnotherWindowInUse()) return;
+            tell(news, Date.now()).catch((err) =>
+                console.warn("[notifications] other team's activity", err)
             );
         };
 
@@ -90,16 +136,17 @@ export const useOtherTeamActivity = (args: OtherTeamActivityArgs): void => {
             if (messageUniqueKey) {
                 linkMessageToActivity(String(messageUniqueKey), String(activityId));
             }
-            if (!isWindowInUse() && isAnotherWindowInUse()) return;
-            tell(told, Date.now()).catch((err) =>
-                console.warn("[notifications] other team's activity", err)
-            );
+            start(ofActivity(told));
         };
+        const onMessage = (event: Event) =>
+            start(ofMessage((event as CustomEvent<Message>).detail));
 
         window.addEventListener(OTHER_TEAM_ACTIVITY_EVENT, onActivity);
+        window.addEventListener(OTHER_TEAM_MESSAGE_EVENT, onMessage);
         return () => {
             stopped = true;
             window.removeEventListener(OTHER_TEAM_ACTIVITY_EVENT, onActivity);
+            window.removeEventListener(OTHER_TEAM_MESSAGE_EVENT, onMessage);
         };
     }, []);
 };
