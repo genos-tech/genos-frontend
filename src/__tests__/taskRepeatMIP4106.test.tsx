@@ -196,6 +196,30 @@ describe("with the feature on", () => {
         expect(sent("delete")).toHaveLength(1);
     });
 
+    it("a reader without the plan still sees when a teammate's repeat runs next", async () => {
+        answers(monthly, false);
+        render(<Host repeat={monthly} />);
+        const panel = await openPanel(/Monthly on the 25th/);
+        await panel.findByText("Your plan does not include repeating tasks.");
+        expect(panel.getByText("Next: Mon, Jan 25, 2027")).toBeTruthy();
+        expect(panel.getByRole("button", { name: "Save" })).toHaveProperty("disabled", true);
+    });
+
+    it("without the plan, says why it is paused and that a held one is kept", async () => {
+        const paused = { ...monthly, state: "paused", nextDate: null } as TaskRepeatProps;
+        answers({ ...paused, pausedReason: "too_many_open" }, false);
+        const first = render(<Host repeat={paused} />);
+        const panel = await openPanel(/Repeat paused/);
+        await panel.findByText(/10 of its tasks are open/);
+        expect(panel.queryByRole("button", { name: "Resume" })).toBeNull();
+        first.unmount();
+        answers({ ...paused, pausedReason: "plan" }, false);
+        render(<Host repeat={paused} />);
+        const held = await openPanel(/Repeat paused/);
+        await held.findByText(/This one is kept and goes on when it does/);
+        expect(held.queryByText(/^Paused/)).toBeNull();
+    });
+
     it("Escape closes the open list first, then the panel", async () => {
         render(<Host />);
         const panel = await openPanel(/^Repeat$/);

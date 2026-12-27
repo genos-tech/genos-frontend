@@ -644,7 +644,8 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
         if (hostZIndex != null && urlLinkModal) {
             urlLinkModal.openModalByHref(`/workspace/tasks/project/${projectId}/task/${id}`);
         } else {
-            useTM.setCurrentPreviewTaskId(id);
+            // With its project: the open one may be another (a chat's side pane).
+            useTM.setCurrentPreviewTaskId(id, projectId);
         }
     };
     const holderIds = collaboratorHolderIds({

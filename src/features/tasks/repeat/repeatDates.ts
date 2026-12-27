@@ -4,11 +4,12 @@
 // no time zone and no clock change can move it.
 
 import type { RepeatRule, TaskRepeatProps } from "../../../types/tasks";
+import { getFormattedDateStr } from "../../../utils/dateUtils";
 
 const DAY_MS = 86_400_000;
 
 const toMs = (iso: string): number => Date.parse(`${iso}T00:00:00Z`);
-const toIso = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+const toIso = (ms: number): string => getFormattedDateStr(new Date(ms));
 
 export const addDays = (iso: string, days: number): string => toIso(toMs(iso) + days * DAY_MS);
 

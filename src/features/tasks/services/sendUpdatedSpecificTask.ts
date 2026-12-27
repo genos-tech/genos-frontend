@@ -323,6 +323,8 @@ export const sendUpdatedSpecificTask = async (
                     startDate: cachedStartDate,
                     customStatusPick: undefined,
                     storedProjectId: updatedTask.project.projectId,
+                    // A repeat stays in the project it was set in (MIP-4106).
+                    repeat: movedFromProjectId != null ? null : updatedTask.repeat,
                     attachments: (updatedTask.attachments ?? []).filter(
                         (a) => a.attachment_id >= 0
                     ),
@@ -446,6 +448,8 @@ export const sendUpdatedSpecificTask = async (
                     // the table keeps showing a fresh edit across a
                     // cache read (same rationale as startDate above).
                     customFieldValues: updatedTask.customFieldValues,
+                    // Not a field of the save, but the row is written whole (MIP-4106).
+                    repeat: movedFromProjectId != null ? null : updatedTask.repeat,
                 });
             }
 

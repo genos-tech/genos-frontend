@@ -104,7 +104,7 @@ export const RepeatSurface = ({ anchor, label, hostZIndex, onClose, children }: 
 };
 
 // The page stays as it is around the card; a press on it only closes the card.
-const BARE_BACKDROP = { background: "none", backdropFilter: "none" };
+const BARE_BACKDROP = { opacity: 0 };
 
 const Card = ({ anchor, label, children }: Pick<Props, "anchor" | "label" | "children">) => {
     const { refs, floatingStyles } = useFloating({
@@ -118,7 +118,7 @@ const Card = ({ anchor, label, children }: Pick<Props, "anchor" | "label" | "chi
             size({
                 padding: EDGE,
                 apply: ({ elements }) => {
-                    elements.floating.style.maxHeight = `calc(100dvh - ${2 * EDGE}px)`;
+                    elements.floating.style.maxHeight = `calc(var(--app-vh) - ${2 * EDGE}px)`;
                 },
             }),
         ],

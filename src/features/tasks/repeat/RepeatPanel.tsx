@@ -143,6 +143,7 @@ export const RepeatPanel = (props: Props) => {
 
     const rule = edited ?? startRule(repeat, dueDate);
     const paused = repeat?.state === "paused";
+    const heldByPlan = paused && repeat.pausedReason === "plan";
     const unchanged = repeat !== null && sameRule(rule, repeat);
     const dates = nextDates(rule, dueDate, repeat, 3);
     // The server's own word, while the rule is the one it knows.
@@ -221,23 +222,26 @@ export const RepeatPanel = (props: Props) => {
                         )
                     }
                 >
-                    {repeat ? s.planNoticeKept : s.planNotice}
+                    {/* The reader's own plan: a repeat runs on the plan of who set it. */}
+                    {heldByPlan ? s.planNoticeKept : s.planNotice}
                 </Notice>
             )}
 
-            {paused && planAllows && (
+            {paused && !(heldByPlan && !planAllows) && (
                 <Notice
                     icon={<PauseRoundedIcon sx={{ fontSize: 18, color: g.warning.text }} />}
                     action={
-                        <Button
-                            disabled={locked}
-                            loading={busy === "pause"}
-                            size="sm"
-                            startDecorator={<PlayArrowRoundedIcon />}
-                            onClick={() => void setPaused(false)}
-                        >
-                            {s.resume}
-                        </Button>
+                        planAllows && (
+                            <Button
+                                disabled={locked}
+                                loading={busy === "pause"}
+                                size="sm"
+                                startDecorator={<PlayArrowRoundedIcon />}
+                                onClick={() => void setPaused(false)}
+                            >
+                                {s.resume}
+                            </Button>
+                        )
                     }
                 >
                     {pausedWords(repeat.pausedReason, s)}
@@ -250,7 +254,7 @@ export const RepeatPanel = (props: Props) => {
                 <Preview detail={s.pausedDetail} title={s.pausedNoNext} />
             ) : !isWholeRule(rule) ? (
                 <Preview title={rule.frequency === "weekly" ? s.pickADay : s.pickAMonthDay} />
-            ) : next && planAllows ? (
+            ) : next && (planAllows || repeat) ? (
                 <Preview
                     title={fmt(s.next, { date: longDate(next, locale) })}
                     detail={fmt(s.nextThen, {

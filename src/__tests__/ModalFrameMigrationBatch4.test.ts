@@ -213,11 +213,13 @@ describe("inventory: where a hand-built dialog frame may still exist", () => {
     // section 4: it is the preview host, its content brings its own header and floats the
     // chrome). The mobile account sheet is a bottom sheet, not a dialog. Nothing else may
     // build one (MIP-1126 is done: the saved-filter dialogs, the column settings, the tag
-    // manager and the "no access to this note" card were the last).
+    // manager and the "no access to this note" card were the last). The Repeat panel is a card
+    // under its button, or a bottom sheet on a phone (MIP-4106): `ModalFrame` centres or fills.
     const ALLOWED = new Set([
         "components/ui/modal/ModalFrame.tsx",
         "components/modals/UrlLinkModal.tsx",
         "components/layout/MobileAccountSheet.tsx",
+        "features/tasks/repeat/RepeatSurface.tsx",
     ]);
 
     it("no other file builds its own <Modal> / <ModalDialog> / <Drawer>", () => {
