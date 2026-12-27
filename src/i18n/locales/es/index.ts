@@ -4461,6 +4461,7 @@ export const es: DeepPartial<FullMessages> = {
             kindTask: "Tarea",
             kindMilestone: "Hito",
             alreadyOnThread: "Ya en este hilo",
+            similar: { looksLike: "Se parece a", open: "Abrir" },
             selectFiles: "Seleccionar archivos",
             discardTaskTitle: "¿Descartar este borrador?",
             discardTaskBody:

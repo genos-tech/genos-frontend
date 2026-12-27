@@ -7719,6 +7719,7 @@ export const zh: DeepPartial<FullMessages> = {
             kindTask: "任务",
             kindMilestone: "里程碑",
             alreadyOnThread: "此话题已有的任务",
+            similar: { looksLike: "类似项", open: "打开" },
             selectFiles: "选择文件",
             discardTaskTitle: "放弃此草稿？",
             discardTaskBody: "标题、正文和附件将丢失，此操作无法撤销。",

@@ -262,13 +262,16 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
             }
         }
 
-        useTM.setIsCreatingTask({
-            flag: false,
-            parentTaskId: null,
-            rootTaskId: null,
-            creationKind: "task",
-            milestoneId: null,
-        });
+        // Not from a preview: a form may be open under the dialog that shows it (MIP-4098).
+        if (isPreviewMode === false) {
+            useTM.setIsCreatingTask({
+                flag: false,
+                parentTaskId: null,
+                rootTaskId: null,
+                creationKind: "task",
+                milestoneId: null,
+            });
+        }
 
         // (The old nested form's `else`s re-set whichever panel was already
         // visible — no-ops — so this one-liner is equivalent.)
@@ -283,7 +286,11 @@ export const TaskTitleBlock = (props: TaskTitleBlockProps) => {
             useNM.setIsTaskVisibleInNote(false);
         }
 
-        if (useTM.isCreatingTask.flag === true && taskContent.id !== undefined) {
+        if (
+            isPreviewMode === false &&
+            useTM.isCreatingTask.flag === true &&
+            taskContent.id !== undefined
+        ) {
             // Create-mode close = discard the in-progress task. Clear the
             // persisted draft alongside the backend empty-task so the next
             // form open starts clean.
