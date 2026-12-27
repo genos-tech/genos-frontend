@@ -405,7 +405,9 @@ export const buildActivityIntent = (
             ) as NotificationCategory,
             // A bulk push is filed under `ai_app` by the API (webpush_dispatch), so share its tag.
             id: `${activity.aiApp.bulk ? "ai_app" : aiAppCategory(activity.aiApp.verb, activity.aiApp.kind)}:${activity.activityId}`,
-            source: { surfaceType: AI_APP_SURFACE },
+            // The task it is about, so that a muted task stays silent. The server's push goes by the
+            // same one (`_activity_targets`).
+            source: { surfaceType: AI_APP_SURFACE, taskId: first?.taskId ?? undefined },
             // Where the change is (the created task, the edited note), as the Activity row opens
             // it. Without it a click had nothing to go on and fell through to the chat page.
             ...(inAppPath(activity.aiApp.url) ? { url: inAppPath(activity.aiApp.url)! } : {}),
