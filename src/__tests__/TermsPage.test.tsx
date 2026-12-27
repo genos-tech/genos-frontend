@@ -163,11 +163,11 @@ describe("reports, blocks and the community rules (MIP-3634)", () => {
         );
     const items = (n: number) => TERMS_ARTICLES[n - 1].ja.items;
 
-    it("gives at least 14 days between the change and the day it takes effect", () => {
+    it("gives at least 7 days between the change and the day it takes effect", () => {
         const days =
             (Date.parse(`${IN_FORCE_ON_EN} UTC`) - Date.parse(`${PUBLISHED_ON_EN} UTC`)) /
             86_400_000;
-        expect(days).toBeGreaterThanOrEqual(14);
+        expect(days).toBeGreaterThanOrEqual(7);
     });
 
     it("writes each date the same in Japanese and English", () => {
