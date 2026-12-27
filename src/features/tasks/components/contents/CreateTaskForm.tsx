@@ -1721,13 +1721,13 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                         )}
                         {creationKind === "milestone" ? (
                             <Stack direction="row" sx={{ justifyContent: "flex-end", gap: 1.5 }}>
+                                {/* As a task's footer: nothing to cancel once the create
+                                    (and its files) is on the way. */}
                                 <Button
                                     color="neutral"
                                     disabled={isCreatingMilestone}
-                                    variant="plain"
-                                    // As a task's footer: nothing to cancel once the create
-                                    // (and its files) is on the way.
                                     size="sm"
+                                    variant="plain"
                                     onClick={handleMilestoneCancelClick}
                                 >
                                     {t.tasks.createForm.cancel}
