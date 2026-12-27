@@ -13,7 +13,12 @@ const HOLD_MS = 700;
  * carries its own `aria-label`; the span around it lets a disabled one explain itself too.
  */
 export const RepeatIconTip = ({ label, children }: { label: string; children: ReactNode }) => {
-    const { consumedTap, ...touch } = useLongPress(() => {}, { threshold: HOLD_MS });
+    // Joy's tooltip opens however far the finger drifts, so the hold counts the same way. A
+    // scroll ends in `touchcancel`, which clears it.
+    const { consumedTap, ...touch } = useLongPress(() => {}, {
+        threshold: HOLD_MS,
+        moveTolerance: Infinity,
+    });
     return (
         // A node, not a string: Joy would also name the span by a string.
         <AppTooltip title={<>{label}</>}>
@@ -26,6 +31,10 @@ export const RepeatIconTip = ({ label, children }: { label: string; children: Re
                     WebkitTouchCallout: "none",
                 }}
                 {...touch}
+                onPointerDownCapture={(event) => {
+                    // A hold that sent no click must not eat the next click of a mouse.
+                    if (event.pointerType !== "touch") consumedTap();
+                }}
                 onClickCapture={(event) => {
                     // `detail` 0 is the keyboard: a hold that sent no click must not eat it.
                     if (!consumedTap() || event.detail === 0) return;

@@ -110,7 +110,8 @@ const Control = (props: Props) => {
     if (!taskId || taskId < 0 || projectId == null) return null;
     if (!repeat && readOnly) return null;
 
-    const opener = (tone: keyof typeof TONES, icon: ReactNode, words: string) =>
+    /** `name` is for a screen reader where the words alone do not say what they are about. */
+    const opener = (tone: keyof typeof TONES, icon: ReactNode, words: string, name?: string) =>
         readOnly ? (
             <Box component="span" sx={chipSx(tone)}>
                 {icon}
@@ -121,6 +122,7 @@ const Control = (props: Props) => {
                 ref={anchor}
                 aria-expanded={open}
                 aria-haspopup="dialog"
+                aria-label={name}
                 sx={chipSx(tone)}
                 onClick={() => setOpenFor(taskId)}
             >
@@ -147,7 +149,12 @@ const Control = (props: Props) => {
                     </PlainButton>
                 </RepeatIconTip>
             ) : repeat.state === "paused" ? (
-                opener("quiet", <PauseRoundedIcon sx={iconSx} />, s.paused)
+                opener(
+                    "quiet",
+                    <PauseRoundedIcon sx={iconSx} />,
+                    s.paused,
+                    fmt(s.markPaused, { rule: s.title })
+                )
             ) : (
                 opener("accent", <RepeatRoundedIcon sx={iconSx} />, ruleWords(repeat, s, locale))
             )}

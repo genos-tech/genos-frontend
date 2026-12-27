@@ -235,13 +235,13 @@ describe("with the feature on", () => {
         const paused = { ...monthly, state: "paused", nextDate: null } as TaskRepeatProps;
         answers({ ...paused, pausedReason: "too_many_open" }, false);
         const first = render(<Host repeat={paused} />);
-        const panel = await openPanel(/^Paused$/);
+        const panel = await openPanel(/^Repeat this task \(paused\)$/);
         await panel.findByText(/10 of its tasks are open/);
         expect(panel.queryByRole("button", { name: "Resume" })).toBeNull();
         first.unmount();
         answers({ ...paused, pausedReason: "plan" }, false);
         render(<Host repeat={paused} />);
-        const held = await openPanel(/^Paused$/);
+        const held = await openPanel(/^Repeat this task \(paused\)$/);
         await held.findByText(/This one is kept and goes on when it does/);
         expect(held.queryByText(/^Paused/)).toBeNull();
     });
