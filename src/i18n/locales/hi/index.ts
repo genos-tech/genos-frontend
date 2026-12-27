@@ -657,6 +657,12 @@ export const hi: DeepPartial<FullMessages> = {
             requestFailed: "अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।",
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "यह संग्रहित है और केवल-पढ़ने योग्य है। बदलाव के लिए इसका संग्रह हटाएँ।",
+            uploadStorageFull:
+                "यह फ़ाइल नहीं जोड़ी गई: यह आपके फ़ाइल स्टोरेज में नहीं आ सकती। जिन फ़ाइलों की ज़रूरत नहीं है उन्हें हटाएँ, फिर इसे दोबारा जोड़ें।",
+            uploadStorageDeleted:
+                "आपने पिछले 30 दिनों में बहुत सी फ़ाइलें हटाई हैं और वे अब भी जगह ले रही हैं। कुछ दिनों बाद फिर से कोशिश करें।",
+            uploadsPaused:
+                "यह फ़ाइल नहीं जोड़ी गई: Genos अभी नई फ़ाइलें नहीं ले सकता। पहले से सहेजा गया सब कुछ सुरक्षित है। इसे बाद में दोबारा जोड़ें।",
             limitReachedInApp: "आप अपनी टीम के प्लान की एक सीमा तक पहुँच गए हैं।",
             notInPlanInApp: "यह आपकी टीम के प्लान में शामिल नहीं है।",
             limitReached:
@@ -1468,6 +1474,7 @@ export const hi: DeepPartial<FullMessages> = {
             webSearches: "वेब खोजें",
             tasksCreated: "बनाए गए कार्य",
             notesCreated: "बनाए गए नोट",
+            fileStorage: "फ़ाइल स्टोरेज",
             htmlStorage: "HTML स्टोरेज",
             htmlStorageLeft: "{limit} में से {remaining} बाकी · {used} इस्तेमाल",
             messageHistory: "संदेश इतिहास",
@@ -1610,6 +1617,7 @@ export const hi: DeepPartial<FullMessages> = {
                 "आपके शुरू किए हडल में सभी लोगों का कुल समय। जुड़ना हर प्लान में संभव है",
             matrixHintHuddleJoin: "जुड़ना हर प्लान में संभव है",
             matrixRowUpload: "फ़ाइल अपलोड आकार",
+            matrixRowFileStorage: "कुल फ़ाइल स्टोरेज",
             matrixRowHtmlPages: "HTML पेज",
             matrixRowHtmlSize: "HTML पेज का आकार",
             matrixRowHtmlStorage: "HTML पेज स्टोरेज",

@@ -1168,6 +1168,12 @@ export const zh: DeepPartial<FullMessages> = {
             requestFailed: "请求无法完成，请重试。",
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "此内容已归档，为只读状态。取消归档后才能修改。",
+            uploadStorageFull:
+                "文件存储空间不足，此文件未添加。请删除不再需要的文件，然后重新添加。",
+            uploadStorageDeleted:
+                "你在过去 30 天内删除了许多文件，它们仍占用存储空间。请过几天再试。",
+            uploadsPaused:
+                "Genos 目前无法接收新文件，此文件未添加。已保存的内容不受影响。请稍后重新添加。",
             limitReachedInApp: "你已达到团队套餐的一项限制。",
             notInPlanInApp: "你团队的套餐不包含此功能。",
             limitReached: "你已达到套餐限制。请前往“设置 → 套餐与用量”查看详情。",
@@ -5398,6 +5404,7 @@ export const zh: DeepPartial<FullMessages> = {
             webSearches: "网络搜索",
             tasksCreated: "已创建任务",
             notesCreated: "已创建笔记",
+            fileStorage: "文件存储空间",
             htmlStorage: "HTML 存储空间",
             htmlStorageLeft: "剩余 {remaining} / {limit}（已用 {used}）",
             messageHistory: "消息历史",
@@ -5534,6 +5541,7 @@ export const zh: DeepPartial<FullMessages> = {
             matrixHintHuddleMinutes: "计算你发起的会话中所有人的时长。任何套餐都可以加入",
             matrixHintHuddleJoin: "任何套餐都可以加入",
             matrixRowUpload: "文件上传大小",
+            matrixRowFileStorage: "文件总存储空间",
             matrixRowHtmlPages: "HTML 页面数量",
             matrixRowHtmlSize: "HTML 页面大小",
             matrixRowHtmlStorage: "HTML 页面存储空间",

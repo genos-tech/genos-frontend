@@ -17,11 +17,14 @@
  * and i18n.
  */
 
+import type { UploadRoomKind } from "./uploadRoom";
+
 export type RequestErrorKind =
     | "serverError" // API 5xx
     | "permissionDenied" // API 403
     | "requestFailed" // API other 4xx
     | "limitReached" // API 429/413 with limit_reached — plan quota / file-size cap
+    | UploadRoomKind // an upload with no room for it: the person's storage or the disk (MIP-4075)
     | "archived" // API 409 code "archived": a write to an archived project or group chat (MIP-1693)
     | "actionFailed" // v3 socket user-action emit failed (reaction / edit)
     | "messageSendFailed" // chat message send failed (the composer)

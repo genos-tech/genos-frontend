@@ -1,9 +1,10 @@
 /**
  * A dangerous file the content filter did not take, at an upload that has no text box to put the
  * line under: a note, a task's text, a task's files (MIP-3694). A toast says it, with the name of
- * the file, which the server does not send back.
+ * the file, which the server does not send back. So does an upload there is no room for (MIP-4075).
  */
 import { emitRequestError } from "../../../services/requestErrorNotifier";
+import { isNoRoom, uploadRoomKind, withNoRoom } from "../../../services/uploadRoom";
 import { filterLineText } from "./filterLineText";
 import { refusalFrom, refusalOf, withRefusal } from "./textRefusal";
 
@@ -13,9 +14,15 @@ const refused = new WeakSet<object>();
 export const wasRefusedFile = (file: unknown): boolean =>
     typeof file === "object" && file !== null && refused.has(file);
 
-/** `data` is the body of a failed upload. Says why when it was the filter, and returns the error
- *  to throw; `null` for any other failure, which the caller reports as before. */
+/** `data` is the body of a failed upload. Says why when it was the filter or there is no
+ *  room, and returns the error to throw; `null` for any other failure, which the caller reports as before. */
 export const refusedUpload = (data: unknown, file: Blob, name: string): Error | null => {
+    const noRoom = uploadRoomKind(data);
+    if (noRoom) {
+        refused.add(file);
+        emitRequestError(noRoom);
+        return withNoRoom(new Error("There is no room for this file."), data);
+    }
     const refusal = refusalFrom(data);
     if (!refusal) return null;
     refused.add(file);
@@ -34,7 +41,7 @@ export const dropRefusedBlock =
     ): ((file: File, blockId?: string) => Promise<string>) =>
     (file, blockId) =>
         upload(file).catch((error: unknown) => {
-            if (blockId && refusalOf(error)) removeBlock(blockId);
+            if (blockId && (refusalOf(error) || isNoRoom(error))) removeBlock(blockId);
             throw error;
         });
 

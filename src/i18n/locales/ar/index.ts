@@ -634,6 +634,12 @@ export const ar: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "هذا مؤرشف وللقراءة فقط. ألغِ أرشفته لإجراء تغييرات.",
             actionFailed: "تعذّر إكمال الإجراء. يرجى المحاولة مرة أخرى.",
+            uploadStorageFull:
+                "لم يُضَف هذا الملف: لا تتسع له مساحة تخزين ملفاتك. احذف الملفات التي لم تعد تحتاج إليها، ثم أضفه مرة أخرى.",
+            uploadStorageDeleted:
+                "حذفت ملفات كثيرة خلال آخر 30 يومًا، وما زالت تشغل مساحة. حاول مرة أخرى بعد بضعة أيام.",
+            uploadsPaused:
+                "لم يُضَف هذا الملف: لا يمكن لـ Genos استقبال ملفات جديدة الآن. كل ما حُفظ من قبل في أمان. أضفه مرة أخرى لاحقًا.",
             limitReachedInApp: "لقد وصلت إلى أحد حدود خطة فريقك.",
             notInPlanInApp: "غير مشمول في خطة فريقك.",
             limitReached: "لقد وصلت إلى حد خطتك. راجع الإعدادات ← الخطة والاستخدام.",
@@ -1037,6 +1043,7 @@ export const ar: DeepPartial<FullMessages> = {
             webSearches: "عمليات بحث الويب",
             tasksCreated: "المهام المنشأة",
             notesCreated: "الملاحظات المنشأة",
+            fileStorage: "مساحة تخزين الملفات",
             htmlStorage: "مساحة تخزين HTML",
             htmlStorageLeft: "متبقٍ {remaining} من أصل {limit} · المستخدم {used}",
             messageHistory: "سجل الرسائل",
@@ -1180,6 +1187,7 @@ export const ar: DeepPartial<FullMessages> = {
                 "في المكالمات التي تبدؤها، لجميع المشاركين فيها. الانضمام متاح في كل الخطط",
             matrixHintHuddleJoin: "الانضمام متاح في كل الخطط",
             matrixRowUpload: "حجم رفع الملف",
+            matrixRowFileStorage: "إجمالي مساحة تخزين الملفات",
             matrixRowHtmlPages: "صفحات HTML",
             matrixRowHtmlSize: "حجم صفحة HTML",
             matrixRowHtmlStorage: "مساحة تخزين صفحات HTML",

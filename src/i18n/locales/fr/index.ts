@@ -1260,6 +1260,12 @@ export const fr: DeepPartial<FullMessages> = {
             requestFailed: "Impossible de traiter la requête. Veuillez réessayer.",
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "Ceci est archivé et en lecture seule. Désarchivez-le pour le modifier.",
+            uploadStorageFull:
+                "Ce fichier n'a pas été ajouté : il ne tient pas dans votre espace de stockage. Supprimez les fichiers dont vous n'avez plus besoin, puis ajoutez-le à nouveau.",
+            uploadStorageDeleted:
+                "Vous avez supprimé beaucoup de fichiers ces 30 derniers jours, et ils occupent encore de l'espace. Réessayez dans quelques jours.",
+            uploadsPaused:
+                "Ce fichier n'a pas été ajouté : Genos ne peut pas recevoir de nouveaux fichiers pour le moment. Tout ce qui est déjà enregistré est en sécurité. Ajoutez-le à nouveau plus tard.",
             limitReachedInApp: "Vous avez atteint une limite du forfait de votre équipe.",
             notInPlanInApp: "Non inclus dans le forfait de votre équipe.",
             limitReached:
@@ -5734,6 +5740,7 @@ export const fr: DeepPartial<FullMessages> = {
             webSearches: "Recherches web",
             tasksCreated: "Tâches créées",
             notesCreated: "Notes créées",
+            fileStorage: "Stockage des fichiers",
             htmlStorage: "Stockage HTML",
             htmlStorageLeft: "{remaining} restants sur {limit} · {used} utilisés",
             messageHistory: "Historique des messages",
@@ -5881,6 +5888,7 @@ export const fr: DeepPartial<FullMessages> = {
                 "Dans les appels que vous démarrez, pour tous les participants. Rejoindre est possible avec tous les forfaits",
             matrixHintHuddleJoin: "Rejoindre est possible avec tous les forfaits",
             matrixRowUpload: "Taille du téléchargement du fichier",
+            matrixRowFileStorage: "Stockage total des fichiers",
             matrixRowHtmlPages: "Pages HTML",
             matrixRowHtmlSize: "Taille d'une page HTML",
             matrixRowHtmlStorage: "Stockage des pages HTML",

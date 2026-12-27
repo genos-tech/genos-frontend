@@ -650,6 +650,12 @@ export const es: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "Está archivado y es de solo lectura. Desarchívalo para hacer cambios.",
             actionFailed: "No se pudo completar la acción. Inténtalo de nuevo.",
+            uploadStorageFull:
+                "Este archivo no se ha añadido: no cabe en tu almacenamiento de archivos. Elimina los archivos que ya no necesites y vuelve a añadirlo.",
+            uploadStorageDeleted:
+                "Has eliminado muchos archivos en los últimos 30 días y todavía ocupan espacio. Vuelve a intentarlo dentro de unos días.",
+            uploadsPaused:
+                "Este archivo no se ha añadido: Genos no puede recibir archivos nuevos en este momento. Todo lo ya guardado está a salvo. Vuelve a añadirlo más tarde.",
             limitReachedInApp: "Has alcanzado un límite del plan de tu equipo.",
             notInPlanInApp: "No está incluido en el plan de tu equipo.",
             limitReached:
@@ -1065,6 +1071,7 @@ export const es: DeepPartial<FullMessages> = {
             webSearches: "Búsquedas web",
             tasksCreated: "Tareas creadas",
             notesCreated: "Notas creadas",
+            fileStorage: "Almacenamiento de archivos",
             htmlStorage: "Almacenamiento HTML",
             htmlStorageLeft: "Quedan {remaining} de {limit} · {used} usados",
             messageHistory: "Historial de mensajes",
@@ -1212,6 +1219,7 @@ export const es: DeepPartial<FullMessages> = {
                 "En las llamadas que inicias, sumando a todos los participantes. Unirse es posible con cualquier plan",
             matrixHintHuddleJoin: "Unirse es posible con cualquier plan",
             matrixRowUpload: "Tamaño de carga del archivo",
+            matrixRowFileStorage: "Almacenamiento total de archivos",
             matrixRowHtmlPages: "Páginas HTML",
             matrixRowHtmlSize: "Tamaño de una página HTML",
             matrixRowHtmlStorage: "Almacenamiento de páginas HTML",

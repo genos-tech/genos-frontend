@@ -163,6 +163,8 @@ export interface PlanLimits {
     note_create_monthly: number | null;
     message_retention_days: number | null;
     upload_max_mb: number | null;
+    /** All of one person's uploads together (MIP-4075). Absent on an older server. */
+    upload_total_mb?: number | null;
     /**
      * The plan's monthly AI credits. PRESENT ONLY when the server
      * enforces credits — its presence is the render switch, the same

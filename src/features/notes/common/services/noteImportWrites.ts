@@ -7,6 +7,8 @@
  */
 
 import { authApi } from "../../../../services/api";
+import { emitRequestError } from "../../../../services/requestErrorNotifier";
+import { uploadRoomKind } from "../../../../services/uploadRoom";
 import { UserProps } from "../../../../types/admin";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL;
@@ -57,6 +59,8 @@ export const uploadNoteAsset = async (args: {
     });
     const data = (await res.json().catch(() => null)) as { noteAttachmentUrl?: string } | null;
     if (!res.ok || !data?.noteAttachmentUrl) {
+        const noRoom = uploadRoomKind(data);
+        if (noRoom) emitRequestError(noRoom);
         throw new Error(`upload failed (${res.status})`);
     }
     return `${DJANGO_URL}${data.noteAttachmentUrl}`;

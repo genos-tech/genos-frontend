@@ -88,7 +88,7 @@ export const SETTINGS_MAP = {
         ...SELF,
         labelPath: "settings.tabs.planUsage",
         default:
-            "Plan, usage, upgrade, billing, team plan, credit packs, plan comparison (incl. HTML page limits)",
+            "Plan, usage, upgrade, billing, team plan, credit packs, file storage used, plan comparison (incl. HTML page limits)",
         items: {},
     },
     aiCreditUsage: {

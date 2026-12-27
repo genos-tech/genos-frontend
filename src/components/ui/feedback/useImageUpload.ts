@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 
 import { useTranslation } from "../../../i18n";
 import { trackPending } from "../../../services/pending/pendingStore";
+import { isNoRoom } from "../../../services/uploadRoom";
 import { toast } from "./toastStore";
 
 /**
@@ -25,7 +26,10 @@ export const useImageUpload = (
             await trackPending(upload(event));
         } catch (error) {
             console.warn("Image upload failed:", error);
-            toast.error(t.common.feedback.imageUploadFailed);
+            // "Try again" would be wrong for a file there is no room for: that one says why.
+            toast.error(
+                isNoRoom(error) ? (error as Error).message : t.common.feedback.imageUploadFailed
+            );
         } finally {
             input.value = "";
             busyRef.current = false;

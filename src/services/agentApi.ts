@@ -600,6 +600,9 @@ export interface AgentFeatures {
     note_create?: MonthlyQuotaBlock;
     message_retention_days?: number | null; // null = unlimited history
     upload_max_mb?: number | null; // null = no tier file cap
+    // What the member's own uploads take, and what the plan allows (null = no limit) (MIP-4075).
+    // Absent on an older server.
+    upload_storage?: { used_bytes: number; limit_bytes: number | null };
     // Present ⇔ credits are authoritative. When set, `llm_ask` and
     // `web_search` are still returned (old clients, and Free's abuse
     // breaker still uses the ask counter) but no longer describe any
