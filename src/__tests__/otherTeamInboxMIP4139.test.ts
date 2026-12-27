@@ -42,7 +42,7 @@ const row = (itemId: number, over: Partial<InboxItemProps> = {}): InboxItemProps
     itemBody: { title: "Ready to merge: web #482", text: "All checks passed." } as never,
     itemType: 0,
     isRead: false,
-    requestStatus: "",
+    requestStatus: "pending",
     // After the page was opened.
     tsSent: new Date(Date.now() + 1000).toISOString(),
     itemOptionals: { kind: "pr_ready" },
