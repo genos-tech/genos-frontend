@@ -1504,6 +1504,7 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                                     </IconButton>
                                 </AppTooltip>
                                 <Select
+                                    aria-label={t.tasks.createForm.templatePickerName}
                                     size="sm"
                                     value={templateId}
                                     renderValue={(opt) => {

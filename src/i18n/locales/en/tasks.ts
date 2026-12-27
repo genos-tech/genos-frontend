@@ -634,6 +634,7 @@ export const tasks = {
             isDefault: "Project default",
         },
         templatePrefix: "Template: ",
+        templatePickerName: "Template",
         sprintFallback: "No sprint",
         missingRequired: "Required: {fields}",
     },

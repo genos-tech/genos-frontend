@@ -31,6 +31,7 @@ export const WrapToggleToolbarButtons = (props: WrapToggleToolbarButtonsProps) =
         <>
             <Components.FormattingToolbar.Button
                 isSelected={unwrapAll}
+                label={unwrapAll ? t.common.editor.wrapAll : t.common.editor.unwrapAll}
                 mainTooltip={unwrapAll ? t.common.editor.wrapAll : t.common.editor.unwrapAll}
                 onClick={() => setUnwrapAll(!unwrapAll)}
             >
@@ -38,6 +39,7 @@ export const WrapToggleToolbarButtons = (props: WrapToggleToolbarButtonsProps) =
             </Components.FormattingToolbar.Button>
             <Components.FormattingToolbar.Button
                 isSelected={unwrapCode}
+                label={unwrapCode ? t.common.editor.wrapCode : t.common.editor.unwrapCode}
                 mainTooltip={unwrapCode ? t.common.editor.wrapCode : t.common.editor.unwrapCode}
                 onClick={() => setUnwrapCode(!unwrapCode)}
             >
