@@ -18,6 +18,7 @@ import {
 } from "../../services/notifications/reminderNotice";
 import { isAnotherWindowInUse, isWindowInUse } from "../../services/notifications/windowInUse";
 import type { UserProps } from "../../types/admin";
+import type { InboxItemProps } from "../../types/common";
 import type { OtherTeams } from "../common/useOtherTeams";
 
 interface OtherTeamInboxArgs {
@@ -26,6 +27,9 @@ interface OtherTeamInboxArgs {
     manager: NotificationManager | null | undefined;
     teams: OtherTeams;
 }
+
+/** A push may come late, and is news for as long as its reminder is (`isReminderNews`). */
+const REMINDER_NEWS_MS = 30 * 60 * 1000;
 
 /** A failed read is tried again when the API answers, this often. The server kept the person's
  *  iPhone quiet, because this page shows the item. */
@@ -53,6 +57,8 @@ export const useOtherTeamInbox = (args: OtherTeamInboxArgs): void => {
         const seen = new Set<number>();
         /** The teams being read; true: changed again since. */
         const reading = new Map<string, boolean>();
+        /** The reminders whose push shows no card, because this page said that it tells them. */
+        const promised = new Set<string>();
         let stopped = false;
 
         /** False: the server could not be read. */
@@ -62,9 +68,10 @@ export const useOtherTeamInbox = (args: OtherTeamInboxArgs): void => {
             const team = await teams.find(teamId);
             if (team === undefined) return false;
             // Not a member: the team cannot be opened.
-            if (!team) return true;
+            if (!team || team.isGuest) return true;
             const askedAt = Date.now();
-            const since = new Date(askedAt - NEWS_MS).toISOString();
+            const newsMs = promised.size ? REMINDER_NEWS_MS : NEWS_MS;
+            const since = new Date(askedAt - newsMs).toISOString();
             const answer = await loadInbox(teamId, myself.userId, accessToken, since, true);
             if (!answer) return false;
             // The person went there meanwhile: the team's own sync tells it.
@@ -72,11 +79,13 @@ export const useOtherTeamInbox = (args: OtherTeamInboxArgs): void => {
             // The server's clock is not this computer's.
             const ahead = askedAt - Date.parse(answer.serverTime) || 0;
             const shown = Math.max(openedAt, shownUntil.get(teamId) ?? 0);
+            const isPromised = (item: InboxItemProps) =>
+                promised.has(reminderIntentId(item) ?? "");
             const added = answer.items.filter(
                 (item) =>
                     !item.isDeleted &&
                     !seen.has(item.itemId) &&
-                    Date.parse(item.tsSent) + ahead > shown
+                    (isPromised(item) || Date.parse(item.tsSent) + ahead > shown)
             );
             for (const { itemId } of added) seen.add(itemId);
             const from = {
@@ -86,7 +95,9 @@ export const useOtherTeamInbox = (args: OtherTeamInboxArgs): void => {
             announceInboxItems(manager, added, team.teamImgPath, from);
             for (const item of added) {
                 // Its card was shown while the person was away.
-                const shownAsCard = wasCardShown({ tag: reminderIntentId(item) ?? "" });
+                const tag = reminderIntentId(item) ?? "";
+                promised.delete(tag);
+                const shownAsCard = wasCardShown({ tag });
                 if (!item.isRead && isReminderNews(item) && !shownAsCard) {
                     notifyReminderDue(manager, item, from);
                 }
@@ -124,17 +135,25 @@ export const useOtherTeamInbox = (args: OtherTeamInboxArgs): void => {
             void check(teamId);
         };
 
-        // What the server said while the connection was down is not said again. And a reminder's
-        // push shows no card when this window took it over: it may be another team's.
-        const onResync = async (event: Event) => {
-            const { reason, deliveredTag } = (event as CustomEvent<InboxResyncDetail>).detail;
-            const tookOver = reason === "push" && !deliveredTag;
-            if (!(reason === "reconnect" || tookOver) || !isWindowInUse()) return;
+        const checkAll = async (triesLeft = TRIES): Promise<void> => {
             const { myself, accessToken, teams } = latest.current;
-            if (!accessToken || !myself.userId) return;
-            for (const { teamId } of (await teams.list()) ?? []) {
+            if (stopped || !accessToken || !myself.userId) return;
+            const all = await teams.list();
+            if (!all && triesLeft > 1) whenApiAnswers(() => void checkAll(triesLeft - 1));
+            for (const { teamId } of all ?? []) {
                 if (teamId !== latest.current.myself.teamId) void check(teamId);
             }
+        };
+
+        // What the server said while the connection was down is not said again. And a reminder's
+        // push shows no card when this window took it over: it may be another team's.
+        const onResync = (event: Event) => {
+            const { reason, deliveredTag, promisedTag } = (event as CustomEvent<InboxResyncDetail>)
+                .detail;
+            const tookOver = reason === "push" && !deliveredTag;
+            if (!(reason === "reconnect" || tookOver) || !isWindowInUse()) return;
+            if (promisedTag) promised.add(promisedTag);
+            void checkAll();
         };
 
         window.addEventListener(TEAM_INBOX_EVENT, onChanged);

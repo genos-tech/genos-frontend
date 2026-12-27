@@ -47,6 +47,12 @@ vi.mock("../../features/admin/services/loadMyTeams", async (original) => ({
     ...(await original<object>()),
     loadMyTeams: async () => (await import("./fakeServer")).server.teams,
 }));
+vi.mock("../../features/chat/services/readTeamChat", () => ({
+    readTeamChat: async (_token: string, chatId: string) => {
+        const [{ teamId }] = (await import("./fakeServer")).server.teams;
+        return { chatId, chatType: 2, chatName: "Design", teamId };
+    },
+}));
 vi.mock("../../features/huddle/huddleApi", async (original) => ({
     ...(await original<object>()),
     fetchLiveHuddles: async () => (await import("./fakeServer")).server.huddles,
@@ -240,6 +246,7 @@ describe("nothing is left out of the list", () => {
             // The Mac app: what the server handed over, and what was missed while it was offline.
             "hooks/common/useLinkedApp.ts",
             "hooks/common/useMissedCards.ts",
+            "hooks/common/useOtherTeamActivity.ts",
             "services/notifications/agentRunNotice.ts",
             "services/notifications/inboxNotice.ts",
             "services/notifications/notificationManager.ts",

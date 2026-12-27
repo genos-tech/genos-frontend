@@ -220,6 +220,22 @@ describe("an Inbox item of another team", () => {
         expect(toasts).toHaveLength(1);
     });
 
+    it("tells a reminder whose push came late, also when the teams could not be read", async () => {
+        const { toasts } = mount();
+        resetTeamListCacheForTests();
+        loadMyTeams.mockResolvedValueOnce(undefined).mockResolvedValue([HOME, OTHER]);
+        // Filed twelve minutes ago, before Genos was opened; the other one was told then.
+        const late = (id: number) => ({ ...reminder(id, at(-720)), tsSent: at(-720) });
+        loadInbox.mockResolvedValue(answer(late(5), late(6)));
+        void requestInboxResync("push", undefined, "todo_reminder:r-5");
+        await settled();
+        expect(loadInbox).not.toHaveBeenCalled();
+        window.dispatchEvent(new Event("online"));
+        await waitFor(() => expect(toasts.map((t) => t.id)).toEqual(["todo_reminder:r-5"]));
+        const minutes = (Date.now() - Date.parse(loadInbox.mock.calls[0][3])) / 60_000;
+        expect(Math.round(minutes)).toBe(30);
+    });
+
     it("is quiet for what came before Genos was opened", async () => {
         const { toasts } = mount();
         loadInbox.mockResolvedValue(answer(row(8, { tsSent: at(-120) }), row(9)));
@@ -335,7 +351,6 @@ describe("an Inbox item of another team", () => {
         await changed();
         expect(toasts).toHaveLength(1);
         tellTeamInboxChanged("host");
-        await waitFor(() => expect(loadMyTeams).toHaveBeenCalledTimes(2));
         await new Promise((resolve) => setTimeout(resolve, 0));
         expect(loadInbox).toHaveBeenCalledTimes(1);
         expect(cachedTeamList("me")).toHaveLength(2);

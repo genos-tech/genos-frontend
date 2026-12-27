@@ -15,7 +15,11 @@ import {
 import { forgetTeamChats } from "../features/chat/services/readTeamChat";
 import { useOtherTeamActivity } from "../hooks/common/useOtherTeamActivity";
 import { useOtherTeams } from "../hooks/common/useOtherTeams";
-import { hasActivity, resetCardReceiptsForTests } from "../services/notifications/cardReceipts";
+import {
+    hasActivity,
+    pushCardShown,
+    resetCardReceiptsForTests,
+} from "../services/notifications/cardReceipts";
 import { NotificationManager } from "../services/notifications/notificationManager";
 import { pathOfIntent } from "../services/notifications/otherTeam";
 import type { NotificationIntent } from "../services/notifications/types";
@@ -199,6 +203,34 @@ describe("a mention in another team", () => {
         loadMyTeams.mockResolvedValue([HOME, OTHER]);
         waiting.splice(0).forEach((run) => run());
         await waitFor(() => expect(toasts.map((t) => t.pushKey)).toEqual(["a-2"]));
+    });
+
+    it("is not told again when a push showed its card while the server did not answer", async () => {
+        const { toasts } = mount();
+        resetTeamListCacheForTests();
+        loadMyTeams.mockResolvedValueOnce(undefined).mockResolvedValue([HOME, OTHER]);
+        await told(mention());
+        pushCardShown("mention_chat:a-1");
+        await settled();
+        // Long after the card: its tag alone counts for ten seconds only.
+        const now = Date.now();
+        const clock = vi.spyOn(Date, "now").mockReturnValue(now + 60_000);
+        waiting.splice(0).forEach((run) => run());
+        for (let i = 0; i < 4; i++) await settled();
+        clock.mockRestore();
+        expect(loadMyTeams).toHaveBeenCalledTimes(1);
+        expect(toasts).toEqual([]);
+    });
+
+    it("of a team that only shares with the person opens in the team that is open", async () => {
+        const { toasts, navigate, setMyself } = mount();
+        loadMyTeams.mockResolvedValue([HOME, { ...OTHER, teamId: "host", isGuest: true }]);
+        await told(mention({ teamId: "host" }));
+        expect(toasts.map((t) => t.title)).toEqual(["Kiosk Works • Aoi mentioned you in #Design"]);
+        toasts[0].onOpen?.();
+        await waitFor(() => expect(navigate).toHaveBeenCalledOnce());
+        expect(joinTeam).not.toHaveBeenCalled();
+        expect(setMyself).not.toHaveBeenCalled();
     });
 
     it("shows nothing for a team the person is not on", async () => {

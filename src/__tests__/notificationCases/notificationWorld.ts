@@ -26,6 +26,8 @@ import {
     setupWebSocketHandlers,
 } from "../../hooks/common/handlers/websocket-handlers";
 import { useLinkedApp } from "../../hooks/common/useLinkedApp";
+import { useOtherTeamActivity } from "../../hooks/common/useOtherTeamActivity";
+import { useOtherTeams } from "../../hooks/common/useOtherTeams";
 import { useInboxResync } from "../../hooks/inbox/useInboxResync";
 import { useOtherTeamInbox } from "../../hooks/inbox/useOtherTeamInbox";
 import { channelService } from "../../services/channel/channelService";
@@ -352,15 +354,12 @@ export const seenIn = async (
     );
     const leave = registerSocketRouter(v3 as never);
     const inbox = renderHook(() => useInboxResync(myself(team), "token", manager, vi.fn()));
-    const otherTeams = renderHook(() =>
-        useOtherTeamInbox({
-            myself: myself(team),
-            setMyself: vi.fn(),
-            accessToken: "token",
-            manager,
-            navigate: vi.fn(),
-        })
-    );
+    const otherTeams = renderHook(() => {
+        const me = { myself: myself(team), accessToken: "token" };
+        const teams = useOtherTeams({ ...me, setMyself: vi.fn(), navigate: vi.fn() });
+        useOtherTeamInbox({ ...me, manager, teams });
+        useOtherTeamActivity({ ...me, manager, teams });
+    });
     const linkedApp = renderHook(() =>
         useLinkedApp({ manager, accessToken: "token", getToken, session: MIKA, enabled: true })
     );
