@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 
+import { whenApiAnswers } from "../../services/api";
 import { channelService } from "../../services/channel/channelService";
 import { openAppUrl } from "../../services/notifications/openAppUrl";
 import {
@@ -24,6 +25,20 @@ const isListedHere = (path: string): boolean => {
     return !!chatId && channelService.getSnapshot().channels.has(chatId);
 };
 
+/** A page that was just loaded reads its chats from this device first. */
+const chatsAreRead = (): Promise<void> =>
+    new Promise((resolve) => {
+        if (channelService.getSnapshot().hydrated) return resolve();
+        const stop = channelService.subscribe(() => {
+            if (!channelService.getSnapshot().hydrated) return;
+            stop();
+            resolve();
+        });
+    });
+
+/** A failed read of the teams is tried again when the API answers, this often. */
+const TRIES = 4;
+
 /**
  * Opens the page of a clicked notification in the team it is about (MIP-4157). A person who is no
  * longer on that team stays where they are.
@@ -46,9 +61,18 @@ export const useOpenInTeam = (args: OpenInTeamArgs): void => {
             return team !== undefined;
         };
 
+        // Its page is on screen already, as one of the open team.
+        const openLoaded = async (page: TeamPage, tries = TRIES): Promise<void> => {
+            if (CHAT.test(page.path)) await chatsAreRead();
+            // The person may have moved on meanwhile.
+            const isLeft = !page.path.startsWith(window.location.pathname);
+            if (isLeft || isHere(page)) return;
+            if (!(await open(page)) && tries > 1) {
+                whenApiAnswers(() => void openLoaded(page, tries - 1));
+            }
+        };
         const loaded = takeTeamOfLoad();
-        // The page of the team that is open is on screen already.
-        if (loaded && !isHere(loaded)) void open(loaded);
+        if (loaded) void openLoaded(loaded);
 
         const onOpen = (event: Event) => {
             const page = (event as CustomEvent<TeamPage>).detail;

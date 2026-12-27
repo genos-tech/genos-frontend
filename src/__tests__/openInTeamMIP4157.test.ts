@@ -32,6 +32,8 @@ const loadWith = (address: string) => {
 const address = () => window.location.pathname + window.location.search + window.location.hash;
 
 const listed = new Map<string, unknown>();
+const chats = { channels: listed, hydrated: true };
+let chatsRead = () => {};
 beforeEach(() => {
     vi.clearAllMocks();
     listed.clear();
@@ -45,9 +47,17 @@ beforeEach(() => {
             get: (_target, key) => (key === "assign" ? assign : Reflect.get(real, key, real)),
         })
     );
-    vi.spyOn(channelService, "getSnapshot").mockReturnValue({
-        channels: listed,
-    } as unknown as ReturnType<typeof channelService.getSnapshot>);
+    chats.hydrated = true;
+    vi.spyOn(channelService, "getSnapshot").mockReturnValue(
+        chats as unknown as ReturnType<typeof channelService.getSnapshot>
+    );
+    vi.spyOn(channelService, "subscribe").mockImplementation((listener) => {
+        chatsRead = () => {
+            chats.hydrated = true;
+            listener();
+        };
+        return () => {};
+    });
 });
 afterEach(() => {
     vi.restoreAllMocks();
@@ -129,6 +139,46 @@ describe("a click that loads Genos", () => {
         mount();
         await settled();
         expect(openIn).toHaveBeenCalledTimes(1);
+    });
+
+    it("knows the chats of this device before it changes the team for one", async () => {
+        chats.hydrated = false;
+        loadWith("/workspace/chat/dm/c-1?team=other");
+        mount();
+        await settled();
+        expect(openIn).not.toHaveBeenCalled();
+        listed.set("c-1", {});
+        chatsRead();
+        await settled();
+        // Listed here: a direct chat of both teams.
+        expect(openIn).not.toHaveBeenCalled();
+        listed.clear();
+        loadWith("/workspace/chat/dm/c-2?team=other");
+        mount();
+        await settled();
+        expect(openIn).toHaveBeenCalledWith(OTHER, "/workspace/chat/dm/c-2");
+    });
+
+    it("asks for the teams again, unless the person has moved on", async () => {
+        find.mockResolvedValue(undefined);
+        loadWith(`${ITEM}?team=other`);
+        mount();
+        await settled();
+        find.mockResolvedValue(OTHER);
+        window.dispatchEvent(new Event("online"));
+        await settled();
+        expect(openIn).toHaveBeenCalledWith(OTHER, ITEM);
+
+        openIn.mockClear();
+        find.mockResolvedValue(undefined);
+        loadWith(`${ITEM}?team=other`);
+        mount();
+        await settled();
+        find.mockResolvedValue(OTHER);
+        window.history.replaceState(null, "", "/workspace/tasks");
+        window.dispatchEvent(new Event("online"));
+        await settled();
+        expect(openIn).not.toHaveBeenCalled();
     });
 
     it("changes nothing when its team is open", async () => {
