@@ -4426,6 +4426,7 @@ export const hi: DeepPartial<FullMessages> = {
             kindTask: "टास्क",
             kindMilestone: "माइलस्टोन",
             alreadyOnThread: "इस थ्रेड में पहले से मौजूद",
+            similar: { looksLike: "इससे मिलता-जुलता", open: "खोलें" },
             selectFiles: "फ़ाइलें चुनें",
             discardTaskTitle: "इस ड्राफ़्ट को छोड़ें?",
             discardTaskBody:
