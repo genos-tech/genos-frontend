@@ -24,6 +24,9 @@ describe("the chat's name in the chat list", () => {
         render(
             <CssVarsProvider>
                 <ChatListItemTitle
+                    isYou={false}
+                    myself={{ userId: "u1" } as never}
+                    useTEM={{ teamMemberProfiles: {} } as never}
                     chat={
                         {
                             chatId: "c1",
@@ -32,9 +35,6 @@ describe("the chat's name in the chat list", () => {
                             dmPartnerUser: { userId: "" },
                         } as unknown as AllChatProps
                     }
-                    isYou={false}
-                    myself={{ userId: "u1" } as never}
-                    useTEM={{ teamMemberProfiles: {} } as never}
                 />
             </CssVarsProvider>
         );
