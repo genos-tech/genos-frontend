@@ -61,6 +61,7 @@ import {
     updateTeamMembersOptions,
 } from "../../services/updateTaskAutoCompleteOptions";
 import { sendMilestoneCreatedMessage } from "../../sprint-milestone/services";
+import { addMilestoneFiles } from "../../sprint-milestone/services/addMilestoneFiles";
 import { MILESTONE_LIST_STATUSES } from "../../sprint-milestone/utils/sortMilestones";
 import { isNoMainPanelVisible } from "../../utils/mainPanelVisibility";
 import {
@@ -1058,6 +1059,8 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
             // Milestone landed — the draft no longer represents in-progress
             // work, so drop it before we close the form.
             useTM.setTaskDraft(null);
+            // Before the reads below, so the preview opens with the files on it (MIP-4147).
+            await addMilestoneFiles(created.taskId, taskContent.attachments ?? [], accessToken);
             // Refresh milestones list. We
             // include "Closed" so the dashboard's sprint milestone list
             // can keep showing milestones that flip to Closed without
@@ -1656,7 +1659,10 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                             {t.tasks.createForm.attachments}
                         </SectionHeader>
                         <TaskCreateAttachmentBlock
-                            isUploading={isCreatingTask}
+                            isUploading={
+                                isCreatingTask ||
+                                (isCreatingMilestone && !!taskContent.attachments?.length)
+                            }
                             setTaskContent={setTaskContent}
                             taskContent={taskContent}
                         />

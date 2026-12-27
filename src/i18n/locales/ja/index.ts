@@ -7515,6 +7515,8 @@ export const ja: DeepPartial<FullMessages> = {
                 "今月のタスク作成数がプラン上限に達しました（{used}/{limit}）。さらに作成するにはプランをアップグレードしてください。",
             deleteEmptyTaskFailed: "空のタスクの削除に失敗しました",
             attachmentUploadFailed: "添付ファイルのアップロードに失敗しました",
+            milestoneFilesNotAdded:
+                "マイルストーンは作成されましたが、次のファイルは追加されませんでした: {files}。マイルストーンの添付ファイルに追加してください。",
             sendInboxMessageFailed: "受信箱メッセージの送信に失敗しました",
             updateTagFailed: "タグの更新に失敗しました",
             deleteTagFailed: "タグの削除に失敗しました",

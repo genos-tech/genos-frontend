@@ -3901,6 +3901,8 @@ export const hi: DeepPartial<FullMessages> = {
                 "आपने अपनी योजना की {limit} मासिक कार्य-सीमा में से {used} का उपयोग कर लिया है। और कार्य बनाने के लिए प्लान अपग्रेड करें।",
             deleteEmptyTaskFailed: "खाली टास्क नहीं हटाया जा सका",
             attachmentUploadFailed: "अटैचमेंट अपलोड नहीं हो सका",
+            milestoneFilesNotAdded:
+                "माइलस्टोन बन गया, पर ये फ़ाइलें नहीं जुड़ीं: {files}। इन्हें उसके अटैचमेंट में जोड़ें।",
             sendInboxMessageFailed: "इनबॉक्स मेसेज नहीं भेजा जा सका",
             updateTagFailed: "टैग अपडेट नहीं हो सका",
             deleteTagFailed: "टैग नहीं हटाया जा सका",
