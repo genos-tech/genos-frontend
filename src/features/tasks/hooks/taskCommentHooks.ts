@@ -3,6 +3,7 @@ import { VirtuosoHandle } from "react-virtuoso";
 
 import { TaskCommentProps } from "../../../types/tasks";
 import { smoothScrollBehavior } from "../../../utils/motion";
+import { taskCommentKey } from "../services/deleteTaskComment";
 
 export const useScrollToBottomOnNewTaskComment = (
     virtuosoRef: React.RefObject<VirtuosoHandle>,
@@ -69,42 +70,84 @@ export const useScrollToTaskCommentByCommentId = (
 /** Time for the list to have scrolled itself to the comment (the hook above) and drawn its row. */
 const REVEAL_DELAY_MS = 900;
 const REVEAL_TRIES = 4;
+const POINTER_SCROLLS = ["wheel", "touchmove", "pointerdown"] as const;
+const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
 /**
- * Bring the focused comment into view of every scroller AROUND the list, up to the dialog. The list
- * hook above only scrolls the list itself, which in a preview modal can sit below the fold
- * (MIP-1755). Not `scrollIntoView`: that also scrolls `overflow: hidden` boxes and would shift the
- * dialog. Once per id, like the list scroll.
+ * Bring the focused comment into view of every scroller AROUND the list, up to the dialog or the
+ * page. The list hook above only scrolls the list itself, which on a task page (MIP-4148) and in a
+ * preview modal (MIP-1755) can sit below the fold. Not `scrollIntoView`: that also scrolls
+ * `overflow: hidden` boxes and would shift the dialog. Once per id, like the list scroll, and not
+ * at all for a row already in view or once the person has started to use those boxes themselves.
+ *
+ * `revealedRef` is what was already brought into view (or was clicked, which is not a link being
+ * followed). It belongs to the caller that outlives the list: a tab panel unmounts the list, and
+ * coming back to it must not move the page again.
  */
 export const useRevealFocusedComment = (
     scrollerRef: React.RefObject<HTMLElement | null>,
     taskComments: TaskCommentProps[],
-    focusedCommentId: number | undefined
+    focusedCommentId: number | undefined,
+    revealedRef: React.MutableRefObject<string | undefined>
 ) => {
-    const revealedRef = useRef<number | undefined>(undefined);
     useEffect(() => {
-        if (focusedCommentId === undefined || revealedRef.current === focusedCommentId) return;
-        if (!taskComments.some((c) => c.commentId === focusedCommentId)) return;
-        let tries = REVEAL_TRIES;
-        const reveal = () => {
-            const scroller = scrollerRef.current;
-            const row = scroller?.querySelector<HTMLElement>("[data-comment-focused]");
-            // A slow device may still be scrolling the list: the row is not drawn yet.
-            if (!scroller || !row) {
-                if (--tries > 0) timer = setTimeout(reveal, REVEAL_DELAY_MS);
-                return;
-            }
-            revealedRef.current = focusedCommentId;
+        if (focusedCommentId === undefined) {
+            revealedRef.current = undefined;
+            return;
+        }
+        const target = taskComments.find((c) => c.commentId === focusedCommentId);
+        if (!target) return;
+        // Comment numbers start again on every task, and one list serves task after task.
+        const key = taskCommentKey(target.taskId, focusedCommentId);
+        if (revealedRef.current === key) return;
+        const around = () => {
+            const boxes: HTMLElement[] = [];
             for (
-                let box = scroller.parentElement;
+                let box = scrollerRef.current?.parentElement;
                 box && box.getAttribute("role") !== "dialog";
                 box = box.parentElement
             ) {
                 const { overflowY } = getComputedStyle(box);
-                if (!/auto|scroll/.test(overflowY) || box.scrollHeight <= box.clientHeight)
-                    continue;
+                if (/auto|scroll/.test(overflowY) && box.scrollHeight > box.clientHeight)
+                    boxes.push(box);
+            }
+            return boxes;
+        };
+        let tries = REVEAL_TRIES;
+        let timer: ReturnType<typeof setTimeout>;
+        const listening = { capture: true, passive: true };
+        const giveUp = (event: Event) => {
+            if (!around().some((box) => box.contains(event.target as Node))) return;
+            revealedRef.current = key;
+            stop();
+        };
+        // A scroll key moves whatever has the focus, often the page itself.
+        const giveUpOnKey = (event: KeyboardEvent) => {
+            if (!SCROLL_KEYS.has(event.key)) return;
+            revealedRef.current = key;
+            stop();
+        };
+        // Listened for only while the move is still to come. `pointerdown` is a scrollbar drag.
+        const stop = () => {
+            clearTimeout(timer);
+            for (const type of POINTER_SCROLLS)
+                window.removeEventListener(type, giveUp, listening);
+            window.removeEventListener("keydown", giveUpOnKey, listening);
+        };
+        const reveal = () => {
+            const row = scrollerRef.current?.querySelector<HTMLElement>("[data-comment-focused]");
+            // A slow device may still be scrolling the list: the row is not drawn yet.
+            if (!row) {
+                if (--tries > 0) timer = setTimeout(reveal, REVEAL_DELAY_MS);
+                else stop();
+                return;
+            }
+            revealedRef.current = key;
+            stop();
+            for (const box of around()) {
                 const rowBox = row.getBoundingClientRect();
                 const view = box.getBoundingClientRect();
+                if (rowBox.top >= view.top && rowBox.bottom <= view.bottom) continue;
                 // A row taller than the view shows its top; a shorter one sits in the middle.
                 const space = Math.max(0, (view.height - rowBox.height) / 2);
                 box.scrollBy({
@@ -113,7 +156,9 @@ export const useRevealFocusedComment = (
                 });
             }
         };
-        let timer = setTimeout(reveal, REVEAL_DELAY_MS);
-        return () => clearTimeout(timer);
-    }, [focusedCommentId, taskComments, scrollerRef]);
+        for (const type of POINTER_SCROLLS) window.addEventListener(type, giveUp, listening);
+        window.addEventListener("keydown", giveUpOnKey, listening);
+        timer = setTimeout(reveal, REVEAL_DELAY_MS);
+        return stop;
+    }, [focusedCommentId, taskComments, scrollerRef, revealedRef]);
 };
