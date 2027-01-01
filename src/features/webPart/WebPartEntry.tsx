@@ -30,7 +30,7 @@ import {
     WEB_PART_IDLE,
     WEB_PART_MARK,
 } from "./webPart";
-import { readWebPartAddress, type WebPartAddress } from "./webPartAddress";
+import { ACCOUNT_PAGE, readWebPartAddress, type WebPartAddress } from "./webPartAddress";
 
 /** Who the view that the app keeps has signed in as (MIP-3847). */
 let signedIn: {
@@ -116,8 +116,12 @@ const signIn = async (wantedTeam: string | null, target?: WebPartAddress): Promi
     const wanted = all.find((one) => one.teamId === wantedTeam);
     // As in a browser, what a guest was given is opened from a team of their own.
     const team = !wantedTeam || wanted?.isGuest ? own[0] : wanted;
-    if (!team) throw new Error("Not a member of the team");
+    // The account's own page is for who is in no team too.
+    if (!team && target?.address.split("?")[0] !== ACCOUNT_PAGE) {
+        throw new Error("Not a member of the team");
+    }
     rememberMyself(me);
+    if (!team) return;
     rememberTeam(team);
     signedIn = {
         wanted: wantedTeam,

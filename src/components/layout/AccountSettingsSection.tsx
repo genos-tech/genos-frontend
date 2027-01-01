@@ -60,6 +60,15 @@ import { MySecurityActivity } from "./MySecurityActivity";
 
 const CONFIRM_WORD = "DELETE";
 
+/** A long team name takes more lines: one line would push the panel wider than a phone
+ *  (MIP-4168). */
+const WRAPPING_CHIP_SX = {
+    maxWidth: "100%",
+    py: 0.25,
+    borderRadius: "sm",
+    "& .MuiChip-label": { whiteSpace: "normal", overflowWrap: "anywhere" },
+} as const;
+
 type Props = {
     /** Absent when the modal is rendered without workspace context (the
      *  tab-rail test does this); the identifiers then come from
@@ -268,7 +277,10 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
                                         borderRadius: "md",
                                     }}
                                 >
-                                    <Typography level="body-sm" sx={{ minWidth: 0 }}>
+                                    <Typography
+                                        level="body-sm"
+                                        sx={{ minWidth: 0, overflowWrap: "anywhere" }}
+                                    >
                                         {team.teamName}
                                     </Typography>
                                     {team.teamId === activeTeamId && (
@@ -316,7 +328,7 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
                     <>
                         {status && !status.canDelete && (
                             <Alert color="warning" size="sm" sx={{ mb: 1.5 }}>
-                                <Box>
+                                <Box sx={{ minWidth: 0 }}>
                                     <Typography level="body-sm">{m.ownershipBlocked}</Typography>
                                     <Stack
                                         direction="row"
@@ -324,7 +336,12 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
                                         sx={{ mt: 1, flexWrap: "wrap" }}
                                     >
                                         {status.blockingTeams.map((team) => (
-                                            <Chip key={team.teamId} size="sm" variant="outlined">
+                                            <Chip
+                                                key={team.teamId}
+                                                size="sm"
+                                                sx={WRAPPING_CHIP_SX}
+                                                variant="outlined"
+                                            >
                                                 {team.teamName}
                                             </Chip>
                                         ))}
