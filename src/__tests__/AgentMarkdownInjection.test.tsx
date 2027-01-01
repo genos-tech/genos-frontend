@@ -199,6 +199,7 @@ describe("no model-output renderer is missing the guard", () => {
         "features/agentQA/approval/NoteWritePreview.tsx",
         "features/agentQA/approval/TaskPlanPreview.tsx",
         "features/inbox/components/DigestBody.tsx",
+        "features/notes/decisions/DecisionNoteText.tsx",
     ];
     const HUMAN_RENDERERS = ["components/ui/misc/ProfileMarkdown.tsx", "lp/blog/BlogMarkdown.tsx"];
     const SRC = path.resolve(__dirname, "..");

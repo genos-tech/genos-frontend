@@ -24,6 +24,7 @@ import { useCaptureNoteTarget } from "./common/hooks/useCaptureNoteTarget";
 import { useNoteMentionUnread } from "./common/hooks/useNoteMentionUnread";
 import { useNoteRouting } from "./common/hooks/useNoteRouting";
 import { SidebarRevealContext } from "./common/utils/sidebarReveal";
+import { useDecisionsPage } from "./decisions/useDecisionsPage";
 import { MobileNoteHome } from "./MobileNoteHome";
 import { TaskPreviewPanel } from "./task-notes/components/TaskPreviewPanel";
 
@@ -73,6 +74,10 @@ export const NoteHome = (props: NoteHomeProps) => {
 
     const ls = mode === "dark" ? LayoutStyles.dark : LayoutStyles.light;
 
+    // The Decisions list (MIP-4235), an address of its own in the Notes page.
+    const onPhone = isMobile || inWebPart();
+    const decisions = useDecisionsPage({ myself, useNM, isActiveRoute, onBack: onPhone });
+
     const noteContentBox = {
         px: 1,
         height: "var(--app-vh)",
@@ -85,17 +90,21 @@ export const NoteHome = (props: NoteHomeProps) => {
         return (
             <Panel id={"3"} maxSize={85} minSize={35} order={3}>
                 <Box sx={noteContentBox}>
-                    <NoteContentRenderer
-                        myself={myself}
-                        setMyself={setMyself}
-                        socket={socket}
-                        useCM={useCM}
-                        useNM={useNM}
-                        usePM={usePM}
-                        useTEM={useTEM}
-                        useTM={useTM}
-                        useUISM={useUISM}
-                    />
+                    {/* Hidden, not removed, under the Decisions list: the editors stay warm. */}
+                    <Box sx={{ display: decisions.open ? "none" : "contents" }}>
+                        <NoteContentRenderer
+                            myself={myself}
+                            setMyself={setMyself}
+                            socket={socket}
+                            useCM={useCM}
+                            useNM={useNM}
+                            usePM={usePM}
+                            useTEM={useTEM}
+                            useTM={useTM}
+                            useUISM={useUISM}
+                        />
+                    </Box>
+                    {decisions.view}
                 </Box>
             </Panel>
         );
@@ -105,8 +114,9 @@ export const NoteHome = (props: NoteHomeProps) => {
         <NoteUnreadProvider value={noteUnread}>
             <Box sx={LayoutStyles.outerWrapper}>
                 <Sheet sx={ls.serviceSurface}>
-                    {isMobile || inWebPart() ? (
+                    {onPhone ? (
                         <MobileNoteHome
+                            decisions={decisions}
                             myself={myself}
                             setMyself={setMyself}
                             socket={socket}
