@@ -12,7 +12,7 @@
  * this month" — the same phrasing the credit meter already used.
  */
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { PlanUsageSection } from "../components/layout/settings/PlanUsageSection";
@@ -50,8 +50,12 @@ const renderUsage = async (used: number, limit: number | null) => {
             <PlanUsageSection />
         </I18nProvider>
     );
-    await waitFor(() => expect(screen.getAllByRole("progressbar").length).toBeGreaterThan(0));
+    await loaded();
 };
+
+// The section shows an unnamed loading bar until the usage answer is in, and it reads as 0. So
+// wait for a row of the answer itself: every `features()` has a web search limit (MIP-4259).
+const loaded = () => screen.findByRole("progressbar", { name: "Web searches" });
 
 /** First bar is the AI-asks row — the one each case parameterises. */
 const firstBar = (): number =>
@@ -96,7 +100,8 @@ describe("PlanUsageSection quota bars", () => {
         );
         // Web searches still has a limit, so exactly one bar remains:
         // the unlimited row shows text instead of an empty meter.
-        await waitFor(() => expect(screen.getAllByRole("progressbar").length).toBe(1));
+        await loaded();
+        expect(screen.getAllByRole("progressbar").length).toBe(1);
     });
 });
 
@@ -109,7 +114,7 @@ describe("PlanUsageSection HTML storage row (MIP-2453)", () => {
                 <PlanUsageSection />
             </I18nProvider>
         );
-        await waitFor(() => expect(screen.getAllByRole("progressbar").length).toBeGreaterThan(0));
+        await loaded();
     };
     const bar = () => screen.queryByRole("progressbar", { name: "HTML storage" });
 
