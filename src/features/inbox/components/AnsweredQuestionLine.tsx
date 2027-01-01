@@ -25,6 +25,7 @@ export const AnsweredQuestionLine = ({ question }: { question: AnsweredQuestion 
         answer: answer.text,
         where: answer.where,
         at: answer.at,
+        pickedUp: answer.pickedUp,
     };
 
     return (

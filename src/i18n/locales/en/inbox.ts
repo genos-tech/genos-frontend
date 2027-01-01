@@ -210,7 +210,10 @@ export const inbox = {
         hintLabel: "About this question",
         hint: "Answer here, in chat or in your AI app: it closes everywhere. Ignoring it changes nothing.",
         due: "Due {date}",
-        answered: "Answered: {answer}",
+        // MIP-4196: "saved" is all this says; "picked up" only once an AI app has it.
+        answered: "Saved: {answer}",
+        pickedUpBy: "Picked up by {app} {time}",
+        pickedUpByApp: "Picked up by your AI app {time}",
         already: "Already answered: {answer}",
         closedWithTask: "Closed with the task",
         alreadyWhere: "Already answered in {where}: {answer}",

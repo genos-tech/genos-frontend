@@ -7656,7 +7656,9 @@ export const ar: DeepPartial<FullMessages> = {
             hintLabel: "عن هذا السؤال",
             hint: "أجب هنا أو في المحادثة أو في تطبيق الذكاء الاصطناعي: يُغلق في كل مكان. تجاهله لا يغيّر شيئًا.",
             due: "الاستحقاق {date}",
-            answered: "تمت الإجابة: {answer}",
+            answered: "تم الحفظ: {answer}",
+            pickedUpBy: "جلبها {app} {time}",
+            pickedUpByApp: "جلبها تطبيق الذكاء الاصطناعي لديك {time}",
             already: "تمت الإجابة مسبقًا: {answer}",
             // TODO(copy): MIP-3348 draft wording for a native reader.
             closedWithTask: "أُغلق مع المهمة",

@@ -49,6 +49,7 @@ export const TaskQuestionStrip = ({ question, outcome, onAnswer }: Props) => {
                         by: question.answer?.by,
                         where: question.answer?.where,
                         at: at ?? "",
+                        pickedUp: question.answer?.pickedUp,
                     }}
                 />
             </Box>

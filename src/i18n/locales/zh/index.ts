@@ -3575,7 +3575,9 @@ export const zh: DeepPartial<FullMessages> = {
             hintLabel: "关于此问题",
             hint: "可在此处、聊天或你的 AI 应用中回答,任一处回答后处处关闭。忽略它不会有任何改变。",
             due: "截止 {date}",
-            answered: "已回答:{answer}",
+            answered: "已保存:{answer}",
+            pickedUpBy: "{app} 已取走 {time}",
+            pickedUpByApp: "你的 AI 应用已取走 {time}",
             already: "已回答:{answer}",
             // TODO(copy): MIP-3348 draft wording for a native reader.
             closedWithTask: "随任务关闭",
