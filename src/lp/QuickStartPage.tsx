@@ -10,6 +10,7 @@ import {
 import { Check, Copy } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
+import { fetchPublicBillingPlans } from "../services/billingApi";
 import { PLUGIN_COMMANDS } from "../utils/mcpConnect";
 import {
     QUICK_START_COPY,
@@ -454,6 +455,18 @@ function QuickStartBody({ lang }: { lang: Lang }) {
     const { hash } = useLocation();
     useDocumentMeta({ ...QUICK_START_META[lang], lang });
 
+    // The first month is promised only while the server offers it, as on /plans.
+    const [freeMonth, setFreeMonth] = useState(false);
+    useEffect(() => {
+        let cancelled = false;
+        void fetchPublicBillingPlans().then((plans) => {
+            if (!cancelled) setFreeMonth(plans?.first_month_offer === true);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
     // The page is a lazy chunk, so the browser looked for its #section before it was there.
     useEffect(() => {
         if (SECTIONS.some((s) => `#${s}` === hash)) {
@@ -477,6 +490,7 @@ function QuickStartBody({ lang }: { lang: Lang }) {
                     <p className="lp-lead">{c.lead}</p>
                     <p className="lp-small">
                         <Inline text={c.plan} />
+                        {freeMonth && <> {c.freeMonth}</>}
                     </p>
                 </div>
             </header>
