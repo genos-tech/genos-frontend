@@ -1,8 +1,10 @@
 import { ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
+import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
 import PsychologyRoundedIcon from "@mui/icons-material/PsychologyRounded";
 import { Box, Button, Sheet, Stack, Typography } from "@mui/joy";
 
+import { requestOpenSettings } from "../../../components/layout/settingsEvents";
 import { PanelLoadFailed } from "../../../components/ui/feedback/ScreenLoadFailed";
 import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { useTranslation } from "../../../i18n";
@@ -185,6 +187,34 @@ export const GenosSettingsPanel = ({
                     </Button>
                 </Box>
             </Sheet>
+            {/* Where "disconnect Claude" is looked for first (MIP-4209): the list itself stays on
+                Settings → Developer. Only the main Settings dialog has that tab. */}
+            {skillsHost && (
+                <Sheet sx={{ p: 2, borderRadius: "lg", minWidth: 0 }} variant="outlined">
+                    <Stack alignItems="center" direction="row" spacing={1} sx={{ mb: 0.5 }}>
+                        <ExtensionRoundedIcon />
+                        <Typography
+                            level="title-md"
+                            sx={{ minWidth: 0, overflowWrap: "anywhere" }}
+                        >
+                            {m.appsHeading}
+                        </Typography>
+                    </Stack>
+                    <Typography level="body-xs" sx={{ mb: 1.5 }}>
+                        {m.appsDescription}
+                    </Typography>
+                    <Box>
+                        <Button
+                            aria-label={`${m.appsOpen}: ${m.appsHeading}`}
+                            size="sm"
+                            variant="outlined"
+                            onClick={() => requestOpenSettings("developer")}
+                        >
+                            {m.appsOpen}
+                        </Button>
+                    </Box>
+                </Sheet>
+            )}
             {skillsHost && <SkillsEntryCard teamId={teamId} onOpen={() => switchTo("skills")} />}
         </Stack>
     );

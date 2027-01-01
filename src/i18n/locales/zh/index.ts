@@ -5069,7 +5069,7 @@ export const zh: DeepPartial<FullMessages> = {
             change: "更改",
             done: "完成",
             revoke: "撤销",
-            revokeConfirm: "撤销 {name}？它会立即失效。",
+            revokeConfirm: "撤销 {name}？它会立即失效。它已写入的内容仍保留在 Genos 中。",
             revokeYes: "撤销",
             cancel: "取消",
             readLabel: "读取你能看到的内容",
@@ -6554,6 +6554,10 @@ export const zh: DeepPartial<FullMessages> = {
             entryDescription:
                 "查看 Genos 回答你时参考的内容，删除你的对话，并决定与团队共享什么。",
             entryOpen: "打开",
+            appsHeading: "已连接的 AI 应用",
+            appsDescription:
+                "以你的身份在 Genos 中工作的 Claude 等应用。可以更改其权限或断开连接。",
+            appsOpen: "打开",
             backToSettings: "Genos 设置",
             title: "Genos 记住了什么",
             intro: "Genos 并没有单独保存一份“记忆”。下面列出它回答你时会参考的内容，以及它为你保存的一份私人活动记录。你可以在这里查看每一类，并删除不想保留的内容。",

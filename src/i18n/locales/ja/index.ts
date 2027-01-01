@@ -5280,7 +5280,8 @@ export const ja: DeepPartial<FullMessages> = {
             change: "変更",
             done: "完了",
             revoke: "取り消す",
-            revokeConfirm: "{name} を取り消しますか？すぐに使えなくなります。",
+            revokeConfirm:
+                "{name} を取り消しますか？すぐに使えなくなります。すでに書き込んだ内容は Genos に残ります。",
             revokeYes: "取り消す",
             cancel: "キャンセル",
             readLabel: "あなたが見られる内容を読む",
@@ -6829,6 +6830,10 @@ export const ja: DeepPartial<FullMessages> = {
             entryDescription:
                 "Genosが回答に利用するものを確認し、会話を削除し、チームと共有する内容を選べます。",
             entryOpen: "開く",
+            appsHeading: "接続している AI アプリ",
+            appsDescription:
+                "あなたとして Genos を使う Claude などのアプリです。できることの変更や接続の解除ができます。",
+            appsOpen: "開く",
             backToSettings: "Genos設定",
             title: "Genosが記憶していること",
             intro: "Genosは「記憶」を別に保存しているわけではありません。下に、回答するときに参照するものと、あなたの作業について記録している非公開の記録を示します。ここで内容を確認し、残したくないものを削除できます。",

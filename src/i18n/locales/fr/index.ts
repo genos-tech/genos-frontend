@@ -5381,7 +5381,8 @@ export const fr: DeepPartial<FullMessages> = {
             change: "Modifier",
             done: "Terminé",
             revoke: "Révoquer",
-            revokeConfirm: "Révoquer {name} ? Elle cessera de fonctionner immédiatement.",
+            revokeConfirm:
+                "Révoquer {name} ? Elle cessera de fonctionner immédiatement. Ce qu’elle a déjà écrit reste dans Genos.",
             revokeYes: "Révoquer",
             cancel: "Annuler",
             readLabel: "Lire ce que vous pouvez voir",
@@ -6970,6 +6971,10 @@ export const fr: DeepPartial<FullMessages> = {
             entryDescription:
                 "Voyez sur quoi Genos s'appuie pour vous répondre, supprimez vos conversations et choisissez ce qui est partagé avec votre équipe.",
             entryOpen: "Ouvrir",
+            appsHeading: "Apps IA connectées",
+            appsDescription:
+                "Claude et les autres apps qui travaillent dans Genos en votre nom. Changez leurs droits ou déconnectez-les.",
+            appsOpen: "Ouvrir",
             backToSettings: "Paramètres de Genos",
             title: "Ce dont Genos se souvient",
             intro: "Genos ne conserve pas de réserve distincte de « souvenirs ». Ci-dessous, ce sur quoi il s'appuie pour vous répondre, plus un registre privé qu'il tient de votre activité. Vous pouvez tous les consulter ici et supprimer ce que vous ne voulez pas garder.",
