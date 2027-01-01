@@ -5202,7 +5202,7 @@ export const zh: DeepPartial<FullMessages> = {
                     "密钥用于连接脚本、CI 和没有浏览器的智能体。它提供 Genos 的全部工具和 Genos 服务器提供的 3 个命令，但没有 /genos: 技能：要在 Claude Code 中使用这些技能，请改用插件登录。请勿同时连接两种方式。",
                 keyVsPluginLink: "密钥还是登录：如何选择",
                 blurb: "使用按键从你自己的脚本和工具调用 Genos API。钥匙充当你的角色，因此它只能看到你能看到的内容。",
-                namePlaceholder: "这把钥匙有什么用？例如CI机器人",
+                namePlaceholder: "谁使用这个密钥？例如 Cursor、CI 机器人",
                 scopeRead: "读",
                 scopeWrite: "读和写",
                 create: "创建密钥",
@@ -8536,7 +8536,12 @@ export const zh: DeepPartial<FullMessages> = {
                 mcpHintNamed: "通过你已连接的应用“{name}”（MCP）完成，并非在 Genos 中直接输入",
                 apiKeyHint: "使用 API 密钥完成，并非在 Genos 中直接输入",
                 apiKeyHintNamed: "使用你的 API 密钥“{name}”完成，并非在 Genos 中直接输入",
-                apps: { claude: "Claude", chatgpt: "ChatGPT" },
+                apps: {
+                    claude: "Claude",
+                    chatgpt: "ChatGPT",
+                    cursor: "Cursor",
+                    windsurf: "Windsurf",
+                },
                 viaApp: "通过 {app}",
                 // TODO(copy): MIP-3284 draft wording for a native reader.
                 presence: {

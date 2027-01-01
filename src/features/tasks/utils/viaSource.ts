@@ -29,11 +29,17 @@ import type { TaskActivityProps, TaskCommentProps } from "../../../types/tasks";
 
 export type ViaKind = "mcp" | "apiKey";
 
-/** The official apps whose small mark can stand in for the generic chip (MIP-1568). */
-export type ViaApp = "claude" | "chatgpt";
+/** The apps whose small mark can stand in for the generic chip (MIP-1568, MIP-4185). */
+export const VIA_APPS = ["claude", "chatgpt", "cursor", "windsurf"] as const;
+export type ViaApp = (typeof VIA_APPS)[number];
 
 /** Brand names, the same in every language. */
-export const VIA_APP_NAMES: Record<ViaApp, string> = { claude: "Claude", chatgpt: "ChatGPT" };
+export const VIA_APP_NAMES: Record<ViaApp, string> = {
+    claude: "Claude",
+    chatgpt: "ChatGPT",
+    cursor: "Cursor",
+    windsurf: "Windsurf",
+};
 
 export type ViaSource = {
     kind: ViaKind;
@@ -65,12 +71,12 @@ export const isOwnRow = (
 };
 
 /**
- * Only the two exact family strings count. Anything else (a stranger's spoof such as
+ * Only the exact family strings count. Anything else (a stranger's spoof such as
  * "Claude " or "claude-evil", a different case, a number, an object) is `null`, so
- * what a viewer sees is always one of our two marks or today's generic chip.
+ * what a viewer sees is always one of our marks or today's generic chip.
  */
 export const parseViaApp = (value: unknown): ViaApp | null =>
-    value === "claude" || value === "chatgpt" ? value : null;
+    VIA_APPS.find((app) => app === value) ?? null;
 
 const cleanName = (value: unknown): string | null => {
     if (typeof value !== "string") return null;

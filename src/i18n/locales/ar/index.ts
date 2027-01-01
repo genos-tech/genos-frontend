@@ -2662,7 +2662,7 @@ export const ar: DeepPartial<FullMessages> = {
                     "يربط المفتاح السكربتات وCI والوكلاء بلا متصفح. يمنح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح مهارات \u2066/genos:\u2069. للحصول عليها في Claude Code سجّل الدخول عبر الإضافة بدلًا من ذلك. لا تربط الطريقتين معًا.",
                 keyVsPluginLink: "مفتاح أم تسجيل دخول: أيهما تختار",
                 blurb: "استخدم مفتاحًا للاتصال بـ Genos API من البرامج النصية والأدوات الخاصة بك. يعمل المفتاح مثلك، لذلك يمكنه رؤية ما يمكنك رؤيته فقط.",
-                namePlaceholder: "ما الغرض من هذا المفتاح؟ مثال: روبوت CI",
+                namePlaceholder: "ما الذي يستخدم هذا المفتاح؟ مثال: Cursor أو روبوت CI",
                 scopeRead: "قراءة",
                 scopeWrite: "القراءة والكتابة",
                 create: "إنشاء مفتاح",
@@ -5875,7 +5875,12 @@ export const ar: DeepPartial<FullMessages> = {
                 mcpHintNamed: "تم عبر تطبيقك المتصل «{name}» (MCP)، وليس كتابةً في Genos",
                 apiKeyHint: "تم باستخدام مفتاح API، وليس كتابةً في Genos",
                 apiKeyHintNamed: "تم باستخدام مفتاح API الخاص بك «{name}»، وليس كتابةً في Genos",
-                apps: { claude: "Claude", chatgpt: "ChatGPT" },
+                apps: {
+                    claude: "Claude",
+                    chatgpt: "ChatGPT",
+                    cursor: "Cursor",
+                    windsurf: "Windsurf",
+                },
                 viaApp: "عبر {app}",
                 // TODO(copy): MIP-3284 draft wording for a native reader.
                 presence: {

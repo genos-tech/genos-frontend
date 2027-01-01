@@ -9,13 +9,14 @@
  *   public/ai-apps/chatgpt-192.png       192x192 full-colour round mark
  *   public/ai-apps/claude-badge-96.png   96x96 white-on-transparent silhouette
  *   public/ai-apps/chatgpt-badge-96.png  96x96 white-on-transparent silhouette
+ *   public/ai-apps/{cursor,windsurf}-{192,badge-96}.png  the same two for these marks
  *
  * The api puts these URLs in the Web Push payload as `icon` / `badge` when a
  * change was made through a connected app (the service worker passes them to
  * `showNotification` untouched). An OS notification icon cannot be an SVG on
  * most platforms, hence the PNGs.
  *
- * Source of truth: `src/assets/ai-apps/{claude,chatgpt}.svg`. The Claude mark
+ * Source of truth: `src/assets/ai-apps/{claude,chatgpt,cursor,windsurf}.svg`. The Claude mark
  * is the Simple Icons drawing on Anthropic's orange plate; the ChatGPT mark is
  * a community trace of the OpenAI blossom, NOT the official file. If the
  * official SVGs replace those, re-run this script and commit the PNGs.
@@ -71,7 +72,13 @@ const glyphPathOf = (svg, name) => {
 // margin, status bars clip hard at the edge), still centred.
 const BADGE_SCALE = 0.86;
 
-const apps = ["claude", "chatgpt"];
+// The square each badge glyph is drawn in: the units of the mark's own path.
+const apps = {
+    claude: "0 0 24 24",
+    chatgpt: "0 0 24 24",
+    cursor: "-49 -16 565 565",
+    windsurf: "85 82 860 860",
+};
 const chrome = findChrome();
 const work = mkdtempSync(join(tmpdir(), "ai-app-icons-"));
 mkdirSync(outDir, { recursive: true });
@@ -82,7 +89,7 @@ const render = (markup, size, outFile) => {
     writeFileSync(
         html,
         `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:transparent}` +
-            `svg{display:block;width:${size}px;height:${size}px}</style>${markup}`
+            `body>svg{display:block;width:${size}px;height:${size}px}</style>${markup}`
     );
     execFileSync(
         chrome,
@@ -102,15 +109,20 @@ const render = (markup, size, outFile) => {
 };
 
 try {
-    for (const app of apps) {
+    for (const [app, viewBox] of Object.entries(apps)) {
         const svg = readFileSync(join(root, "src", "assets", "ai-apps", `${app}.svg`), "utf8");
         const full = join(outDir, `${app}-192.png`);
         const badge = join(outDir, `${app}-badge-96.png`);
         const fullSize = render(svg, 192, full);
         const glyph = glyphPathOf(svg, app);
+        // The 24-unit glyphs are scaled in a little; the other two squares already leave room.
+        const scale =
+            viewBox === "0 0 24 24"
+                ? ` transform="translate(12 12) scale(${BADGE_SCALE}) translate(-12 -12)"`
+                : "";
         const badgeSvg =
-            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">` +
-            `<path fill="#fff" transform="translate(12 12) scale(${BADGE_SCALE}) translate(-12 -12)" d="${glyph}"/></svg>`;
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">` +
+            `<path fill="#fff"${scale} d="${glyph}"/></svg>`;
         const badgeSize = render(badgeSvg, 96, badge);
         console.log(`${full} ${fullSize} B`);
         console.log(`${badge} ${badgeSize} B`);

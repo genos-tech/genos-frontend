@@ -1127,7 +1127,7 @@ export const hi: DeepPartial<FullMessages> = {
                     "कुंजी स्क्रिप्ट, CI और बिना ब्राउज़र वाले एजेंट को जोड़ती है। इससे Genos के सभी टूल और Genos सर्वर के 3 कमांड मिलते हैं, लेकिन /genos: स्किल नहीं: Claude Code में वे पाने के लिए इसके बजाय प्लगइन से साइन इन करें। दोनों को कनेक्ट न करें।",
                 keyVsPluginLink: "कुंजी या साइन-इन: कौन सा चुनें",
                 blurb: "अपनी स्क्रिप्ट और टूल से Genos API को कॉल करने के लिए एक कुंजी का उपयोग करें। कुंजी आपकी तरह कार्य करती है, इसलिए यह केवल वही देख सकती है जो आप देख सकते हैं।",
-                namePlaceholder: "यह कुंजी किस लिए है? जैसे CI बॉट",
+                namePlaceholder: "यह कुंजी कौन इस्तेमाल करता है? जैसे Cursor, CI बॉट",
                 scopeRead: "पढ़ना",
                 scopeWrite: "पढ़ें और लिखें",
                 create: "कुंजी बनाएं",
@@ -5168,7 +5168,12 @@ export const hi: DeepPartial<FullMessages> = {
                 apiKeyHint: "API कुंजी से किया गया, Genos में टाइप नहीं किया गया",
                 apiKeyHintNamed:
                     "आपकी API कुंजी “{name}” से किया गया, Genos में टाइप नहीं किया गया",
-                apps: { claude: "Claude", chatgpt: "ChatGPT" },
+                apps: {
+                    claude: "Claude",
+                    chatgpt: "ChatGPT",
+                    cursor: "Cursor",
+                    windsurf: "Windsurf",
+                },
                 viaApp: "{app} के ज़रिए",
                 // TODO(copy): MIP-3284 draft wording for a native reader.
                 presence: {
