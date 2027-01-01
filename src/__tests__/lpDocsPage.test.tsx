@@ -15,7 +15,7 @@ import { hasManual, loadManual } from "../lp/manual/loadManual";
 import { ManualMarkdown } from "../lp/manual/ManualMarkdown";
 import { parseBlocks, parseInline, slugify } from "../lp/manual/markdown";
 import { buildSearchIndex, hitPath, search } from "../lp/manual/search";
-import { topicSummary } from "../lp/manual/summary";
+import { topicDescription, topicSummary } from "../lp/manual/summary";
 import { groupTopics, topicOrder } from "../lp/manual/topics";
 import { pageUrl } from "../lp/seo/head";
 import { manualTopicHeads, manualTopicPaths } from "../lp/seo/manualHeads";
@@ -24,6 +24,7 @@ import { DOCS_META } from "../lp/seo/pageMeta";
 import { routeFor } from "../lp/seo/routes";
 import { buildSitemapXml } from "../lp/seo/sitemap";
 import manualEn from "../manual/manual.en.json";
+import manualJa from "../manual/manual.ja.json";
 import type { Manual } from "../manual/manualSource";
 
 const manual = manualEn as Manual;
@@ -280,5 +281,25 @@ describe("topic heads and sitemap", () => {
             expect(locs).toContain(pageUrl(path, "ja"));
         }
         expect(new Set(locs).size).toBe(locs.length);
+    });
+});
+
+describe("search descriptions of their own (MIP-3493)", () => {
+    it.each([
+        ["en", manualEn],
+        ["ja", manualJa],
+    ])("%s: notes, fixes and tips do not use their first line", (language, json) => {
+        const topics = (json as Manual).topics;
+        for (const id of ["notes", "fixes", "tips"]) {
+            const topic = topics.find((t) => t.id === id)!;
+            expect(topic, id).toBeDefined();
+            const description = topicDescription(topic, language);
+            expect(description).not.toBe(topicSummary(topic));
+            expect(description.length).toBeLessThanOrEqual(155);
+            const head = manualTopicHeads(json as Manual).find((h) => h.id === id);
+            expect(head?.description).toBe(description);
+        }
+        const other = topics.find((t) => t.id === "tasks")!;
+        expect(topicDescription(other, language)).toBe(topicSummary(other));
     });
 });
