@@ -10,12 +10,11 @@ import { AllChatProps } from "../../../../types/chat";
  * the store has loaded AND the chat carries at least one tag.
  *
  * Rendered by `ChatListItemTitle` on the name row, right after the name
- * (MIP-4180): a tagged row is no taller than any other. Up to 2 chips and
- * a "+N" chip whose title names every tag. The chips give way before the
- * name does.
+ * (MIP-4180): a tagged row is no taller than any other. One chip, then a
+ * "+N" chip whose title names every tag: more would cut the name short.
  */
 
-const MAX_ROW_CHIPS = 2;
+const MAX_ROW_CHIPS = 1;
 
 export const ChatListItemTags = ({ chat }: { chat: AllChatProps }) => {
     const { mode } = useColorScheme();
@@ -40,10 +39,8 @@ export const ChatListItemTags = ({ chat }: { chat: AllChatProps }) => {
             sx={{
                 alignItems: "center",
                 display: "flex",
-                flexShrink: 3,
+                flexShrink: 0,
                 gap: 0.5,
-                minWidth: 0,
-                overflow: "hidden",
             }}
         >
             {shown.map((tag) => (
@@ -63,7 +60,6 @@ export const ChatListItemTags = ({ chat }: { chat: AllChatProps }) => {
                         letterSpacing: "0.02em",
                         lineHeight: "14px",
                         maxWidth: 80,
-                        minWidth: 28,
                         overflow: "hidden",
                         px: 0.75,
                         textOverflow: "ellipsis",
