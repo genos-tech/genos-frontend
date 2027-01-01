@@ -5580,6 +5580,20 @@ export const hi: DeepPartial<FullMessages> = {
             currentProject: "वर्तमान प्रोजेक्ट",
             selectProjectForAnalytics:
                 "स्प्रिंट एनालिटिक्स देखने के लिए साइडबार से कोई प्रोजेक्ट चुनें",
+            managed: {
+                title: "यह प्रोजेक्ट कैसे सँभाला जा रहा है",
+                period: "पिछले 7 दिन",
+                newTasks: "नए टास्क",
+                split: "AI से {ai}, लोगों से {people}",
+                closed: "पूरे हुए",
+                placed: "पैरेंट या माइलस्टोन वाले",
+                toTidy: "सुलझाने को",
+                was: "पहले {n}",
+                aiChanges: "AI ने क्या बदला",
+                reading: "सूची पढ़ी जा रही है…",
+                failed: "पढ़ा नहीं जा सका। फिर कोशिश करें।",
+                retry: "फिर कोशिश करें",
+            },
             tabProject: "प्रोजेक्ट",
             project: {
                 summary: "{total} में से {closed} बंद · {overdue} विलंबित · {blocked} अवरुद्ध",

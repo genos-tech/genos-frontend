@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import AssignmentRoundedIcon from "@mui/icons-material/AssignmentRounded";
 import { Box, Button, Typography } from "@mui/joy";
@@ -57,6 +57,8 @@ type ProjectTabProps = Pick<
     Pick<TaskHomeContentProps, "useTM" | "myself"> & {
         /** Absent for a person who cannot create in this project: no create button then. */
         handleCreateTask?: TaskHomeData["handleCreateTask"];
+        /** Drawn above everything else (the "How this project is managed" card). */
+        top?: ReactNode;
     };
 
 type AttentionList = "overdue" | "week" | "weight";
@@ -95,6 +97,7 @@ export const ProjectTab = ({
     textMuted,
     useTM,
     myself,
+    top,
     ...analytics
 }: ProjectTabProps) => {
     const { t } = useTranslation(withTasks);
@@ -143,6 +146,8 @@ export const ProjectTab = ({
 
     return (
         <>
+            {top}
+
             <Typography
                 component="p"
                 data-testid="project-summary"

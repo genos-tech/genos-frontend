@@ -9272,6 +9272,20 @@ export const ja: DeepPartial<FullMessages> = {
             currentProject: "現在のプロジェクト",
             selectProjectForAnalytics:
                 "スプリントの分析を表示するには、サイドバーからプロジェクトを選択してください",
+            managed: {
+                title: "このプロジェクトの管理状況",
+                period: "直近7日間",
+                newTasks: "新しいタスク",
+                split: "AI {ai}件、人 {people}件",
+                closed: "完了",
+                placed: "親タスクかマイルストーンあり",
+                toTidy: "整理が必要",
+                was: "前回 {n}",
+                aiChanges: "AIが変更した内容",
+                reading: "一覧を読み込み中…",
+                failed: "読み込めませんでした。もう一度お試しください。",
+                retry: "再試行",
+            },
             tabProject: "プロジェクト",
             project: {
                 summary: "{total}件中{closed}件完了 · 締切超過{overdue}件 · ブロック{blocked}件",

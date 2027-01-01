@@ -9442,6 +9442,20 @@ export const fr: DeepPartial<FullMessages> = {
             currentProject: "Projet actuel",
             selectProjectForAnalytics:
                 "Sélectionnez un projet dans la barre latérale pour voir les analyses du sprint",
+            managed: {
+                title: "Comment ce projet est géré",
+                period: "7 derniers jours",
+                newTasks: "Nouvelles tâches",
+                split: "{ai} par l'IA, {people} par des personnes",
+                closed: "Terminées",
+                placed: "Avec parent ou jalon",
+                toTidy: "À ranger",
+                was: "avant {n}",
+                aiChanges: "Ce que l'IA a changé",
+                reading: "Lecture de la liste…",
+                failed: "Lecture impossible. Réessayez.",
+                retry: "Réessayer",
+            },
             tabProject: "Projet",
             project: {
                 summary:
