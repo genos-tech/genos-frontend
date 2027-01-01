@@ -12,7 +12,8 @@ import {
 } from "../features/admin/services/teamListCache";
 import { forgetTeamChats } from "../features/chat/services/readTeamChat";
 import { HuddleRings } from "../features/huddle/HuddleRings";
-import { offerHuddle, resetRings } from "../features/huddle/ringing";
+import { setHuddleSession } from "../features/huddle/liveHuddles";
+import { offerHuddle, offerRing, resetRings } from "../features/huddle/ringing";
 import { useOtherTeamActivity } from "../hooks/common/useOtherTeamActivity";
 import { useOtherTeams } from "../hooks/common/useOtherTeams";
 import { NotificationManager } from "../services/notifications/notificationManager";
@@ -36,8 +37,8 @@ const HOME = { teamId: "home", teamName: "Night Bakery" } as Team;
 const OTHER = { teamId: "other", teamName: "Kiosk Works" } as Team;
 const myself = { userId: "me", userName: "Me", teamId: "home" } as UserProps;
 
-/** The page, told of a huddle in a group chat that it does not list. */
-const heard = async () => {
+/** The page, told of a huddle in a group chat that it does not list: started, or ringing me. */
+const heard = async (rings = false) => {
     const manager = new NotificationManager({ currentUserId: "me" });
     const toasts: NotificationIntent[] = [];
     manager.subscribeToasts((intent) => toasts.push(intent));
@@ -59,19 +60,34 @@ const heard = async () => {
             </NotificationsContext.Provider>
         </CssVarsProvider>
     );
-    act(() =>
-        offerHuddle(
-            {
-                huddleId: "h-1",
-                channelId: "c-1",
-                channelKind: 2,
-                participants: [{ id: "p-aoi", userId: "aoi" }],
-            },
-            "me",
-            0,
-            true
-        )
-    );
+    if (!rings)
+        act(() =>
+            offerHuddle(
+                {
+                    huddleId: "h-1",
+                    channelId: "c-1",
+                    channelKind: 2,
+                    participants: [{ id: "p-aoi", userId: "aoi" }],
+                },
+                "me",
+                0,
+                true
+            )
+        );
+    if (rings) {
+        act(() =>
+            offerRing(
+                {
+                    huddleId: "h-1",
+                    channelId: "c-1",
+                    channelKind: 2,
+                    participants: [{ id: "p-aoi", userId: "aoi" }],
+                } as never,
+                { ringId: "r-1", callerId: "aoi", ageSeconds: 0, quiet: false } as never,
+                "me"
+            )
+        );
+    }
     return { toasts, navigate };
 };
 
@@ -115,5 +131,41 @@ describe("a huddle in a group chat of another team", () => {
         await waitFor(() => expect(toasts).toHaveLength(1));
         expect(toasts[0]).toMatchObject({ title: "Aoi started a huddle", body: "Design" });
         expect(toasts[0].onOpen).toBeUndefined();
+    });
+});
+
+describe("a ring into a group of another team (MIP-4281)", () => {
+    const ring = async () => {
+        setHuddleSession({ accessToken: "t", userId: "me" } as never);
+        vi.spyOn(document, "hasFocus").mockReturnValue(false);
+        return heard(true);
+    };
+
+    it("the card and the computer's notice name the group and the team", async () => {
+        const { toasts, navigate } = await ring();
+        const card = () => document.querySelector('[data-testid="huddle-ring-ringing"]');
+        await waitFor(() => expect(card()?.textContent).toContain("is calling you into Design"));
+        expect(card()?.textContent).toContain("Kiosk Works");
+        await waitFor(() => expect(toasts).toHaveLength(1));
+        expect(toasts[0]).toMatchObject({
+            category: "huddle_ring",
+            title: "Kiosk Works • Aoi is calling you",
+            body: "Design",
+        });
+        await act(async () => toasts[0].onOpen?.());
+        await waitFor(() => expect(navigate).toHaveBeenCalledWith("/workspace/chat/gm/c-1"));
+        expect(localStorage.getItem("teamId")).toBe("other");
+    });
+
+    it("a ring of the open team has no team line and is told once, as before", async () => {
+        get.mockResolvedValue({
+            data: { channel: { id: "c-1", kind: 2, title: "Design", teamId: "home" } },
+        });
+        const { toasts } = await ring();
+        await waitFor(() => expect(toasts).toHaveLength(1));
+        // As before: a chat the page does not list yet has no name on the card.
+        expect(toasts[0]).toMatchObject({ title: "Aoi is calling you", body: "" });
+        expect(document.body.textContent).not.toContain("Night Bakery");
+        expect(document.body.textContent).not.toContain("Kiosk Works");
     });
 });
