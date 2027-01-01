@@ -35,6 +35,18 @@ const ACTIVE_MINUTES = 30;
 /** How long a section stays marked after its number was pressed. */
 export const MARK_MS = 1600;
 
+/**
+ * The tab's one scroll area. Out of the flow on purpose: the screens above have no fixed height,
+ * so a tall list in the flow made the whole page scroll, sidebar and all (MIP-4264). The Virtuoso
+ * lists of the other tabs add no height of their own, which is why only this tab did.
+ */
+const SCROLL_AREA = {
+    position: "absolute",
+    inset: 0,
+    overflowY: "auto",
+    overscrollBehavior: "contain",
+} as const;
+
 const LOOK: Record<BoardListName, { Icon: ElementType; tone: InboxTone; folds: boolean }> = {
     active: { Icon: AutorenewRoundedIcon, tone: "info", folds: false },
     finished: { Icon: TaskAltRoundedIcon, tone: "success", folds: false },
@@ -115,7 +127,7 @@ export const AgentWorkSection = ({ userId, teamId, inboxItems, questions }: Prop
     const empty = cards.length === 0 && ORDER.every((name) => lists[name].total === 0);
     if (board && !board.connected && empty) {
         return (
-            <Box sx={{ height: "100%", overflowY: "auto" }}>
+            <Box sx={SCROLL_AREA}>
                 <AgentWorkIntro trialEndsAt={board.trialEndsAt} />
             </Box>
         );
@@ -199,7 +211,7 @@ export const AgentWorkSection = ({ userId, teamId, inboxItems, questions }: Prop
     };
 
     return (
-        <Box data-testid="agent-work" sx={{ height: "100%", overflowY: "auto", pb: 3 }}>
+        <Box data-testid="agent-work" sx={{ ...SCROLL_AREA, pb: 3 }}>
             <Box
                 aria-label={w.counts}
                 role="group"

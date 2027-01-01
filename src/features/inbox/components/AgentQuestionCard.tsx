@@ -1,3 +1,4 @@
+import { memo } from "react";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import QuestionAnswerRoundedIcon from "@mui/icons-material/QuestionAnswerRounded";
 import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
@@ -36,7 +37,7 @@ type Props = {
  * person may answer anywhere else (terminal, chat), which clears the card by itself, and a card
  * left alone changes nothing (no badge, no reminder).
  */
-export const AgentQuestionCard = ({ question, outcome, onAnswer, savedText }: Props) => {
+const Card = ({ question, outcome, onAnswer, savedText }: Props) => {
     const { t } = useTranslation(withInbox);
     const urlLinkModal = useUrlLinkModal();
     const settled = outcome?.kind === "saved" || outcome?.kind === "already";
@@ -152,3 +153,12 @@ export const AgentQuestionCard = ({ question, outcome, onAnswer, savedText }: Pr
         </Bubble>
     );
 };
+
+/** Every read of the questions makes new objects: a card is drawn again only if it changed. */
+export const AgentQuestionCard = memo(
+    Card,
+    (a, b) =>
+        a.onAnswer === b.onAnswer &&
+        a.savedText === b.savedText &&
+        JSON.stringify([a.question, a.outcome]) === JSON.stringify([b.question, b.outcome])
+);

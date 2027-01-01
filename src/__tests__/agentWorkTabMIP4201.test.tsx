@@ -300,6 +300,16 @@ describe("the sections", () => {
         expect(screen.queryByText("No agent work to show right now.")).toBeNull();
     });
 
+    // MIP-4264: in the flow, a long list made the whole page scroll, sidebar and all.
+    it("scroll inside the tab, and stop there at the end", async () => {
+        open("/workspace/inbox/agents");
+        const box = await screen.findByTestId("agent-work");
+        const style = getComputedStyle(box);
+        expect(style.position).toBe("absolute");
+        expect(style.overflowY).toBe("auto");
+        expect(style.overscrollBehavior).toBe("contain");
+    });
+
     it("say one calm line when there is nothing", async () => {
         open("/workspace/inbox/agents");
         expect(await screen.findByText("No agent work to show right now.")).toBeInTheDocument();
