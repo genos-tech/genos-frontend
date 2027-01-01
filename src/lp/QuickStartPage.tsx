@@ -30,6 +30,7 @@ import shotSizes from "./quickstart/shotSizes.json";
 import { QUICK_START_META } from "./seo/pageMeta";
 import { SUPPORT_MCP_ADDRESS } from "./supportLabels";
 import { useDocumentMeta } from "./useDocumentMeta";
+import { useOfferLine } from "./useOfferLine";
 
 /**
  * `/docs/quick-start`: Genos with Claude, from the install to the first piece of work (MIP-2692).
@@ -453,6 +454,7 @@ function QuickStartBody({ lang }: { lang: Lang }) {
     const c = QUICK_START_COPY[lang];
     const { hash } = useLocation();
     useDocumentMeta({ ...QUICK_START_META[lang], lang });
+    const offer = useOfferLine(lang);
 
     // The page is a lazy chunk, so the browser looked for its #section before it was there.
     useEffect(() => {
@@ -478,6 +480,8 @@ function QuickStartBody({ lang }: { lang: Lang }) {
                     <p className="lp-small">
                         <Inline text={c.plan} />
                     </p>
+                    {/* Named only while the server says the offer is on (MIP-4208). */}
+                    {offer && <p className="lp-small">{offer}</p>}
                 </div>
             </header>
 

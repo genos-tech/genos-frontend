@@ -9,54 +9,50 @@ import { describe, expect, it } from "vitest";
 import { connectApp as connectAppEn } from "../i18n/locales/en/connectApp";
 import { ja } from "../i18n/locales/ja";
 import { CHANGELOG_COPY } from "../lp/copy/changelog";
+import { FEATURES_MORE_COPY } from "../lp/copy/featuresMore";
 import { HOME_COPY } from "../lp/copy/home";
 
 const text = (v: unknown) => JSON.stringify(v);
-const EN = text(HOME_COPY.en);
-const JA = text(HOME_COPY.ja);
+// What /home says, with the blocks it moved to the Features page in MIP-4208.
+const EN = text([HOME_COPY.en, FEATURES_MORE_COPY.en]);
+const JA = text([HOME_COPY.ja, FEATURES_MORE_COPY.ja]);
 
 describe("one Home story", () => {
-    it("the hero names the team workspace, the connected Claude and Genos AI", () => {
-        expect(HOME_COPY.en.hero.sub).toContain("where your team's chat, tasks and notes live");
-        expect(HOME_COPY.en.hero.sub).toContain("Connect Claude (Core and up)");
-        expect(HOME_COPY.en.hero.sub).toContain("Or ask Genos AI, built into the workspace");
-        expect(HOME_COPY.ja.hero.sub).toContain("チャット・タスク・ノートがあるワークスペース");
-        expect(HOME_COPY.ja.hero.sub).toContain("Claudeを接続すると（Core以上）");
-        expect(HOME_COPY.ja.hero.sub).toContain("Genos AIに聞くこともできます");
+    it("the hero names the connected Claude and what Genos helps keep", () => {
+        expect(HOME_COPY.en.hero.sub).toContain("Work with Claude as usual.");
+        expect(HOME_COPY.en.hero.sub).toContain("Genos helps keep");
+        expect(HOME_COPY.ja.hero.sub).toContain("Claudeと仕事をするだけ");
+        expect(HOME_COPY.ja.hero.sub).toContain("Genosが手伝います");
     });
 
-    it("keeps the two hero paragraphs", () => {
-        expect(HOME_COPY.en.hero.sub.split("\n\n")).toHaveLength(2);
-        expect(HOME_COPY.ja.hero.sub.split("\n\n")).toHaveLength(2);
+    it("keeps the rest of the workspace to one line", () => {
+        expect(HOME_COPY.en.also.text).toBe("Also inside: team chat, notes and Genos AI.");
     });
 });
 
 describe("Claude continuity: the safe wording only", () => {
-    it("says Genos tells the connected Claude to record, and a later session can read it", () => {
-        expect(HOME_COPY.en.hero.sub).toContain(
-            "Genos tells it to record tasks, decisions and progress as it works, and a later session can read what was saved"
+    it("says a new chat reads the saved note, not the earlier chat", () => {
+        const why = HOME_COPY.en.pillars.find((p) => p.key === "why")!;
+        expect(why.body).toContain("Claude reads the note with the reason");
+        expect(HOME_COPY.ja.pillars.find((p) => p.key === "why")!.body).toContain(
+            "ノートを読みます"
         );
-        expect(HOME_COPY.ja.hero.sub).toContain("記録するよう伝えます");
-        expect(HOME_COPY.ja.hero.sub).toContain("保存された内容を読めます");
     });
 
     it("never promises to pick up where you left off, or that no prompt is needed", () => {
         expect(EN).not.toMatch(/pick up where|where you left off|No special prompts/i);
         expect(JA).not.toMatch(/続きから|特別な指示がなくても/);
     });
-
-    it("decisions are something Genos asks for, not a guarantee", () => {
-        expect(HOME_COPY.en.how.steps[1].body).toContain("Genos asks it to put each decision");
-        expect(HOME_COPY.ja.how.steps[1].body).toContain("Genosが伝えます");
-    });
 });
 
 describe("ChatGPT is planned, everywhere on the LP", () => {
     // The generic "Coming" label stays for Routines and reply drafts (not ChatGPT).
-    const withoutLabel = (c: typeof HOME_COPY.en) => text({ ...c, coming: "" });
+    const withoutLabel = (c: typeof FEATURES_MORE_COPY.en) => text({ ...c, coming: "" });
     const lp = [
-        withoutLabel(HOME_COPY.en),
-        withoutLabel(HOME_COPY.ja),
+        text(HOME_COPY.en),
+        text(HOME_COPY.ja),
+        withoutLabel(FEATURES_MORE_COPY.en),
+        withoutLabel(FEATURES_MORE_COPY.ja),
         text(CHANGELOG_COPY),
         connectAppEn.chatgptBody,
         (ja as unknown as { settings: { connectedApps: { connect: { chatgptBody: string } } } })
@@ -68,10 +64,10 @@ describe("ChatGPT is planned, everywhere on the LP", () => {
     });
 
     it("says planned, in both languages, on each page that mentions it", () => {
-        expect(HOME_COPY.en.works.agents[1].state).toBe("Planned");
-        expect(HOME_COPY.en.mcp.clients[1].state).toBe("Planned");
-        expect(HOME_COPY.ja.works.agents[1].state).toBe("対応予定");
-        expect(HOME_COPY.ja.mcp.clients[1].state).toBe("対応予定");
+        expect(HOME_COPY.en.hero.planned).toBe("ChatGPT is planned.");
+        expect(HOME_COPY.ja.hero.planned).toBe("ChatGPTは対応予定です。");
+        expect(FEATURES_MORE_COPY.en.mcp.clients[1].state).toBe("Planned");
+        expect(FEATURES_MORE_COPY.ja.mcp.clients[1].state).toBe("対応予定");
         expect(HOME_COPY.en.hero.note).toContain("ChatGPT is planned");
         expect(HOME_COPY.ja.hero.note).toContain("ChatGPTは対応予定");
         expect(CHANGELOG_COPY.en.roadmap.at(-1)?.text).toContain("ChatGPT is planned");
@@ -82,21 +78,28 @@ describe("ChatGPT is planned, everywhere on the LP", () => {
     });
 });
 
+// The Genos AI, MCP and catch-up blocks are on the Features page since MIP-4208.
 describe("approval, reading and language are scoped to what is true", () => {
     it("approval is Genos AI's; a connected app writes at once with its granted access", () => {
-        expect(HOME_COPY.en.receipts.sub).toContain("it changes nothing until you approve");
-        expect(HOME_COPY.en.mcp.points[2]).toContain("writes at once with the access you gave it");
-        expect(HOME_COPY.ja.mcp.points[2]).toContain("承認なしですぐに書き込みます");
-        expect(HOME_COPY.en.trust.items[1]).toContain("Apps you connect yourself");
-        expect(HOME_COPY.ja.trust.items[1]).toContain("あなたが許可した範囲で動きます");
+        expect(FEATURES_MORE_COPY.en.receipts.sub).toContain(
+            "it changes nothing until you approve"
+        );
+        expect(FEATURES_MORE_COPY.en.mcp.points[2]).toContain(
+            "writes at once with the access you gave it"
+        );
+        expect(FEATURES_MORE_COPY.ja.mcp.points[2]).toContain("承認なしですぐに書き込みます");
+        expect(FEATURES_MORE_COPY.en.receipts.connected).toContain("Apps you connect yourself");
+        expect(FEATURES_MORE_COPY.ja.receipts.connected).toContain(
+            "あなたが許可した範囲で動きます"
+        );
         expect(EN).not.toContain("Genos's own assistant changes nothing until you say yes");
     });
 
     it("Genos AI reads what you can access, not all chats", () => {
-        expect(HOME_COPY.en.receipts.sub).toContain(
+        expect(FEATURES_MORE_COPY.en.receipts.sub).toContain(
             "searches the chats, tasks, notes and to-dos you already have access to"
         );
-        expect(HOME_COPY.ja.receipts.sub).toContain(
+        expect(FEATURES_MORE_COPY.ja.receipts.sub).toContain(
             "あなたが閲覧できるチャット・タスク・ノート・ToDo"
         );
         expect(EN).not.toContain("the way a colleague would");
@@ -104,34 +107,34 @@ describe("approval, reading and language are scoped to what is true", () => {
     });
 
     it("answer language follows the interface language unless you ask", () => {
-        expect(HOME_COPY.en.receipts.points[2]).toContain("in your interface language");
-        expect(HOME_COPY.ja.receipts.points[2]).toContain("表示言語で回答します");
+        expect(FEATURES_MORE_COPY.en.receipts.points[2]).toContain("in your interface language");
+        expect(FEATURES_MORE_COPY.ja.receipts.points[2]).toContain("表示言語で回答します");
         expect(EN).not.toContain("in the language you ask in");
         expect(JA).not.toContain("質問した言語で回答");
     });
 
     it("the catch-up needs a connected AI app, importance is mostly activity, credits not cost", () => {
-        const points = HOME_COPY.en.secretary.points.map((p) => p.text).join(" | ");
+        const points = FEATURES_MORE_COPY.en.secretary.points.map((p) => p.text).join(" | ");
         expect(points).toContain("Ask your connected AI app to catch you up");
         expect(points).toContain("priority fields are only a hint");
         expect(points).toContain("AI credits used");
         expect(points).not.toContain("AI cost");
-        expect(HOME_COPY.en.secretary.sub).not.toContain("never write a status report");
-        expect(HOME_COPY.ja.secretary.points[0].text).toContain("接続したAIアプリ");
-        expect(HOME_COPY.ja.secretary.points[2].text).toContain("AIクレジット");
+        expect(FEATURES_MORE_COPY.en.secretary.sub).not.toContain("never write a status report");
+        expect(FEATURES_MORE_COPY.ja.secretary.points[0].text).toContain("接続したAIアプリ");
+        expect(FEATURES_MORE_COPY.ja.secretary.points[2].text).toContain("AIクレジット");
     });
 
-    it("the plan lines say what each plan adds, in both languages", () => {
-        expect(HOME_COPY.en.plans.body).toContain("Core and up add Genos AI actions");
-        expect(HOME_COPY.en.plans.body).toContain("Pro and up add multi-task plans");
-        expect(HOME_COPY.ja.plans.body).toContain("Core以上でGenos AIによる変更");
-        expect(HOME_COPY.ja.plans.body).toContain("Pro以上で複数タスクの計画");
+    it("the plan answer says what each plan adds, in both languages", () => {
+        expect(EN).toContain("Core and up add Genos AI actions");
+        expect(EN).toContain("Pro and up add multi-task plans");
+        expect(JA).toContain("Core以上でGenos AIによる変更");
+        expect(JA).toContain("Pro以上で複数タスクの計画");
     });
 
     it("the demo and the example are labelled for what they are", () => {
         expect(HOME_COPY.en.questions.items.at(-1)?.a).toContain("in English or Japanese");
         expect(HOME_COPY.ja.questions.items.at(-1)?.a).toContain("日本語または英語");
-        expect(HOME_COPY.en.line.label).toContain("(example)");
-        expect(HOME_COPY.ja.line.label).toContain("（例）");
+        expect(FEATURES_MORE_COPY.en.line.label).toContain("(example)");
+        expect(FEATURES_MORE_COPY.ja.line.label).toContain("（例）");
     });
 });

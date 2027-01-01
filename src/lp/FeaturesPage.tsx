@@ -26,6 +26,7 @@ import { withDemoPage } from "../i18n/sections/demoPage";
 import { withFeaturesPage } from "../i18n/sections/featuresPage";
 import { withSettings } from "../i18n/sections/settings";
 import { GRAPH_VIEWS_COPY } from "./copy/graphViews";
+import { FeaturesMore } from "./FeaturesMore";
 import { Clip, ClipStill } from "./kit/Clip";
 import type { ClipName } from "./kit/clips";
 import { DEMO_URL } from "./kit/links";
@@ -252,6 +253,9 @@ function FeaturesBody({ lang, appHref }: { lang: Lang; appHref: (url: string) =>
                     </div>
                 </div>
             </section>
+
+            {/* What left the home page (MIP-4208). */}
+            <FeaturesMore lang={lang} />
 
             <section className="lp-section" id="shortcuts">
                 <div className="lp-container lp-split" style={{ alignItems: "start" }}>

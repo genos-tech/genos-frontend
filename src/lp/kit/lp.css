@@ -1100,24 +1100,6 @@ html:has(.lp-clip-dialog[open]) {
     outline: none;
 }
 
-/* ---------- "works with" strip ---------- */
-
-.lp-works {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 28px;
-    padding-block: 28px;
-    border-top: 1px solid var(--lp-border-subtle);
-    color: var(--lp-text-secondary);
-    font-size: 0.9375rem;
-}
-
-.lp-works strong {
-    color: var(--lp-text);
-    font-weight: 600;
-}
-
 /* ---------- section heads and split rows ---------- */
 
 .lp-head {
@@ -1133,6 +1115,18 @@ html:has(.lp-clip-dialog[open]) {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: 56px;
     align-items: center;
+}
+
+/* The home page's three pillars, one under the other (MIP-4208). */
+.lp-pillars {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 64px;
+}
+@media (max-width: 980px) {
+    .lp-pillars {
+        gap: 48px;
+    }
 }
 
 /* The team section's second clip, under the first: as wide as the first one is. */
@@ -2511,12 +2505,12 @@ a.lp-row:hover .lp-row__arrow {
     }
 }
 
-/* The old hero's stage, now a section of its own: it sits one stack step under its heading. */
+/* The decision example's stage (Features page): one stack step under its heading. */
 .lp-stage {
     margin-top: 32px;
 }
 
-/* The idea in three tiles. */
+/* Three tiles: what Genos keeps. */
 .lp-tiles {
     list-style: none;
     padding: 0;
@@ -2533,29 +2527,6 @@ a.lp-row:hover .lp-row__arrow {
     border-radius: 16px;
     border: 1px solid var(--lp-border-subtle);
     background: var(--lp-bg-subtle);
-}
-
-.lp-tile--accent {
-    border-color: var(--lp-accent-border);
-    background: var(--lp-accent-subtle);
-}
-
-.lp-tile__icon {
-    width: 44px;
-    height: 44px;
-    margin-bottom: 8px;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    border: 1px solid var(--lp-border);
-    background: var(--lp-surface);
-    color: var(--lp-accent-text);
-}
-
-.lp-tile--accent .lp-tile__icon {
-    border-color: transparent;
-    background: var(--lp-accent);
-    color: var(--lp-accent-fg);
 }
 
 .lp-tile__title {
@@ -2616,86 +2587,11 @@ a.lp-row:hover .lp-row__arrow {
     border: 1px solid var(--lp-accent-border);
 }
 
-.lp-how__icon {
-    display: grid;
-    place-items: center;
-    color: var(--lp-text-tertiary);
-}
-
 @media (max-width: 860px) {
     .lp-how {
         grid-template-columns: minmax(0, 1fr);
         gap: 24px;
     }
-}
-
-/* The record, shown: two real screenshots and three short points. */
-.lp-record {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 24px;
-    align-items: start;
-}
-
-.lp-points--cols {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-}
-
-@media (max-width: 860px) {
-    .lp-record,
-    .lp-points--cols {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .lp-points--cols {
-        gap: 14px;
-    }
-}
-
-/* What it works with. */
-.lp-agents {
-    list-style: none;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.lp-agent {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 12px;
-    padding: 14px 18px;
-    border-radius: 12px;
-    border: 1px solid var(--lp-border);
-    background: var(--lp-surface);
-}
-
-.lp-agent strong {
-    font-size: 1.0625rem;
-    font-weight: 600;
-}
-
-.lp-kept {
-    display: grid;
-    grid-template-columns: 20px minmax(0, 1fr);
-    gap: 12px;
-    align-items: start;
-    max-width: 70ch;
-    color: var(--lp-text);
-}
-
-.lp-root[lang="ja"] .lp-kept {
-    max-width: 42em;
-}
-
-.lp-kept svg {
-    margin-top: 4px;
-    width: 18px;
-    height: 18px;
-    color: var(--lp-accent-text);
 }
 
 /* /docs and /docs/<topic> (MIP-1259, MIP-2331): the search box, the topic cards, the manual page. */

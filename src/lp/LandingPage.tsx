@@ -1,94 +1,65 @@
-import { useState } from "react";
-import {
-    ArrowRight,
-    CheckCircle2,
-    ClipboardCheck,
-    Eye,
-    FileText,
-    FolderOpen,
-    History,
-    Info,
-    MessageSquareText,
-    Plus,
-    ShieldCheck,
-    TrendingUp,
-} from "lucide-react";
-import { Link } from "react-router-dom";
+import { ArrowRight, Plus } from "lucide-react";
+import { Link, Navigate, useLocation } from "react-router-dom";
 
-import { HOME_COPY, type HomeCopy, type IdeaKey, type LineKind } from "./copy/home";
+import { HOME_COPY, type HomeCopy, type PillarKey } from "./copy/home";
 import { Clip } from "./kit/Clip";
 import { HERO_FILM, type ClipName } from "./kit/clips";
 import { DEMO_URL, SIGNUP_URL } from "./kit/links";
 import { LpShell } from "./kit/LpShell";
-import { Shot } from "./kit/Shot";
+import { Shot, type ShotVariants } from "./kit/Shot";
 import { SHOT_ALT } from "./kit/shotAlts";
-import { TabPanel, Tabs } from "./kit/Tabs";
-import type { Lang } from "./lpLang";
-import { mcpToolFloor } from "./mcpTools";
+import type { ShotName } from "./kit/shots";
+import { pathInLang, type Lang } from "./lpLang";
+import { isJaPageAddress } from "./seo/routes";
 import { useDocumentMeta } from "./useDocumentMeta";
+import { useOfferLine } from "./useOfferLine";
 
 /**
- * /home, rebuilt from zero for MIP-1232, with a new top for MIP-1611.
+ * /home, rebuilt for MIP-1232; one message since MIP-4208: "Your work organizes itself".
  *
- * The top of the page is the agent record: the work your AI agent did, kept as
- * tasks and notes you can open. Hero (layout A of the design boards, with the
- * film of MIP-3218 on its right), the idea in three lines, three steps,
- * "why not just the AI's own memory?" answered by showing, the same record with a
- * team (MIP-1738), what it works with, and a short FAQ. Everything below that is
- * the earlier page (the decision's line and Genos's answer, the workspace, Ask
- * Genos, MCP, the secretary, audiences, trust and plans, the other FAQ),
- * reordered and not rewritten.
+ * Hero (with the film of MIP-3218), how it works in three steps, the three pillars with a picture
+ * each, "Don't leave your work in AI's memory alone", the same record with a team (MIP-1738), one
+ * line to the Features page, the FAQ, who it is made for, and the closing buttons. The main button
+ * goes to sign-up; the first steps after it open by themselves (MIP-4187).
  *
  * Every picture is a real screenshot of the demo workspace (`kit/Shot`) or a short film of the
  * real app and the real Claude (`kit/Clip`, MIP-3219), so the page shows what "Try the demo" opens.
  * The first paint is always a still picture: nothing above the fold waits for a film.
  */
 
-const LINE_ICON: Record<LineKind, typeof MessageSquareText> = {
-    chat: MessageSquareText,
-    note: FileText,
-    task: CheckCircle2,
-};
-
-const IDEA_ICON: Record<IdeaKey, typeof TrendingUp> = {
-    more: TrendingUp,
-    lose: History,
-    keep: FolderOpen,
-};
-
-const HOW_ICON = [MessageSquareText, FileText, Eye] as const;
-
-/** Where "Connect Claude" and "See how to connect" go: the quick start, which also says the plan it needs. */
+/** Where "See how to connect" goes: the quick start, which also says the plan it needs. */
 const CONNECT_PATH = "/docs/quick-start";
 
-const withTools = (text: string) => text.replace("{tools}", String(mcpToolFloor()));
+/** Blocks that moved to the Features page (MIP-4208). An old link to one still lands on it. */
+const MOVED_ANCHORS = ["#decision", "#workspace", "#ask", "#mcp", "#secretary", "#trust"];
 
-function ComingBadge({ label }: { label: string }) {
-    return <span className="lp-badge lp-badge--coming">{label}</span>;
-}
-
-function Hero({ t, lang, appHref }: { t: HomeCopy; lang: Lang; appHref: (u: string) => string }) {
+function Hero({
+    t,
+    lang,
+    offer,
+    appHref,
+}: {
+    t: HomeCopy;
+    lang: Lang;
+    /** The free month and the price after it, while the offer is on (`useOfferLine`). */
+    offer: string | null;
+    appHref: (u: string) => string;
+}) {
     return (
         <section className="lp-hero lp-hero--record">
             <div className="lp-container lp-hero__grid">
                 <div className="lp-hero__copy lp-stack-m">
                     <h1 className="lp-display">{t.hero.title}</h1>
-                    <div className="lp-stack-s">
-                        {t.hero.sub.split("\n\n").map((paragraph) => (
-                            <p key={paragraph} className="lp-lead">
-                                {paragraph}
-                            </p>
-                        ))}
-                    </div>
+                    <p className="lp-lead">{t.hero.sub}</p>
                     <div className="lp-actions" style={{ paddingTop: 8 }}>
-                        <Link
+                        <a
                             className="lp-btn lp-btn--primary"
-                            data-cta="hero_connect"
-                            to={CONNECT_PATH}
+                            data-cta="hero_signup"
+                            href={appHref(SIGNUP_URL)}
                         >
                             {t.hero.primary}
                             <ArrowRight size={16} aria-hidden />
-                        </Link>
+                        </a>
                         <a
                             className="lp-btn lp-btn--secondary"
                             data-cta="hero_try_demo"
@@ -97,7 +68,14 @@ function Hero({ t, lang, appHref }: { t: HomeCopy; lang: Lang; appHref: (u: stri
                             {t.hero.secondary}
                         </a>
                     </div>
-                    <p className="lp-small">{t.hero.note}</p>
+                    <div>
+                        <p className="lp-small">
+                            {offer
+                                ? `${offer}${lang === "ja" ? "" : " "}${t.hero.planned}`
+                                : t.hero.note}
+                        </p>
+                        <p className="lp-small">{t.hero.tested}</p>
+                    </div>
                 </div>
 
                 {/* The film (MIP-3218): its first 16 s loop here without sound, and the whole film,
@@ -116,40 +94,7 @@ function Hero({ t, lang, appHref }: { t: HomeCopy; lang: Lang; appHref: (u: stri
     );
 }
 
-/** A clip as wide as the page's content. */
-const WIDE_CLIP = "(max-width: 1200px) 100vw, 1152px";
-
-function Idea({ t, lang }: { t: HomeCopy; lang: Lang }) {
-    return (
-        <section className="lp-section lp-section--flush lp-section--tight" id="idea">
-            <div className="lp-container lp-stack-l">
-                <h2 className="lp-kicker">{t.idea.kicker}</h2>
-                <ol className="lp-tiles">
-                    {t.idea.tiles.map((tile) => {
-                        const Icon = IDEA_ICON[tile.key];
-                        return (
-                            <li
-                                key={tile.key}
-                                className={
-                                    tile.key === "keep" ? "lp-tile lp-tile--accent" : "lp-tile"
-                                }
-                            >
-                                <span className="lp-tile__icon" aria-hidden>
-                                    <Icon size={22} />
-                                </span>
-                                <h3 className="lp-tile__title">{tile.title}</h3>
-                                <p className="lp-body">{tile.body}</p>
-                            </li>
-                        );
-                    })}
-                </ol>
-                <Clip lang={lang} name="next-session" sizes={WIDE_CLIP} />
-            </div>
-        </section>
-    );
-}
-
-function HowItWorks({ t, lang }: { t: HomeCopy; lang: Lang }) {
+function HowItWorks({ t }: { t: HomeCopy }) {
     return (
         <section className="lp-section" id="how">
             <div className="lp-container lp-stack-l">
@@ -158,23 +103,16 @@ function HowItWorks({ t, lang }: { t: HomeCopy; lang: Lang }) {
                     <h2 className="lp-h2">{t.how.title}</h2>
                 </div>
                 <ol className="lp-how">
-                    {t.how.steps.map((step, index) => {
-                        const Icon = HOW_ICON[index];
-                        return (
-                            <li key={step.title} className="lp-how__step">
-                                <div className="lp-how__head">
-                                    <span className="lp-how__n lp-num">{index + 1}</span>
-                                    <span className="lp-how__icon" aria-hidden>
-                                        <Icon size={18} />
-                                    </span>
-                                </div>
-                                <h3 className="lp-h3">{step.title}</h3>
-                                <p className="lp-body">{step.body}</p>
-                            </li>
-                        );
-                    })}
+                    {t.how.steps.map((step, index) => (
+                        <li key={step.title} className="lp-how__step">
+                            <div className="lp-how__head">
+                                <span className="lp-how__n lp-num">{index + 1}</span>
+                            </div>
+                            <h3 className="lp-h3">{step.title}</h3>
+                            <p className="lp-body">{step.body}</p>
+                        </li>
+                    ))}
                 </ol>
-                <Clip lang={lang} name="claude-records" sizes={WIDE_CLIP} />
                 <p className="lp-small">
                     {t.how.plan}{" "}
                     <Link className="lp-link" to={CONNECT_PATH}>
@@ -187,32 +125,64 @@ function HowItWorks({ t, lang }: { t: HomeCopy; lang: Lang }) {
     );
 }
 
-/** "Why not just the AI's own memory?", answered by showing what Genos keeps. */
-function AgentRecord({ t, lang }: { t: HomeCopy; lang: Lang }) {
-    const alt = SHOT_ALT[lang];
+/**
+ * The picture beside each pillar. The second is the task list until the Inbox's "Agent work" tab
+ * (MIP-4201) is live: then give `status` that tab's clip or screenshot here, and nothing else.
+ */
+const PILLAR_PICTURE: Record<
+    PillarKey,
+    { clip: ClipName } | { shot: ShotName; variants?: ShotVariants }
+> = {
+    less: { clip: "claude-records" },
+    status: { shot: "tasks", variants: { dark: "tasks-dark" } },
+    why: { clip: "next-session" },
+};
+
+/** Half the content width, and all of it once the row stacks. */
+const HALF = "(max-width: 980px) 100vw, 640px";
+
+function Pillars({ t, lang }: { t: HomeCopy; lang: Lang }) {
     return (
-        <section className="lp-section lp-section--subtle" id="record">
+        <section className="lp-section lp-section--subtle" id="idea">
+            <div className="lp-container lp-pillars">
+                {t.pillars.map((pillar) => {
+                    const picture = PILLAR_PICTURE[pillar.key];
+                    return (
+                        <div key={pillar.key} className="lp-split">
+                            <div className="lp-head">
+                                <h2 className="lp-h2">{pillar.title}</h2>
+                                <p className="lp-lead">{pillar.body}</p>
+                            </div>
+                            {"clip" in picture ? (
+                                <Clip lang={lang} name={picture.clip} sizes={HALF} />
+                            ) : (
+                                <Shot
+                                    alt={SHOT_ALT[lang][picture.shot]}
+                                    lang={lang}
+                                    name={picture.shot}
+                                    sizes={HALF}
+                                    variants={picture.variants}
+                                />
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+        </section>
+    );
+}
+
+/** What Genos keeps, and what the reader may do with it. */
+function AgentRecord({ t }: { t: HomeCopy }) {
+    return (
+        <section className="lp-section" id="record">
             <div className="lp-container lp-stack-l">
-                <div className="lp-head">
-                    <h2 className="lp-h2">{t.record.title}</h2>
-                    <p className="lp-lead">{t.record.sub}</p>
-                </div>
-                <div className="lp-record">
-                    <Shot
-                        alt={alt.tasks}
-                        caption={t.record.tasksCaption}
-                        lang={lang}
-                        name="tasks"
-                    />
-                    <Clip caption={t.record.noteCaption} lang={lang} name="decision-reason" />
-                </div>
-                <ul className="lp-points lp-points--cols">
+                <h2 className="lp-h2">{t.record.title}</h2>
+                <ul className="lp-tiles">
                     {t.record.points.map((point) => (
-                        <li key={point.lead}>
-                            <CheckCircle2 aria-hidden />
-                            <span>
-                                <strong>{point.lead}</strong> {point.text}
-                            </span>
+                        <li key={point.lead} className="lp-tile">
+                            <h3 className="lp-tile__title">{point.lead}</h3>
+                            <p className="lp-body">{point.text}</p>
                         </li>
                     ))}
                 </ul>
@@ -239,216 +209,60 @@ function WithTeam({ t, lang }: { t: HomeCopy; lang: Lang }) {
     );
 }
 
-/** Which agents work today, what is kept, and the two integrations the old strip listed. */
-function WorksWith({ t }: { t: HomeCopy }) {
-    const works = t.works;
+/** The rest of Genos in one line. */
+function AlsoInside({ t }: { t: HomeCopy }) {
     return (
-        <section className="lp-section lp-section--tight" id="works">
-            <div className="lp-container lp-stack-m">
-                <h2 className="lp-kicker">{works.label}</h2>
-                <ul className="lp-agents">
-                    {works.agents.map((agent) => (
-                        <li key={agent.name} className="lp-agent">
-                            <strong translate="no">{agent.name}</strong>
-                            {agent.where && (
-                                <span className="lp-small" translate="no">
-                                    {agent.where}
-                                </span>
-                            )}
-                            {agent.coming ? (
-                                <ComingBadge label={agent.state} />
-                            ) : (
-                                <span className="lp-badge lp-badge--success">{agent.state}</span>
-                            )}
-                        </li>
-                    ))}
-                </ul>
-                <p className="lp-kept">
-                    <Info aria-hidden />
-                    <span>{works.kept}</span>
-                </p>
-                <p className="lp-small">
-                    {works.also.label}:{" "}
-                    {works.also.items.map((item, index) => (
-                        <span key={item}>
-                            {index > 0 && " · "}
-                            <strong translate="no">{item}</strong>
-                        </span>
-                    ))}
-                </p>
-            </div>
-        </section>
-    );
-}
-
-/** The old hero: how one decision happened, next to the Genos answer that cites it. */
-function DecisionLine({ t, lang }: { t: HomeCopy; lang: Lang }) {
-    return (
-        <section className="lp-section lp-section--subtle" id="decision">
-            <div className="lp-container lp-stack-l">
-                <h2 className="lp-h2" id="lp-line-label">
-                    {t.line.label}
-                </h2>
-                <div className="lp-hero__stage lp-stage">
-                    <ol aria-labelledby="lp-line-label" className="lp-line">
-                        {t.line.items.map((item) => {
-                            const Icon = LINE_ICON[item.kind];
-                            return (
-                                <li key={item.kind} className="lp-line__item">
-                                    <span className="lp-line__dot" aria-hidden>
-                                        <Icon />
-                                    </span>
-                                    <div className="lp-line__when">{item.tag}</div>
-                                    <div className="lp-line__what">{item.what}</div>
-                                    <div className="lp-line__where">{item.where}</div>
-                                </li>
-                            );
-                        })}
-                    </ol>
-                    <Clip
-                        lang={lang}
-                        name="answer-check"
-                        sizes="(max-width: 980px) 100vw, 860px"
-                    />
-                </div>
-            </div>
-        </section>
-    );
-}
-
-const TAB_ICON = { chat: MessageSquareText, tasks: ClipboardCheck, note: FileText } as const;
-const TAB_CLIP: Record<keyof typeof TAB_ICON, ClipName> = {
-    chat: "thread-to-task",
-    tasks: "line-map",
-    note: "write-together",
-};
-
-function Workspace({ t, lang }: { t: HomeCopy; lang: Lang }) {
-    const tabs = t.workspace.tabs;
-    const [active, setActive] = useState(tabs[0].key);
-    const tab = tabs.find((item) => item.key === active) ?? tabs[0];
-
-    return (
-        <section className="lp-section" id="workspace">
-            <div className="lp-container lp-stack-l">
-                <div className="lp-head">
-                    <p className="lp-kicker">{t.workspace.kicker}</p>
-                    <h2 className="lp-h2">{t.workspace.title}</h2>
-                    <p className="lp-lead">{t.workspace.sub}</p>
-                </div>
-                <Tabs
-                    active={tab.key}
-                    idPrefix="lp-tab"
-                    label={t.workspace.kicker}
-                    tabs={tabs.map(({ key, label }) => ({ key, label, Icon: TAB_ICON[key] }))}
-                    onChange={setActive}
-                />
-                <TabPanel className="lp-split" idPrefix="lp-tab" tab={tab.key}>
-                    <div className="lp-stack-m">
-                        <h3 className="lp-h3">{tab.title}</h3>
-                        <ul className="lp-points">
-                            {tab.points.map((point) => (
-                                <li key={point}>
-                                    <CheckCircle2 aria-hidden />
-                                    <span>{point}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                    {/* One per tab, so another tab starts its clip from the beginning. */}
-                    <Clip key={tab.key} lang={lang} name={TAB_CLIP[tab.key]} />
-                </TabPanel>
-            </div>
-        </section>
-    );
-}
-
-function Receipts({ t, lang }: { t: HomeCopy; lang: Lang }) {
-    return (
-        <section className="lp-section lp-section--subtle" id="ask">
-            <div className="lp-container lp-split lp-split--flip">
-                <div className="lp-stack-m">
-                    <p className="lp-kicker">{t.receipts.kicker}</p>
-                    <h2 className="lp-h2">{t.receipts.title}</h2>
-                    <p className="lp-lead">{t.receipts.sub}</p>
-                    <ul className="lp-points">
-                        {t.receipts.points.map((point) => (
-                            <li key={point}>
-                                <CheckCircle2 aria-hidden />
-                                <span>{point}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-                <Clip lang={lang} name="asks-first" />
-            </div>
-        </section>
-    );
-}
-
-function Mcp({ t, lang }: { t: HomeCopy; lang: Lang }) {
-    return (
-        <section className="lp-section" id="mcp">
-            <div className="lp-container lp-split">
-                <div className="lp-stack-m">
-                    <p className="lp-kicker">{t.mcp.kicker}</p>
-                    <h2 className="lp-h2">{t.mcp.title}</h2>
-                    <p className="lp-lead">{t.mcp.sub}</p>
-                    <ul className="lp-points">
-                        {t.mcp.points.map((point) => (
-                            <li key={point}>
-                                <CheckCircle2 aria-hidden />
-                                <span>{withTools(point)}</span>
-                            </li>
-                        ))}
-                    </ul>
-                    <div className="lp-rows" style={{ marginTop: 28 }}>
-                        {t.mcp.clients.map((client) => (
-                            <div key={client.name} className="lp-row" style={{ paddingBlock: 14 }}>
-                                <strong translate="no">{client.name}</strong>
-                                {client.coming ? (
-                                    <ComingBadge label={client.state} />
-                                ) : (
-                                    <span className="lp-badge lp-badge--success">
-                                        {client.state}
-                                    </span>
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                    <Link className="lp-link" to="/developers">
-                        {t.mcp.link}
+        <section className="lp-section lp-section--tight" id="also">
+            <div className="lp-container">
+                <p className="lp-lead">
+                    {t.also.text}{" "}
+                    <Link className="lp-link" to="/features-guide">
+                        {t.also.link}
                         <ArrowRight size={16} aria-hidden />
                     </Link>
-                </div>
-                <Clip lang={lang} name="claude-catchup" />
+                </p>
             </div>
         </section>
     );
 }
 
-function Secretary({ t, lang }: { t: HomeCopy; lang: Lang }) {
+function Questions({ t, lang, offer }: { t: HomeCopy; lang: Lang; offer: string | null }) {
     return (
-        <section className="lp-section lp-section--subtle" id="secretary">
-            <div className="lp-container lp-split lp-split--flip">
+        <section className="lp-section" id="questions">
+            <div className="lp-container lp-split" style={{ alignItems: "start" }}>
+                <h2 className="lp-h2">{t.questions.title}</h2>
                 <div className="lp-stack-m">
-                    <p className="lp-kicker">{t.secretary.kicker}</p>
-                    <h2 className="lp-h2">{t.secretary.title}</h2>
-                    <p className="lp-lead">{t.secretary.sub}</p>
-                    <ul className="lp-points">
-                        {t.secretary.points.map((point) => (
-                            <li key={point.text}>
-                                <CheckCircle2 aria-hidden />
-                                <span>
-                                    {point.text} {point.coming && <ComingBadge label={t.coming} />}
-                                    {point.plan && <span className="lp-badge">{point.plan}</span>}
-                                </span>
-                            </li>
+                    <div className="lp-faq">
+                        {t.questions.items.map((item) => (
+                            <details key={item.q}>
+                                <summary>
+                                    {item.q}
+                                    <Plus size={18} aria-hidden />
+                                </summary>
+                                {item.cost ? (
+                                    <div>
+                                        {offer && `${offer}${lang === "ja" ? "" : " "}`}
+                                        {item.a}{" "}
+                                        <Link className="lp-link" to="/plans">
+                                            {t.questions.plans}
+                                        </Link>
+                                    </div>
+                                ) : (
+                                    <div>{item.a}</div>
+                                )}
+                            </details>
                         ))}
-                    </ul>
-                    <p className="lp-small">{t.secretary.privacy}</p>
+                    </div>
+                    <p className="lp-small" id="works">
+                        {t.integrations.label}:{" "}
+                        {t.integrations.items.map((item, index) => (
+                            <span key={item}>
+                                {index > 0 && " · "}
+                                <strong translate="no">{item}</strong>
+                            </span>
+                        ))}
+                    </p>
                 </div>
-                <Clip lang={lang} name="day-ready" />
             </div>
         </section>
     );
@@ -477,65 +291,6 @@ function Audiences({ t }: { t: HomeCopy }) {
     );
 }
 
-function TrustAndPlans({ t }: { t: HomeCopy }) {
-    return (
-        <section className="lp-section" id="trust">
-            <div className="lp-container lp-split" style={{ alignItems: "start" }}>
-                <div className="lp-stack-m">
-                    <h2 className="lp-h2">{t.trust.title}</h2>
-                    <ul className="lp-points">
-                        {t.trust.items.map((item) => (
-                            <li key={item}>
-                                <ShieldCheck aria-hidden />
-                                <span>{item}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-                <div className="lp-cta" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
-                    <div className="lp-stack-s">
-                        <h2 className="lp-h2">{t.plans.title}</h2>
-                        <p className="lp-body">{t.plans.body}</p>
-                    </div>
-                    <Link className="lp-link" to="/plans">
-                        {t.plans.link}
-                        <ArrowRight size={16} aria-hidden />
-                    </Link>
-                </div>
-            </div>
-        </section>
-    );
-}
-
-function Faq({
-    id,
-    title,
-    items,
-}: {
-    id: string;
-    title: string;
-    items: Array<{ q: string; a: string }>;
-}) {
-    return (
-        <section className="lp-section" id={id}>
-            <div className="lp-container lp-split" style={{ alignItems: "start" }}>
-                <h2 className="lp-h2">{title}</h2>
-                <div className="lp-faq">
-                    {items.map((item) => (
-                        <details key={item.q}>
-                            <summary>
-                                {item.q}
-                                <Plus size={18} aria-hidden />
-                            </summary>
-                            <div>{item.a}</div>
-                        </details>
-                    ))}
-                </div>
-            </div>
-        </section>
-    );
-}
-
 function ClosingCta({ t, appHref }: { t: HomeCopy; appHref: (u: string) => string }) {
     return (
         <section className="lp-section lp-section--flush" style={{ paddingTop: 0 }}>
@@ -548,16 +303,16 @@ function ClosingCta({ t, appHref }: { t: HomeCopy; appHref: (u: string) => strin
                     <div className="lp-actions">
                         <a
                             className="lp-btn lp-btn--primary"
-                            data-cta="closing_try_demo"
-                            href={appHref(DEMO_URL)}
+                            data-cta="closing_signup"
+                            href={appHref(SIGNUP_URL)}
                         >
                             {t.cta.primary}
                             <ArrowRight size={16} aria-hidden />
                         </a>
                         <a
                             className="lp-btn lp-btn--secondary"
-                            data-cta="closing_signup"
-                            href={appHref(SIGNUP_URL)}
+                            data-cta="closing_try_demo"
+                            href={appHref(DEMO_URL)}
                         >
                             {t.cta.secondary}
                         </a>
@@ -570,29 +325,30 @@ function ClosingCta({ t, appHref }: { t: HomeCopy; appHref: (u: string) => strin
 
 function HomeBody({ lang, appHref }: { lang: Lang; appHref: (u: string) => string }) {
     const t = HOME_COPY[lang];
+    const { hash, search } = useLocation();
+    const offer = useOfferLine(lang);
     useDocumentMeta({
         title: t.meta.title,
         description: t.meta.description,
         ogTitle: t.meta.title,
         ogDescription: t.meta.description,
     });
+    if (MOVED_ANCHORS.includes(hash)) {
+        // An old Japanese address (`/ja/home#mcp`) stays Japanese: its own path says so.
+        const fromJa = isJaPageAddress(window.location.pathname);
+        const page = fromJa ? pathInLang("/features-guide", "ja") : "/features-guide";
+        return <Navigate to={`${page}${search}${hash}`} replace />;
+    }
     return (
         <>
-            <Hero appHref={appHref} lang={lang} t={t} />
-            <HowItWorks lang={lang} t={t} />
-            <Idea lang={lang} t={t} />
-            <AgentRecord lang={lang} t={t} />
+            <Hero appHref={appHref} lang={lang} offer={offer} t={t} />
+            <HowItWorks t={t} />
+            <Pillars lang={lang} t={t} />
+            <AgentRecord t={t} />
             <WithTeam lang={lang} t={t} />
-            <WorksWith t={t} />
-            <Faq id="questions" items={t.questions.items} title={t.questions.title} />
-            {/* From here down is the earlier page, reordered and not rewritten (MIP-1611). */}
-            <DecisionLine lang={lang} t={t} />
-            <Workspace lang={lang} t={t} />
-            <Receipts lang={lang} t={t} />
-            <Mcp lang={lang} t={t} />
-            <Secretary lang={lang} t={t} />
+            <AlsoInside t={t} />
+            <Questions lang={lang} offer={offer} t={t} />
             <Audiences t={t} />
-            <TrustAndPlans t={t} />
             <ClosingCta appHref={appHref} t={t} />
         </>
     );
