@@ -205,10 +205,10 @@ export const InboxHome = (props: InboxHomeProps) => {
                 <InboxTabHeader
                     agentWork={agentWork}
                     questionCount={useIM.openQuestionCount}
+                    requestCount={requestCount > 0 ? requestCount : undefined}
                     activityCount={
                         useIM.unReadActivityCount > 0 ? useIM.unReadActivityCount : undefined
                     }
-                    requestCount={requestCount > 0 ? requestCount : undefined}
                 />
 
                 {/* Content Area with Routes */}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ElementType, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ElementType, type ReactNode } from "react";
 import AutorenewRoundedIcon from "@mui/icons-material/AutorenewRounded";
 import EventRoundedIcon from "@mui/icons-material/EventRounded";
 import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
@@ -64,7 +64,8 @@ export const AgentWorkSection = ({ userId, teamId, inboxItems, questions }: Prop
 
     // A task whose question waits on screen is under "Needs you" and nowhere else. One already
     // answered stays off until its app does something newer with the task.
-    const lists = useMemo(() => {
+    // Counted again on every render, so an age moves on with every read, also a failed one.
+    const lists = (() => {
         const held = new Map<number, number>();
         for (const { question, outcome, answeredAt } of cards) {
             const until =
@@ -89,8 +90,7 @@ export const AgentWorkSection = ({ userId, teamId, inboxItems, questions }: Prop
                 return [name, { rows, total: list.total - (list.rows.length - rows.length) }];
             })
         ) as Record<BoardListName, { rows: BoardRow[]; total: number }>;
-        // `status` changes with every read, also a failed one: the ages are then counted again.
-    }, [board, cards, status]);
+    })();
     const waiting = cards.filter(
         (card) => card.outcome === undefined || card.outcome.kind === "failed"
     ).length;
@@ -355,7 +355,7 @@ export const AgentWorkSection = ({ userId, teamId, inboxItems, questions }: Prop
 
             {!board && status === "loading" && (
                 <Box sx={{ px: { xs: 1.5, md: 2 }, pt: 2 }}>
-                    <SkeletonRows avatar count={3} twoLines />
+                    <SkeletonRows count={3} avatar twoLines />
                 </Box>
             )}
             {board && empty && status !== "failed" && (

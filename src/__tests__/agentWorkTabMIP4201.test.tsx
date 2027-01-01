@@ -125,7 +125,7 @@ const open = (
             <VirtuosoMockContext.Provider value={{ viewportHeight: 800, itemHeight: 80 }}>
                 <MemoryRouter initialEntries={[path]}>
                     <Routes>
-                        <Route path="/workspace/inbox/*" element={<InboxHome {...props} />} />
+                        <Route element={<InboxHome {...props} />} path="/workspace/inbox/*" />
                     </Routes>
                     <Where />
                 </MemoryRouter>

@@ -70,10 +70,10 @@ export const AgentWorkRow = ({ row, Icon, tone, signals }: Props) => {
     return (
         <Bubble
             align="gutter"
+            avatar={<InboxItemAvatar actor={null} byGenos={false} Icon={Icon} tone={tone} />}
             layout="compact"
             narrowBody="beside"
             sx={{ py: 1, px: { xs: 1.5, md: 2 } }}
-            avatar={<InboxItemAvatar actor={null} byGenos={false} Icon={Icon} tone={tone} />}
         >
             <PlainButton
                 aria-controls={open ? panelId : undefined}
@@ -93,9 +93,13 @@ export const AgentWorkRow = ({ row, Icon, tone, signals }: Props) => {
                 onClick={() => setOpen((value) => !value)}
             >
                 <Box component="span" sx={{ display: "block", flex: 1, minWidth: 0 }}>
+                    {/* A cut text reads in its own direction, so the ellipsis is at its end.
+                        `left` is mirrored in Arabic: both stay on the row's starting side. */}
                     <Box
                         component="span"
+                        dir="auto"
                         sx={{
+                            textAlign: "left",
                             ...type("body-md"),
                             color: g.text.primary,
                             display: "-webkit-box",
@@ -105,7 +109,7 @@ export const AgentWorkRow = ({ row, Icon, tone, signals }: Props) => {
                             overflowWrap: "anywhere",
                         }}
                     >
-                        <bdi>{row.title}</bdi>
+                        {row.title}
                     </Box>
                     <Box
                         component="span"
@@ -119,14 +123,14 @@ export const AgentWorkRow = ({ row, Icon, tone, signals }: Props) => {
                         }}
                     >
                         {meta.map((part, index) => (
-                            <Box component="span" key={index}>
+                            <Box key={index} component="span">
                                 {/* `bdi`: a name keeps its own direction, the row keeps the page's. */}
                                 <bdi>{part}</bdi>
                                 {index < meta.length - 1 && (
                                     <Box
-                                        aria-hidden
                                         component="span"
                                         sx={{ marginInlineStart: 1 }}
+                                        aria-hidden
                                     >
                                         ·
                                     </Box>
@@ -137,7 +141,9 @@ export const AgentWorkRow = ({ row, Icon, tone, signals }: Props) => {
                     {!open && newest && (
                         <Box
                             component="span"
+                            dir="auto"
                             sx={{
+                                textAlign: "left",
                                 ...type("body-sm"),
                                 display: "block",
                                 mt: 0.25,
@@ -147,18 +153,18 @@ export const AgentWorkRow = ({ row, Icon, tone, signals }: Props) => {
                                 textOverflow: "ellipsis",
                             }}
                         >
-                            <bdi>{updateText(newest)}</bdi>
+                            {updateText(newest)}
                         </Box>
                     )}
                 </Box>
                 <ExpandMoreRoundedIcon
-                    aria-hidden
                     sx={{
                         fontSize: 18,
                         flexShrink: 0,
                         color: g.text.tertiary,
                         transform: open ? "rotate(180deg)" : "none",
                     }}
+                    aria-hidden
                 />
             </PlainButton>
 
@@ -167,8 +173,8 @@ export const AgentWorkRow = ({ row, Icon, tone, signals }: Props) => {
                     {row.updates.length > 0 && (
                         <Box component="ul" sx={{ listStyle: "none", p: 0, m: 0, mb: 1 }}>
                             {row.updates.map((update, index) => (
-                                <Box component="li" key={index} sx={{ mb: 0.75 }}>
-                                    <Typography sx={{ color: g.text.tertiary }} level="body-xs">
+                                <Box key={index} component="li" sx={{ mb: 0.75 }}>
+                                    <Typography level="body-xs" sx={{ color: g.text.tertiary }}>
                                         {[
                                             clockOrDate(update.at, locale),
                                             appName(update.app) ?? update.name,

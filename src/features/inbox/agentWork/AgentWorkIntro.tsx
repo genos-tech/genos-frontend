@@ -27,7 +27,7 @@ export const AgentWorkIntro = ({ trialEndsAt }: { trialEndsAt: string | null }) 
                 py: 6,
             }}
         >
-            <BaseAvatar aria-hidden shape="rounded" size="lg" tone="accent">
+            <BaseAvatar shape="rounded" size="lg" tone="accent" aria-hidden>
                 <SmartToyRoundedIcon />
             </BaseAvatar>
             <Typography component="h2" level="title-lg">
