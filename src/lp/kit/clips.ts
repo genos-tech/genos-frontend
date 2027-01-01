@@ -14,8 +14,8 @@ import type { Lang } from "../lpLang";
 export const CLIPS = {
     // The top of the home page: the first 16 seconds of the film below (MIP-3218).
     "hero-loop": {
-        en: "Claude Code plans a launch, the tasks appear in Genos, and a plan page opens on a laptop and a phone",
-        ja: "Claude Codeがローンチを計画すると、タスクがGenosに現れ、計画のページがパソコンとスマホで開く",
+        en: "Claude Code gets an ordinary development job, and its task appears in Genos",
+        ja: "Claude Codeにいつもの開発の仕事を頼むと、そのタスクがGenosに現れる",
     },
     // Claude and Genos
     "claude-records": {
@@ -209,10 +209,10 @@ export type Film = {
 export const HERO_FILM: Film = {
     src: "/lp/film/hero.mp4",
     poster: "/lp/film/hero.webp",
-    length: "1:10",
+    length: "0:53",
     title: {
-        en: "Claude, Genos and Genos AI at work",
-        ja: "Claude、Genos、Genos AIの仕事ぶり",
+        en: "I stopped managing my tasks",
+        ja: "タスクの管理をやめました",
     },
     music: {
         work: "Inspired",
