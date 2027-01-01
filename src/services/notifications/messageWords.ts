@@ -1,8 +1,9 @@
 /** What a notification says about a message with no words of its own (MIP-4204): a photo, a GIF,
  *  a video, a file. The same rules and words as the server's push (genos-api
  *  `origin/services/message_words.py`). */
-import { fmt } from "../../i18n";
+// Leaf modules, not the `../../i18n` barrel: a web worker imports this file.
 import { getMessages } from "../../i18n/getMessages";
+import { fmt } from "../../i18n/interpolate";
 
 type Kind = "image" | "gif" | "video" | "audio" | "file";
 interface Item {
