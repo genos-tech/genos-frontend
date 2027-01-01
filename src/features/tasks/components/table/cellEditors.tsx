@@ -10,7 +10,14 @@
 // Like for like: same props the rows already passed, same keyboard contract
 // (Escape cancels, Enter commits, blur commits), same look at a glance.
 
-import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import {
+    useEffect,
+    useRef,
+    type ComponentProps,
+    type KeyboardEvent,
+    type MouseEvent,
+    type ReactNode,
+} from "react";
 import {
     Autocomplete,
     AutocompleteOption,
@@ -31,8 +38,14 @@ import { alpha } from "@mui/system";
 import { UserAvatar } from "../../../../components/ui/avatars/UserAvatar";
 import { datePickerSx } from "../../../../components/ui/datePickerSx";
 import { Spinner } from "../../../../components/ui/feedback/Skeleton";
+import { useOptionalAccessToken } from "../../../../context/authState";
+import { useAssigneeOptions } from "../../../../hooks/tasks/useAssigneeOptions";
+import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
+import { firstOutsideSx, useAssignOrAsk } from "../assignee/assignOrAsk";
+import { OutsideMark } from "../assignee/outsider";
 import { EffortLabel } from "../meta/EffortLabel";
 import { ProjectTagChip } from "../ProjectTagChip";
 
@@ -511,7 +524,18 @@ export const MemberAutocomplete = ({
     clearOnBlur,
     minWidth,
     ariaLabel,
+    loading,
+    loadingText,
+    onOpen,
+    isOutside,
+    firstOutsideId,
 }: {
+    loading?: boolean;
+    loadingText?: string;
+    onOpen?: () => void;
+    /** Marks somebody outside the project (MIP-4177). */
+    isOutside?: (userId: string) => boolean;
+    firstOutsideId?: string;
     members: UserProps[];
     value: UserProps | null;
     onChange: (member: UserProps | null) => void;
@@ -532,6 +556,8 @@ export const MemberAutocomplete = ({
         disabled={disabled}
         getOptionLabel={(option) => option.userName}
         isOptionEqualToValue={(option, selected) => option.userId === selected?.userId}
+        loading={loading}
+        loadingText={loadingText}
         options={members}
         placeholder={placeholder}
         size="sm"
@@ -552,7 +578,7 @@ export const MemberAutocomplete = ({
             <AutocompleteOption
                 {...optionProps}
                 key={option.userId}
-                sx={{ ...optionSx, gap: 1.5 }}
+                sx={{ ...optionSx, gap: 1.5, ...firstOutsideSx(option.userId === firstOutsideId) }}
             >
                 <UserAvatar clickable={false} showPulseDot={false} userId={option.userId} />
                 <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -562,13 +588,57 @@ export const MemberAutocomplete = ({
                     >
                         {option.userName}
                     </Typography>
+                    {isOutside?.(option.userId) && <OutsideMark />}
                 </Box>
             </AutocompleteOption>
         )}
         onChange={(_, next) => onChange(next)}
         onClose={(_, reason) => onClose?.(reason)}
+        onOpen={onOpen}
     />
 );
+
+// ── AssigneeAutocomplete: the team, the project's people first ────────────────
+
+/** `MemberAutocomplete` for an assignee cell (MIP-4177): somebody outside the row's project is
+ *  marked, and picking them asks to add them first. */
+export const AssigneeAutocomplete = ({
+    members,
+    projectId,
+    viewer,
+    onChange,
+    ...rest
+}: Omit<
+    ComponentProps<typeof MemberAutocomplete>,
+    "loading" | "loadingText" | "onOpen" | "isOutside" | "firstOutsideId"
+> & {
+    projectId: number | null | undefined;
+    viewer: { userId?: string | null; teamId?: string | null };
+}) => {
+    const { t } = useTranslation(withTasks);
+    const accessToken = useOptionalAccessToken();
+    const assignees = useAssigneeOptions({
+        scope: { projectId, accessToken },
+        teamMembers: members,
+        viewer,
+    });
+    const { refresh } = assignees;
+    const assignOrAsk = useAssignOrAsk(assignees, projectId);
+    // A cell editor mounts already open, which `onOpen` never reports.
+    useEffect(() => refresh(), [refresh]);
+    return (
+        <MemberAutocomplete
+            {...rest}
+            firstOutsideId={assignees.firstOutsideId}
+            isOutside={assignees.isOutside}
+            loading={assignees.loading}
+            loadingText={t.common.feedback.loading}
+            members={assignees.options}
+            onChange={(member) => assignOrAsk(member, onChange)}
+            onOpen={refresh}
+        />
+    );
+};
 
 // ── TagAutocomplete: pick several tags / options ──────────────────────────────
 

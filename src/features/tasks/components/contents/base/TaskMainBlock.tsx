@@ -763,6 +763,11 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                                         useCM={useCM}
                                         useTEM={useTEM}
                                         useUISM={useUISM}
+                                        assigneeScope={{
+                                            accessToken,
+                                            hostZIndex,
+                                            projectId: collaboratorProjectId,
+                                        }}
                                     />
                                 </Box>
                             </ListItem>

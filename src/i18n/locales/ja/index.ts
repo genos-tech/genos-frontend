@@ -7892,6 +7892,21 @@ export const ja: DeepPartial<FullMessages> = {
             sharedByTeam: "{team} によってチームと共有されました",
             sharedByAnotherTeam: "別のチームによってあなたのチームと共有されました",
         },
+        // Somebody outside the project, picked as assignee (MIP-4177).
+        outsider: {
+            mark: "このプロジェクトに未参加",
+            addAndAssignTitle: "{name}さんを{project}に追加して担当にしますか？",
+            addTitle: "{name}さんを{project}に追加しますか？",
+            addBody: "プロジェクトのタスク、ノート、チャットが見られるようになります。",
+            addAndAssign: "追加して担当にする",
+            add: "追加",
+            addToProject: "プロジェクトに追加",
+            cannotAddTitle: "{name}さんは{project}に参加していません",
+            cannotAddBody: "プロジェクトのメンバーに追加を依頼してください。",
+            ok: "OK",
+            addFailed:
+                "追加できませんでした。もう一度試すか、プロジェクトのメンバーに依頼してください。",
+        },
         picker: {
             noSprintLabel: "スプリントなし",
             noMilestoneLabel: "マイルストーンなし",

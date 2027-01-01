@@ -89,6 +89,7 @@ import { SpotlightOverlay } from "./features/spotlight/SpotlightOverlay";
 import { CHAT_TYPE_CODE, SpotlightResult } from "./features/spotlight/types";
 import { useSpotlight } from "./features/spotlight/useSpotlight";
 import { TaskAskHost } from "./features/taskAsk";
+import { AddToProjectHost } from "./features/tasks/components/assignee/AddToProjectHost";
 import { LazyTaskDiagram } from "./features/tasks/diagram/components/LazyTaskDiagram";
 import { useStartTaskFromShortcut } from "./features/tasks/hooks/useStartTaskFromShortcut";
 import { loadProjectTasks } from "./features/tasks/services/loadProjectTasks";
@@ -1776,6 +1777,10 @@ const AppBody = () => {
                                                         />
                                                         {!webPart && <BillingReturnSnackbar />}
                                                         <ToastHost />
+                                                        <AddToProjectHost
+                                                            myself={myself}
+                                                            socket={socketInstance}
+                                                        />
                                                         <ReportHost />
                                                         <SkillRunCardHost />
                                                         <AddToTodoHost

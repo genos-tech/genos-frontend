@@ -8049,6 +8049,21 @@ export const fr: DeepPartial<FullMessages> = {
             sharedByTeam: "Partagé avec votre équipe par {team}",
             sharedByAnotherTeam: "Partagé avec votre équipe par une autre équipe",
         },
+        // Somebody outside the project, picked as assignee (MIP-4177).
+        outsider: {
+            mark: "Pas dans ce projet",
+            addAndAssignTitle: "Ajouter {name} à {project} et assigner ?",
+            addTitle: "Ajouter {name} à {project} ?",
+            addBody: "Cette personne verra les tâches, les notes et le chat du projet.",
+            addAndAssign: "Ajouter et assigner",
+            add: "Ajouter",
+            addToProject: "Ajouter au projet",
+            cannotAddTitle: "{name} n’est pas dans {project}",
+            cannotAddBody: "Demandez à un membre du projet d’ajouter cette personne.",
+            ok: "OK",
+            addFailed:
+                "Impossible d’ajouter cette personne. Réessayez ou demandez à un membre du projet.",
+        },
         picker: {
             noSprintLabel: "Aucun sprint",
             noMilestoneLabel: "Aucun jalon",
