@@ -12,7 +12,9 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { FEATURES_MORE_COPY } from "../lp/copy/featuresMore";
 import { HOME_COPY } from "../lp/copy/home";
+import FeaturesPage from "../lp/FeaturesPage";
 import { SHOT_NAMES } from "../lp/kit/shots";
 import LandingPage from "../lp/LandingPage";
 import { MCP_TOOLS, mcpToolFloor } from "../lp/mcpTools";
@@ -61,9 +63,50 @@ describe("/home", () => {
         expect(document.title).toBe(HOME_COPY.ja.meta.title);
     });
 
-    it("states a floor of the MCP tool count (more than N), never the exact number (MIP-2309)", () => {
+    it("derives the floor so the claim stays true as the list changes", () => {
+        expect(mcpToolFloor(106)).toBe(100);
+        expect(mcpToolFloor(110)).toBe(100);
+        expect(mcpToolFloor(111)).toBe(110);
+        expect(mcpToolFloor(101)).toBe(100);
+        expect(mcpToolFloor(100)).toBe(90);
+    });
+
+    it("every call to action carries the language once the visitor picked one", () => {
         setLanguage("en-US");
         renderHome();
+        fireEvent.click(screen.getByRole("button", { name: "日本語" }));
+        // Both hero buttons go to the app (MIP-4208): sign-up and the demo.
+        const signup = screen.getAllByRole("link", { name: HOME_COPY.ja.hero.primary });
+        for (const a of signup) expect(a.getAttribute("href")).toContain("lang=ja");
+        const demo = screen
+            .getAllByRole("link", { name: HOME_COPY.ja.hero.secondary })
+            .map((a) => a.getAttribute("href"));
+        expect(demo.length).toBeGreaterThan(0);
+        for (const href of demo) expect(href).toContain("lang=ja");
+    });
+
+    it("the header has the nav, a language group and a mode toggle that are named", () => {
+        setLanguage("en-US");
+        renderHome();
+        const header = screen.getAllByRole("banner")[0];
+        expect(within(header).getAllByRole("navigation").length).toBeGreaterThan(0);
+        expect(within(header).getByRole("group", { name: "Language" })).toBeTruthy();
+        expect(within(header).getByRole("button", { name: /dark mode/i })).toBeTruthy();
+    });
+});
+
+// The tool count and the tabs are on the Features page since MIP-4208.
+describe("/features-guide", () => {
+    const renderFeatures = () =>
+        render(
+            <MemoryRouter>
+                <FeaturesPage />
+            </MemoryRouter>
+        );
+
+    it("states a floor of the MCP tool count (more than N), never the exact number (MIP-2309)", () => {
+        setLanguage("en-US");
+        renderFeatures();
         const floor = mcpToolFloor();
         // The registry has 110 tools (104 with every switch off): the claim must hold for both.
         expect(floor).toBeGreaterThanOrEqual(100);
@@ -74,25 +117,17 @@ describe("/home", () => {
         expect(text).not.toMatch(/\b85 tools/);
     });
 
-    it("derives the floor so the claim stays true as the list changes", () => {
-        expect(mcpToolFloor(106)).toBe(100);
-        expect(mcpToolFloor(110)).toBe(100);
-        expect(mcpToolFloor(111)).toBe(110);
-        expect(mcpToolFloor(101)).toBe(100);
-        expect(mcpToolFloor(100)).toBe(90);
-    });
-
     it("states the floor in Japanese too", () => {
         setLanguage("ja-JP");
-        renderHome();
+        renderFeatures();
         expect(document.body.textContent).toContain(`${mcpToolFloor()}以上のツール`);
         expect(document.body.textContent).not.toMatch(/85個/);
     });
 
     it("keeps what is not shipped labelled as coming, in both languages", () => {
         for (const lang of ["en", "ja"] as const) {
-            const copy = HOME_COPY[lang];
-            // The ChatGPT row does not exist yet; every secretary line does.
+            const copy = FEATURES_MORE_COPY[lang];
+            // The ChatGPT row does not exist yet; every catch-up line does.
             expect(copy.mcp.clients.filter((c) => c.coming).map((c) => c.name)).toEqual([
                 "ChatGPT",
             ]);
@@ -100,22 +135,9 @@ describe("/home", () => {
         }
     });
 
-    it("every call to action carries the language once the visitor picked one", () => {
-        setLanguage("en-US");
-        renderHome();
-        fireEvent.click(screen.getByRole("button", { name: "日本語" }));
-        // The demo button is the hero's second (MIP-1611); its first, Connect Claude, goes to the
-        // steps on an LP page, which keeps the choice in the browser instead of in the address.
-        const demo = screen
-            .getAllByRole("link", { name: HOME_COPY.ja.hero.secondary })
-            .map((a) => a.getAttribute("href"));
-        expect(demo.length).toBeGreaterThan(0);
-        for (const href of demo) expect(href).toContain("lang=ja");
-    });
-
     it("the tabs follow the keyboard (arrow keys move and select)", () => {
         setLanguage("en-US");
-        renderHome();
+        renderFeatures();
         const tabs = screen.getAllByRole("tab");
         expect(tabs[0].getAttribute("aria-selected")).toBe("true");
         fireEvent.keyDown(tabs[0], { key: "ArrowRight" });
@@ -123,15 +145,6 @@ describe("/home", () => {
         expect(screen.getByRole("tabpanel").getAttribute("aria-labelledby")).toBe(
             screen.getAllByRole("tab")[1].id
         );
-    });
-
-    it("the header has the nav, a language group and a mode toggle that are named", () => {
-        setLanguage("en-US");
-        renderHome();
-        const header = screen.getAllByRole("banner")[0];
-        expect(within(header).getAllByRole("navigation").length).toBeGreaterThan(0);
-        expect(within(header).getByRole("group", { name: "Language" })).toBeTruthy();
-        expect(within(header).getByRole("button", { name: /dark mode/i })).toBeTruthy();
     });
 });
 

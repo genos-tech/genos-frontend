@@ -45,31 +45,31 @@ describe.each([
     const page = doc(path, lang);
     const text = page.querySelector("[data-page-static]")?.textContent ?? "";
 
-    it("holds the headline, the steps, every question with its answer, and the plans", () => {
+    it("holds the headline, the steps, the pillars, every question with its answer", () => {
         expect(page.querySelectorAll("h1")).toHaveLength(1);
         expect(page.querySelector("h1")?.textContent).toBe(t.hero.title);
+        expect(text).toContain(t.hero.sub);
         for (const s of t.how.steps) expect(text).toContain(s.body);
+        for (const s of t.pillars) expect(text).toContain(s.body);
+        for (const s of t.record.points) expect(text).toContain(s.text);
         for (const item of t.questions.items) {
             expect(text).toContain(item.q);
             expect(text).toContain(item.a);
         }
-        expect(text).toContain(t.plans.body);
     });
 
-    it("says what is planned or coming, and fills in the tool count", () => {
-        const planned = t.works.agents.find((a) => a.coming)!;
-        expect(text).toContain(`${planned.name}: ${planned.state}`);
-        for (const s of t.secretary.points.filter((x) => x.coming))
-            expect(text).toMatch(
-                new RegExp(`${s.text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\([^)]*${t.coming}`)
-            );
-        expect(text).not.toContain("{tools}");
+    it("leads to sign-up, says what is planned, and names no price or free month", () => {
+        const signup = lang === "ja" ? "/signup?lang=ja" : "/signup";
+        expect(page.querySelector(`[data-page-static] a[href='${signup}']`)?.textContent).toBe(
+            t.hero.primary
+        );
+        expect(text).toContain(t.hero.note);
+        expect(text).toContain(t.hero.tested);
+        expect(text).not.toMatch(/\$\d|\d円|30 days|30日/);
     });
 
     it("has no words that are not in the page's own copy", () => {
-        const known = strings(t)
-            .join("\n")
-            .replace("{tools}", text.match(/\d+(?= tools|以上)/)?.[0] ?? "{tools}");
+        const known = strings(t).join("\n");
         for (const li of page.querySelectorAll("[data-page-static] :is(h1,h2,h3)"))
             expect(known).toContain(li.textContent);
     });
@@ -82,7 +82,8 @@ describe.each([
     });
 });
 
-it("names the same tool count as the page", () => {
+// The home page names no tool count since MIP-4208; the Features page takes the same constant.
+it("names the same tool count as the developers page's list", () => {
     expect(MCP_TOOL_FLOOR).toBe(mcpToolFloor());
 });
 

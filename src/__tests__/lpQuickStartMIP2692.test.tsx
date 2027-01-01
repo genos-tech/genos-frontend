@@ -7,7 +7,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { connectAi } from "../i18n/locales/en/connectAi";
 import { ja as jaApp } from "../i18n/locales/ja";
@@ -22,6 +22,12 @@ import { RULES_TEXT } from "../lp/quickstart/rulesText";
 import shotSizes from "../lp/quickstart/shotSizes.json";
 import QuickStartPage from "../lp/QuickStartPage";
 import { routeFor } from "../lp/seo/routes";
+import { fetchPublicBillingPlans, type BillingPlans } from "../services/billingApi";
+
+vi.mock("../services/billingApi", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("../services/billingApi")>()),
+    fetchPublicBillingPlans: vi.fn().mockResolvedValue(null),
+}));
 
 const LANGS = ["en", "ja"] as const;
 const PUBLIC = resolve(__dirname, "../../public");
@@ -157,5 +163,40 @@ describe("QuickStartPage", () => {
         fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
         expect(screen.getByRole("heading", { name: claude })).toBeTruthy();
         expect(screen.queryByRole("heading", { name: code })).toBeNull();
+    });
+});
+
+// MIP-4208: the page says Core is needed; that the first month is free, only the server can say.
+describe("/docs/quick-start and the free month", () => {
+    const show = (first_month_offer: boolean) => {
+        vi.mocked(fetchPublicBillingPlans).mockResolvedValue({
+            billing_enabled: true,
+            first_month_offer,
+            tiers: [{ tier: "core", price: { amount: 1000, currency: "usd", interval: "month" } }],
+        } as unknown as BillingPlans);
+        vi.spyOn(navigator, "language", "get").mockReturnValue("en-US");
+        localStorage.clear();
+        return render(
+            <MemoryRouter initialEntries={["/docs/quick-start"]}>
+                <QuickStartPage />
+            </MemoryRouter>
+        );
+    };
+    const head = (container: HTMLElement) =>
+        container.querySelector(".lp-pagehead")!.textContent ?? "";
+    const LINE = "Claude connection free for 30 days, no card. After that, Core is $10 a month.";
+
+    it("names it under the plan line while the offer is on", async () => {
+        const { container } = show(true);
+        await vi.waitFor(() => expect(head(container)).toContain(LINE));
+        expect(head(container)).toContain("Core plan or above");
+    });
+
+    it("promises nothing while it is off", async () => {
+        const { container } = show(false);
+        await vi.waitFor(() => expect(fetchPublicBillingPlans).toHaveBeenCalled());
+        await Promise.resolve();
+        expect(head(container)).not.toMatch(/free|30 days|\$/i);
+        vi.restoreAllMocks();
     });
 });

@@ -50,8 +50,8 @@ describe("data-cta names", () => {
         expect(ctas(container)).toEqual(
             expect.arrayContaining([
                 "nav_sign_in",
-                "nav_try_demo",
-                "hero_connect",
+                "nav_signup",
+                "hero_signup",
                 "hero_try_demo",
                 "closing_try_demo",
                 "closing_signup",
@@ -104,7 +104,7 @@ describe("data-cta names", () => {
         // The menu opens through state; read after the click's re-render.
         return vi.waitFor(() =>
             expect(ctas(container)).toEqual(
-                expect.arrayContaining(["menu_try_demo", "menu_sign_in"])
+                expect.arrayContaining(["menu_signup", "menu_sign_in"])
             )
         );
     });
