@@ -3,6 +3,7 @@
 import { en } from ".";
 import { getMessages } from "../../getMessages";
 import { loadLocale } from "../../localeLoaders";
+import { withAiFacts } from "../../sections/aiFacts";
 import { withDecisions } from "../../sections/decisions";
 import { withDemoPage } from "../../sections/demoPage";
 import { withFeaturesPage } from "../../sections/featuresPage";
@@ -17,10 +18,14 @@ import type { Locale } from "../../types";
 
 const addAll = (messages: typeof en) =>
     withDecisions(
-        withDemoPage(
-            withFeaturesPage(
-                withFirstSteps(
-                    withGenos(withHuddle(withInbox(withSafety(withSettings(withTasks(messages))))))
+        withAiFacts(
+            withDemoPage(
+                withFeaturesPage(
+                    withFirstSteps(
+                        withGenos(
+                            withHuddle(withInbox(withSafety(withSettings(withTasks(messages)))))
+                        )
+                    )
                 )
             )
         )

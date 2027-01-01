@@ -22,6 +22,7 @@ import {
 } from "../../integrations/oauthProvider";
 import { rememberMyself, type MeResponse } from "../services/rememberMyself";
 import { signInInstead } from "../services/signInWays";
+import { markJustSignedIn } from "../utils/firstWorkspace";
 
 // The bounce page sees every Google / GitHub sign-in, new or returning, and the API does not say
 // which. An account the API created moments ago is a sign-up (MIP-1778); the window is generous
@@ -174,7 +175,10 @@ export const OAuthSuccessHandler = () => {
                 }
 
                 // An AI app's consent request waiting for this sign-in goes first.
-                navigate(takeReturn() ?? next, { replace: true });
+                const target = takeReturn() ?? next;
+                // One workspace only: the team page opens it without asking (MIP-4255).
+                if (target === "/jointeam") markJustSignedIn();
+                navigate(target, { replace: true });
             } catch (err) {
                 console.error("OAuth post-login user fetch failed:", err);
                 if (!cancelled) setError(copy.profileFailed);

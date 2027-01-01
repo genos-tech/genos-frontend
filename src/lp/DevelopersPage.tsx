@@ -2,6 +2,7 @@ import { useEffect, useId } from "react";
 import { ExternalLink } from "lucide-react";
 import { useLocation } from "react-router-dom";
 
+import { connectAi } from "../i18n/locales/en/connectAi";
 import { connectApp } from "../i18n/locales/en/connectApp";
 import {
     CLAUDE_DIRECTORY_URL,
@@ -448,7 +449,8 @@ export default function DevelopersPage() {
                                         <li key={step}>{step}</li>
                                     ))}
                                 </ol>
-                                <Pre label="the plugin, Claude Code">{PLUGIN_COMMANDS}</Pre>
+                                <Pre label="the plugin, Claude Code">{PLUGIN_COMMANDS[0]}</Pre>
+                                <Pre label={connectAi.claudeCodeThen}>{PLUGIN_COMMANDS[1]}</Pre>
                                 <p className="lp-small">{connectApp.claudeCodeNoBrowser}</p>
                                 <p>{connectApp.claudeCodeNoPlugin}</p>
                                 <Pre label="the whole setup, no key">

@@ -148,9 +148,11 @@ describe("the tidy report", () => {
         const stop = onAskGenosWithDraft((d) => drafts.push(d));
         show();
         await press("Look deeper (uses AI credits)");
-        expect(screen.getByText("About 0.2 to 1 AI credits")).toBeTruthy();
+        // The report carries 1000, as one made before MIP-4159: never less than 5.
+        const cost = "Up to 5 AI credits. The more tasks you have, the more it uses.";
+        expect(screen.getByText(cost)).toBeTruthy();
         await press("Not now");
-        expect(screen.queryByText("About 0.2 to 1 AI credits")).toBeNull();
+        expect(screen.queryByText(cost)).toBeNull();
         expect(document.activeElement).toBe(screen.getByRole("button", { name: /Look deeper/ }));
         await press("Look deeper (uses AI credits)");
         expect(drafts).toEqual([]);
@@ -158,6 +160,13 @@ describe("the tidy report", () => {
         stop();
         expect(drafts).toEqual(["/tidy-board Website relaunch"]);
         expect(api.request).not.toHaveBeenCalled();
+    });
+
+    it("names the most the server says one run can be charged", async () => {
+        const deeper = { skill: "tidy-board", from: 200, to: 8000 };
+        show(body({ tidy: { total: 3, deeper } }));
+        await press("Look deeper (uses AI credits)");
+        expect(screen.getByText(/^Up to 8 AI credits\./)).toBeTruthy();
     });
 
     it("does not show one member's answer to the next who signs in", async () => {

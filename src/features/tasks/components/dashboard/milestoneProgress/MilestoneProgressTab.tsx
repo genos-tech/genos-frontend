@@ -24,6 +24,7 @@ import { withTasks } from "../../../../../i18n/sections/tasks";
 import type { FullMessages } from "../../../../../i18n/types";
 import { focusRing, g } from "../../../../../theme/tokens";
 import { TaskProgressPage } from "../../../../../types/tasks";
+import { inBarOrder } from "../../../../chat/taskCards/barStatuses";
 import { requestAskGenosWithDraft } from "../../../../spotlight/askGenosAbout";
 import { useAskGenosAvailable } from "../../../../spotlight/useAskGenosAvailable";
 import { STATUS_TONE, StatusName, toneCss } from "../../../meta/taskTone";
@@ -497,7 +498,7 @@ const MilestoneCard = ({
                                 closed: nf.number(summary.closed),
                                 total: nf.number(total),
                             })}
-                            segments={summary.entries.map((e) => ({
+                            segments={inBarOrder(summary.entries, (e) => e.status).map((e) => ({
                                 key: e.status,
                                 label: statusText(e.status, statusLabels, m.otherStatus),
                                 value: e.count,

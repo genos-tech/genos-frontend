@@ -37,15 +37,17 @@ import { QuickStatusChip } from "../../tasks/quickStatus/QuickStatusChip";
 import { FixRow } from "../tidy/FixRow";
 import { LookDeeper } from "../tidy/LookDeeper";
 import { SameWorkRow } from "../tidy/SameWorkRow";
+import { TidyGroup } from "../tidy/TidyGroups";
 import { useMarkedId } from "../tidy/useMarkedId";
 import { isInternalReportLink } from "../utils/genosReport";
-import type {
-    GenosReportV2,
-    ReportItemV2,
-    ReportKind,
-    ReportOther,
-    ReportProject,
-    ReportSectionV2,
+import {
+    isQuestion,
+    type GenosReportV2,
+    type ReportItemV2,
+    type ReportKind,
+    type ReportOther,
+    type ReportProject,
+    type ReportSectionV2,
 } from "../utils/genosReportV2";
 import { chatMarkKey, parseReportChatLink, type ReportChatMark } from "../utils/reportChatMarks";
 import { ReportChatIcon } from "./ReportChatIcon";
@@ -1070,6 +1072,14 @@ export const GenosReportCard = memo(
             () => new Map(report.stats.map((s) => [s.key, s.count])),
             [report.stats]
         );
+        // A tidy report over several projects names the project above its lines (MIP-4100).
+        const manyProjects = useMemo(
+            () =>
+                new Set(
+                    report.sections.flatMap((s) => s.items.flatMap((i) => i.project?.id ?? []))
+                ).size > 1,
+            [report.sections]
+        );
         // A summary that only repeats a bare line below it would say the same words twice.
         const summaryIsALine = report.sections.some(
             (s) => isBare(s) && s.items.some((i) => i.text === report.summary)
@@ -1144,7 +1154,27 @@ export const GenosReportCard = memo(
                 ) : (
                     <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
                         {report.sections.map((section, index) =>
-                            isBare(section) ? (
+                            isQuestion(section) ? (
+                                <TidyGroup
+                                    key={section.key}
+                                    section={section}
+                                    startOpen={index === 0}
+                                    teamId={answerer?.teamId}
+                                    todayIso={todayIso}
+                                    userId={answerer?.userId}
+                                    projectHeader={
+                                        manyProjects
+                                            ? (project) => (
+                                                  <ProjectHeader
+                                                      avatar={avatars.get(project.id)}
+                                                      project={project}
+                                                  />
+                                              )
+                                            : undefined
+                                    }
+                                    onOpen={onOpen}
+                                />
+                            ) : isBare(section) ? (
                                 <BareSection
                                     key={index}
                                     chatMarks={chatMarks}

@@ -379,7 +379,7 @@ export const TaskNodeView = ({
                                 <NodeIconButton
                                     label={t.tasks.diagram.tooltips.addSubTask}
                                     size={24}
-                                    onClick={() => void onAddSubtask()}
+                                    onClick={onAddSubtask}
                                 >
                                     <AddRoundedIcon sx={{ fontSize: 16 }} />
                                 </NodeIconButton>

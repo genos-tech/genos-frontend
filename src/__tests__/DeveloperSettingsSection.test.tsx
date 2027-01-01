@@ -19,6 +19,7 @@ const listApiKeys = vi.fn();
 const createApiKey = vi.fn();
 const revokeApiKey = vi.fn();
 const resumeApiKey = vi.fn();
+const renameApiKey = vi.fn();
 const listTeamApiKeys = vi.fn();
 const revokeTeamApiKey = vi.fn();
 const listTeamSecurityEvents = vi.fn();
@@ -36,6 +37,7 @@ vi.mock("../services/developerApi", async () => {
         createApiKey: (...a: unknown[]) => createApiKey(...a),
         revokeApiKey: (...a: unknown[]) => revokeApiKey(...a),
         resumeApiKey: (...a: unknown[]) => resumeApiKey(...a),
+        renameApiKey: (...a: unknown[]) => renameApiKey(...a),
         listTeamApiKeys: (...a: unknown[]) => listTeamApiKeys(...a),
         revokeTeamApiKey: (...a: unknown[]) => revokeTeamApiKey(...a),
         listTeamSecurityEvents: (...a: unknown[]) => listTeamSecurityEvents(...a),
@@ -106,7 +108,7 @@ describe("DeveloperSettingsSection", () => {
         });
         render(<DeveloperSettingsSection teamId="t1" />);
 
-        await user.type(screen.getByPlaceholderText(/What is this key for/i), "CI bot");
+        await user.type(screen.getByPlaceholderText(/What uses this key/i), "CI bot");
         await user.click(screen.getByRole("button", { name: /Create key/i }));
 
         const shown = await screen.findByDisplayValue("gnos_THE_ONLY_TIME");
@@ -126,7 +128,7 @@ describe("DeveloperSettingsSection", () => {
             created: KEY,
         });
         render(<DeveloperSettingsSection teamId="t1" />);
-        await user.type(screen.getByPlaceholderText(/What is this key for/i), "CI bot");
+        await user.type(screen.getByPlaceholderText(/What uses this key/i), "CI bot");
         await user.click(screen.getByRole("button", { name: /Create key/i }));
         await screen.findByDisplayValue("gnos_THE_ONLY_TIME");
 
@@ -273,7 +275,7 @@ describe("DeveloperSettingsSection", () => {
         createApiKey.mockResolvedValue({ status: "created", key: "gnos_X", created: KEY });
         render(<DeveloperSettingsSection teamId="t1" />);
 
-        await user.type(screen.getByPlaceholderText(/What is this key for/i), "CI bot");
+        await user.type(screen.getByPlaceholderText(/What uses this key/i), "CI bot");
         await user.click(screen.getByRole("button", { name: /Create key/i }));
 
         await waitFor(() =>
@@ -295,7 +297,7 @@ describe("DeveloperSettingsSection", () => {
         expect(options).toEqual(["30 days", "90 days", "180 days", "365 days"]);
         await user.click(screen.getByRole("option", { name: "365 days" }));
 
-        await user.type(screen.getByPlaceholderText(/What is this key for/i), "CI bot");
+        await user.type(screen.getByPlaceholderText(/What uses this key/i), "CI bot");
         await user.click(screen.getByRole("button", { name: /Create key/i }));
 
         await waitFor(() =>
@@ -345,7 +347,7 @@ describe("DeveloperSettingsSection", () => {
 
             await pickScope(user, /Read & write/);
             expect(screen.getByLabelText(ALLOW)).not.toBeChecked();
-            await user.type(screen.getByPlaceholderText(/What is this key for/i), "CI bot");
+            await user.type(screen.getByPlaceholderText(/What uses this key/i), "CI bot");
             await user.click(screen.getByRole("button", { name: /Create key/i }));
 
             await waitFor(() => expect(createApiKey).toHaveBeenCalled());
@@ -363,7 +365,7 @@ describe("DeveloperSettingsSection", () => {
 
             await pickScope(user, /Read & write/);
             await user.click(screen.getByLabelText(ALLOW));
-            await user.type(screen.getByPlaceholderText(/What is this key for/i), "Ops bot");
+            await user.type(screen.getByPlaceholderText(/What uses this key/i), "Ops bot");
             await user.click(screen.getByRole("button", { name: /Create key/i }));
 
             await waitFor(() =>
@@ -666,5 +668,51 @@ describe("DeveloperSettingsSection", () => {
         render(<DeveloperSettingsSection teamId="t1" />);
         expect(await screen.findByText("Paused")).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: /Re-enable/ })).not.toBeInTheDocument();
+    });
+});
+
+describe("renaming an API key (MIP-4243)", () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        listApiKeys.mockResolvedValue([KEY]);
+        listWebhooks.mockResolvedValue([]);
+        listTeamApiKeys.mockResolvedValue(null);
+    });
+
+    const open = async () => {
+        render(<DeveloperSettingsSection teamId={null} />);
+        await userEvent.click(await screen.findByRole("button", { name: "Rename CI bot" }));
+        const field = screen.getByRole("textbox", { name: "Rename CI bot" });
+        await userEvent.clear(field);
+        return field;
+    };
+
+    it("saves the new name and shows it in the row", async () => {
+        renameApiKey.mockResolvedValue(true);
+        const field = await open();
+        listApiKeys.mockResolvedValue([{ ...KEY, name: "Claude Code" }]);
+        await userEvent.type(field, " Claude Code {Enter}");
+
+        expect(renameApiKey).toHaveBeenCalledWith("tok", "k1", "Claude Code");
+        expect(await screen.findByText("Claude Code")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Rename Claude Code" })).toHaveFocus();
+    });
+
+    it("keeps the field and says so when the server refuses", async () => {
+        renameApiKey.mockResolvedValue(false);
+        const field = await open();
+        await userEvent.type(field, "Other{Enter}");
+
+        expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't rename the key");
+        expect(field).toHaveValue("Other");
+    });
+
+    it("leaves the name alone on Escape and on an empty field", async () => {
+        const field = await open();
+        expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+        await userEvent.type(field, "x{Escape}");
+
+        expect(screen.getByText("CI bot")).toBeInTheDocument();
+        expect(renameApiKey).not.toHaveBeenCalled();
     });
 });

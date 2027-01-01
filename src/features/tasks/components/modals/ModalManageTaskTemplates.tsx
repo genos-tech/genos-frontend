@@ -14,6 +14,7 @@ import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
@@ -66,6 +67,7 @@ export const ModalManageTaskTemplates: React.FC<Props> = ({
     const [draft, setDraft] = useState<Draft>(null);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+    const deleting = useBusyAction();
     const [isSaving, setIsSaving] = useState(false);
     // Latest editor document. A ref (not state) so per-keystroke edits don't
     // re-render the modal / remount the editor.
@@ -324,14 +326,18 @@ export const ModalManageTaskTemplates: React.FC<Props> = ({
                                         </Typography>
                                         <Button
                                             color="danger"
+                                            loading={deleting.busy}
                                             size="sm"
                                             sx={{ minHeight: 26, fontSize: "0.7rem" }}
                                             variant="soft"
-                                            onClick={() => deleteTemplate(tpl.id)}
+                                            onClick={() =>
+                                                void deleting.run(() => deleteTemplate(tpl.id))
+                                            }
                                         >
                                             {tt.yes}
                                         </Button>
                                         <Button
+                                            disabled={deleting.busy}
                                             size="sm"
                                             variant="plain"
                                             sx={{

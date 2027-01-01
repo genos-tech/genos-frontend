@@ -94,7 +94,7 @@ import { onTaskTouched } from "../../features/tasks/services/taskEvents";
 import { fmt, getMessages } from "../../i18n";
 import type { ToolResultNoteFolderRef } from "../../services/agentApi";
 import { forceDeleteNote } from "../../services/forceDelete";
-import { trackPending } from "../../services/pending/pendingStore";
+import { trackOnce } from "../../services/pending/inFlightStore";
 import { syncStatus, type NoteListScope } from "../../services/syncStatus";
 import { UserProps } from "../../types/admin";
 import {
@@ -214,11 +214,12 @@ const PERSONAL_NOTE_LISTS: readonly NoteListName[] = ["my", "shared", "team"];
 /** How long after a failed note-list load the one retry goes out. */
 export const NOTE_LIST_RETRY_MS = 5000;
 
-/** The same function, with the top bar up while its promise is unsettled (MIP-2765 / MIP-2919). */
-const showPending =
-    <A extends unknown[], R>(fn: (...args: A) => Promise<R>) =>
+/** The same function, with the top bar up while its promise is unsettled (MIP-2765 / MIP-2919),
+ *  and never twice at once for the same arguments: a double click made two notes (MIP-4239). */
+const oneNoteAtATime =
+    <A extends unknown[], R>(kind: string, fn: (...args: A) => Promise<R>) =>
     (...args: A): Promise<R> =>
-        trackPending(fn(...args));
+        trackOnce(`note-create:${kind}:${JSON.stringify(args)}`, () => fn(...args));
 
 export interface NoteManagementState {
     // New tab strip API (synchronous; replaces the legacy
@@ -3099,10 +3100,10 @@ export const useNoteManagement = (
 
         // Note creation functions. The three a person triggers show the top bar while the
         // server makes the note (MIP-2919): the new tab only opens once it answers.
-        handleCreateNewChatNote: showPending(handleCreateNewChatNote),
+        handleCreateNewChatNote: oneNoteAtATime("Chat", handleCreateNewChatNote),
         handleCreateNewChatNoteIfNotExist,
-        handleCreateNewTaskNote: showPending(handleCreateNewTaskNote),
-        handleCreateNewMyNote: showPending(handleCreateNewMyNote),
+        handleCreateNewTaskNote: oneNoteAtATime("Task", handleCreateNewTaskNote),
+        handleCreateNewMyNote: oneNoteAtATime("My", handleCreateNewMyNote),
 
         // Note loading function
         loadNote,

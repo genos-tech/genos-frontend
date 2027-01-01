@@ -3694,7 +3694,8 @@ export const fr: DeepPartial<FullMessages> = {
             tidyNotSameDone: "C'est noté. Genos ne les associera plus.",
             tidyUndoNamed: "Annuler « Pas le même » pour {task} et {other}",
             tidyDeeper: "Regarder de plus près (utilise des crédits IA)",
-            tidyDeeperCost: "Environ {from} à {to} crédits IA",
+            tidyDeeperCost:
+                "Jusqu'à {max} crédits IA. Plus vous avez de tâches, plus la consommation est élevée.",
             tidyDeeperBody:
                 "Genos lit les tâches et propose d'autres corrections. Il s'ouvre avec la question déjà écrite : rien n'est dépensé avant l'envoi, et rien ne change sans votre accord.",
             tidyDeeperOpen: "Ouvrir Genos",
@@ -3744,6 +3745,45 @@ export const fr: DeepPartial<FullMessages> = {
             tidySameUnread: "Impossible de lire les deux tâches. Fermez et réessayez.",
             tidyMarked: "Marquées comme identiques. {task} est rejetée.",
             tidyLinked: "Liées. Aucune tâche n'a changé.",
+            tidyCloseIt: "Terminer",
+            tidyMoveIt: "Déplacer…",
+            tidyWontDo: "Ne pas faire",
+            tidyKeepAs: "Garder {status}",
+            tidyKeepOpen: "Laisser ouverte",
+            tidyChoosePlace: "Choisir où…",
+            tidyMoveTask: "Tâche → {date}",
+            tidyMoveStart: "Début → {date}",
+            tidyMoveDue: "Échéance → {date}",
+            tidyMoveMilestone: "Jalon → {date}",
+            tidyMoveOther: "{task} → {date}",
+            tidyPickTask: "Changer la date de la tâche…",
+            tidyPickDue: "Changer l'échéance…",
+            tidyPickMilestone: "Changer la date du jalon…",
+            tidyPickOther: "Changer la date de {task}…",
+            tidyCompare: "Comparer",
+            tidyDifferent: "Différentes",
+            tidyMovedNone: "Retirée. Elle n'a plus de tâche parente ni de jalon.",
+            tidyDateDone: "{task} : date déplacée au {date}.",
+            tidyDateStill:
+                "{task} : date déplacée au {date}. Les dates ne concordent toujours pas.",
+            tidyKeptNote: "Gardée. Plus de question tant qu'elle ne change pas.",
+            tidyKeptOff:
+                "Gardée pour cette fois. La question reviendra : les réponses ne sont pas mémorisées.",
+            tidyAskStatus: "La passer en {status} ?",
+            tidyAskBelow:
+                "Sous-tâches ouvertes en dessous : {n}. Elles compteront aussi comme {status}.",
+            tidyAskDate: "Déplacer sa date au {date} ?",
+            tidyPlacesMove: "Déplacer",
+            tidyPlacesChoose: "Choisir où",
+            tidyPlacesSearch: "Rechercher des jalons et des tâches…",
+            tidyPlacesNone: "Sans tâche parente ni jalon",
+            tidyPlacesMilestone: "Jalon",
+            tidyPlacesEmpty: "Aucun résultat.",
+            tidyPlacesMore: "Il y en a d'autres. Cherchez pour les trouver.",
+            tidyPlacesFailed: "Impossible de lire la liste. Fermez et réessayez.",
+            tidyDateTitle: "Changer la date",
+            tidyDateField: "Nouvelle date",
+            tidyDateSave: "Changer la date",
         },
         aiUsage: {
             used: "Crédits IA utilisés : {credits}",
@@ -5381,7 +5421,8 @@ export const fr: DeepPartial<FullMessages> = {
             change: "Modifier",
             done: "Terminé",
             revoke: "Révoquer",
-            revokeConfirm: "Révoquer {name} ? Elle cessera de fonctionner immédiatement.",
+            revokeConfirm:
+                "Révoquer {name} ? Elle cessera de fonctionner immédiatement. Ce qu’elle a déjà écrit reste dans Genos.",
             revokeYes: "Révoquer",
             cancel: "Annuler",
             readLabel: "Lire ce que vous pouvez voir",
@@ -5475,7 +5516,7 @@ export const fr: DeepPartial<FullMessages> = {
                 claudeCodeAutoUpdate:
                     "Après avoir installé le plugin, activez une fois la mise à jour automatique : /plugin → Marketplaces → genos → auto-update. Si vous ne la voyez pas, mettez d'abord Claude Code à jour.",
                 claudeCodeCommandLabel: "Commandes pour le chat de Claude Code",
-                claudeCodeCommandAria: "Copier les deux commandes du plugin",
+                claudeCodeThen: "Appuyez sur Entrée, puis collez la deuxième commande :",
                 claudeCodeAloneLabel:
                     "Sans plugin ? Exécutez plutôt cette commande dans votre terminal, puis /mcp. Elle connecte Genos sans les compétences.",
                 // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
@@ -5522,7 +5563,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "Une clé connecte des scripts, la CI et des agents sans navigateur. Elle donne tous les outils Genos et les 3 commandes proposées par le serveur Genos, mais pas les compétences /genos: : pour les avoir dans Claude Code, connectez-vous plutôt avec le plugin. Ne connectez pas les deux.",
                 keyVsPluginLink: "Clé ou connexion : laquelle choisir",
                 blurb: "Utilisez une touche pour appeler le Genos API à partir de vos propres scripts et outils. Une clé agit comme vous, elle ne peut donc voir que ce que vous pouvez voir.",
-                namePlaceholder: "A quoi sert cette clé ? par ex. Bot CI",
+                namePlaceholder: "Qu'est-ce qui utilise cette clé ? ex. Cursor, bot CI",
                 scopeRead: "Lire",
                 scopeWrite: "Lire et écrire",
                 create: "Créer une clé",
@@ -5539,6 +5580,11 @@ export const fr: DeepPartial<FullMessages> = {
                 // A key Genos paused after unusual activity (MIP-2259).
                 paused: "En pause",
                 reEnable: "Réactiver",
+                rename: "Renommer",
+                renameNamed: "Renommer {name}",
+                renameSave: "Enregistrer",
+                renameCancel: "Annuler",
+                renameFailed: "Impossible de renommer la clé. Réessayez.",
                 reEnableNamed: "Réactiver {name}",
                 reEnableFailed: "Impossible de réactiver cette clé. Réessayez.",
                 revokeDialog: {
@@ -6970,6 +7016,10 @@ export const fr: DeepPartial<FullMessages> = {
             entryDescription:
                 "Voyez sur quoi Genos s'appuie pour vous répondre, supprimez vos conversations et choisissez ce qui est partagé avec votre équipe.",
             entryOpen: "Ouvrir",
+            appsHeading: "Apps IA connectées",
+            appsDescription:
+                "Claude et les autres apps qui travaillent dans Genos en votre nom. Changez leurs droits ou déconnectez-les.",
+            appsOpen: "Ouvrir",
             backToSettings: "Paramètres de Genos",
             title: "Ce dont Genos se souvient",
             intro: "Genos ne conserve pas de réserve distincte de « souvenirs ». Ci-dessous, ce sur quoi il s'appuie pour vous répondre, plus un registre privé qu'il tient de votre activité. Vous pouvez tous les consulter ici et supprimer ce que vous ne voulez pas garder.",
@@ -7971,6 +8021,24 @@ export const fr: DeepPartial<FullMessages> = {
             errTooManyRows:
                 "Le fichier a plus de {limit} lignes. Découpez-le et importez-le en plusieurs fois.",
             errEmptyFile: "Le fichier est vide.",
+            colStart: "Début",
+            encodingLabel: "Encodage du fichier",
+            encodingPick: "Choisissez l’encodage du fichier",
+            encodingCheck: "Vérifiez que ceci se lit correctement : ",
+            dateOrderLabel: "Ordre des dates",
+            dateOrderEmpty: "Non défini : ces dates restent vides",
+            dateOrderDmy: "Jour d’abord (04/03 = 4 mars)",
+            dateOrderMdy: "Mois d’abord (04/03 = 3 avril)",
+            encWestern: "Europe de l’Ouest",
+            encWesternMac: "Europe de l’Ouest (Mac)",
+            encCentral: "Europe centrale",
+            encTurkish: "Turc",
+            encCyrillic: "Cyrillique",
+            encArabic: "Arabe",
+            encJapanese: "Japonais (Shift-JIS)",
+            encSimplified: "Chinois simplifié",
+            encTraditional: "Chinois traditionnel",
+            encKorean: "Coréen",
             errBadEncoding:
                 "Le fichier n’a pas pu être lu. Enregistrez-le en CSV UTF-8 et réessayez.",
             errBadCsv: "Ceci ne ressemble pas à un fichier CSV.",
@@ -9079,7 +9147,12 @@ export const fr: DeepPartial<FullMessages> = {
                     "Fait depuis votre app connectée « {name} » (MCP), pas saisi dans Genos",
                 apiKeyHint: "Fait avec une clé API, pas saisi dans Genos",
                 apiKeyHintNamed: "Fait avec votre clé API « {name} », pas saisi dans Genos",
-                apps: { claude: "Claude", chatgpt: "ChatGPT" },
+                apps: {
+                    claude: "Claude",
+                    chatgpt: "ChatGPT",
+                    cursor: "Cursor",
+                    windsurf: "Windsurf",
+                },
                 viaApp: "via {app}",
                 // TODO(copy): MIP-3284 draft wording for a native reader.
                 presence: {
@@ -9257,6 +9330,7 @@ export const fr: DeepPartial<FullMessages> = {
             deleteFileLabel: 'Supprimer "{name}"',
             // TODO(copy): MIP-1777 draft wording, to be read by a native speaker. The empty comment list and the attachment drop zone of the task / milestone panel.
             noComments: "Aucun commentaire pour l'instant",
+            olderComments: "Commentaires précédents ({count})",
             dropFilesHere: "Glissez-déposez des fichiers ici",
             dropFilesBrowse: "ou utilisez le bouton ci-dessous pour parcourir",
         },
@@ -10785,6 +10859,17 @@ export const fr: DeepPartial<FullMessages> = {
             forbidden: "Vous n'avez pas accès à ce fil de discussion.",
         },
     },
+    aiFacts: {
+        title: "Ce qui est gardé, qui le voit, comment revenir en arrière",
+        keepsQ: "Qu’est-ce qui est gardé ?",
+        keepsA: "Ce que l’app écrit dans Genos : tâches, commentaires et notes, par exemple. Genos ne reçoit pas votre conversation avec l’app. Nous demandons à l’app de ne pas écrire de mots de passe ni de clés, mais Genos ne le vérifie pas.",
+        seesQ: "Qui peut le voir ?",
+        seesA: "Les personnes qui le verraient si vous l’aviez écrit. Toute personne qui ouvre un projet voit ses tâches ; seuls les membres ouvrent un projet privé. Mes notes ne sont visibles que par vous.",
+        mixQ: "Le travail de deux clients peut-il se mélanger ?",
+        mixA: "L’app peut lire tout ce que vous voyez dans les équipes autorisées, pas seulement un projet. Si elle ne doit jamais voir deux clients ensemble, créez une équipe par client et n’en autorisez qu’une.",
+        undoQ: "Comment corriger, supprimer ou arrêter ?",
+        undoA: "Modifiez une tâche ou une note comme les autres. Les versions précédentes sont gardées un temps : pour effacer, utilisez Supprimer définitivement. Pour arrêter l’écriture, ouvrez Paramètres → Développeur → Apps connectées, choisissez Modifier et décochez Effectuer des modifications. Révoquer déconnecte l’app ; ce qu’elle a écrit reste.",
+    },
     safety: {
         menu: {
             reportMessage: "Signaler le message…",
@@ -10960,7 +11045,6 @@ export const fr: DeepPartial<FullMessages> = {
         codeSignInNote:
             "Choisissez Genos, puis appuyez sur Autoriser dans le navigateur. La suppression reste désactivée.",
         codeSetupTitle: "3. Laissez-le apprendre les règles, puis ouvrez une nouvelle session",
-        copyPluginAria: "Copier les deux commandes du plugin",
         copySignInAria: "Copier la commande de connexion",
         copySetupAria: "Copier la commande de configuration",
         waitingConnect: "En attente de Claude.",

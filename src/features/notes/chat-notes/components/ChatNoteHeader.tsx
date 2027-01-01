@@ -55,8 +55,7 @@ import { ContextCrumb, NoteBreadcrumbs } from "../../common/components/NoteBread
 import { NoteEditedTime } from "../../common/components/NoteEditedTime";
 import { NoteFocusButton } from "../../common/components/NoteFocusButton";
 import { useNoteEditedAt } from "../../common/hooks/useNoteEditedAt";
-import { loadSpecificNote } from "../../common/services/loadSpecificNote";
-import { downloadMarkdown, noteBlocksToMarkdown } from "../../common/services/noteMarkdown";
+import { exportNoteMarkdown } from "../../common/services/exportNoteMarkdown";
 import {
     enterChatNoteFocus,
     enterTaskNoteFocus,
@@ -234,16 +233,14 @@ export const ChatNoteHeader = ({
         : null;
     const handleExportMarkdown = async () => {
         if (activeChatNoteId == null) return;
-        try {
-            // Re-fetch so the file reflects the latest SAVED body (the
-            // in-memory note can lag live edits by the autosave debounce).
-            const fresh = await loadSpecificNote(myself, 3, activeChatNoteId, accessToken);
-            const body = fresh && !fresh.error ? fresh.body : useNM.currentChatNote?.body;
-            const md = await noteBlocksToMarkdown(Array.isArray(body) ? body : []);
-            downloadMarkdown(fresh?.title || useNM.currentChatNote?.title || "note", md);
-        } catch (err) {
-            console.error("Markdown export failed:", err);
-        }
+        await exportNoteMarkdown({
+            myself,
+            noteType: 3,
+            noteId: activeChatNoteId,
+            accessToken,
+            fallbackTitle: useNM.currentChatNote?.title || "note",
+            fallbackBody: useNM.currentChatNote?.body,
+        });
     };
     // Citation click handler — same URL routing as NoteHeaderActions /
     // ThreadChatPaneHeader. Inline rather than shared because the

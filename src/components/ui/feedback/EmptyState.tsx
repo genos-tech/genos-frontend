@@ -24,6 +24,8 @@ import { focusRing, g } from "../../../theme/tokens";
 type EmptyStateAction = {
     label: string;
     onClick: () => void;
+    /** The action is on its way to the server: the button spins. */
+    loading?: boolean;
     icon?: ReactNode;
     /** `xs` only: a link at the end of the line ("No notes yet. New note") instead of a
      *  button on a line of its own, for a dense list whose empty state should cost one row. */
@@ -98,6 +100,7 @@ export const EmptyState = ({
                     <Box sx={{ mt: 0.5 }}>
                         <Button
                             color="neutral"
+                            loading={action.loading}
                             size="sm"
                             startDecorator={action.icon}
                             sx={{ "&:focus-visible": focusRing }}
@@ -174,6 +177,7 @@ export const EmptyState = ({
                 <Box sx={{ mt: 1 }}>
                     <Button
                         color="neutral"
+                        loading={action.loading}
                         size="sm"
                         startDecorator={action.icon}
                         variant="outlined"

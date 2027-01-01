@@ -16,6 +16,10 @@ import { useTidyReportOn } from "./tidyReportSwitch";
 
 type Props = { deeper: ReportDeeper; projectName: string };
 
+/** The least the card names as the most, in credits: a report made before MIP-4159 carries a low
+ *  estimate, and one request can be charged this much. */
+const LEAST_MAX_CREDITS = 5;
+
 const buttonSx = {
     minHeight: { xs: 40, sm: 32 },
     "&:focus-visible": focusRing,
@@ -62,8 +66,7 @@ export const LookDeeper = ({ deeper, projectName }: Props) => {
                 >
                     <Typography sx={{ ...type("title-sm"), color: g.text.primary }}>
                         {fmt(c.tidyDeeperCost, {
-                            from: formatCredits(deeper.from / 1000),
-                            to: formatCredits(deeper.to / 1000),
+                            max: formatCredits(Math.max(deeper.to / 1000, LEAST_MAX_CREDITS)),
                         })}
                     </Typography>
                     <Typography sx={{ ...type("body-sm"), color: g.text.secondary, mt: 0.25 }}>

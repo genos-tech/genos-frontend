@@ -1,4 +1,4 @@
-import { useId, useState, type ElementType } from "react";
+import { memo, useId, useState, type ElementType } from "react";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import { Box, Button, Typography } from "@mui/joy";
@@ -31,7 +31,7 @@ type Props = {
  * section knows, project and app, and one line of the newest update. Open: the last three
  * updates and "Open task".
  */
-export const AgentWorkRow = ({ row, Icon, tone, signals }: Props) => {
+const Row = ({ row, Icon, tone, signals }: Props) => {
     const { t, locale } = useTranslation(withInbox);
     const { t: tasks } = useTranslation(withTasks);
     const [open, setOpen] = useState(false);
@@ -211,3 +211,12 @@ export const AgentWorkRow = ({ row, Icon, tone, signals }: Props) => {
         </Bubble>
     );
 };
+
+/** Every read of the board makes new objects: a row is drawn again only if what it says changed. */
+export const AgentWorkRow = memo(
+    Row,
+    (a, b) =>
+        a.Icon === b.Icon &&
+        a.tone === b.tone &&
+        JSON.stringify([a.row, a.signals]) === JSON.stringify([b.row, b.signals])
+);

@@ -48,6 +48,16 @@ Genos is being listed in ChatGPT's directory. Until it is listed, on a ChatGPT p
 - The app only sees what you can see in the teams you chose.
 - When your Genos uses AI credits, a search by an AI app spends your credits, like a question asked in Genos. If you have no credits left, the search still answers, as a plain search.
 
+## What an AI app keeps, and who sees it
+
+- **What it keeps:** what the app writes into Genos, such as tasks, comments and notes. Genos does not receive your conversation with the app. The app is asked not to write passwords or keys, but Genos does not check. If one slips in, change the password, and erase the text with **Delete permanently**.
+- **Who sees it:** whoever could see it if you had written it. Everyone who can open a project sees its tasks; only members can open a private project. My Notes are private to you.
+- **Two clients:** the app can read everything you can see in the teams you allow, not just one project. If it must never see two clients together, give each client its own team and allow only one.
+- **Correct it:** edit a task or note like any other. Earlier versions are kept for a while, so editing alone does not erase anything.
+- **Delete it:** open the item's menu and choose **Delete permanently**.
+- **Stop it:** in Settings → Developer → Connected apps, press **Change** and untick **Make changes**. The app can then only read.
+- **Disconnect it:** press **Revoke**. The app stops on its next request. What it already wrote stays.
+
 ## Who this page is for
 
 This page is for anyone connecting Genos to something else: an AI app, a script, or another service. The section above needs no programming. If none of this is you, skip this page; nothing else in Genos depends on it.

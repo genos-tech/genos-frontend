@@ -23,7 +23,7 @@ A project holds tasks, milestones and sprints, and it has its own chat. Create o
 - **Templates:** any project member can add task and milestone templates for the project.
 - **Project profile:** press the project's picture at the top of Tasks (on a phone, the project's name) to see its members and to set its **Working days**, Monday to Friday unless you change them.
 - **Labels:** project labels group projects in the Tasks sidebar, and you can filter the sidebar by label.
-- **Import tasks from CSV…** brings in tasks from a CSV file. A Jira or Notion export is recognized, and a Jira JSON export also brings comments. Only the owner or an editor of the project can import.
+- **Import tasks from CSV…** brings in tasks from a CSV file. A Jira or Notion export is recognized, and a Jira JSON export also brings comments. Only the owner or an editor of the project can import. When a file is not UTF-8, the column step shows **File encoding**, and when a date could be read as day-first or month-first, **Date order**. Check the sample text before you go on.
 - **Export tasks as CSV** downloads the project's tasks as one file for a spreadsheet: title, description, status, priority, assignee (email), dates, tags, parent and ID. Deleted tasks are left out, and so are comments and attachments. Any member of the project's team who is on the project can export; guests and people from a connected team cannot. The file imports back with "Import tasks from CSV…", up to 1,000 tasks and 5 MB at a time: split a larger file and import the parts in order. The import does not bring back milestones (each comes back as an ordinary task) or your own status names (the built-in status is kept), and it cuts a description longer than 20,000 characters. Where text could be read as a formula by a spreadsheet, the file has an apostrophe in front of it; importing the file back removes it.
 - **Archiving:** the owner can archive a project. It keeps everything but is read-only until it is unarchived.
 
@@ -76,19 +76,30 @@ A project can have **automation rules**: when something happens to one of its ta
 
 When AI apps write many of the tasks, duplicates and loose ends pile up. Genos finds them by fixed rules, with no AI and no credits, and nothing changes until you press something.
 
-**Tidy check** is a report (Core and above). Add it in Settings → Genos → Schedules: the suggested **Tidy check** needs one tap and runs every Monday at 09:00, or make your own schedule for one project or all of yours. It is sent only when there is something to tidy. It shows the five most useful fixes first, then the rest, and looks for:
+**Tidy check** is a report (Core and above). Add it in Settings → Genos → Schedules: the suggested **Tidy check** needs one tap and runs every Monday at 09:00, or make your own schedule for one project or all of yours. It is sent only when there is something to tidy. The lines are grouped by the question they ask. The first group is open; the others wait until you open them. Each line says in a few words why it is there and has two answers:
 
-- **The same work twice:** two tasks, or two milestones, that read like one job. One of them may have been closed in the last 30 days.
-- **A status that is no longer true:** still open under a finished parent or milestone, Blocked with nothing open blocking it, Open while it waits for another task, or still open 7 days after every sub-task was finished.
-- **Impossible dates:** due before it starts, after its milestone, or before a task it waits for.
-- **Quiet work:** in progress with nothing happening for 14 days, or open or waiting for 30 days.
-- **No place:** no parent task and no milestone, in a project that usually gives its tasks one.
+| Question                                                                                                | Your two answers                                                             |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Their parent is finished. Are these done too?                                                           | **Close it**, or **Move it…** under another task or milestone, or under none |
+| Nothing has happened for a long time (open or waiting for 30 days). Still needed?                       | **Keep** or **Won't do**                                                     |
+| Marked in progress, but nothing has happened for 14 days. Is someone still on it?                       | **Back to Open** or **Keep**                                                 |
+| Marked Blocked, but nothing blocks them. Can they start?                                                | **Set Open** or **Keep Blocked**                                             |
+| Open, but they wait for another task. Mark them Blocked?                                                | **Set Blocked** or **Keep Open**                                             |
+| All sub-tasks finished 7 days ago or more. Is the parent done?                                          | **Close it** or **Keep open**                                                |
+| Due after their milestone ends. Which date moves?                                                       | the task's date or the milestone's                                           |
+| These dates cannot both be true (due before it starts, or before a task it waits for). Which one moves? | one date or the other                                                        |
+| Same work twice? One of the two may have been closed in the last 30 days.                               | **Compare** or **Different**                                                 |
+| No parent and no milestone, in a project that usually gives its tasks one. Where do they belong?        | **Put under** the place Genos suggests, or **Choose a place…**; or **Keep**  |
 
-What you can do in the web app (the iPhone app shows the lines without these buttons):
+A numbered follow-up, such as "phase 2" after "phase 1", is not the same work as the one before it.
 
-- Where a line has a button, press it to set the status it names or to put the task under a parent or milestone. **Undo** takes it back. Genos asks first when the task is someone else's, and does nothing if the task changed after the report was made.
-- For the same work twice, press **Review**, then **Mark as the same**. The task you keep gets the other's open sub-tasks, blockers and pull requests, both get a comment with a link, and the other is rejected. It is not a merge. When something would be left behind, the two are only linked.
-- Press **Not the same** and Genos will not pair those two again. **On it** and **Not important** work as in other reports.
+What happens when you answer (in the web app; the iPhone app shows the lines without the buttons):
+
+- The result shows on the line, with **Undo**. If nothing could be done, the line says why. A task that changed after the report was made is left as it is.
+- Genos asks first when the task is someone else's, or when closing it would leave open sub-tasks under a finished task. Only members of a project can change its milestone's date.
+- **Keep** leaves the task as it is, and no report brings it up again until it changes. It stays in your top items and suggestions: only **Not important**, in other reports, takes it out of those. Settings → Genos → What Genos remembers lists it, and you can clear it there. If you have turned off remembering answers, the next report asks again.
+- A due date that is already past is not offered: you pick the new date.
+- **Compare** shows the two tasks, and **Mark as the same** keeps one of them. It gets the other's open sub-tasks, blockers and pull requests, both get a comment with a link, and the other is rejected. It is not a merge. When something would be left behind, the two are only linked. **Different** means Genos will not pair those two again.
 - **Look deeper (uses AI credits)**, under the report, opens Genos with the question filled in. No credits are used until you send it, and nothing changes until you approve.
 
 **How this project is managed** is a card at the top of Task Stats → **Project**, on every plan, for members of the project. It counts the last 7 days: new tasks (made by AI apps or by people), closed tasks, new tasks that have a parent or milestone, and the things to tidy now. Press a number to see its list; the list of things to tidy has the same buttons. **What AI changed** opens Agent Activity. "By AI" means a connected AI app or an API key; Genos's own assistant counts as the person who asked.

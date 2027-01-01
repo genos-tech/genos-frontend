@@ -7,11 +7,16 @@
 // signed note of what the press changed; it is good for a week.
 
 import { authApi } from "../../../services/api";
+import { writeMark, type MarkKey } from "../../genos/memory/memoryApi";
 import { announceTaskChange } from "../../tasks/quickStatus/useQuickStatusChange";
 
 export type TidyDone =
     | { kind: "status"; to: string }
+    /** `place` "": taken out of what it was under. */
     | { kind: "parent"; place: string }
+    | { kind: "date"; task: string; date: string; still: boolean }
+    /** "Keep": the report's own answer. `remembered` false: the member's answers are not kept. */
+    | { kind: "keep"; remembered: boolean; previous: MarkKey | null }
     | { kind: "same"; mode: "mark" | "link_only"; dropId: number; dropName: string };
 
 export type TidyPhase =
@@ -35,6 +40,8 @@ export type TidyEntry = {
     undo?: string;
     /** What each task looks like after an Undo, by id: the report's own `seen` is stale then. */
     seen?: Record<string, string>;
+    /** The date answers ("task.field") this person was refused: the other one stays. */
+    refused?: string[];
     at: number;
 };
 
@@ -120,20 +127,23 @@ export const pressFix = async (
     key: string,
     url: string,
     body: Record<string, unknown>,
-    done: (data: { mode?: "mark" | "link_only" }) => TidyDone,
+    done: (data: { mode?: "mark" | "link_only"; still?: boolean }) => TidyDone,
     touched: Touched
 ) => {
     if (busy(key)) return; // a double tap sends once
     const api = authApi(accessToken);
-    const seen = getFix(key)?.seen;
-    if (!api) return set(key, { phase: "failed", seen });
-    set(key, { phase: "saving", seen });
+    const { seen, refused = [] } = getFix(key) ?? {};
+    if (!api) return set(key, { phase: "failed", seen, refused });
+    set(key, { phase: "saving", seen, refused });
     try {
         const res = await api.post(url, body);
         set(key, { phase: "done", done: done(res.data), undo: res.data.undo });
         tell(touched);
     } catch (error) {
-        set(key, { phase: phaseOf(error), seen });
+        const phase = phaseOf(error);
+        const notMine = phase === "members" || phase === "view-only";
+        const date = notMine && body.field ? [`${body.task_id}.${body.field}`] : [];
+        set(key, { phase, seen, refused: [...refused, ...date] });
     }
 };
 
@@ -153,4 +163,49 @@ export const undoFix = async (accessToken: string | null, key: string, touched: 
         else if (why === "gone") set(key, { phase: "gone" });
         else set(key, { ...now, phase: "undo-failed" });
     }
+};
+
+/** "Keep": the line is answered and nothing about the task changes. It is the reports' "Not
+ *  important" mark, so the next report does not ask again until the task changes; its source
+ *  "tidy" keeps the task in the top items and suggestions. With the member's recording off
+ *  nothing can be kept: the line says so, and is still done with. */
+export const pressKeep = async (
+    accessToken: string | null,
+    key: string,
+    teamId: string,
+    taskId: number
+) => {
+    if (busy(key)) return;
+    const seen = getFix(key)?.seen;
+    set(key, { phase: "saving", seen });
+    const res = await writeMark(accessToken, teamId, taskId, "not_important", "tidy");
+    if (res.ok) {
+        const done: TidyDone = { kind: "keep", remembered: true, previous: res.data.previous };
+        set(key, { phase: "done", done, seen });
+    } else if (res.reason === "recording_off") {
+        set(key, {
+            phase: "done",
+            done: { kind: "keep", remembered: false, previous: null },
+            seen,
+        });
+    } else set(key, { phase: res.reason === "not_found" ? "gone" : "failed", seen });
+};
+
+/** Back to the mark "Keep" replaced, or to none. */
+export const undoKeep = async (
+    accessToken: string | null,
+    key: string,
+    teamId: string,
+    taskId: number
+) => {
+    const now = getFix(key);
+    if (now?.done?.kind !== "keep" || (now.phase !== "done" && now.phase !== "undo-failed"))
+        return;
+    const { remembered, previous } = now.done;
+    if (!remembered) return set(key, null);
+    set(key, { ...now, phase: "undoing" });
+    const res = await writeMark(accessToken, teamId, taskId, previous, "tidy");
+    // The seen of an earlier Undo stays: the task did not change, only the answer.
+    if (res.ok) set(key, now.seen ? { phase: "undone", seen: now.seen } : null);
+    else set(key, { ...now, phase: "undo-failed" });
 };

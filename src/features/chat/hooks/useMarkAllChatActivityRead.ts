@@ -4,6 +4,7 @@ import axios from "axios";
 import { useAuth } from "../../../context/authState";
 import { ActivityService } from "../../../db/services";
 import { ChatManagementState } from "../../../hooks/chats/useChatManagement";
+import { trackOnce } from "../../../services/pending/inFlightStore";
 import { v3ApiBaseURL } from "../../../services/v3Api";
 import { UserProps } from "../../../types/admin";
 import { ActivityMessageProps } from "../../../types/chat";
@@ -41,7 +42,8 @@ export const useMarkAllChatActivityRead = ({
                 console.error("Cannot mark all as read: missing access token.");
                 return;
             }
-            void (async () => {
+            // One call at a time per chat; the button spins on `useInFlight` meanwhile.
+            void trackOnce(`mark-read:${chatId}`, async () => {
                 try {
                     // Channel id is the v3 UUID carried through the legacy
                     // `chatId: number` slot. The endpoint scopes by the
@@ -81,7 +83,7 @@ export const useMarkAllChatActivityRead = ({
                         console.error("markAllChatActivityAsRead error:", error);
                     }
                 }
-            })();
+            });
         },
         [accessToken, useCM]
     );

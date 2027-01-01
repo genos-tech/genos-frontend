@@ -300,6 +300,16 @@ describe("the sections", () => {
         expect(screen.queryByText("No agent work to show right now.")).toBeNull();
     });
 
+    // MIP-4264: in the flow, a long list made the whole page scroll, sidebar and all.
+    it("scroll inside the tab, and stop there at the end", async () => {
+        open("/workspace/inbox/agents");
+        const box = await screen.findByTestId("agent-work");
+        const style = getComputedStyle(box);
+        expect(style.position).toBe("absolute");
+        expect(style.overflowY).toBe("auto");
+        expect(style.overscrollBehavior).toBe("contain");
+    });
+
     it("say one calm line when there is nothing", async () => {
         open("/workspace/inbox/agents");
         expect(await screen.findByText("No agent work to show right now.")).toBeInTheDocument();
@@ -341,5 +351,16 @@ describe("the words", () => {
             const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
             expect(holes(own.agentWork[key as keyof typeof en.agentWork])).toEqual(holes(value));
         }
+    });
+});
+
+describe("the open questions, on opening the Inbox (MIP-4279)", () => {
+    it("are read on the way in, and again on opening Agent work", async () => {
+        const refresh = vi.fn(async () => {});
+        const questions = { cards: [], history: [], openCount: 0, answer: vi.fn(), refresh };
+        open("/workspace/inbox/activities", { questions } as never);
+        await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+        await userEvent.click(await screen.findByRole("tab", { name: /Agent work/ }));
+        await waitFor(() => expect(refresh).toHaveBeenCalledTimes(2));
     });
 });

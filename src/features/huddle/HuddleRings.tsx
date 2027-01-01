@@ -9,10 +9,16 @@ import { Box, Button, IconButton, Sheet } from "@mui/joy";
 import { createPortal } from "react-dom";
 
 import { useResolvedUserName } from "../../components/ui/avatars/AvatarContext";
+import { resolveDisplayName } from "../../components/ui/avatars/avatarContextHelpers";
 import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { channelService } from "../../services/channel/channelService";
 import { useNotificationsContext } from "../../services/notifications/notificationsContextState";
+import {
+    OTHER_TEAM_CHAT_NEWS_EVENT,
+    type OtherTeamChatNews,
+} from "../../services/notifications/otherTeam";
+import type { NotificationIntent } from "../../services/notifications/types";
 import { isWindowInUse } from "../../services/notifications/windowInUse";
 import { focusRing, g, type } from "../../theme/tokens";
 import { chatTypeCodeToSlug } from "../../utils/entityHref";
@@ -25,6 +31,7 @@ import { isStoppedByPlan } from "./needsPlan";
 import { CALL_HEADER_HEIGHT_VAR } from "./publishedHeight";
 import { closeRing, dismissRing, joinAsked, Ring, RING_MS, useRings } from "./ringing";
 import { startRinging } from "./ringSound";
+import { useOtherTeamOfRing } from "./useOtherTeamOfRing";
 
 /** Over the call line (13400), under toasts (13500). */
 export const HUDDLE_RINGS_Z_INDEX = 13450;
@@ -54,14 +61,30 @@ const Started = ({ ring }: { ring: Ring }) => {
     const manager = useNotificationsContext()?.manager;
     const name = useResolvedUserName(ring.callerId, words.people.someone);
     useEffect(() => {
-        manager?.notify({
+        const { channelId } = ring;
+        const intent = (chatName: string, who = name) => ({
             id: `huddle:${ring.huddleId}`,
-            category: "huddle_start",
-            title: fmt(words.ring.started, { name }),
-            body: chatTitle(ring.channelId),
-            source: { chatType: ring.channelKind, chatId: ring.channelId },
+            category: "huddle_start" as const,
+            title: fmt(words.ring.started, { name: who }),
+            body: chatName,
+            source: { chatType: ring.channelKind, chatId: channelId },
             senderId: ring.callerId,
         });
+        if (channelService.getSnapshot().channels.has(channelId)) {
+            manager?.notify(intent(chatTitle(channelId)));
+        } else {
+            // A chat of another team: the message names it and the team, and opens there. Who
+            // started it may be in that team only, so the name is looked up after the chat's read.
+            const detail: OtherTeamChatNews = {
+                channelId,
+                intent: (chatName) =>
+                    intent(
+                        chatName,
+                        resolveDisplayName(ring.callerId, name, undefined, undefined)
+                    ),
+            };
+            window.dispatchEvent(new CustomEvent(OTHER_TEAM_CHAT_NEWS_EVENT, { detail }));
+        }
         closeRing(ring.huddleId);
     }, [manager, name, ring, words]);
     return null;
@@ -74,8 +97,13 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
     const isRinging = ring.state === "ringing";
     // A quiet call shows, and can be joined, without asking for attention.
     const isLoud = isRinging && !ring.quiet;
-    // Outside a direct message the card, and the call, carry the chat's name.
-    const chat = ring.channelKind === DIRECT ? "" : chatTitle(ring.channelId);
+    // Outside a direct message the card, and the call, carry the chat's name. A chat of another
+    // team is not listed here: it is read, and the card names its team too (MIP-4281).
+    const elsewhere = useOtherTeamOfRing(ring.channelId, ring.channelKind !== DIRECT, accessToken);
+    const isReading = elsewhere === undefined;
+    const isElsewhere = !!elsewhere;
+    const chat =
+        ring.channelKind === DIRECT ? "" : (elsewhere?.chatName ?? chatTitle(ring.channelId));
 
     // The computer's own notification, when Genos is not what the person looks at. The manager
     // holds back a muted chat, paused notifications and a switched-off category, and leaves the
@@ -84,7 +112,20 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
     const rang = useRef(false);
     const isMissed = ring.state === "missed" && !ring.live;
     useEffect(() => {
-        if (!manager) return;
+        // The message names the chat: it waits for the name.
+        if (!manager || isReading) return;
+        // Of another team, it goes the way that names the team and opens the chat there.
+        const tell = (intent: NotificationIntent) => {
+            if (!isElsewhere) {
+                manager.notify(intent);
+                return;
+            }
+            const detail: OtherTeamChatNews = {
+                channelId: ring.channelId,
+                intent: () => intent,
+            };
+            window.dispatchEvent(new CustomEvent(OTHER_TEAM_CHAT_NEWS_EVENT, { detail }));
+        };
         // A second ring in the same huddle is news. The push is named after the huddle alone.
         const id = `huddle:${ring.huddleId}${ring.ringId ? `:${ring.ringId}` : ""}`;
         const event = {
@@ -100,14 +141,14 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
             told.current = true;
             const title = fmt(words.ring.calling, { name });
             const since = ring.until - RING_MS - HANDED_BEFORE_MS;
-            manager.notify({ ...event, id, since, title, body: chat });
+            tell({ ...event, id, since, title, body: chat });
         } else if (isMissed && rang.current) {
             rang.current = false;
             // In a browser it is a push that takes the ringing card's place. The Mac app has none.
             if (!window.genosDesktop || isWindowInUse()) return;
             const title = fmt(words.ring.missedFrom, { name });
             const since = Date.now();
-            manager.notify({
+            tell({
                 ...event,
                 id: `${id}:missed`,
                 since,
@@ -116,7 +157,7 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
                 body: chat,
             });
         }
-    }, [chat, isLoud, isMissed, manager, name, ring, words]);
+    }, [chat, isElsewhere, isLoud, isMissed, isReading, manager, name, ring, words]);
 
     useEffect(() => {
         if (!isRinging) return undefined;
@@ -169,6 +210,11 @@ const Card = ({ ring, accessToken }: { ring: Ring; accessToken: string | null })
                               ? fmt(words.ring.isCallingInto, { chat })
                               : words.ring.isCalling}
                     </Box>
+                    {elsewhere?.teamName && (
+                        <Box sx={{ ...type("body-xs"), color: g.text.tertiary }}>
+                            <bdi>{elsewhere.teamName}</bdi>
+                        </Box>
+                    )}
                 </Box>
                 {!isRinging && (
                     <IconButton

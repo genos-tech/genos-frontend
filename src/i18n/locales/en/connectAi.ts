@@ -46,7 +46,7 @@ export const connectAi = {
     claudeCodeAutoUpdate:
         "After installing the plugin, turn on auto-update once: /plugin → Marketplaces → genos → auto-update. If you do not see it, update Claude Code first.",
     claudeCodeCommandLabel: "Commands for the Claude Code chat",
-    claudeCodeCommandAria: "Copy the two plugin commands",
+    claudeCodeThen: "Press Enter, then paste the second command:",
     claudeCodeAloneLabel:
         "No plugin? Run this one command in your terminal instead, then run /mcp. It connects Genos without the skills.",
     // claude.ai and Claude Desktop.

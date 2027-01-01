@@ -134,6 +134,8 @@ export const SECURITY_COPY: Record<Lang, SecurityCopy> = {
                     "A workspace belongs to its team. Only members of a team can see that team's tasks, chats and shared notes.",
                     "Your personal notes are private to you, unless you file them in a team folder.",
                     "Private tags that you add to a chat are visible only to you.",
+                    // MIP-4209 (approved by Ken, 2027-01-01): an AI app acts with the member's own rights.
+                    "AI apps you connect write as you. What they write is seen by whoever would see it if you had written it. You can stop or disconnect an app in Settings at any time.",
                 ],
             },
             {
@@ -297,6 +299,7 @@ export const SECURITY_COPY: Record<Lang, SecurityCopy> = {
                     "ワークスペースはチームに属します。チームのタスク、チャット、共有されたノートを見られるのは、そのチームのメンバーだけです。",
                     "個人のノートは、チームのフォルダに入れない限り、あなただけが見られます。",
                     "チャットにつけた非公開のタグは、あなただけが見られます。",
+                    "接続したAIアプリは、あなたとして書き込みます。その内容は、あなた自身が書いた場合と同じ人に表示されます。アプリは設定からいつでも停止または接続解除できます。",
                 ],
             },
             {

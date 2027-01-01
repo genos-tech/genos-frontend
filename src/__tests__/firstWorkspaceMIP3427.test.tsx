@@ -19,6 +19,7 @@ import { startFirstWorkspace } from "../features/admin/services/startFirstWorksp
 import { acceptInvite, previewInvite } from "../features/admin/services/teamInvite";
 import {
     firstWorkspaceName,
+    markJustSignedIn,
     shouldStartFirstWorkspace,
 } from "../features/admin/utils/firstWorkspace";
 import { enFull as en } from "../i18n/locales/en/full";
@@ -238,6 +239,69 @@ describe("the team page", () => {
 
         expect(await screen.findByText("Ana's workspace")).toBeTruthy();
         expect(startFirstWorkspace).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("signing in with one workspace (MIP-4255)", () => {
+    const ONE = [{ teamId: "t1", teamName: "Acme", teamEmail: "a@x" }];
+    const TWO = [...ONE, { teamId: "t2", teamName: "Beta", teamEmail: "b@x" }];
+
+    beforeEach(() => {
+        vi.resetAllMocks();
+        routerState = null;
+        localStorage.clear();
+        sessionStorage.clear();
+        localStorage.setItem("userId", "u1");
+        vi.mocked(loadMyTeams).mockResolvedValue(ONE);
+        vi.mocked(joinTeam).mockResolvedValue({} as never);
+        vi.mocked(previewInvite).mockResolvedValue({ valid: false } as never);
+        vi.mocked(acceptInvite).mockResolvedValue({ ok: false } as never);
+    });
+
+    it("opens it", async () => {
+        markJustSignedIn();
+        renderIn(<JoinTeam />);
+
+        await waitFor(() => expect(navigate).toHaveBeenCalledWith("/workspace"));
+        expect(joinTeam).toHaveBeenCalledWith("tok", "t1", "u1", expect.anything());
+        expect(localStorage.getItem("teamId")).toBe("t1");
+    });
+
+    it("opens it on the Settings tab that waited through sign-in", async () => {
+        sessionStorage.setItem("genos-pending-return", "/workspace?settings=plan");
+        markJustSignedIn();
+        renderIn(<JoinTeam />);
+
+        await waitFor(() => expect(navigate).toHaveBeenCalledWith("/workspace?settings=plan"));
+    });
+
+    it.each([
+        ["with two teams", () => vi.mocked(loadMyTeams).mockResolvedValue(TWO), true],
+        ["with an invite waiting", () => localStorage.setItem("pendingInviteToken", "inv"), true],
+        ["for someone who came to choose", () => (routerState = { choose: true }), true],
+        ["on a visit that did not follow a sign-in", () => {}, false],
+    ])("leaves the team page %s", async (_why, arrange, signedIn) => {
+        arrange();
+        if (signedIn) markJustSignedIn();
+        renderIn(<JoinTeam />);
+
+        expect(await screen.findByText("Acme")).toBeTruthy();
+        expect(navigate).not.toHaveBeenCalled();
+        expect(joinTeam).not.toHaveBeenCalled();
+    });
+
+    it("shows the page when the workspace cannot be opened, and does not try again", async () => {
+        vi.mocked(joinTeam).mockResolvedValue(undefined);
+        markJustSignedIn();
+        const first = renderIn(<JoinTeam />);
+
+        expect(await screen.findByText("Acme")).toBeTruthy();
+        expect(navigate).not.toHaveBeenCalled();
+        first.unmount();
+
+        renderIn(<JoinTeam />);
+        expect(await screen.findByText("Acme")).toBeTruthy();
+        expect(joinTeam).toHaveBeenCalledTimes(1);
     });
 });
 

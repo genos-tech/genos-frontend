@@ -411,10 +411,7 @@ export const TaskHeader = ({
                 <ArchiveProjectDialog
                     projectName={usePM.currentProject?.projectName ?? ""}
                     onClose={() => setArchiveAskId(null)}
-                    onConfirm={() => {
-                        setArchiveAskId(null);
-                        void toggleArchive();
-                    }}
+                    onConfirm={toggleArchive}
                 />
             )}
             {currentProjectId != null && openImportCsv && (

@@ -30,11 +30,14 @@ import { ImageZoomModal } from "../../../../../components/messageBody/ImageZoomM
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { FileSizeRejectionSnackbar } from "../../../../../components/ui/feedback/FileSizeRejectionSnackbar";
 import { UploadingTileBadge } from "../../../../../components/ui/feedback/FileUploadProgress";
+import { Spinner } from "../../../../../components/ui/feedback/Skeleton";
 import { useFileSizeGuard } from "../../../../../components/ui/feedback/useFileSizeGuard";
+import { DownloadingIcon } from "../../../../../components/ui/misc/DownloadingIcon";
 import { PlainButton } from "../../../../../components/ui/PlainButton";
 import { useAuth } from "../../../../../context/authState";
 import { ChatManagementState } from "../../../../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../../../../hooks/common/UrlLinkModalContext";
+import { useBusyKeys } from "../../../../../hooks/common/useBusyKeys";
 import { TeamManagementState } from "../../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../../hooks/common/useUIStateManagement";
 import { useUndoHidden } from "../../../../../hooks/common/useUndoableAction";
@@ -42,6 +45,7 @@ import { NoteManagementState } from "../../../../../hooks/notes/useNoteManagemen
 import { TaskManagementState } from "../../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
+import { useInFlight } from "../../../../../services/pending/inFlightStore";
 import { trackPending } from "../../../../../services/pending/pendingStore";
 import { UserProps } from "../../../../../types/admin";
 import { MessageProps, ThreadMessageProps } from "../../../../../types/chat";
@@ -341,6 +345,8 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
     const [pendingCommentFiles, setPendingCommentFiles] = useState<File[]>([]);
     const clearPendingCommentFiles = useCallback(() => setPendingCommentFiles([]), []);
 
+    const deletingFiles = useBusyKeys();
+    const creatingNote = useInFlight("note-create:Task:");
     const handleDelete = async (attachmentId: number) => {
         // Negative ids haven't reached the server yet — just drop them
         // locally. We rely on the parent's tmp/upload reconciliation in
@@ -354,8 +360,12 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
             return;
         }
         if (taskContent.id) {
-            // The delete icon has no spinner of its own: the top bar shows the wait (MIP-2919).
-            await trackPending(deleteTaskAttachment(taskContent.id, attachmentId, accessToken));
+            const taskId = taskContent.id;
+            await deletingFiles.run(attachmentId, async () => {
+                await trackPending(deleteTaskAttachment(taskId, attachmentId, accessToken));
+                onAttachmentDeleted(attachmentId);
+            });
+            return;
         }
         onAttachmentDeleted(attachmentId);
     };
@@ -847,6 +857,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                 <ListItem sx={{ p: 0, mt: 0.5, gap: 1, alignItems: "stretch" }}>
                                     <ListItemButton
                                         color="primary"
+                                        disabled={creatingNote}
                                         sx={addNoteButtonSx}
                                         variant="soft"
                                         onClick={async () => {
@@ -883,7 +894,11 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                             }
                                         }}
                                     >
-                                        <AddRoundedIcon sx={{ fontSize: 18, flexShrink: 0 }} />
+                                        {creatingNote ? (
+                                            <Spinner />
+                                        ) : (
+                                            <AddRoundedIcon sx={{ fontSize: 18, flexShrink: 0 }} />
+                                        )}
                                         <Typography
                                             level="body-sm"
                                             sx={{ fontWeight: 600 }}
@@ -1046,6 +1061,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                     >
                                         <IconButton
                                             disabled={isUploading}
+                                            loading={deletingFiles.isBusy(item.attachment_id)}
                                             size="sm"
                                             variant="plain"
                                             aria-label={fmt(t.tasks.tabs.deleteFileLabel, {
@@ -1091,14 +1107,16 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                                 })}
                                                 onClick={() => downloadFile(preview.url, name)}
                                             >
-                                                <InsertDriveFileRoundedIcon
-                                                    sx={{
-                                                        fontSize: 32,
-                                                        color: isDark
-                                                            ? "rgba(255,255,255,0.5)"
-                                                            : "rgba(0,0,0,0.4)",
-                                                    }}
-                                                />
+                                                <DownloadingIcon url={preview.url}>
+                                                    <InsertDriveFileRoundedIcon
+                                                        sx={{
+                                                            fontSize: 32,
+                                                            color: isDark
+                                                                ? "rgba(255,255,255,0.5)"
+                                                                : "rgba(0,0,0,0.4)",
+                                                        }}
+                                                    />
+                                                </DownloadingIcon>
                                             </PlainButton>
                                         </AppTooltip>
                                         <Typography
@@ -1164,6 +1182,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                     >
                                         <IconButton
                                             disabled={isUploading}
+                                            loading={deletingFiles.isBusy(item.attachment_id)}
                                             size="sm"
                                             variant="plain"
                                             aria-label={fmt(t.tasks.tabs.deleteFileLabel, {

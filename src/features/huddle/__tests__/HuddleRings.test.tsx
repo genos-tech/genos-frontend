@@ -4,8 +4,10 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AvatarContextProvider } from "../../../components/ui/avatars/AvatarContext";
+import { channelService } from "../../../services/channel/channelService";
 import { NotificationsContext } from "../../../services/notifications/notificationsContextState";
 import { isWindowInUse } from "../../../services/notifications/windowInUse";
+import type { Channel } from "../../../types/channel";
 import { resetCallState } from "../callStore";
 import { joinHuddle } from "../huddle";
 import { requestDismiss } from "../huddleApi";
@@ -151,12 +153,19 @@ describe("a ringing direct message", () => {
 
 describe("a huddle in another chat", () => {
     it("is one quiet notice, with no card and no sound", () => {
+        channelService.handleChannelCreated({
+            id: "c1",
+            kind: 2,
+            title: "Design",
+            members: [],
+        } as unknown as Channel);
         show();
         ring(2);
         expect(manager.notify).toHaveBeenCalledTimes(1);
         expect(manager.notify.mock.calls[0][0]).toMatchObject({
             category: "huddle_start",
             title: "Ann started a huddle",
+            body: "Design",
             source: { chatType: 2, chatId: "c1" },
         });
         expect(screen.queryByTestId("huddle-ring-ringing")).toBeNull();

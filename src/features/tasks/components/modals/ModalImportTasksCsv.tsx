@@ -6,6 +6,7 @@ import {
     Checkbox,
     Chip,
     FormControl,
+    FormHelperText,
     FormLabel,
     Option,
     Select,
@@ -25,6 +26,7 @@ import {
     previewUndoTaskImport,
     TaskImportError,
     undoTaskImport,
+    type ImportDateOrder,
     type ImportField,
     type ImportIssue,
     type ImportMapping,
@@ -40,6 +42,9 @@ const STEP_ORDER: Step[] = ["upload", "map", "preview", "result"];
 const JIRA_API_PATH = /(\/rest\/api\/[A-Za-z0-9/?=&%,_-]+)/;
 const MAX_MB = 5;
 const NOT_USED = "-1";
+/** Sent until the person or the file says which (`task_import.ENCODING_ASK`). */
+const ASK_ENCODING = "auto";
+const DATE_FIELDS: ImportField[] = ["due_date", "start_date"];
 // A priority the person set to "none": the server reads it as "leave this value without one".
 const NO_PRIORITY = "none";
 
@@ -94,6 +99,10 @@ export const ModalImportTasksCsv = ({
     const [statusMap, setStatusMap] = useState<Record<string, string>>({});
     const [priorityMap, setPriorityMap] = useState<Record<string, string>>({});
     const [createTags, setCreateTags] = useState(true);
+    const [encoding, setEncoding] = useState("");
+    const [dateOrder, setDateOrder] = useState<ImportDateOrder | "">("");
+    // The person's own pick outlives a change of columns; what the file showed does not.
+    const dateOrderPicked = useRef(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [run, setRun] = useState<ImportRun | null>(null);
@@ -110,6 +119,9 @@ export const ModalImportTasksCsv = ({
         setStatusMap({});
         setPriorityMap({});
         setCreateTags(true);
+        setEncoding("");
+        setDateOrder("");
+        dateOrderPicked.current = false;
         setBusy(false);
         setError(null);
         setRun(null);
@@ -151,7 +163,14 @@ export const ModalImportTasksCsv = ({
         setBusy(true);
         setError(null);
         try {
-            const p = await previewTaskImport(accessToken ?? null, { projectId, file: picked });
+            const p = await previewTaskImport(accessToken ?? null, {
+                projectId,
+                file: picked,
+                encoding: ASK_ENCODING,
+            });
+            setEncoding(p.encoding?.value ?? "");
+            setDateOrder(p.date_order?.value ?? "");
+            dateOrderPicked.current = false;
             setFile(picked);
             setPreview(p);
             setMapping(p.mapping);
@@ -163,6 +182,59 @@ export const ModalImportTasksCsv = ({
         } finally {
             setBusy(false);
             if (fileInputRef.current) fileInputRef.current.value = "";
+        }
+    };
+
+    /** What every read of the file says about it. */
+    const choices = () => ({
+        encoding: encoding || ASK_ENCODING,
+        dateOrder: dateOrder || undefined,
+    });
+
+    // Another encoding reads other headers, so the columns are proposed again.
+    const pickEncoding = async (picked: string) => {
+        if (!file) return;
+        setEncoding(picked);
+        setBusy(true);
+        setError(null);
+        try {
+            const p = await previewTaskImport(accessToken ?? null, {
+                projectId,
+                file,
+                encoding: picked,
+            });
+            setPreview(p);
+            setMapping(p.mapping);
+            setStatusMap({});
+            setPriorityMap({});
+            setDateOrder(p.date_order?.value ?? "");
+            dateOrderPicked.current = false;
+        } catch (e) {
+            setEncoding(preview?.encoding?.value ?? "");
+            setError(errorText(e));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    // Another date column can hold dates that read two ways, or stop doing so.
+    const askDates = async (next: ImportMapping) => {
+        if (!file) return;
+        setBusy(true);
+        setError(null);
+        try {
+            const p = await previewTaskImport(accessToken ?? null, {
+                projectId,
+                file,
+                mapping: next,
+                encoding: encoding || ASK_ENCODING,
+            });
+            setPreview(p);
+            if (!dateOrderPicked.current) setDateOrder(p.date_order?.value ?? "");
+        } catch (e) {
+            setError(errorText(e));
+        } finally {
+            setBusy(false);
         }
     };
 
@@ -181,6 +253,7 @@ export const ModalImportTasksCsv = ({
                 mapping,
                 statusMap,
                 priorityMap,
+                ...choices(),
             });
             setPreview(p);
             setStep("preview");
@@ -203,6 +276,7 @@ export const ModalImportTasksCsv = ({
                 statusMap,
                 priorityMap,
                 createTags,
+                ...choices(),
             });
             setRun(result);
             setStep("result");
@@ -319,7 +393,75 @@ export const ModalImportTasksCsv = ({
                 ? c.detectedNotion
                 : c.detectedGeneric;
 
+    const hasStart = !!preview?.rows.some((r) => r.start_date);
     const hasComments = !!preview?.rows.some((r) => r.comment_count !== undefined);
+
+    const encodingNames: Record<string, string> = {
+        cp1252: c.encWestern,
+        mac_roman: c.encWesternMac,
+        cp1250: c.encCentral,
+        cp1254: c.encTurkish,
+        cp1251: c.encCyrillic,
+        cp1256: c.encArabic,
+        cp932: c.encJapanese,
+        gb18030: c.encSimplified,
+        cp950: c.encTraditional,
+        cp949: c.encKorean,
+    };
+    const asksEncoding = preview?.encoding;
+
+    const fileChoices = preview && (asksEncoding || preview.date_order) && (
+        <Box
+            data-testid="import-file-choices"
+            sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}
+        >
+            {asksEncoding && (
+                <FormControl size="sm">
+                    <FormLabel>{c.encodingLabel}</FormLabel>
+                    <Select
+                        disabled={busy}
+                        placeholder={c.encodingPick}
+                        slotProps={{ button: { "aria-label": c.encodingLabel } }}
+                        value={encoding || null}
+                        onChange={(_, v) => v && v !== encoding && void pickEncoding(v)}
+                    >
+                        {asksEncoding.options.map((o) => (
+                            <Option key={o} value={o}>
+                                {encodingNames[o] ?? o}
+                            </Option>
+                        ))}
+                    </Select>
+                    {asksEncoding.sample.length > 0 && (
+                        <FormHelperText sx={{ flexWrap: "wrap", overflowWrap: "anywhere" }}>
+                            <span>{c.encodingCheck}</span>
+                            <bdi data-testid="import-encoding-sample">
+                                {asksEncoding.sample.join(" · ")}
+                            </bdi>
+                        </FormHelperText>
+                    )}
+                </FormControl>
+            )}
+            {preview.date_order && (
+                <FormControl size="sm">
+                    <FormLabel>{c.dateOrderLabel}</FormLabel>
+                    <Select
+                        disabled={busy}
+                        placeholder={c.dateOrderEmpty}
+                        slotProps={{ button: { "aria-label": c.dateOrderLabel } }}
+                        value={dateOrder || null}
+                        onChange={(_, v) => {
+                            if (!v) return;
+                            dateOrderPicked.current = true;
+                            setDateOrder(v);
+                        }}
+                    >
+                        <Option value="dmy">{c.dateOrderDmy}</Option>
+                        <Option value="mdy">{c.dateOrderMdy}</Option>
+                    </Select>
+                </FormControl>
+            )}
+        </Box>
+    );
 
     const columnSelect = (field: ImportField) => {
         const current = mapping[field]?.[0];
@@ -342,6 +484,7 @@ export const ModalImportTasksCsv = ({
                             next[field] = [picked, ...rest];
                         }
                         setMapping(next);
+                        if (DATE_FIELDS.includes(field)) void askDates(next);
                     }}
                 >
                     <Option value={NOT_USED}>{c.notUsed}</Option>
@@ -431,7 +574,7 @@ export const ModalImportTasksCsv = ({
                 >
                     {c.back}
                 </Button>
-                <Button loading={busy} onClick={toPreview}>
+                <Button disabled={!!asksEncoding && !encoding} loading={busy} onClick={toPreview}>
                     {c.next}
                 </Button>
             </>
@@ -548,6 +691,7 @@ export const ModalImportTasksCsv = ({
                                 {file?.name} · {fmt(c.rowsInFile, { count: preview.counts.rows })}
                             </Typography>
                         </Stack>
+                        {fileChoices}
                         <Typography level="body-sm" sx={{ color: g.text.secondary }}>
                             {c.mapIntro}
                         </Typography>
@@ -646,6 +790,7 @@ export const ModalImportTasksCsv = ({
                                         <th>{c.colTitle}</th>
                                         <th>{c.colStatus}</th>
                                         <th>{c.colAssignee}</th>
+                                        {hasStart && <th>{c.colStart}</th>}
                                         <th>{c.colDue}</th>
                                         {hasComments && <th>{c.colComments}</th>}
                                         <th>{c.colNotes}</th>
@@ -660,6 +805,7 @@ export const ModalImportTasksCsv = ({
                                             <td style={{ overflowWrap: "anywhere" }}>
                                                 {r.assignee_email}
                                             </td>
+                                            {hasStart && <td>{r.start_date ?? ""}</td>}
                                             <td>{r.due_date ?? ""}</td>
                                             {hasComments && <td>{r.comment_count ?? 0}</td>}
                                             <td>

@@ -50,7 +50,15 @@ export interface QuickStartCopy {
         tabsLabel: string;
         tabs: Record<QuickStartApp, { label: string; steps: QuickStartStep[]; after?: string }>;
     };
-    copy: { copy: string; copied: string; failed: string; commands: string; address: string };
+    copy: {
+        copy: string;
+        copied: string;
+        failed: string;
+        commands: string;
+        /** Between the two plugin commands, which are sent one at a time. */
+        then: string;
+        address: string;
+    };
     enlarge: string;
     setup: {
         heading: string;
@@ -250,6 +258,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
             copied: "Copied",
             failed: "Could not copy. Select the text instead.",
             commands: "The two plugin commands",
+            then: "Press Enter, then paste the second command:",
             address: "The address to paste",
         },
         enlarge: "Open the picture in full size",
@@ -658,6 +667,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
             copied: "コピーしました",
             failed: "コピーできませんでした。文字を選択してコピーしてください。",
             commands: "プラグインの2つのコマンド",
+            then: "Enterを押してから、2つ目のコマンドを貼り付けます。",
             address: "貼り付けるアドレス",
         },
         enlarge: "画像を原寸で開く",

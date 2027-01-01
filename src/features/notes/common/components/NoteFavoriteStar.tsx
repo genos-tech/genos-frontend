@@ -3,6 +3,7 @@ import StarRoundedIcon from "@mui/icons-material/StarRounded";
 import { IconButton } from "@mui/joy";
 
 import { NAV_KEEP_CLASS } from "../../../../components/ui/nav/navStyles";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { NoteSidebarRowNM } from "./noteSidebarSlices";
@@ -26,9 +27,11 @@ export const NoteFavoriteStar = ({
 }) => {
     const { t } = useTranslation();
     const isFavorited = useNM.isNoteFavorited(noteId, noteType);
+    const saving = useBusyAction();
     return (
         <IconButton
             className={`favorite-btn${isFavorited ? ` ${NAV_KEEP_CLASS}` : ""}`}
+            loading={saving.busy}
             size="sm"
             variant="plain"
             aria-label={
@@ -42,7 +45,7 @@ export const NoteFavoriteStar = ({
             }}
             onClick={(e) => {
                 e.stopPropagation();
-                void useNM.toggleFavorite(noteId, noteType);
+                void saving.run(async () => useNM.toggleFavorite(noteId, noteType));
             }}
         >
             {isFavorited ? (

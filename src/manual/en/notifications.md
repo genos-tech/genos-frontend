@@ -20,7 +20,7 @@ settings: [notifications, notifications.master, notifications.quietHours, notifi
 
 This is the same for chats, replies, mentions, task comments, new Inbox items and, once you turn them on, reactions. The small message is left out when what is new is already on your screen. If you were away for more than a few minutes, new Inbox items are in the list without a message.
 
-**Your iPhone while you work on a computer:** While you work in Genos on a computer, your iPhone stays quiet: only calls and reminders come through, and everything else starts again when you leave Genos. If you are in more than one team, Inbox items also come through. After 3 minutes without a key, the mouse or a touch on the computer, you count as away, until you move again. In a huddle, or while a video or sound plays in Genos, you do not. This works on a Mac, a Windows computer or a Chromebook, not yet on Linux or in Safari on a Mac that is not linked to the Genos app.
+**Your iPhone while you work on a computer:** While you work in Genos on a computer, your iPhone stays quiet: only calls and reminders come through, and everything else starts again when you leave Genos. News from your other teams shows on the computer too, so your iPhone stays quiet for it. From a team that only shares a chat or a project with you, mentions, comments, reactions and Inbox items still come through. After 3 minutes without a key, the mouse or a touch on the computer, you count as away, until you move again. In a huddle, or while a video or sound plays in Genos, you do not. This works on a Mac, a Windows or Linux computer and a Chromebook.
 
 ## Settings > Notifications
 

@@ -7,19 +7,14 @@ import { AllChatProps } from "../../../../types/chat";
 
 /**
  * The user's personal tag chips on one GM row. Renders nothing until
- * the store has loaded AND the chat carries at least one tag, so
- * untagged rows never pay the extra height and Virtuoso reflows at most
- * once (when the bundle lands).
+ * the store has loaded AND the chat carries at least one tag.
  *
- * Rendered by `ChatListItemTitle` as the sub-name line — the same slot
- * a DM row uses for the partner's custom status — so a tagged GM row is
- * exactly as tall as a DM row with a status, instead of adding its own
- * full-width row. Layout: up to 3 chips + a "+N" overflow chip on a
- * single 16px line; when the row shows a lock icon the line is indented
- * to stay aligned with the name (mirrors the custom-status indent).
+ * Rendered by `ChatListItemTitle` on the name row, right after the name
+ * (MIP-4180): a tagged row is no taller than any other. One chip, then a
+ * "+N" chip whose title names every tag: more would cut the name short.
  */
 
-const MAX_ROW_CHIPS = 3;
+const MAX_ROW_CHIPS = 1;
 
 export const ChatListItemTags = ({ chat }: { chat: AllChatProps }) => {
     const { mode } = useColorScheme();
@@ -44,12 +39,8 @@ export const ChatListItemTags = ({ chat }: { chat: AllChatProps }) => {
             sx={{
                 alignItems: "center",
                 display: "flex",
-                flexWrap: "nowrap",
+                flexShrink: 0,
                 gap: 0.5,
-                overflow: "hidden",
-                // Align with the name when the lock icon indents it,
-                // exactly like the custom-status line in the title.
-                pl: chat.isPrivate ? 2.25 : 0,
             }}
         >
             {shown.map((tag) => (
@@ -62,24 +53,25 @@ export const ChatListItemTags = ({ chat }: { chat: AllChatProps }) => {
                         borderColor: `${tag.color}35`,
                         borderRadius: "4px",
                         color: tag.color,
-                        display: "inline-flex",
+                        display: "block",
                         fontSize: "0.6rem",
                         fontWeight: 600,
                         height: 16,
                         letterSpacing: "0.02em",
-                        lineHeight: 1,
-                        maxWidth: 110,
+                        lineHeight: "14px",
+                        maxWidth: 80,
                         overflow: "hidden",
                         px: 0.75,
                         textOverflow: "ellipsis",
                         whiteSpace: "nowrap",
                     }}
                 >
-                    {tag.name}
+                    <bdi>{tag.name}</bdi>
                 </Box>
             ))}
             {overflow > 0 && (
                 <Box
+                    title={rowTags.map((tag) => tag.name).join(", ")}
                     sx={{
                         alignItems: "center",
                         border: "1px solid",

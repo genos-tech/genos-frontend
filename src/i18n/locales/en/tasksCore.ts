@@ -55,7 +55,7 @@ export const tasksCore = {
             // Which official AI app a connected-app change came through (MIP-1568): the
             // app's small mark replaces the chip, these words are its name and tooltip.
             // Brand names are not translated.
-            apps: { claude: "Claude", chatgpt: "ChatGPT" },
+            apps: { claude: "Claude", chatgpt: "ChatGPT", cursor: "Cursor", windsurf: "Windsurf" },
             viaApp: "via {app}",
             presence: {
                 otherApp: "AI app",

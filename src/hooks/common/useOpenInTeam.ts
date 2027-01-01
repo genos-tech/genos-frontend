@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
 import { whenApiAnswers } from "../../services/api";
+import { requestAppNavigate } from "../../services/appNavigate";
 import { channelService } from "../../services/channel/channelService";
 import { openAppUrl } from "../../services/notifications/openAppUrl";
 import {
@@ -74,11 +75,14 @@ export const useOpenInTeam = (args: OpenInTeamArgs): void => {
         const loaded = takeTeamOfLoad();
         if (loaded) void openLoaded(loaded);
 
+        const show = ({ path, inPlace }: TeamPage) =>
+            inPlace ? requestAppNavigate(path) : openAppUrl(path);
+
         const onOpen = (event: Event) => {
             const page = (event as CustomEvent<TeamPage>).detail;
             event.preventDefault();
-            if (isHere(page)) openAppUrl(page.path);
-            else void open(page).then((known) => known || openAppUrl(page.path));
+            if (isHere(page)) show(page);
+            else void open(page).then((known) => known || show(page));
         };
         window.addEventListener(OPEN_IN_TEAM_EVENT, onOpen);
         return () => window.removeEventListener(OPEN_IN_TEAM_EVENT, onOpen);
