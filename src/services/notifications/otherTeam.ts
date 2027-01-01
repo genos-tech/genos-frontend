@@ -10,6 +10,16 @@ export interface OtherTeam {
     open: (path: string) => void;
 }
 
+/** News of a chat that this page does not list, so most likely of another team: a huddle that
+ *  started there. `useOtherTeamActivity` reads the chat's name and its team (MIP-4256). */
+export const OTHER_TEAM_CHAT_NEWS_EVENT = "genos:other-team-chat-news";
+
+export interface OtherTeamChatNews {
+    channelId: string;
+    /** `chatName` is "" where the chat could not be named. */
+    intent: (chatName: string) => NotificationIntent;
+}
+
 /** The address of what a click on it opens. The page has to change the team first, and what it
  *  knows of chats and notes is the old team's until then. */
 export const pathOfIntent = (intent: NotificationIntent): string => {

@@ -7649,7 +7649,7 @@ export const ar: DeepPartial<FullMessages> = {
             tidyNotSameDone: "تم الحفظ. لن يجمع Genos بينهما مجددًا.",
             tidyUndoNamed: "التراجع عن «ليستا العمل نفسه» للمهمتين {task} و {other}",
             tidyDeeper: "نظرة أعمق (تستخدم رصيد الذكاء الاصطناعي)",
-            tidyDeeperCost: "حوالي {from} إلى {to} من رصيد الذكاء الاصطناعي",
+            tidyDeeperCost: "حتى {max} من رصيد الذكاء الاصطناعي. كلما زادت مهامك زاد الاستهلاك.",
             tidyDeeperBody:
                 "يقرأ Genos المهام ويقترح إصلاحات أخرى. يُفتح والسؤال مكتوب: لا يُستهلك شيء قبل أن ترسله، ولا يتغيّر شيء دون موافقتك.",
             tidyDeeperOpen: "فتح Genos",

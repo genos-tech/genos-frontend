@@ -7818,7 +7818,7 @@ export const es: DeepPartial<FullMessages> = {
             tidyNotSameDone: "Anotado. Genos no volverá a emparejarlas.",
             tidyUndoNamed: "Deshacer «No es lo mismo» para {task} y {other}",
             tidyDeeper: "Mirar más a fondo (usa créditos de IA)",
-            tidyDeeperCost: "Entre {from} y {to} créditos de IA, aproximadamente",
+            tidyDeeperCost: "Hasta {max} créditos de IA. Cuantas más tareas tengas, más se gasta.",
             tidyDeeperBody:
                 "Genos lee las tareas y propone más arreglos. Se abre con la pregunta escrita: no se gasta nada hasta que la envíes y nada cambia sin tu sí.",
             tidyDeeperOpen: "Abrir Genos",

@@ -102,7 +102,8 @@ export type ReportFix = {
     moves: ReportMove[];
 };
 
-/** What "Look deeper" runs, and its estimated cost in thousandths of an AI credit. */
+/** What "Look deeper" runs, and its cost in thousandths of an AI credit. `to` is the most one run
+ *  is charged; the card shows only that (MIP-4159). */
 export type ReportDeeper = { skill: string; from: number; to: number };
 
 export type ReportItemV2 = {

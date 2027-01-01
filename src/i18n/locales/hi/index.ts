@@ -7727,7 +7727,8 @@ export const hi: DeepPartial<FullMessages> = {
             tidyNotSameDone: "नोट कर लिया। Genos इन दोनों को फिर साथ नहीं दिखाएगा।",
             tidyUndoNamed: "{task} और {other} के लिए “एक ही नहीं” पूर्ववत करें",
             tidyDeeper: "और गहराई से देखें (AI क्रेडिट लगते हैं)",
-            tidyDeeperCost: "लगभग {from} से {to} AI क्रेडिट",
+            tidyDeeperCost:
+                "ज़्यादा से ज़्यादा {max} AI क्रेडिट। आपके टास्क जितने ज़्यादा होंगे, उतने ज़्यादा लगेंगे।",
             tidyDeeperBody:
                 "Genos टास्क पढ़कर और सुधार सुझाता है। वह लिखे हुए सवाल के साथ खुलता है: भेजने तक कुछ खर्च नहीं होता, और आपकी हाँ के बिना कुछ नहीं बदलता।",
             tidyDeeperOpen: "Genos खोलें",

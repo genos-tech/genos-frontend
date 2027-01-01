@@ -18,7 +18,11 @@ import {
     buildActivityIntent,
     type KnownChats,
 } from "../../services/notifications/notificationRouter";
-import { fromOtherTeam } from "../../services/notifications/otherTeam";
+import {
+    fromOtherTeam,
+    OTHER_TEAM_CHAT_NEWS_EVENT,
+    type OtherTeamChatNews,
+} from "../../services/notifications/otherTeam";
 import type { NotificationIntent } from "../../services/notifications/types";
 import { isAnotherWindowInUse, isWindowInUse } from "../../services/notifications/windowInUse";
 import type { UserProps } from "../../types/admin";
@@ -71,9 +75,15 @@ const ofMessage = (message: Message): News => ({
     },
 });
 
+const ofChatNews = ({ channelId, intent }: OtherTeamChatNews): News => ({
+    channelId,
+    intent: (_myself, chat) => intent(chat?.chatName ?? ""),
+});
+
 /**
  * The message for a mention, a comment, a reaction and the like in a team that is not open
- * (MIP-4154), and for a chat message there (MIP-4156). The open team's go through
+ * (MIP-4154), for a chat message there (MIP-4156) and for a huddle that started in a chat there
+ * (MIP-4256). The open team's go through
  * `setupWebSocketHandlers`; the page keeps no list of the other ones, so it asks for the team's
  * and the chat's name here. Nothing is stored.
  */
@@ -155,10 +165,15 @@ export const useOtherTeamActivity = (args: OtherTeamActivityArgs): void => {
         const onMessage = (event: Event) =>
             start(ofMessage((event as CustomEvent<Message>).detail));
 
+        const onChatNews = (event: Event) =>
+            start(ofChatNews((event as CustomEvent<OtherTeamChatNews>).detail));
+
+        window.addEventListener(OTHER_TEAM_CHAT_NEWS_EVENT, onChatNews);
         window.addEventListener(OTHER_TEAM_ACTIVITY_EVENT, onActivity);
         window.addEventListener(OTHER_TEAM_MESSAGE_EVENT, onMessage);
         return () => {
             stopped = true;
+            window.removeEventListener(OTHER_TEAM_CHAT_NEWS_EVENT, onChatNews);
             window.removeEventListener(OTHER_TEAM_ACTIVITY_EVENT, onActivity);
             window.removeEventListener(OTHER_TEAM_MESSAGE_EVENT, onMessage);
         };

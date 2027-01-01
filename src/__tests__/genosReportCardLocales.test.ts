@@ -152,13 +152,13 @@ describe("inbox.report", () => {
             // The placeholders the card fills in.
             expect(block?.showMore).toContain("{count}");
             expect(block?.daysLate).toContain("{days}");
-            // A tidy report's pair names both tasks, and its cost both ends (MIP-4097).
+            // A tidy report's pair names both tasks (MIP-4097), and its cost the most (MIP-4159).
             for (const key of ["tidyPair", "tidyNotSameNamed", "tidyUndoNamed"]) {
                 expect(block?.[key], `${locale}.${key}`).toContain("{task}");
                 expect(block?.[key], `${locale}.${key}`).toContain("{other}");
             }
-            expect(block?.tidyDeeperCost).toContain("{from}");
-            expect(block?.tidyDeeperCost).toContain("{to}");
+            expect(block?.tidyDeeperCost).toContain("{max}");
+            expect(block?.tidyDeeperCost).not.toMatch(/\{(from|to)\}/);
             // Each answer of a tidy line says the status, day or task it is about (MIP-4100).
             for (const [key, slot] of [
                 ["tidyKeepAs", "{status}"],

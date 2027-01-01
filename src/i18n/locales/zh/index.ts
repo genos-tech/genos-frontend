@@ -3493,7 +3493,7 @@ export const zh: DeepPartial<FullMessages> = {
             tidyNotSameDone: "已记下。Genos 不会再把这两个任务配在一起。",
             tidyUndoNamed: "撤销 {task} 和 {other} 的“不是同一项”",
             tidyDeeper: "深入查看（使用 AI 积分）",
-            tidyDeeperCost: "约 {from} 到 {to} AI 积分",
+            tidyDeeperCost: "最多 {max} AI 积分。任务越多，用得越多。",
             tidyDeeperBody:
                 "Genos 会阅读任务并提出更多整理建议。打开时问题已写好：发送之前不会消耗积分，未经你同意不会有任何更改。",
             tidyDeeperOpen: "打开 Genos",
