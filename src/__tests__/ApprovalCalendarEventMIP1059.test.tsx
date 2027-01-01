@@ -9,7 +9,7 @@
 
 import { CssVarsProvider } from "@mui/joy/styles";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getApprovalRenderer } from "../features/agentQA/approval/approvalRenderers";
 import { ApprovalCard } from "../features/agentQA/ApprovalCard";
@@ -67,7 +67,16 @@ const CURRENT = {
     add_meet: false,
 };
 
-afterEach(cleanup);
+// The card writes the year of a date that is not in this one, and these events are of 2026: the
+// clock stands in that year (MIP-4206). Only `Date` is faked, so timers run as ever.
+beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-01T09:00:00+09:00"));
+});
+afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+});
 
 describe("the flag gate", () => {
     it("has a structured card for each tool only when the facts are there", () => {
