@@ -89,6 +89,15 @@ export const recommendedOption = (q: Pick<AgentQuestion, "options" | "recommenda
     return q.options.find((o) => o.toLowerCase() === wanted) ?? null;
 };
 
+/** The first time one of the asker's AI apps was given the answer (MIP-4196), and which kind of
+ *  app. Absent until then, and on a server that predates it. */
+export type PickedUp = { app: string; at: string };
+
+export type WirePickedUp = { app?: string | null; at?: string | null } | null | undefined;
+
+export const mapPickedUp = (w: WirePickedUp): PickedUp | null =>
+    w?.at ? { app: w.app ?? "", at: w.at } : null;
+
 /** A question that is no longer open, as the server lists it for 14 days: the answer, where it
  *  was given (the card, a terminal, a chat...) and when. Shown as a quiet line, never a card. */
 export type AnsweredQuestion = AgentQuestion & {
@@ -101,6 +110,7 @@ export type AnsweredQuestion = AgentQuestion & {
         by: string | null;
         where: string | null;
         at: string;
+        pickedUp?: PickedUp | null;
     };
 };
 
@@ -113,6 +123,7 @@ type WireAnswered = WireQuestion & {
         by?: string | null;
         where?: string | null;
         at?: string | null;
+        picked_up?: WirePickedUp;
     } | null;
 };
 
@@ -134,6 +145,7 @@ export const mapAnswered = (w: WireAnswered): AnsweredQuestion | null => {
             by: a.by ?? null,
             where: a.where?.trim() || null,
             at: a.at ?? "",
+            pickedUp: mapPickedUp(a.picked_up),
         },
     };
 };

@@ -3758,7 +3758,9 @@ export const ja: DeepPartial<FullMessages> = {
             hintLabel: "この質問について",
             hint: "ここでも、チャットでも、お使いのAIアプリでも回答できます。どこで答えても全体で完了します。無視しても何も変わりません。",
             due: "期限 {date}",
-            answered: "回答済み: {answer}",
+            answered: "保存しました: {answer}",
+            pickedUpBy: "{app}が取得 {time}",
+            pickedUpByApp: "AIアプリが取得 {time}",
             already: "回答済み: {answer}",
             // TODO(copy): MIP-3348 draft wording for a native reader.
             closedWithTask: "タスクと共に終了",

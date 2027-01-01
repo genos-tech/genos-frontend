@@ -109,7 +109,7 @@ describe("a question under its comment", () => {
         rerender(tree({ question: done, onAnswerQuestion }));
         expect(screen.queryByRole("button", { name: "No" })).toBeNull();
         expect(screen.getByTestId("agent-question-status-line").textContent).toContain(
-            "Answered: No · by Ken · Genos"
+            "Saved: No · by Ken · Genos"
         );
     });
 
@@ -120,6 +120,6 @@ describe("a question under its comment", () => {
         rerender(
             tree({ question, onAnswerQuestion, questionOutcome: { kind: "saved", answer: "Yes" } })
         );
-        expect(screen.getByTestId("agent-question-answer").textContent).toBe("Answered: Yes");
+        expect(screen.getByTestId("agent-question-answer").textContent).toBe("Saved: Yes");
     });
 });

@@ -139,6 +139,7 @@ describe("the wire", () => {
             by: "Ken",
             where: "Claude Code terminal",
             at: "2026-12-19T10:15:00+00:00",
+            pickedUp: null,
         });
         const closed = mapTaskQuestion(
             wire({
@@ -197,7 +198,7 @@ describe("the strip under the comment", () => {
 
     it("shows what a tap did, in place, as in the Inbox", () => {
         strip(wire(), { outcome: { kind: "saved", answer: "Yes" } });
-        expect(screen.getByTestId("agent-question-answer").textContent).toBe("Answered: Yes");
+        expect(screen.getByTestId("agent-question-answer").textContent).toBe("Saved: Yes");
         expect(screen.queryByRole("button", { name: "No" })).toBeNull();
     });
 
@@ -227,7 +228,7 @@ describe("the strip under the comment", () => {
         strip(answeredWire());
         const line = screen.getByTestId("agent-question-status-line");
         expect(line.textContent).toMatch(
-            /^Answered: Yes · by Ken · Claude Code terminal · Dec 19, \d{1,2}:15/
+            /^Saved: Yes · by Ken · Claude Code terminal · Dec 19, \d{1,2}:15/
         );
         expect(line.querySelector("time")?.getAttribute("title")).toBe(
             "2026-12-19T10:15:00+00:00"
@@ -251,7 +252,7 @@ describe("the strip under the comment", () => {
             })
         );
         expect(screen.getByTestId("agent-question-status-line").textContent).toContain(
-            "Answered: After the call · by Ken"
+            "Saved: After the call · by Ken"
         );
     });
 
@@ -265,7 +266,7 @@ describe("the strip under the comment", () => {
         );
         const text = screen.getByTestId("agent-question-status-line").textContent ?? "";
         expect(text).toMatch(/^Closed with the task · Dec 19/);
-        expect(text).not.toContain("Answered");
+        expect(text).not.toContain("Saved");
         expect(screen.queryByRole("button")).toBeNull();
     });
 
@@ -292,7 +293,7 @@ describe("the strip under the comment", () => {
             </CssVarsProvider>
         );
         expect(screen.getByTestId("agent-question-status-line").textContent).toBe(
-            "Answered: Yes · Genos"
+            "Saved: Yes · Genos"
         );
     });
 });
@@ -393,6 +394,43 @@ describe("both places stay in step", () => {
 });
 
 describe("the read", () => {
+    it("keeps looking for the pick-up of a fresh answer, and stops once it is there", async () => {
+        vi.useFakeTimers({ now: new Date("2026-12-19T10:16:00Z") });
+        try {
+            let picked: { app: string; at: string } | null = null;
+            get.mockImplementation(async () => ({
+                data: {
+                    questions: [
+                        answeredWire({
+                            answer: {
+                                choice: "Yes",
+                                at: "2026-12-19T10:15:00+00:00",
+                                picked_up: picked,
+                            },
+                        }),
+                    ],
+                },
+            }));
+            const task = renderHook(() => useTaskQuestions("t1", 42, 0));
+            const beat = (times = 1) =>
+                act(async () => {
+                    await vi.advanceTimersByTimeAsync(TASK_QUESTIONS_REFRESH_MS * times);
+                });
+            // The first read renders before the clock moves on.
+            await beat(0);
+            await beat();
+            expect(get.mock.calls).toHaveLength(2);
+            picked = { app: "claude", at: "2026-12-19T10:18:00+00:00" };
+            await beat();
+            expect(task.result.current.byComment.get(1)?.answer?.pickedUp).toEqual(picked);
+            const seen = get.mock.calls.length;
+            await beat(3);
+            expect(get.mock.calls).toHaveLength(seen);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it("looks again every minute while a question waits, and not when none does", async () => {
         vi.useFakeTimers();
         try {

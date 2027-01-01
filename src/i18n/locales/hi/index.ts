@@ -7784,7 +7784,9 @@ export const hi: DeepPartial<FullMessages> = {
             hintLabel: "इस प्रश्न के बारे में",
             hint: "यहीं, चैट में या अपने AI ऐप में जवाब दें: यह हर जगह बंद हो जाता है। अनदेखा करने से कुछ नहीं बदलता।",
             due: "देय {date}",
-            answered: "उत्तर दिया: {answer}",
+            answered: "सहेजा गया: {answer}",
+            pickedUpBy: "{app} ने ले लिया {time}",
+            pickedUpByApp: "आपके AI ऐप ने ले लिया {time}",
             already: "पहले ही उत्तर दिया गया: {answer}",
             // TODO(copy): MIP-3348 draft wording for a native reader.
             closedWithTask: "कार्य के साथ बंद",

@@ -7861,7 +7861,9 @@ export const es: DeepPartial<FullMessages> = {
             hintLabel: "Sobre esta pregunta",
             hint: "Responde aquí, en el chat o en tu app de IA: se cierra en todas partes. Ignorarla no cambia nada.",
             due: "Vence {date}",
-            answered: "Respondida: {answer}",
+            answered: "Guardada: {answer}",
+            pickedUpBy: "Recogida por {app} {time}",
+            pickedUpByApp: "Recogida por tu app de IA {time}",
             already: "Ya respondida: {answer}",
             // TODO(copy): MIP-3348 draft wording for a native reader.
             closedWithTask: "Cerrada con la tarea",
