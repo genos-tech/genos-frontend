@@ -4,20 +4,11 @@ import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import { Box, Button, Stack, Typography } from "@mui/joy";
 
+import { visuallyHidden } from "../../components/ui/a11y/visuallyHidden";
 import { useCopyText } from "../../hooks/common/useCopyText";
 import { useTranslation } from "../../i18n";
 import { withFirstSteps } from "../../i18n/sections/firstSteps";
 import { g, rem } from "../../theme/tokens";
-
-export const visuallyHidden = {
-    position: "absolute",
-    // Strings: a bare 1 in `sx` is 100% (MIP-2059).
-    width: "1px",
-    height: "1px",
-    overflow: "hidden",
-    clip: "rect(0 0 0 0)",
-    whiteSpace: "nowrap",
-} as const;
 
 /** The step's title. It takes the focus when a step opens, so it is read out first. */
 export const StepHeading = forwardRef<HTMLHeadingElement, { children: ReactNode }>(
@@ -90,7 +81,6 @@ export const Choice = ({
     <Button
         color="neutral"
         variant="outlined"
-        onClick={onClick}
         sx={{
             bgcolor: g.surface.default,
             borderColor: g.border.default,
@@ -102,6 +92,7 @@ export const Choice = ({
             width: "100%",
             "&:hover": { borderColor: g.accent.solid },
         }}
+        onClick={onClick}
     >
         <Typography component="span" level="title-md" sx={{ display: "block" }}>
             {title}
@@ -133,8 +124,8 @@ const CopyButton = ({
                 aria-label={ariaLabel}
                 color="neutral"
                 size="sm"
+                sx={{ flexShrink: 0, minHeight: g.control.lg }}
                 variant="outlined"
-                onClick={onClick}
                 startDecorator={
                     state === "copied" ? (
                         <CheckRoundedIcon aria-hidden="true" sx={{ fontSize: 16 }} />
@@ -142,7 +133,7 @@ const CopyButton = ({
                         <ContentCopyRoundedIcon aria-hidden="true" sx={{ fontSize: 16 }} />
                     )
                 }
-                sx={{ flexShrink: 0, minHeight: g.control.lg }}
+                onClick={onClick}
             >
                 {state === "copied" ? s.copied : s.copy}
             </Button>
@@ -281,8 +272,8 @@ export const Actions = ({ children }: { children: ReactNode }) => (
         direction="row"
         flexWrap="wrap"
         spacing={1.25}
-        useFlexGap
         sx={{ mt: 2.25 }}
+        useFlexGap
     >
         {children}
     </Stack>
@@ -292,14 +283,16 @@ export const Actions = ({ children }: { children: ReactNode }) => (
 export const QuietButton = ({
     children,
     onClick,
+    autoFocus,
 }: {
     children: ReactNode;
     onClick: () => void;
+    autoFocus?: boolean;
 }) => (
     <Button
+        autoFocus={autoFocus}
         color="neutral"
         variant="plain"
-        onClick={onClick}
         sx={{
             color: g.text.secondary,
             fontWeight: 400,
@@ -308,6 +301,7 @@ export const QuietButton = ({
             textDecoration: "underline",
             textUnderlineOffset: "3px",
         }}
+        onClick={onClick}
     >
         {children}
     </Button>

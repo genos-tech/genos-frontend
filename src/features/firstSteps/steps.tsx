@@ -2,7 +2,9 @@
 import { useState, type Ref } from "react";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import { Box, Button, Link, Stack, Typography } from "@mui/joy";
+import { Link as RouterLink } from "react-router-dom";
 
+import { visuallyHidden } from "../../components/ui/a11y/visuallyHidden";
 import { fmt, useTranslation } from "../../i18n";
 import { withFirstSteps } from "../../i18n/sections/firstSteps";
 import { withTasks } from "../../i18n/sections/tasks";
@@ -26,7 +28,6 @@ import {
     Note,
     QuietButton,
     StepHeading,
-    visuallyHidden,
     WaitLine,
 } from "./parts";
 
@@ -120,8 +121,8 @@ export const ConnectStep = ({
                             component="a"
                             href={CLAUDE_DIRECTORY_URL}
                             rel="noopener noreferrer"
-                            target="_blank"
                             sx={{ minHeight: g.control.lg }}
+                            target="_blank"
                             endDecorator={
                                 <OpenInNewRoundedIcon aria-hidden="true" sx={{ fontSize: 16 }} />
                             }
@@ -160,7 +161,7 @@ export const ConnectStep = ({
                         {app ? fmt(s.connected, { app: APP_NAMES[app] }) : s.connectedAny}
                     </WaitLine>
                     <Actions>
-                        <Button onClick={onNext} sx={{ minHeight: g.control.lg }}>
+                        <Button sx={{ minHeight: g.control.lg }} onClick={onNext}>
                             {s.next}
                         </Button>
                         <QuietButton onClick={onBack}>{s.back}</QuietButton>
@@ -204,8 +205,8 @@ export const JobStep = ({
                 flexWrap="wrap"
                 role="group"
                 spacing={1}
-                useFlexGap
                 sx={{ mb: 1.5 }}
+                useFlexGap
             >
                 {JOB_KINDS.map((kind) => (
                     <Button
@@ -213,9 +214,9 @@ export const JobStep = ({
                         aria-pressed={kind === work}
                         color={kind === work ? "primary" : "neutral"}
                         size="sm"
+                        sx={{ borderRadius: g.radius.full, minHeight: g.control.lg }}
                         variant={kind === work ? "soft" : "outlined"}
                         onClick={() => onWork(kind)}
-                        sx={{ borderRadius: g.radius.full, minHeight: g.control.lg }}
                     >
                         {s.work[kind]}
                     </Button>
@@ -255,8 +256,8 @@ const StepDot = ({ done }: { done: boolean }) => (
 export const DoneStep = ({
     headingRef,
     record,
-    onOpen,
-}: HeadingProps & { record: FirstRecord; onOpen: () => void }) => {
+    href,
+}: HeadingProps & { record: FirstRecord; href: string }) => {
     const { t, locale } = useTranslation(withFirstSteps, withTasks);
     const s = t.firstSteps;
     const name = record.app ? APP_NAMES[record.app] : null;
@@ -340,7 +341,8 @@ export const DoneStep = ({
                 )}
             </Card>
             <Actions>
-                <Button onClick={onOpen} sx={{ minHeight: g.control.lg }}>
+                {/* A real link; it replaces this page, so "back" does not reopen it. */}
+                <Button component={RouterLink} sx={{ minHeight: g.control.lg }} to={href} replace>
                     {s.open}
                 </Button>
             </Actions>
@@ -377,7 +379,6 @@ export const LookStep = ({
                         </Typography>
                         <Actions>
                             <Button
-                                autoFocus
                                 loading={leaving}
                                 sx={{ minHeight: g.control.lg }}
                                 onClick={() => {
@@ -387,7 +388,10 @@ export const LookStep = ({
                             >
                                 {s.demo}
                             </Button>
-                            <QuietButton onClick={() => setAsking(false)}>{s.cancel}</QuietButton>
+                            {/* Focus lands here: pressing Enter twice must not sign out. */}
+                            <QuietButton autoFocus onClick={() => setAsking(false)}>
+                                {s.cancel}
+                            </QuietButton>
                         </Actions>
                     </Card>
                 ) : (

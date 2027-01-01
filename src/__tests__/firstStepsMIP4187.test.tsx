@@ -243,7 +243,7 @@ describe("the steps", () => {
         expect(screen.queryByRole("button", { name: s.skip })).toBeNull();
         await userEvent
             .setup({ advanceTimers: vi.advanceTimersByTime })
-            .click(screen.getByRole("button", { name: s.open }));
+            .click(screen.getByRole("link", { name: s.open }));
         expect(address()).toBe("/workspace/tasks/project/3/task/7");
     });
 
@@ -289,6 +289,7 @@ describe("the steps", () => {
         await heading(s.lookTitle);
         await user.click(screen.getByRole("button", { name: new RegExp(s.demo) }));
         expect(screen.getByRole("alert").textContent).toBe(s.demoConfirm);
+        expect(document.activeElement?.textContent).toBe(s.cancel);
         await user.click(screen.getByRole("button", { name: s.cancel }));
         expect(screen.queryByRole("alert")).toBeNull();
         await user.click(screen.getByRole("button", { name: new RegExp(s.write) }));

@@ -9,8 +9,9 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Box, CssBaseline, Typography } from "@mui/joy";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
+import { visuallyHidden } from "../../components/ui/a11y/visuallyHidden";
 import { LoadingDots } from "../../components/ui/misc/LoadingIndicator";
 import { useAuth } from "../../context/authState";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
@@ -29,7 +30,6 @@ import {
     readFirstStepsPlace,
 } from "../../utils/firstSteps";
 import { canBuyHere } from "../webPart/webPart";
-import { visuallyHidden } from "./parts";
 import { recordHref } from "./recordHref";
 import { ConnectStep, DoneStep, JobStep, LookStep, WhereStep } from "./steps";
 import { DONE_POLLS_MS, HELP_AFTER_MS, useFirstStepsState } from "./useFirstStepsState";
@@ -160,7 +160,7 @@ const FirstSteps = ({ teamId }: { teamId: string }) => {
                 bgcolor: g.bg.default,
                 display: "flex",
                 flexDirection: "column",
-                minHeight: "calc(100dvh - var(--app-top-inset))",
+                minHeight: "var(--app-vh)",
                 width: "100%",
             }}
         >
@@ -239,9 +239,9 @@ const FirstSteps = ({ teamId }: { teamId: string }) => {
                             : t.app.snackbar.notInPlanInApp}{" "}
                         {canBuyHere() && (
                             <Box
-                                component="a"
-                                href="/workspace?settings=planUsage"
+                                component={Link}
                                 sx={{ color: "inherit", textDecoration: "underline" }}
+                                to="/workspace?settings=planUsage"
                             >
                                 {t.settings.tabs.planUsage}
                             </Box>
@@ -283,8 +283,8 @@ const FirstSteps = ({ teamId }: { teamId: string }) => {
                     {step === "done" && record && (
                         <DoneStep
                             headingRef={focusHeading}
+                            href={recordHref(record)}
                             record={record}
-                            onOpen={() => leave(recordHref(record))}
                         />
                     )}
                     {step === "look" && (
@@ -304,7 +304,7 @@ const FirstSteps = ({ teamId }: { teamId: string }) => {
 export const FirstStepsPage = () => {
     const teamId = localStorage.getItem("teamId");
     // No workspace yet: the team page makes one (and comes back here).
-    if (!teamId) return <Navigate replace to="/jointeam" />;
+    if (!teamId) return <Navigate to="/jointeam" replace />;
     return (
         <ColorThemeProvider>
             <CssBaseline />
