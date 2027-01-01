@@ -246,19 +246,23 @@ describe("an Inbox item of another team", () => {
     it("measures that by the server's clock when this computer's is a minute fast", async () => {
         const { toasts } = mount();
         const items = [row(8, { tsSent: at(-61) }), row(9, { tsSent: at(-59) })];
-        loadInbox.mockResolvedValue({ serverTime: at(-60), items });
+        // Read when asked, as above: a delay before that is no difference between the clocks.
+        loadInbox.mockImplementation(async () => ({ serverTime: at(-60), items }));
         await changed();
         expect(toasts.map((t) => t.id)).toEqual(["inbox:9"]);
     });
 
     it("is not repeated after the person leaves the team that showed it", async () => {
         const { toasts, rerender } = mount();
+        // After Genos was opened and before the team was told, each by the clock.
+        await new Promise((resolve) => setTimeout(resolve, 5));
         const told = row(8, { tsSent: at(0) });
-        // Longer than the test itself takes: the two clocks are compared by it.
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        await new Promise((resolve) => setTimeout(resolve, 5));
         tellTeamInboxChanged("home");
         rerender({ who: { ...myself, teamId: "other" } });
-        loadInbox.mockResolvedValue(answer(told, row(9)));
+        // The server's time is read when it is asked. Read earlier, a busy machine's delay
+        // counted as a difference between the two clocks and `told` was new again (MIP-4164).
+        loadInbox.mockImplementation(async () => answer(told, row(9)));
         await changed("home");
         expect(toasts.map((t) => t.id)).toEqual(["inbox:9"]);
         expect(toasts[0].title).toContain("Night Bakery • ");
