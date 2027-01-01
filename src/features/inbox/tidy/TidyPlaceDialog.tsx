@@ -25,6 +25,7 @@ type Props = {
     /** "Under nothing" is a place too, for a task under a finished parent. */
     allowNone: boolean;
     owner: string;
+    displayId: string;
     onClose: () => void;
     /** `id` 0 and `place` "": under nothing. */
     onPick: (id: number, place: string) => void;
@@ -51,6 +52,7 @@ export const TidyPlaceDialog = ({
     title,
     allowNone,
     owner,
+    displayId,
     onClose,
     onPick,
 }: Props) => {
@@ -99,8 +101,13 @@ export const TidyPlaceDialog = ({
     return (
         <ModalFrame open size="md" title={title} onClose={onClose}>
             <Typography dir="auto" sx={{ ...type("body-sm"), color: g.text.secondary, mb: 1 }}>
-                {owner ? fmt(c.tidyTheirs, { task, name: owner }) : task}
+                {task}
             </Typography>
+            {owner && (
+                <Typography dir="auto" sx={{ ...type("body-sm"), color: g.text.secondary, mb: 1 }}>
+                    {fmt(c.tidyTheirs, { task: displayId, name: owner })}
+                </Typography>
+            )}
             <SearchField
                 // Not under a finger: the keyboard would open over the list.
                 autoFocus={!window.matchMedia?.("(pointer: coarse)").matches}

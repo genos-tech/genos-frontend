@@ -3762,13 +3762,15 @@ export const fr: DeepPartial<FullMessages> = {
             tidyCompare: "Comparer",
             tidyDifferent: "Différentes",
             tidyMovedNone: "Retirée. Elle n'a plus de tâche parente ni de jalon.",
-            tidyDateDone: "Date déplacée au {date}.",
-            tidyDateStill: "Date déplacée au {date}. Les dates ne concordent toujours pas.",
+            tidyDateDone: "{task} : date déplacée au {date}.",
+            tidyDateStill:
+                "{task} : date déplacée au {date}. Les dates ne concordent toujours pas.",
             tidyKeptNote: "Gardée. Plus de question tant qu'elle ne change pas.",
             tidyKeptOff:
                 "Gardée pour cette fois. La question reviendra : les réponses ne sont pas mémorisées.",
             tidyAskStatus: "La passer en {status} ?",
-            tidyAskBelow: "Sous-tâches ouvertes en dessous : {n}.",
+            tidyAskBelow:
+                "Sous-tâches ouvertes en dessous : {n}. Elles compteront aussi comme {status}.",
             tidyAskDate: "Déplacer sa date au {date} ?",
             tidyPlacesMove: "Déplacer",
             tidyPlacesChoose: "Choisir où",

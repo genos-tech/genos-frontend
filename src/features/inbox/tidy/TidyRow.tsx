@@ -197,7 +197,7 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
             id,
             label,
             ask: below
-                ? `${fmt(c.tidyAskBelow, { n: below })} ${question}`
+                ? `${fmt(c.tidyAskBelow, { n: below, status: statusName(to) })} ${question}`
                 : owner
                   ? question
                   : "",
@@ -226,6 +226,7 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
         const body = { code: fix!.code, seen, task_id: move.taskId, field: move.field, date: to };
         press("tidy-date", { ...body, picked, ...(was ? { was } : {}) }, (data) => ({
             kind: "date",
+            task: move.displayId,
             date: to,
             still: data.still === true,
         }));
@@ -235,13 +236,15 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
         move.to !== "" && (move.field !== "due_date" || move.to >= todayIso) ? move.to : "";
     const dateAnswer = (move: ReportMove): Answer => {
         const to = named(move);
+        // Beside the blocker's id, "Task" would not say which: this one goes by its id too.
+        const who = fix!.code === "due_before_blocker" && move.who === "task" ? "other" : move.who;
         const words = {
             task: [c.tidyMoveTask, c.tidyPickTask],
             start: [c.tidyMoveStart, c.tidyPickTask],
             due: [c.tidyMoveDue, c.tidyPickDue],
             milestone: [c.tidyMoveMilestone, c.tidyPickMilestone],
             other: [c.tidyMoveOther, c.tidyPickOther],
-        }[move.who];
+        }[who];
         const values = { task: move.displayId, date: to ? day(to) : "" };
         return {
             id: `${move.taskId}.${move.field}`,
@@ -355,7 +358,10 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
         if (done.kind === "parent")
             return done.place ? fmt(c.tidyFixDonePut, { place: done.place }) : c.tidyMovedNone;
         if (done.kind === "date")
-            return fmt(done.still ? c.tidyDateStill : c.tidyDateDone, { date: day(done.date) });
+            return fmt(done.still ? c.tidyDateStill : c.tidyDateDone, {
+                task: done.task,
+                date: day(done.date),
+            });
         if (done.kind === "keep") return done.remembered ? c.tidyKeptNote : c.tidyKeptOff;
         return done.mode === "mark" ? fmt(c.tidyMarked, { task: done.dropName }) : c.tidyLinked;
     };
@@ -617,6 +623,7 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
                 <TidyPlaceDialog
                     allowNone={fix.code === "under_finished"}
                     owner={fix.owner}
+                    displayId={item.displayId ?? ""}
                     task={name}
                     taskId={taskId}
                     title={fix.code === "under_finished" ? c.tidyPlacesMove : c.tidyPlacesChoose}

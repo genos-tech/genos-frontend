@@ -155,7 +155,7 @@ const KINDS: [string, Fix, string[]][] = [
                 move("other", 5, "due_date", FUTURE),
             ],
         },
-        ["Change task date…", "DEMO-5 → Jan 10, 2999"],
+        ["Change DEMO-7's date…", "DEMO-5 → Jan 10, 2999"],
     ],
     [
         "no_place",
@@ -260,7 +260,7 @@ describe("a press", () => {
         await press("Won't do: DEMO-7 Task 7");
         expect(api.post).not.toHaveBeenCalled();
         expect(screen.getByRole("status").textContent).toBe(
-            "Open sub-tasks under it: 3. This is Mika's task. Set it to Rejected?"
+            "Open sub-tasks under it: 3. They will count as Rejected too. This is Mika's task. Set it to Rejected?"
         );
         await press("Won't do: DEMO-7 Task 7");
         expect(api.post).toHaveBeenCalledWith("/task/7/tidy-fix/", {
@@ -296,7 +296,7 @@ describe("a press", () => {
             date: FUTURE,
             picked: false,
         });
-        expect(screen.getByRole("status").textContent).toBe("Date moved to Jan 10, 2999.");
+        expect(screen.getByRole("status").textContent).toBe("DEMO-7: date moved to Jan 10, 2999.");
     });
 
     it("lets the person pick a day for one that is past, and says if it still does not fit", async () => {
@@ -317,7 +317,7 @@ describe("a press", () => {
             was: "2001-01-10",
         });
         expect(screen.getByRole("status").textContent).toBe(
-            "Date moved to Jan 18, 2999. The dates still don't fit."
+            "DEMO-7: date moved to Jan 18, 2999. The dates still don't fit."
         );
     });
 
@@ -331,6 +331,12 @@ describe("a press", () => {
         await press("Milestone → Jan 18, 2999: DEMO-7 Task 7");
         expect(screen.getByRole("alert")).toBeTruthy();
         expect(buttonsOf(7)).toEqual(["Task → Jan 10, 2999"]);
+    });
+
+    it("names both tasks by id on a blocker's line", () => {
+        const moves = [move("task", 7, "due_date", LATER), move("other", 3, "due_date", FUTURE)];
+        show(group("dates", [row(7, { code: "due_before_blocker", moves })]));
+        expect(buttonsOf(7)).toEqual(["DEMO-7 → Jan 18, 2999", "DEMO-3 → Jan 10, 2999"]);
     });
 
     it("does not take a due date that is over", async () => {

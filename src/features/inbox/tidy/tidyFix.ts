@@ -14,7 +14,7 @@ export type TidyDone =
     | { kind: "status"; to: string }
     /** `place` "": taken out of what it was under. */
     | { kind: "parent"; place: string }
-    | { kind: "date"; date: string; still: boolean }
+    | { kind: "date"; task: string; date: string; still: boolean }
     /** "Keep": the report's own answer. `remembered` false: the member's answers are not kept. */
     | { kind: "keep"; remembered: boolean; previous: MarkKey | null }
     | { kind: "same"; mode: "mark" | "link_only"; dropId: number; dropName: string };
