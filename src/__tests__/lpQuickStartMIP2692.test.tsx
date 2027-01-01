@@ -125,6 +125,8 @@ describe("quick start copy", () => {
         expect(text).not.toMatch(/[\w.]+@[\w-]+\.[a-z]{2,}/i);
         expect(RULES_TEXT).toMatch(/^<!-- genos-rules:begin /);
         expect(RULES_TEXT).toContain("<!-- genos-rules:end -->");
+        expect(RULES_TEXT).not.toMatch(/genos-rules:begin v\d/);
+        expect(RULES_TEXT).not.toMatch(/<role>|<language>|<project name>/);
     });
 
     it.each(LANGS)("%s says ChatGPT is not tested end to end", (lang) => {
