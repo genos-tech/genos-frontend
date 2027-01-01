@@ -3,6 +3,7 @@ import { Alert, Box, Button, Checkbox, Radio, Stack, Typography } from "@mui/joy
 import { useColorScheme } from "@mui/joy/styles";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import { AiAppFacts } from "../../../components/ui/AiAppFacts";
 import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { useRecentAuthPrompt } from "../../../components/ui/modal/RecentAuthDialog";
 import { SignInFormStyles } from "../../../components/ui/styles/commonStyle";
@@ -462,6 +463,8 @@ export const OAuthConsentPage = () => {
                                 })}
                             </Stack>
                         )}
+
+                        <AiAppFacts />
 
                         {problem && (
                             <Alert color="danger" role="alert" sx={{ borderRadius: "12px" }}>

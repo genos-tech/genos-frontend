@@ -10819,6 +10819,17 @@ export const fr: DeepPartial<FullMessages> = {
             forbidden: "Vous n'avez pas accès à ce fil de discussion.",
         },
     },
+    aiFacts: {
+        title: "Ce qui est gardé, qui le voit, comment revenir en arrière",
+        keepsQ: "Qu’est-ce qui est gardé ?",
+        keepsA: "Ce que l’app écrit dans Genos : tâches, commentaires et notes, par exemple. Genos ne reçoit pas votre conversation avec l’app. Nous demandons à l’app de ne pas écrire de mots de passe ni de clés, mais Genos ne le vérifie pas.",
+        seesQ: "Qui peut le voir ?",
+        seesA: "Les personnes qui le verraient si vous l’aviez écrit. Toute personne qui ouvre un projet voit ses tâches ; seuls les membres ouvrent un projet privé. Mes notes ne sont visibles que par vous.",
+        mixQ: "Le travail de deux clients peut-il se mélanger ?",
+        mixA: "L’app peut lire tout ce que vous voyez dans les équipes autorisées, pas seulement un projet. Si elle ne doit jamais voir deux clients ensemble, créez une équipe par client et n’en autorisez qu’une.",
+        undoQ: "Comment corriger, supprimer ou arrêter ?",
+        undoA: "Modifiez une tâche ou une note comme les autres. Les versions précédentes sont gardées un temps : pour effacer, utilisez Supprimer définitivement. Pour arrêter l’écriture, ouvrez Paramètres → Développeur → Apps connectées, choisissez Modifier et décochez Effectuer des modifications. Révoquer déconnecte l’app ; ce qu’elle a écrit reste.",
+    },
     safety: {
         menu: {
             reportMessage: "Signaler le message…",

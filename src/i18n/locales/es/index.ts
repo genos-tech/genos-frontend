@@ -10731,6 +10731,17 @@ export const es: DeepPartial<FullMessages> = {
             button: "Probar demo",
         },
     },
+    aiFacts: {
+        title: "Qué guarda, quién lo ve y cómo deshacerlo",
+        keepsQ: "¿Qué guarda?",
+        keepsA: "Lo que la app escribe en Genos, como tareas, comentarios y notas. Genos no recibe tu conversación con la app. Se le pide a la app que no escriba contraseñas ni claves, pero Genos no lo comprueba.",
+        seesQ: "¿Quién puede verlo?",
+        seesA: "Quien podría verlo si lo hubieras escrito tú. Quien puede abrir un proyecto ve sus tareas; un proyecto privado solo lo abren sus miembros. Mis notas son solo tuyas.",
+        mixQ: "¿Se puede mezclar el trabajo de dos clientes?",
+        mixA: "La app puede leer todo lo que tú ves en los equipos que permites, no solo un proyecto. Si nunca debe ver dos clientes a la vez, crea un equipo por cliente y permite solo uno.",
+        undoQ: "¿Cómo corrijo, borro o detengo esto?",
+        undoA: "Edita una tarea o nota como cualquier otra. Las versiones anteriores se guardan un tiempo, así que para borrar algo usa Eliminar definitivamente. Para que deje de escribir, ve a Ajustes → Desarrolladores → Apps conectadas, elige Cambiar y desmarca Hacer cambios. Revocar desconecta la app; lo que escribió se queda.",
+    },
     safety: {
         menu: {
             reportMessage: "Denunciar mensaje…",
