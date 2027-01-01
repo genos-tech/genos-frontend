@@ -2046,6 +2046,10 @@ export const ar: DeepPartial<FullMessages> = {
             entryDescription:
                 "اطّلع على ما يعتمد عليه Genos عند الإجابة، واحذف محادثاتك، واختر ما تتم مشاركته مع فريقك.",
             entryOpen: "فتح",
+            appsHeading: "تطبيقات الذكاء الاصطناعي المتصلة",
+            appsDescription:
+                "‏Claude وغيره من التطبيقات التي تعمل في Genos نيابةً عنك. غيّر ما يمكنها فعله أو افصلها.",
+            appsOpen: "فتح",
             backToSettings: "إعدادات Genos",
             title: "ما يتذكره Genos",
             intro: "لا يحتفظ Genos بمخزن منفصل من «الذكريات». أدناه ما يعتمد عليه عندما يجيبك، إضافةً إلى سجلّ خاص يحتفظ به عن نشاطك. يمكنك هنا الاطلاع على كل منها وحذف ما لا تريد الاحتفاظ به.",
@@ -2527,7 +2531,8 @@ export const ar: DeepPartial<FullMessages> = {
             change: "تغيير",
             done: "تم",
             revoke: "إبطال",
-            revokeConfirm: "هل تريد إبطال {name}؟ سيتوقف عن العمل فورًا.",
+            revokeConfirm:
+                "هل تريد إبطال {name}؟ سيتوقف عن العمل فورًا. ما كتبه سابقًا يبقى في Genos.",
             revokeYes: "إبطال",
             cancel: "إلغاء",
             readLabel: "قراءة ما يمكنك رؤيته",

@@ -62,7 +62,8 @@ export const settings = {
         change: "Change",
         done: "Done",
         revoke: "Revoke",
-        revokeConfirm: "Revoke {name}? It stops working immediately.",
+        revokeConfirm:
+            "Revoke {name}? It stops working immediately. What it already wrote stays in Genos.",
         revokeYes: "Revoke",
         cancel: "Cancel",
         readLabel: "Read what you can see",
@@ -1101,6 +1102,10 @@ export const settings = {
         entryDescription:
             "See what Genos draws on when it answers you, delete your conversations, and choose what's shared with your team.",
         entryOpen: "Open",
+        appsHeading: "Connected AI apps",
+        appsDescription:
+            "Claude and other apps that work in Genos as you. Change what they may do, or disconnect them.",
+        appsOpen: "Open",
         // Back to the Genos settings from the sub-view.
         backToSettings: "Genos settings",
         title: "What Genos remembers",
