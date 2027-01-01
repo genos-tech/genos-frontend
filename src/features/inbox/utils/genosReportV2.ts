@@ -51,6 +51,30 @@ export type ReportOther = {
     link: string | null;
 };
 
+/** The one press that fixes a tidy report's line (MIP-4100). `seen` and `otherSeen` are what the
+ *  server saw; they go back with the press, and a task that differs is not touched. */
+export const REPORT_FIX_CODES = [
+    "same",
+    "under_finished",
+    "nothing_blocks",
+    "still_waits",
+    "all_done",
+    "quiet",
+    "no_place",
+] as const;
+export type ReportFix = {
+    code: (typeof REPORT_FIX_CODES)[number];
+    seen: string;
+    /** "same" only: the second task. */
+    otherSeen: string;
+    /** The status the button sets. */
+    to: ReportStatus | null;
+    /** The place "no_place" offers. */
+    parent: { taskId: number; displayId: string; title: string } | null;
+    /** The assignee, when that is not the reader: named before anything changes. */
+    owner: string;
+};
+
 /** What "Look deeper" runs, and its estimated cost in thousandths of an AI credit. */
 export type ReportDeeper = { skill: string; from: number; to: number };
 
@@ -86,6 +110,7 @@ export type ReportItemV2 = {
      *  buttons, never has it. */
     canAnswer: boolean;
     other: ReportOther | null;
+    fix: ReportFix | null;
 };
 
 export type ReportStat = { key: string; count: number; emoji: string };
@@ -243,6 +268,39 @@ const asOther = (value: unknown): ReportOther | null => {
     };
 };
 
+const STAMP_PATTERN = /^[0-9a-f]{16}$/;
+
+const asStamp = (value: unknown): string =>
+    typeof value === "string" && STAMP_PATTERN.test(value) ? value : "";
+
+/** A button is drawn only when everything it sends is whole. */
+const asFix = (value: unknown): ReportFix | null => {
+    const raw = record(value);
+    if (raw === null) return null;
+    const code = oneOf(REPORT_FIX_CODES, raw.code);
+    const seen = asStamp(raw.seen);
+    const otherSeen = asStamp(raw.other_seen);
+    const to = oneOf(REPORT_STATUSES, raw.to);
+    const place = record(raw.parent);
+    const taskId = place ? asInt(place.task_id, 1, Number.MAX_SAFE_INTEGER) : null;
+    const displayId = place ? asText(place.display_id, MAX_DISPLAY_ID) : "";
+    const parent =
+        taskId !== null && displayId !== ""
+            ? { taskId, displayId, title: asText(place?.title, MAX_TEXT) }
+            : null;
+    if (code === null || seen === "") return null;
+    if (code === "same" ? otherSeen === "" : code === "no_place" ? !parent : to === null)
+        return null;
+    return {
+        code,
+        seen,
+        otherSeen,
+        to,
+        parent,
+        owner: asText(raw.owner, MAX_PROJECT_NAME),
+    };
+};
+
 const asTidy = (value: unknown): GenosReportV2["tidy"] => {
     const raw = record(value);
     if (raw === null) return null;
@@ -288,6 +346,7 @@ const parseItem = (entry: unknown): ReportItemV2 | null => {
         why: isTask ? asText(raw.why, MAX_WHY) : "",
         canAnswer: isTask && taskId !== null && raw.can_answer === true,
         other: isTask && taskId !== null ? asOther(raw.other) : null,
+        fix: isTask && taskId !== null ? asFix(raw.fix) : null,
     };
 };
 
