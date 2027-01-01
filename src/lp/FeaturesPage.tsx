@@ -304,7 +304,7 @@ function FeaturesBody({ lang, appHref }: { lang: Lang; appHref: (url: string) =>
 export default function GenosFeaturesPage() {
     return (
         <I18nProvider>
-            <LpShell active="features">
+            <LpShell active="features" followsApp>
                 {({ lang, appHref }) => <FeaturesBody appHref={appHref} lang={lang} />}
             </LpShell>
         </I18nProvider>

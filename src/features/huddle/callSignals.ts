@@ -13,6 +13,11 @@ export const REACTION_MS = 4000;
 const ANSWER_EVERY_MS = 1000;
 /** Ours are far shorter. */
 const MAX_BYTES = 100;
+/**
+ * What is said right after joining arrives before the others have been told who joined, and is
+ * dropped there: more than two seconds on a server of our own. So it is said again (MIP-4055).
+ */
+const SAY_AGAIN_MS = [2000, 5000];
 
 export type Signals = {
     /** The server lets this call send them. */
@@ -42,6 +47,7 @@ let line: SignalLine | null = null;
 const listeners = new Set<() => void>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const answered = new Map<string, number>();
+let again: ReturnType<typeof setTimeout>[] = [];
 
 const set = (patch: Partial<Signals>) => {
     state = { ...state, ...patch };
@@ -83,9 +89,14 @@ const show = (id: string, emoji: Reaction) => {
 /** In the call, at first or again: who has a hand up, and here is mine. */
 export const signalsConnected = (next: SignalLine): void => {
     line = next;
+    again.forEach(clearTimeout);
     set({ canSend: next.canSend(), hands: new Set() });
-    send({ t: "ask" });
-    if (state.myHand) send({ t: "hand", up: true });
+    const say = () => {
+        send({ t: "ask" });
+        if (state.myHand) send({ t: "hand", up: true });
+    };
+    say();
+    again = SAY_AGAIN_MS.map((ms) => setTimeout(say, ms));
 };
 
 export const signalsArrived = (id: string): void => {
@@ -131,6 +142,7 @@ export const raiseHand = (up: boolean): void => {
 };
 
 const clearShown = () => {
+    again.forEach(clearTimeout);
     timers.forEach(clearTimeout);
     timers.clear();
     answered.clear();
