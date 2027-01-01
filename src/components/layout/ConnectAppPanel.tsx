@@ -280,11 +280,11 @@ export const ConnectAppPanel = ({
     }, [getToken, sessionKey]);
 
     // The first steps (MIP-4187) are offered until this person has a first record here, so the
-    // panel asks once when it opens. No answer, no link.
+    // panel asks once. No answer, no link. Shown folded too: a connected panel starts folded.
     const [firstSteps, setFirstSteps] = useState<FirstStepsState | null>(null);
     useEffect(() => {
         const teamId = localStorage.getItem("teamId");
-        if (!open || !teamId || inWebPart()) return;
+        if (!teamId || inWebPart()) return;
         let cancelled = false;
         void fetchFirstSteps(getToken(), teamId).then((answer) => {
             if (!cancelled) setFirstSteps(answer);
@@ -292,7 +292,7 @@ export const ConnectAppPanel = ({
         return () => {
             cancelled = true;
         };
-    }, [open, getToken, sessionKey]);
+    }, [getToken, sessionKey]);
 
     const connected = listKnown && connectionCount > 0;
     const when = lastActivityAt
@@ -344,6 +344,13 @@ export const ConnectAppPanel = ({
                     </Chip>
                 )}
             </Button>
+            {firstSteps && !firstSteps.record ? (
+                <Typography level="title-sm" sx={{ px: 1.25, pb: open ? 1 : 1.25 }}>
+                    <Link href={FIRST_STEPS_PATH}>
+                        {firstSteps.connected ? ai.startJob : ai.startHere}
+                    </Link>
+                </Typography>
+            ) : null}
             {connected && quietDays ? (
                 <Box sx={{ px: 1.25, pb: open ? 1 : 1.25 }}>
                     <AgentQuietNotice days={quietDays} onCheck={openSetup} />
@@ -366,14 +373,6 @@ export const ConnectAppPanel = ({
                                 {ai.quickStartLink}
                             </Link>
                         </Typography>
-
-                        {firstSteps && !firstSteps.record && (
-                            <Typography level="title-sm">
-                                <Link href={FIRST_STEPS_PATH}>
-                                    {firstSteps.connected ? ai.startJob : ai.startHere}
-                                </Link>
-                            </Typography>
-                        )}
 
                         {/* The connection check. Not connected is a plain line, not a warning;
                             when the list failed to load there is nothing true to say. */}
