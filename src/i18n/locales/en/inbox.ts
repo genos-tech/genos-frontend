@@ -106,7 +106,7 @@ export const inbox = {
         tidyNotSameDone: "Noted. Genos won't pair these two again.",
         tidyUndoNamed: 'Undo "Not the same" for {task} and {other}',
         tidyDeeper: "Look deeper (uses AI credits)",
-        tidyDeeperCost: "About {from} to {to} AI credits",
+        tidyDeeperCost: "Up to {max} AI credits. The more tasks you have, the more it uses.",
         tidyDeeperBody:
             "Genos reads the tasks and suggests more fixes. It opens with the question written: nothing is spent until you send it, and nothing changes without your yes.",
         tidyDeeperOpen: "Open Genos",

@@ -3640,7 +3640,7 @@ export const ja: DeepPartial<FullMessages> = {
             tidyNotSameDone: "記録しました。今後この2つは組み合わせません。",
             tidyUndoNamed: "{task} と {other} の「別の作業」を取り消す",
             tidyDeeper: "さらに詳しく調べる (AI クレジットを使用)",
-            tidyDeeperCost: "約 {from}〜{to} AI クレジット",
+            tidyDeeperCost: "最大 {max} AI クレジット。タスクが多いほど多く使います。",
             tidyDeeperBody:
                 "Genos がタスクを読み、ほかの直し方を提案します。質問が入力された状態で開きます。送信するまでクレジットは使われず、承認するまで何も変わりません。",
             tidyDeeperOpen: "Genos を開く",

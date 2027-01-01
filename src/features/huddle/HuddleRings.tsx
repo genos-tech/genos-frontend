@@ -13,6 +13,10 @@ import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { channelService } from "../../services/channel/channelService";
 import { useNotificationsContext } from "../../services/notifications/notificationsContextState";
+import {
+    OTHER_TEAM_CHAT_NEWS_EVENT,
+    type OtherTeamChatNews,
+} from "../../services/notifications/otherTeam";
 import { isWindowInUse } from "../../services/notifications/windowInUse";
 import { focusRing, g, type } from "../../theme/tokens";
 import { chatTypeCodeToSlug } from "../../utils/entityHref";
@@ -54,14 +58,22 @@ const Started = ({ ring }: { ring: Ring }) => {
     const manager = useNotificationsContext()?.manager;
     const name = useResolvedUserName(ring.callerId, words.people.someone);
     useEffect(() => {
-        manager?.notify({
+        const { channelId } = ring;
+        const intent = (chatName: string) => ({
             id: `huddle:${ring.huddleId}`,
-            category: "huddle_start",
+            category: "huddle_start" as const,
             title: fmt(words.ring.started, { name }),
-            body: chatTitle(ring.channelId),
-            source: { chatType: ring.channelKind, chatId: ring.channelId },
+            body: chatName,
+            source: { chatType: ring.channelKind, chatId: channelId },
             senderId: ring.callerId,
         });
+        if (channelService.getSnapshot().channels.has(channelId)) {
+            manager?.notify(intent(chatTitle(channelId)));
+        } else {
+            // A chat of another team: the message names it and the team, and opens there.
+            const detail: OtherTeamChatNews = { channelId, intent };
+            window.dispatchEvent(new CustomEvent(OTHER_TEAM_CHAT_NEWS_EVENT, { detail }));
+        }
         closeRing(ring.huddleId);
     }, [manager, name, ring, words]);
     return null;
