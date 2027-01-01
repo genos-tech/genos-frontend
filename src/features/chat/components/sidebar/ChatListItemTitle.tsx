@@ -97,6 +97,9 @@ export const ChatListItemTitle: React.FC<ChatListItemTitleProps> = ({
                         {isYou ? ` ${t.chat.sidebar.youSuffix}` : ""}
                     </Box>
                     <HuddleListMarker channelId={chat.chatId} />
+                    {/* GM rows: the user's personal tags, beside the name (renders
+                        null on other chat types or when there are no tags). */}
+                    <ChatListItemTags chat={chat} />
                     {/* Never a hover-only affordance: people outside the
                         company are in this room, and that has to be
                         visible at a glance before anything is typed.
@@ -136,12 +139,6 @@ export const ChatListItemTitle: React.FC<ChatListItemTitleProps> = ({
                         {customStatus}
                     </Box>
                 )}
-
-                {/* GM rows: the user's personal tags act as the chat's
-                    "status" — same sub-name slot a DM uses for the
-                    partner's custom status (renders null on other chat
-                    types or when the chat carries no tags). */}
-                <ChatListItemTags chat={chat} />
             </Stack>
         </Box>
     );
