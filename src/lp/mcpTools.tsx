@@ -67,6 +67,12 @@ export const MCP_TOOLS: McpTool[] = [
         meaning: "A milestone and the tasks under it.",
     },
     {
+        name: "get_open_work",
+        type: "read",
+        meaning:
+            "Resume work in one call: each open task of a milestone, a milestone folder or a project with its newest hand-off, what looks wrong, and the decisions written since your last visit.",
+    },
+    {
         name: "list_sprints",
         type: "read",
         meaning: "A project's sprints, with the ids that list_tasks filters by.",
