@@ -98,6 +98,8 @@ export const appShape = (): LoadingShape => {
     const { pathname, search, hash } = window.location;
     // Before the entry has run, only the address says which screen it is.
     const view = inWebPart() ? webPartView() : readWebPartAddress(pathname, search, hash)?.view;
+    // A project's setup is a list of rows, as the settings are.
+    if (view === "setup") return "settings";
     if (view && view !== "screen") return view;
     return pathname.includes("/workspace/settings") ? "settings" : "note";
 };
