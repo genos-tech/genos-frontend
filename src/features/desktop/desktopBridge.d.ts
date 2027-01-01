@@ -8,6 +8,8 @@ declare global {
          * does not have that one.
          */
         genosDesktop?: {
+            /** Whether a passkey request of the page gets a sheet. Only a signed Mac app has one. */
+            passkeys?: boolean;
             onCapture(handler: (request: CaptureRequest) => Promise<CaptureAnswer>): () => void;
             onSignIn?(handler: (question: SignInQuestion) => Promise<SignInAnswer>): () => void;
             connectAccount?(

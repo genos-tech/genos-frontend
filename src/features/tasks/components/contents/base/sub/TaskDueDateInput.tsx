@@ -1,5 +1,6 @@
-import { Button, Input, Stack, useColorScheme } from "@mui/joy";
+import { Button, Input, Stack } from "@mui/joy";
 
+import { datePickerSx } from "../../../../../../components/ui/datePickerSx";
 import { useTranslation } from "../../../../../../i18n";
 import { withTasks } from "../../../../../../i18n/sections/tasks";
 import { TaskProps } from "../../../../../../types/tasks";
@@ -15,7 +16,6 @@ type TaskDueDateInputProps = {
 // never pushed past the card edge (MIP-2868). On a wide pane nothing changes.
 export const TaskDueDateInput = (props: TaskDueDateInputProps) => {
     const { taskContent, setTaskContent, setTaskUpdated, disabled } = props;
-    const { mode } = useColorScheme();
     const { t } = useTranslation(withTasks);
     return (
         <Stack
@@ -29,19 +29,14 @@ export const TaskDueDateInput = (props: TaskDueDateInputProps) => {
                 color="neutral"
                 disabled={disabled}
                 size="sm"
+                sx={{ minWidth: 0, ...datePickerSx }}
                 type="date"
                 value={taskContent.dueDate ? taskContent.dueDate : ""}
                 variant="outlined"
                 slotProps={{
                     input: {
                         min: getFormattedTodayDateStr(),
-                    },
-                }}
-                sx={{
-                    minWidth: 0,
-                    "& input::-webkit-calendar-picker-indicator": {
-                        filter: mode === "dark" ? "invert()" : "none",
-                        cursor: "pointer",
+                        "aria-label": t.tasks.fields.dueDate,
                     },
                 }}
                 onChange={(e) => {

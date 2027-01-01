@@ -270,6 +270,13 @@ describe("the dialog", () => {
         ]);
     });
 
+    it("links the community rules, in a new tab", async () => {
+        await openDialog();
+        const rules = screen.getByRole("link", { name: "Community Rules" });
+        expect(rules).toHaveAttribute("href", "/community-rules");
+        expect(rules).toHaveAttribute("target", "_blank");
+    });
+
     it("gives the note its own direction only once there is text", async () => {
         const dialog = await openDialog();
         const field = dialog.querySelector("textarea")!;

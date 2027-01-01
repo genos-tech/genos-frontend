@@ -23,6 +23,7 @@ export const SERVER_PUSH_CATEGORY: Record<NotificationCategory, string | null> =
     task_comments: "task_comments",
     comments: "comments",
     task_closed: "task_closed",
+    reactions: "reactions",
     inbox: "inbox",
     agent_run_done: "agent_run_done",
     message_reminder: "message_reminder",

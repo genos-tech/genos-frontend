@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 
 import { LOCALE_STORAGE_KEY, persistLocale, resolveInitialLocale } from "../i18n/localeSource";
-import { JA_PREFIX, routeFor, splitJaPrefix } from "./seo/routes";
+import { isJaPageAddress, JA_PREFIX, routeFor, splitJaPrefix } from "./seo/routes";
 
 /**
  * The two languages the marketing pages are written in — a deliberate subset
@@ -46,11 +46,8 @@ const appLocale = (): string => {
  * so a shared Japanese link opens in Japanese whatever this browser has stored. Only a public
  * page counts (`/ja/signin` is not one).
  */
-const pathIsJa = (): boolean => {
-    if (typeof window === "undefined") return false;
-    const { ja, path } = splitJaPrefix(window.location.pathname);
-    return ja && routeFor(path) !== undefined;
-};
+const pathIsJa = (): boolean =>
+    typeof window !== "undefined" && isJaPageAddress(window.location.pathname);
 
 /** A visitor with no stored choice who opens a Japanese address keeps it for the next page, as `?lang=ja` did. */
 const adoptJaIfUnset = (): void => {

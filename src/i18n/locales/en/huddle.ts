@@ -80,6 +80,7 @@ export const huddle = {
         isCallingInto: "is calling you into {chat}",
         calling: "{name} is calling you",
         missed: "Missed huddle",
+        missedFrom: "Missed huddle from {name}",
         join: "Join",
         notNow: "Not now",
         callBack: "Call back",
@@ -241,6 +242,13 @@ export const huddle = {
             "You were taken out of the huddle. If you are still in the chat, you can join again.",
         alone: "The huddle ended: you were alone for 10 minutes.",
     },
+    /** For somebody whose plan only lets them join. */
+    plan: {
+        needsPlanTitle: "Starting a huddle needs the Core plan or higher",
+        needsPlanBody:
+            "Your own plan or your team's plan both count. You can join huddles that other people start on any plan.",
+        seePlans: "See plans",
+    },
     refused: {
         huddle_full: "This huddle is full.",
         huddles_unavailable: "Huddles do not work right now. Try again in a minute.",
@@ -248,6 +256,10 @@ export const huddle = {
             "Your team has used its huddle minutes for this month. New minutes come on the 1st.",
         huddle_total_minutes_used:
             "Huddles are used up for this month. New minutes come on the 1st.",
+        huddle_my_minutes_used:
+            "You have used your huddle minutes for this month. New minutes come on the 1st (UTC).",
+        huddle_starter_minutes_used:
+            "The person who started this huddle has used up their huddle minutes for this month. New minutes come on the 1st (UTC).",
         huddle_not_in_plan: "Your team's plan does not include huddles.",
         huddle_ended: "This huddle just ended. Click the headset to start a new one.",
         huddle_demo: "Huddles are not available in the demo.",

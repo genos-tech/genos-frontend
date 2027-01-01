@@ -26,10 +26,33 @@ export interface AppLink {
     appSeen: boolean;
 }
 
+/** localStorage: the device id the server last called not linked. A page from another program is
+ *  then shown at once, without a question first (MIP-3779). */
+const NOT_LINKED_KEY = "genos.appNotLinked";
+
+const rememberLink = (linked: boolean, deviceId: string): void => {
+    try {
+        if (linked) localStorage.removeItem(NOT_LINKED_KEY);
+        else localStorage.setItem(NOT_LINKED_KEY, deviceId);
+    } catch {
+        // Without storage no page is held back anyway.
+    }
+};
+
+/** `false` only when the server has said that this browser is not linked. */
+export const mayBeLinked = (): boolean => {
+    try {
+        return localStorage.getItem(NOT_LINKED_KEY) !== getDeviceId();
+    } catch {
+        return false;
+    }
+};
+
 export const fetchAppLink = async (token: Token, timeout?: number): Promise<AppLink | null> => {
     try {
         const params = { device_id: getDeviceId() };
         const answer = await authApi(token)?.get<AppLink>(LINK, { params, timeout, ...QUIET });
+        if (answer?.data) rememberLink(answer.data.linked, params.device_id);
         return answer?.data ?? null;
     } catch {
         return null;
@@ -40,9 +63,11 @@ export const fetchAppLink = async (token: Token, timeout?: number): Promise<AppL
 export const requestAppLink = async (token: Token): Promise<string | null> => {
     try {
         const body = { device_id: getDeviceId(), side: "browser" };
-        return (
-            (await authApi(token)?.post<{ code: string }>(LINK, body, QUIET))?.data.code || null
-        );
+        const code =
+            (await authApi(token)?.post<{ code: string }>(LINK, body, QUIET))?.data.code || null;
+        // The app may answer after this page stops asking.
+        if (code) rememberLink(true, body.device_id);
+        return code;
     } catch {
         return null;
     }

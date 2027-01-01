@@ -61,6 +61,7 @@ import { hasSendableContent } from "../../../components/editors/utils/messageBlo
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { useTranslation } from "../../../i18n";
 import { channelService, ChannelServiceError } from "../../../services/channel/channelService";
+import { rem } from "../../../theme/tokens";
 import type { Message } from "../../../types/channel";
 import { draftClearings, removeDraft, writeDraft } from "../../../utils/editorDraftStorage";
 import { filterAndRankSuggestionItems } from "../../../utils/suggestionRanking";
@@ -313,7 +314,7 @@ function ComposerBox({
                         style={{
                             alignSelf: "flex-end",
                             marginBottom: 4,
-                            fontSize: 16,
+                            fontSize: rem(16),
                             padding: "4px 8px",
                         }}
                         onClick={() => fileInputRef.current?.click()}

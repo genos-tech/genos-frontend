@@ -84,6 +84,10 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
         count: 1,
         why: "not a shortcut: the next press or key after the link modal closed ends a pending focus return on the task graph (MIP-3180); it reads no key and prevents nothing, and removes itself at once",
     },
+    "features/tasks/hooks/taskCommentHooks.ts": {
+        count: 1,
+        why: "not a shortcut: a scroll key pressed before the page has moved to a linked comment calls the move off (MIP-4148); it prevents nothing, and is gone once the move is made or called off",
+    },
     "lp/kit/LpShell.tsx": { count: 1, why: "Escape on the marketing site, a separate surface" },
 };
 

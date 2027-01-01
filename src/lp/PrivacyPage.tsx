@@ -3,6 +3,12 @@ import { Link } from "react-router-dom";
 import { CONTACT_EMAIL } from "./kit/links";
 import { LpShell } from "./kit/LpShell";
 import { PROCESSORS } from "./privacyProcessors";
+import {
+    IN_FORCE_ON_EN,
+    IN_FORCE_ON_JA,
+    PUBLISHED_ON_EN,
+    PUBLISHED_ON_JA,
+} from "./reportTextsDates";
 import { PRIVACY_META } from "./seo/pageMeta";
 import { useDocumentMeta } from "./useDocumentMeta";
 
@@ -65,17 +71,57 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * deleted (MIP-3522). Ken approved on 2026-12-27: the Sign in with Apple entry (MIP-3968). The
  * same day: the paragraph on the iPhone app's question before AI, Apple in the sign-in and
  * account-deletion lines, the AI-use count in the English "What we collect", and the app in the
- * GIPHY line.
+ * GIPHY line. Reports, blocks and the check before sending (MIP-3634). The same day: the Genos
+ * for Mac paragraph (MIP-3503).
  */
 
-const LAST_UPDATED_JA = "最終更新日：2026年12月27日";
-const LAST_UPDATED_EN = "Last updated: December 27, 2026";
+const LAST_UPDATED_JA = `最終更新日：${PUBLISHED_ON_JA}（通報、ブロック、送信前の確認についての記載は、${IN_FORCE_ON_JA}から適用します）`;
+const LAST_UPDATED_EN = `Last updated: ${PUBLISHED_ON_EN} (what it says about reports, blocks and the check before sending applies from ${IN_FORCE_ON_EN})`;
 
 // Approved by Ken on 2026-12-24 (MIP-3663). The two periods are those of
 // `prune_housekeeping` in genos-api (sets `skill_report_notes`, `skill_reports`). In one string so
 // that no line break adds a space to the Japanese.
 const SKILL_REPORTS_JA =
     "：スキルを公開すると、Genos にサインインしているすべての方が、公開した版のタイトル、説明、タグ、本文を閲覧・実行・コピーできるようになり、作成者として公開ハンドルと表示名（設定した場合）が表示されます。メールアドレスとチーム名は表示されません。公開はいつでも中止できます。ほかの方がすでに作成したコピーは、その方の手元に残ります。アカウントを削除すると、公開していたスキルは削除されます。スキル（公開されたもの、またはチームで共有されたもの）を報告すると、報告した方、対象のスキルと版、理由、記入したコメント（1,000 文字まで）を保存します。Genos の運営者が、報告と対象のスキルの本文を読んで判断します。作成者には、誰が報告したかを伝えません。コメントは対応を終えてから 90 日後に、報告のそのほかの記録は 1 年後に削除します。対応を待っている報告は、対応が終わるまで保存します。";
+
+const WHAT_WE_COLLECT_EN =
+    "Account details (email, username, team; if you sign in with Google, GitHub or Apple, or connect Google or GitHub, the basic profile and whatever access you grant, such as calendar or repositories), the content you create (messages, tasks, notes, files), Stripe customer/plan references (card numbers never touch our servers), product analytics (PostHog — sent only with your consent, and you can change it in Settings → General → Privacy & analytics), and cookies/browser storage: a sign-in cookie that JavaScript cannot read, and, only with consent, the analytics identifier. No advertising cookies. We also keep the data that plan limits are measured by, such as the number of AI uses. When a page is opened through one of our tagged links, our server also notes the page, the link's tag and whether the visitor looks like a bot, with no cookie, IP address or account.";
+
+// Reports and blocks (MIP-3634). The Japanese is the approved text, word for word; the English
+// follows it. Each in one string, so that no line break adds a space to the Japanese.
+const REPORTS_COLLECTED_JA =
+    "：通報すると、通報した人、通報された人と内容、理由、補足、通報された内容の写しを保存します。写しに含まれるのは、本文、ファイルの名前（ファイルそのものは含みません）、リンクです。人を通報した場合は、その人の名前、役職、ステータス、自己紹介、プロフィール画像の保存場所を保存します。ブロックすると、誰をいつブロックしたかを保存します。また、メッセージやコメントが送信される前に、詐欺ページへのリンク、危険な種類のファイル、リストに定めた語句が含まれていないかを、当サービスのサーバーで確認します。保存するのは送信を止めた回数のみで、本文は保存しません。";
+const REPORTS_COLLECTED_EN =
+    "when you report something, we store who reported it, who and what was reported, the reason, your note and a copy of the reported item: its text, the names of its files (not the files) and its links. When you report a person, we store their name, job title, status, “about me” text and where their profile picture is stored. When you block someone, we store whom you blocked and when. Before a message or comment is sent, our server checks it for links to scam pages, dangerous types of files and listed words. We store only how often something was stopped, not the text.";
+
+const REPORTS_USE_JA =
+    "通報の内容は、通報への対応、利用者の安全の確保、法令上の義務の履行のためにのみ利用します。AI 機能が通報の内容を読み取ることはありません。";
+const REPORTS_USE_EN =
+    "We use reports only to answer them, to keep people safe and to meet legal duties. The AI features do not read them.";
+
+const REPORTS_READERS_JA =
+    "チームが対応する通報とその写しは、チームのオーナーと編集者が確認します。Genos サポートは、利用規約第 13 条のとおり、Genos サポートが対応する通報を確認します。通報された本人が見ることはできません。警察その他の公的機関にコンテンツやアカウントの情報を提供するのは、法令により義務づけられている場合、または認められている場合に限ります。人の生命を守るために必要な場合がその例です。";
+const REPORTS_READERS_EN =
+    "Your team's owner and editors see the reports the team answers, with the copy. Genos support sees the reports it answers, as Article 13 of the Terms explains. The reported person cannot see them. We give content or account data to the police or another authority only when the law requires or allows it, for example when it is needed to protect someone's life.";
+
+const REPORTS_KEPT_JA =
+    "通報された内容の写しと補足は対応の完了から 90 日後、通報のその他の記録は対応の完了から 1 年後に削除されます。対応が終わっていない通報は、対応が終わるまで保存します。ブロックの記録は、解除するまで、またはどちらかのアカウントが削除されるまで保存します。チーム全体が削除された場合は、そのチームの通報も削除されます。";
+const REPORTS_KEPT_EN =
+    "The copy and the note in a report are deleted 90 days after the report was answered, and the rest of the report one year after it was answered. A report that is not answered yet is kept until it is. A block is kept until you undo it, or until one of the two accounts is deleted. If a whole team is deleted, its reports are deleted too.";
+
+const REPORTS_ACCOUNT_JA =
+    "あなたが通報していた場合は、その通報からあなたの名前と補足が削除されます。あなたが通報されていた場合は、通報は保存期間が終わるまで残りますが、アカウントの名前は「削除されたユーザー」と表示され、プロフィールの写しは削除されます。通報されたメッセージやノートの写しは、相手の方が引き続き必要とする場合があるため、90 日の期間が終わるまで残ります。ブロックの記録は削除されます。";
+const REPORTS_ACCOUNT_EN =
+    "If you reported something, your name and your note are removed from the report. If you were reported, the report stays until its time is over, but your account's name shows as “Deleted user” and the copy of your profile is deleted. The copy of a reported message or note stays until its 90 days are over, because the other person may still need it. Block records are deleted.";
+
+const REPORTS_EXPORT_JA =
+    "書き出しには、あなたが送った通報（補足を含みます）と、あなたがブロックした人も含まれます。誰かがあなたを通報またはブロックしたかどうかは記載されません。この点についてお問い合わせいただいた場合は、法令で認められる範囲でお答えし、相手の方を保護します。";
+const REPORTS_EXPORT_EN =
+    "The export also includes the reports you sent, with your note, and the people you blocked. It does not say whether someone reported or blocked you. If you ask us about this, we answer as far as the law allows and protect the other person.";
+
+// Approved by Ken on 2026-12-27 (MIP-3503). One string for the Japanese, as above.
+const MAC_APP_JA =
+    "：アプリは genosai.dev を専用のウィンドウで表示するため、本ポリシーのその他の内容がそのまま適用されます。お使いの Mac には、サインイン情報（ブラウザと同様に保存し、キーチェーンの鍵で暗号化します）、アプリの設定、クイックキャプチャに入力して未保存のテキストを保存します。アップデートのため、アプリは genosai.dev に新しいバージョンの有無を問い合わせ、GitHub からダウンロードします。ダウンロードページからの入手も GitHub から配信されます。ダウンロードの際、GitHub はお客様の IP アドレスを受け取ります。";
 
 type Section = { heading: string; body: React.ReactNode };
 
@@ -134,12 +180,20 @@ const JA_SECTIONS: Section[] = [
                     からは読み取れない設定です）とブラウザのストレージを使用します。プロダクト分析の識別子は、同意していただいた場合に限り
                     Cookie とブラウザのストレージに保存します。広告目的の Cookie は使用しません。
                 </li>
+                <li>
+                    <b>通報とブロック</b>
+                    {REPORTS_COLLECTED_JA}
+                </li>
+                <li>
+                    <b>Mac版Genos</b>
+                    {MAC_APP_JA}
+                </li>
             </ul>
         ),
     },
     {
         heading: "2. 利用目的",
-        body: "サービスの提供・維持、AI 機能（検索・要約・エージェント）の提供、課金処理、サポート対応、不正利用の防止、サービスの改善のために利用します。",
+        body: `サービスの提供・維持、AI 機能（検索・要約・エージェント）の提供、課金処理、サポート対応、不正利用の防止、サービスの改善のために利用します。${REPORTS_USE_JA}`,
     },
     {
         heading: "3. 第三者への提供・処理の委託",
@@ -174,6 +228,7 @@ const JA_SECTIONS: Section[] = [
                     また、チームの管理者が Webhook
                     を設定した場合、管理者が選択したイベント（チャット、タスクなどの内容）が、管理者の指定した送信先に送信されます。この送信先は当サービスの委託先ではなく、管理者の責任で設定されます。
                 </p>
+                <p>{REPORTS_READERS_JA}</p>
             </>
         ),
     },
@@ -195,6 +250,7 @@ const JA_SECTIONS: Section[] = [
                     AI アプリが残したチャットの下書きは、送信または破棄した時点で削除され、遅くとも
                     7 日後には削除されます。
                 </p>
+                <p>{REPORTS_KEPT_JA}</p>
                 <p>
                     <b>AI アプリの呼び出しログ</b>
                     ：接続した AI アプリがあなたに代わって Genos を使うと、Genos は 1
@@ -222,6 +278,7 @@ const JA_SECTIONS: Section[] = [
                     Stripe
                     が保持します。チームのメンバーと共同で作成した内容（チームのノートを含む）はそのチームに残り、「削除されたユーザー」の名義になります。あなたが最後のメンバーであるチームは閉鎖され、そのチームのデータ（メッセージ、タスク、ノート、ファイルなど）はすべて完全に削除されます。他のメンバーがいるチームのオーナーである場合は、先にオーナー権限を譲渡する必要があります。
                 </p>
+                <p>{REPORTS_ACCOUNT_JA}</p>
                 <p>
                     この操作の対象は当サービス内のデータです。次のものは、この操作では自動的には削除されません。
                 </p>
@@ -264,6 +321,7 @@ const JA_SECTIONS: Section[] = [
                     キーの名前と権限（キーの値は含みません）、連携アプリの情報、AI
                     アプリの呼び出しログなどが含まれます。件数の多い項目は最新分に上限があり、上限を超えた場合は書き出しファイルにその旨が記載されます。他の利用者が作成したチーム内の内容は含まれません。
                 </p>
+                <p>{REPORTS_EXPORT_JA}</p>
                 <p>
                     保有個人データの開示・訂正・利用停止等のご請求は、
                     <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
@@ -291,11 +349,27 @@ const JA_SECTIONS: Section[] = [
 const EN_SECTIONS: Section[] = [
     {
         heading: "What we collect",
-        body: "Account details (email, username, team; if you sign in with Google, GitHub or Apple, or connect Google or GitHub, the basic profile and whatever access you grant, such as calendar or repositories), the content you create (messages, tasks, notes, files), Stripe customer/plan references (card numbers never touch our servers), product analytics (PostHog — sent only with your consent, and you can change it in Settings → General → Privacy & analytics), and cookies/browser storage: a sign-in cookie that JavaScript cannot read, and, only with consent, the analytics identifier. No advertising cookies. We also keep the data that plan limits are measured by, such as the number of AI uses. When a page is opened through one of our tagged links, our server also notes the page, the link's tag and whether the visitor looks like a bot, with no cookie, IP address or account.",
+        body: (
+            <>
+                <p>{WHAT_WE_COLLECT_EN}</p>
+                <p>
+                    <b>Reports and blocks:</b> {REPORTS_COLLECTED_EN}
+                </p>
+                <p>
+                    <b>Genos for Mac.</b> The app shows genosai.dev in a window of its own, so the
+                    rest of this policy applies to it. On your Mac it keeps your sign-in (as a
+                    browser does, encrypted with a key in your keychain), its settings, and text
+                    typed into quick capture that is not saved yet. To update itself, the app asks
+                    genosai.dev whether there is a newer version and downloads it from GitHub. The
+                    download from our download page also comes from GitHub. GitHub receives your IP
+                    address when you download.
+                </p>
+            </>
+        ),
     },
     {
         heading: "How we use it",
-        body: "To provide and maintain the service, power the AI features (search, summaries, agent), process billing, respond to support, prevent abuse, and improve the product.",
+        body: `To provide and maintain the service, power the AI features (search, summaries, agent), process billing, respond to support, prevent abuse, and improve the product. ${REPORTS_USE_EN}`,
     },
     {
         heading: "Processors",
@@ -332,6 +406,7 @@ const EN_SECTIONS: Section[] = [
                     task and similar content) are sent to the destination they specify. That
                     destination is not our processor; the administrator is responsible for it.
                 </p>
+                <p>{REPORTS_READERS_EN}</p>
             </>
         ),
     },
@@ -354,6 +429,7 @@ const EN_SECTIONS: Section[] = [
                     chat draft left by a connected app is deleted when you send or discard it, and
                     after 7 days at the latest.
                 </p>
+                <p>{REPORTS_KEPT_EN}</p>
                 <p>
                     <b>AI-app call log:</b> when a connected AI app uses Genos for you, Genos keeps
                     one private record per call: which tool was called, the ids of the items it
@@ -394,6 +470,7 @@ const EN_SECTIONS: Section[] = [
                     permanently deleted. If you own a team that still has other members, you must
                     transfer ownership first.
                 </p>
+                <p>{REPORTS_ACCOUNT_EN}</p>
                 <p>
                     Deletion covers the data within the service. The following are not deleted
                     automatically: information already sent to the processors above (including
@@ -426,6 +503,7 @@ const EN_SECTIONS: Section[] = [
                     lists are capped at the newest entries, and the file says so when a cap
                     applies. Content other users created in a team is not included.
                 </p>
+                <p>{REPORTS_EXPORT_EN}</p>
                 <p>
                     Disclosure, correction, or deletion requests:{" "}
                     <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Seller information is

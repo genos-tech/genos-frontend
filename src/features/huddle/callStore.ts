@@ -17,9 +17,17 @@ export type CallState = {
     readonly full: { channelId: string; maxParticipants: number } | null;
     /** The chat whose huddle I check my camera and microphone for, before I go in. */
     readonly preview: { channelId: string; chatName: string } | null;
+    /** I wanted to start a huddle, and my plan only lets me join: the dialog that says so is open. */
+    readonly needsPlan: boolean;
 };
 
-const IDLE: CallState = { call: null, joining: null, full: null, preview: null };
+const IDLE: CallState = {
+    call: null,
+    joining: null,
+    full: null,
+    preview: null,
+    needsPlan: false,
+};
 
 let state: CallState = IDLE;
 const listeners = new Set<() => void>();

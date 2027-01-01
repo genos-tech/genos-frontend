@@ -17,7 +17,6 @@ import {
     Stack,
     Typography,
 } from "@mui/joy";
-import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 
 import { getMfaStatus } from "./services/mfa";
 import {
@@ -45,8 +44,10 @@ import { MoreMenu } from "../../components/ui/MoreMenu";
 import { useAuth } from "../../context/authState";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../i18n";
+import { passkeysSupported } from "../../services/passkeyCeremony";
 import type { RecentAuthAsk } from "../../services/recentAuth";
 import { g } from "../../theme/tokens";
+import { inMacApp } from "../desktop/macApp";
 import { inWebPart } from "../webPart/webPart";
 import { formatPasskeyWhen } from "./passkeyWhen";
 
@@ -82,7 +83,7 @@ export const PasskeySection = () => {
     const errors = t.security.errors;
     const titleId = useId();
     const addRef = useRef<HTMLButtonElement>(null);
-    const supported = browserSupportsWebAuthn();
+    const supported = passkeysSupported();
 
     const [list, setList] = useState<PasskeyList | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -450,7 +451,7 @@ export const PasskeySection = () => {
                         </Button>
                     ) : (
                         <Alert color="neutral" size="sm" variant="soft">
-                            {m.unsupported}
+                            {inMacApp() ? m.unsupportedMacApp : m.unsupported}
                         </Alert>
                     )}
                 </Stack>

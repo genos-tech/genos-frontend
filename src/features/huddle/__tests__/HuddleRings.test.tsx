@@ -10,7 +10,7 @@ import { resetCallState } from "../callStore";
 import { joinHuddle } from "../huddle";
 import { requestDismiss } from "../huddleApi";
 import { HuddleRings } from "../HuddleRings";
-import { noteQuiet, offerHuddle, resetRings, RING_MS } from "../ringing";
+import { closeRing, followHuddles, noteQuiet, offerHuddle, resetRings, RING_MS } from "../ringing";
 import { startRinging } from "../ringSound";
 
 vi.mock("../huddle", () => ({ joinHuddle: vi.fn() }));
@@ -161,5 +161,55 @@ describe("a huddle in another chat", () => {
         });
         expect(screen.queryByTestId("huddle-ring-ringing")).toBeNull();
         expect(startRinging).not.toHaveBeenCalled();
+    });
+});
+
+describe("the caller hangs up while Genos is behind another window (MIP-4153)", () => {
+    const hangUp = () => act(() => followHuddles(new Map(), "me"));
+    const titles = () => manager.notify.mock.calls.map(([intent]) => intent.title);
+    beforeEach(() => vi.mocked(isWindowInUse).mockReturnValue(false));
+    afterEach(() => delete (window as { genosDesktop?: unknown }).genosDesktop);
+
+    it("in the Mac app says once that it was missed, in the ringing card's place", () => {
+        window.genosDesktop = {} as never;
+        show();
+        ring();
+        act(() => vi.advanceTimersByTime(RING_MS));
+        // Ann still waits in the call.
+        expect(titles()).toEqual(["Ann is calling you"]);
+        hangUp();
+        hangUp();
+        expect(titles()).toEqual(["Ann is calling you", "Missed huddle from Ann"]);
+        const [[calling], [missed]] = manager.notify.mock.calls;
+        expect(missed.cardTag).toBe(calling.id);
+        // The browser of the same computer may have handed the app the ringing card: that is over.
+        expect(missed.since).toBeGreaterThan(calling.since + RING_MS);
+        expect(missed.id).not.toBe(calling.id);
+    });
+
+    it("in the Mac app says nothing of a call that was answered or declined elsewhere", () => {
+        window.genosDesktop = {} as never;
+        show();
+        ring();
+        act(() => closeRing("h1"));
+        hangUp();
+        expect(titles()).toEqual(["Ann is calling you"]);
+    });
+
+    it("in the Mac app says nothing when the person has come back and sees it in Genos", () => {
+        window.genosDesktop = {} as never;
+        show();
+        ring();
+        vi.mocked(isWindowInUse).mockReturnValue(true);
+        hangUp();
+        expect(titles()).toEqual(["Ann is calling you"]);
+        expect(screen.getByTestId("huddle-ring-missed")).toBeTruthy();
+    });
+
+    it("in a browser leaves it to the push", () => {
+        show();
+        ring();
+        hangUp();
+        expect(titles()).toEqual(["Ann is calling you"]);
     });
 });

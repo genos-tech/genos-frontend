@@ -15,6 +15,7 @@ import {
 
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { UserAvatar } from "../../../../../components/ui/avatars/UserAvatar";
+import { datePickerSx } from "../../../../../components/ui/datePickerSx";
 import { TeamManagementState } from "../../../../../hooks/common/useTeamManagement";
 import { useProjectCustomFields } from "../../../../../hooks/tasks/useProjectCustomFields";
 import { useTranslation } from "../../../../../i18n";
@@ -102,6 +103,7 @@ const TextFieldEditor = ({
     return (
         <Input
             size="sm"
+            slotProps={{ input: { "aria-label": def.fieldName } }}
             sx={{ width: "100%" }}
             value={draft}
             onBlur={commit}
@@ -134,15 +136,11 @@ const DateFieldEditor = ({
         <Input
             color="neutral"
             size="sm"
+            slotProps={{ input: { "aria-label": def.fieldName } }}
+            sx={datePickerSx}
             type="date"
             value={stored}
             variant="outlined"
-            sx={{
-                "& input::-webkit-calendar-picker-indicator": {
-                    filter: isDark ? "invert()" : "none",
-                    cursor: "pointer",
-                },
-            }}
             onChange={(e) => {
                 // Unlike Due Date there is no min — custom dates can
                 // legitimately be in the past ("agreed on", "shipped").
@@ -395,6 +393,7 @@ export const CustomFieldsBlock = (props: CustomFieldsBlockProps) => {
                             {def.fieldType === "tag" ? (
                                 <TagFieldEditor
                                     def={def}
+                                    field={{ label: def.fieldName }}
                                     isDark={isDark}
                                     placeholder={t.tasks.customFields.tagPlaceholder}
                                     values={taskContent.customFieldValues}
@@ -417,6 +416,7 @@ export const CustomFieldsBlock = (props: CustomFieldsBlockProps) => {
                             ) : (
                                 <MemberFieldEditor
                                     def={def}
+                                    field={{ label: def.fieldName }}
                                     isDark={isDark}
                                     placeholder={t.tasks.customFields.memberPlaceholder}
                                     stored={stored}

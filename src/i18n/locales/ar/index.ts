@@ -284,6 +284,8 @@ export const ar: DeepPartial<FullMessages> = {
             },
             emoji: "رمز تعبيري",
             attachFile: "إرفاق صورة أو ملف",
+            descriptionBoxName: "الوصف",
+            commentBoxName: "تعليق",
             emojiTypingHint: ":+typing",
             askGenosSelection: "اسأل Genos عن النص المحدد",
             emojiGroup: "رمز تعبيري",
@@ -634,6 +636,12 @@ export const ar: DeepPartial<FullMessages> = {
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "هذا مؤرشف وللقراءة فقط. ألغِ أرشفته لإجراء تغييرات.",
             actionFailed: "تعذّر إكمال الإجراء. يرجى المحاولة مرة أخرى.",
+            uploadStorageFull:
+                "لم يُضَف هذا الملف: لا تتسع له مساحة تخزين ملفاتك. احذف الملفات التي لم تعد تحتاج إليها، ثم أضفه مرة أخرى.",
+            uploadStorageDeleted:
+                "حذفت ملفات كثيرة خلال آخر 30 يومًا، وما زالت تشغل مساحة. حاول مرة أخرى بعد بضعة أيام.",
+            uploadsPaused:
+                "لم يُضَف هذا الملف: لا يمكن لـ Genos استقبال ملفات جديدة الآن. كل ما حُفظ من قبل في أمان. أضفه مرة أخرى لاحقًا.",
             limitReachedInApp: "لقد وصلت إلى أحد حدود خطة فريقك.",
             notInPlanInApp: "غير مشمول في خطة فريقك.",
             limitReached: "لقد وصلت إلى حد خطتك. راجع الإعدادات ← الخطة والاستخدام.",
@@ -774,6 +782,7 @@ export const ar: DeepPartial<FullMessages> = {
             removed: "تمت إزالة مفتاح المرور",
             limitReached: "لديك 20 مفتاح مرور، وهو الحد الأقصى. أزِل واحداً أولاً.",
             unsupported: "لا يستطيع هذا المتصفح إنشاء مفاتيح مرور. جرّب Safari أو Chrome أو Edge.",
+            unsupportedMacApp: "لا يستطيع تطبيق Mac إنشاء مفاتيح مرور. أضف واحداً من متصفحك.",
             confirmDescription:
                 "حفاظاً على أمانك، أدخل كلمة المرور قبل إضافة مفتاح مرور أو إزالته. لن يُطلب منك ذلك مجدداً لبضع دقائق.",
             signInAgain:
@@ -1036,6 +1045,7 @@ export const ar: DeepPartial<FullMessages> = {
             webSearches: "عمليات بحث الويب",
             tasksCreated: "المهام المنشأة",
             notesCreated: "الملاحظات المنشأة",
+            fileStorage: "مساحة تخزين الملفات",
             htmlStorage: "مساحة تخزين HTML",
             htmlStorageLeft: "متبقٍ {remaining} من أصل {limit} · المستخدم {used}",
             messageHistory: "سجل الرسائل",
@@ -1169,11 +1179,19 @@ export const ar: DeepPartial<FullMessages> = {
             matrixRowSchedules: "تقارير مجدولة",
             matrixHintPerTeam: "لكل فريق",
             matrixHintPerPerson: "لكل شخص",
+            matrixRowRepeats: "المهام المتكررة في الوقت نفسه",
+            matrixHintPerProject: "لكل مشروع",
             matrixCustom: "مخصص",
             matrixRowHistory: "سجل الرسائل",
             matrixRowTasks: "المهام شهريًا",
             matrixRowNotes: "الملاحظات شهريًا",
+            matrixRowHuddleStart: "بدء مكالمة",
+            matrixRowHuddleMinutes: "دقائق المكالمات شهريًا",
+            matrixHintHuddleMinutes:
+                "في المكالمات التي تبدؤها، لجميع المشاركين فيها. الانضمام متاح في كل الخطط",
+            matrixHintHuddleJoin: "الانضمام متاح في كل الخطط",
             matrixRowUpload: "حجم رفع الملف",
+            matrixRowFileStorage: "إجمالي مساحة تخزين الملفات",
             matrixRowHtmlPages: "صفحات HTML",
             matrixRowHtmlSize: "حجم صفحة HTML",
             matrixRowHtmlStorage: "مساحة تخزين صفحات HTML",
@@ -1258,13 +1276,15 @@ export const ar: DeepPartial<FullMessages> = {
             createFirst: "أنشئ أول جدول زمني لك",
             suggestedHeading: "مقترح لك",
             suggestedHint:
-                "جدولان زمنيان عاديان. أضف أحدهما ويصبح لك تعديله أو إيقافه مؤقتًا أو حذفه.",
+                "جداول زمنية عادية. أضف أحدها ويصبح لك تعديله أو إيقافه مؤقتًا أو حذفه.",
             suggestAdd: "إضافة",
             suggestAddFailed: "تعذّرت إضافة هذا الجدول. حاول مرة أخرى.",
             suggestMorningName: "خطة الصباح",
             suggestMorningBlurb: "ما يجب فعله اليوم",
             suggestEveningName: "ملخص المساء",
             suggestEveningBlurb: "ما أنجزته اليوم",
+            suggestTidyName: "فحص الترتيب",
+            suggestTidyBlurb: "ما يحتاج إلى ترتيب في مشاريعك",
             suggestDaily: "كل يوم في {time}",
             ruleDaily: "كل يوم في {time}",
             ruleWeekdays: "من الاثنين إلى الجمعة في {time}",
@@ -1366,6 +1386,11 @@ export const ar: DeepPartial<FullMessages> = {
                     title: "مستجدات المشروع",
                     description:
                         "ما تقدّم وما تأخر وما تعطّل في مشروع واحد مؤخرًا: المهام المنجزة والمنقولة في الأيام الأخيرة، والمهام التي تأخرت أو أُرجئ موعدها، والمهام المتعطلة.",
+                },
+                tidy_check: {
+                    title: "فحص الترتيب",
+                    description:
+                        "ما يمكن ترتيبه في مشروع واحد أو في كل مشاريعك: مهام تبدو العمل نفسه، وحالة لم تعد صحيحة، وتواريخ مستحيلة، ومهام خاملة، ومهام بلا مكان. قواعد ثابتة، دون ذكاء اصطناعي. يصل فقط عند وجود ما يحتاج إلى ترتيب.",
                 },
                 milestone_updates: {
                     title: "مستجدات المعلم",
@@ -1520,8 +1545,10 @@ export const ar: DeepPartial<FullMessages> = {
             kindMine: "تقدمي",
             periodWeek: "الأسبوع الماضي",
             periodMonth: "الشهر الماضي",
-            periodQuarter: "الربع الماضي",
+            periodQuarter: "آخر 3 أشهر",
             periodYear: "العام الماضي",
+            periodThisQuarter: "هذا الربع",
+            periodLastQuarter: "الربع الماضي",
             paramSkillInput: "ما الذي يُعطى لها",
             paramSkillInputHint:
                 "اختياري. الكلمات التي كنت ستكتبها بعد اسم المهارة، مثل مشروع أو أسبوع.",
@@ -3445,6 +3472,12 @@ export const ar: DeepPartial<FullMessages> = {
             openTask: "فتح المهمة",
             threadTaskBadge: "مهمة",
             threadTaskMenuItem: "مهمة الموضوع",
+            threadTasks:
+                "{count, plural, one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}}",
+            threadTasksClosed:
+                "{count, plural, one {واحدة مغلقة} two {اثنتان مغلقتان} few {# مغلقة} many {# مغلقة} other {# مغلقة}}",
+            threadTasksAria: "المهام المُنشأة من هذا الموضوع",
+            threadTasksCreate: "إنشاء مهمة",
             threadNoteMenuItem: "ملاحظة الموضوع",
             copyThreadLink: "نسخ رابط الموضوع",
             threadMilestoneBadge: "معلم",
@@ -3829,12 +3862,12 @@ export const ar: DeepPartial<FullMessages> = {
             createTaskFailed: "تعذّر إنشاء المهمة",
             bodyEditorUnavailable:
                 "تعذّر إنشاء المهمة — فقد محرّر الوصف تخزينه المحلي وقد لا يتضمّن أحدث ما كتبته. يُرجى المحاولة مرة أخرى.",
-            threadAlreadyHasTask:
-                "هذا الموضوع مرتبط بمهمة بالفعل — لا يمكن ربط الموضوع إلا بمهمة واحدة.",
             taskLimitReached:
                 "لقد استخدمت {used} من أصل {limit} من إنشاءات المهام الشهرية في خطتك. قم بترقية خطتك لإنشاء المزيد من المهام.",
             deleteEmptyTaskFailed: "تعذّر حذف المهمة الفارغة",
             attachmentUploadFailed: "فشل رفع المرفق",
+            milestoneFilesNotAdded:
+                "أُنشئ المعلم، لكن لم تُضف هذه الملفات: {files}. أضفها في قسم المرفقات الخاص به.",
             sendInboxMessageFailed: "تعذّر إرسال رسالة إلى صندوق الوارد",
             updateTagFailed: "تعذّر تحديث الوسم",
             deleteTagFailed: "تعذّر حذف الوسم",
@@ -3903,6 +3936,14 @@ export const ar: DeepPartial<FullMessages> = {
             noProjectsMatchFilter: "لا توجد مشاريع تتطابق مع هذا الفلتر",
             filterProjectsPlaceholder: "تصفية المشاريع…",
             pastMilestones: "المعالم الماضية",
+        },
+        exportCsv: {
+            menuItem: "تصدير المهام بصيغة CSV",
+            preparing: "جارٍ تجهيز ملف CSV…",
+            done: "تم تنزيل ملف CSV",
+            failed: "فشل التصدير. حاول مرة أخرى.",
+            rateLimited: "عمليات تصدير كثيرة جدًا. حاول مرة أخرى بعد ساعة.",
+            forbidden: "لا يمكنك تصدير مهام هذا المشروع.",
         },
         // TODO(copy): MIP-1835 draft wording for a native reader (task import from CSV).
         importCsv: {
@@ -4339,6 +4380,8 @@ export const ar: DeepPartial<FullMessages> = {
             createLabel: "إنشاء:",
             kindTask: "مهمة",
             kindMilestone: "معلم",
+            alreadyOnThread: "موجودة بالفعل في هذا الموضوع",
+            similar: { looksLike: "يشبه", open: "فتح" },
             selectFiles: "اختيار الملفات",
             discardTaskTitle: "تجاهل هذه المسودة؟",
             discardTaskBody: "سيتم فقدان العنوان والنص والمرفقات. لا يمكن التراجع عن هذا الإجراء.",
@@ -4370,6 +4413,7 @@ export const ar: DeepPartial<FullMessages> = {
                 milestoneDescription: "الهدف والنطاق ومعايير النجاح والمخاطر.",
             },
             templatePrefix: "القالب: ",
+            templatePickerName: "القالب",
             missingRequired: "إلزامي: {fields}",
             sprintFallback: "بدون سبرنت",
             preparing: "مهمة التحضير…",
@@ -4414,6 +4458,54 @@ export const ar: DeepPartial<FullMessages> = {
             quickAddDismiss: "إغلاق",
             statusColumnLabel: "{name} · {category} · المهام: {count}",
             statusOffTooltip: "معطّلة. انقل هذه المهام إلى حالة أخرى.",
+        },
+        repeat: {
+            button: "تكرار",
+            title: "تكرار هذه المهمة",
+            howOften: "عدد المرات",
+            daily: "يوميًا",
+            weekdays: "أيام العمل",
+            weekly: "أسبوعيًا",
+            monthly: "شهريًا",
+            onTheseDays: "في هذه الأيام",
+            onDay: "في اليوم",
+            createIt: "وقت الإنشاء",
+            onThatDay: "في اليوم نفسه",
+            daysBefore:
+                "{count, plural, one {قبل يوم واحد} two {قبل يومين} few {قبل # أيام} other {قبل # يومًا}}",
+            next: "التالية: {date}",
+            nextThen: "ثم {dates}",
+            listComma: "، ",
+            pickADay: "اختر يومًا واحدًا على الأقل",
+            pickAMonthDay: "اختر يومًا من 1 إلى 31",
+            pause: "إيقاف مؤقت",
+            resume: "استئناف",
+            stop: "إنهاء",
+            stopQuestion: "هل تريد إنهاء التكرار؟ ستبقى مهامه.",
+            paused: "متوقف مؤقتًا",
+            pausedNoNext: "لا مهمة تالية أثناء الإيقاف المؤقت",
+            pausedDetail: "يبدأ الاستئناف من التاريخ التالي",
+            pausedTooManyOpen: "متوقف مؤقتًا: 10 من مهامه مفتوحة. أغلق بعضها ثم استأنفه.",
+            pausedNoTasks: "متوقف مؤقتًا: حُذفت كل مهامه أو نُقلت.",
+            pausedPlan: "متوقف مؤقتًا: خطتك لا تشمل المهام المتكررة.",
+            pausedNoOwner: "متوقف مؤقتًا: غادر المشروعَ مَن أعدّه.",
+            planNotice: "خطتك لا تشمل المهام المتكررة.",
+            planNoticeKept:
+                "خطتك لا تشمل المهام المتكررة. يبقى هذا التكرار محفوظًا ويستمر عندما تشملها.",
+            seePlans: "عرض الخطط",
+            earlierOpen:
+                "{count, plural, one {مهمة سابقة ما زالت مفتوحة} two {مهمتان سابقتان ما زالتا مفتوحتين} few {# مهام سابقة ما زالت مفتوحة} other {# مهمة سابقة ما زالت مفتوحة}}",
+            ruleWeekdays: "كل يوم عمل",
+            ruleWeekly: "أسبوعيًا: {days}",
+            ruleMonthly: "شهريًا في اليوم {day}",
+            markPaused: "{rule} (متوقف مؤقتًا)",
+            errorNotOnProject: "هذا متاح لأعضاء هذا المشروع فقط.",
+            errorTooManyRepeats:
+                "في هذا المشروع 20 تكرارًا نشطًا بالفعل. أوقف واحدًا أو أنهِه أولًا.",
+            errorArchived: "هذا المشروع مؤرشف.",
+            errorGone: "لم تعد هذه المهمة تتكرر.",
+            errorNoAccess: "لا يمكنك تغيير هذه المهمة.",
+            errorFailed: "لم ينجح ذلك. حاول مرة أخرى.",
         },
         subTasks: {
             loadFailed: "تعذّر تحميل المهام الفرعية",
@@ -7188,6 +7280,7 @@ export const ar: DeepPartial<FullMessages> = {
             isCallingInto: "يدعوك إلى المكالمة في {chat}",
             calling: "{name} يتصل بك",
             missed: "مكالمة هدل فائتة",
+            missedFrom: "فاتتك مكالمة هدل من {name}",
             join: "انضمام",
             notNow: "ليس الآن",
             callBack: "معاودة الاتصال",
@@ -7347,6 +7440,12 @@ export const ar: DeepPartial<FullMessages> = {
             removed: "أُخرجت من المكالمة. إذا كنت لا تزال في الدردشة، يمكنك الانضمام مرة أخرى.",
             alone: "انتهت المكالمة: كنت وحدك لمدة 10 دقائق.",
         },
+        plan: {
+            needsPlanTitle: "يتطلب بدء مكالمة خطة Core أو أعلى",
+            needsPlanBody:
+                "تكفي خطتك أو خطة فريقك. ويمكنك الانضمام إلى المكالمات التي يبدؤها الآخرون في أي خطة.",
+            seePlans: "عرض الخطط",
+        },
         refused: {
             huddle_full: "هذه المكالمة ممتلئة.",
             huddles_unavailable: "المكالمات لا تعمل الآن. أعد المحاولة بعد دقيقة.",
@@ -7354,6 +7453,10 @@ export const ar: DeepPartial<FullMessages> = {
                 "استهلك فريقك دقائق المكالمات لهذا الشهر. تتوفر دقائق جديدة في اليوم الأول من الشهر.",
             huddle_total_minutes_used:
                 "نفدت دقائق المكالمات لهذا الشهر. تتوفر دقائق جديدة في اليوم الأول من الشهر.",
+            huddle_my_minutes_used:
+                "لقد استهلكت دقائق مكالماتك لهذا الشهر. تتوفر دقائق جديدة في اليوم الأول من الشهر (UTC).",
+            huddle_starter_minutes_used:
+                "استهلك الشخص الذي بدأ هذه المكالمة دقائقه لهذا الشهر. تتوفر دقائق جديدة في اليوم الأول من الشهر (UTC).",
             huddle_not_in_plan: "خطة فريقك لا تتضمن المكالمات.",
             huddle_ended: "انتهت هذه المكالمة للتو. انقر على سماعة الرأس لبدء مكالمة جديدة.",
             huddle_demo: "المكالمات غير متاحة في النسخة التجريبية.",
@@ -7430,6 +7533,7 @@ export const ar: DeepPartial<FullMessages> = {
             externalShare: "مشتركة مع فريقك",
             genosReport: "تقرير Genos",
             trialNotice: "تجربة مجانية",
+            taskRepeat: "مهمة متكررة",
             reportResult: "بلاغك",
             contentDeleted: "محتوى محذوف",
         },
@@ -7467,6 +7571,24 @@ export const ar: DeepPartial<FullMessages> = {
             answerGone: "هذه المهمة لم تعد موجودة.",
             answerFailed: "تعذّر الحفظ. حاول مرة أخرى.",
             answerUndoFailed: "تعذّر التراجع. حاول مرة أخرى.",
+            statTidySame: "العمل نفسه",
+            statTidyStatus: "الحالة",
+            statTidyDates: "التواريخ",
+            statTidyQuiet: "خاملة",
+            statTidyNoPlace: "بلا مكان",
+            tidyPair: "{task} و {other}",
+            tidySameWork: "على الأرجح العمل نفسه",
+            tidyNotSame: "ليستا العمل نفسه",
+            tidyNotSameNamed: "ليستا العمل نفسه: {task} و {other}",
+            tidyNotSameTip: "لن يجمع Genos بين هاتين المهمتين مجددًا. لا تتغيّر أي منهما.",
+            tidyNotSameDone: "تم الحفظ. لن يجمع Genos بينهما مجددًا.",
+            tidyUndoNamed: "التراجع عن «ليستا العمل نفسه» للمهمتين {task} و {other}",
+            tidyDeeper: "نظرة أعمق (تستخدم رصيد الذكاء الاصطناعي)",
+            tidyDeeperCost: "حوالي {from} إلى {to} من رصيد الذكاء الاصطناعي",
+            tidyDeeperBody:
+                "يقرأ Genos المهام ويقترح إصلاحات أخرى. يُفتح والسؤال مكتوب: لا يُستهلك شيء قبل أن ترسله، ولا يتغيّر شيء دون موافقتك.",
+            tidyDeeperOpen: "فتح Genos",
+            tidyDeeperCancel: "ليس الآن",
         },
         aiUsage: {
             used: "رصيد الذكاء الاصطناعي المستخدم: {credits}",
@@ -7509,6 +7631,16 @@ export const ar: DeepPartial<FullMessages> = {
         todoReminder: {
             headline: "تذكير بهذه المهمة",
             openTodo: "فتح المهمة",
+        },
+        taskRepeat: {
+            pausedTitle: "أُوقفت مهمة متكررة مؤقتًا",
+            noAssigneeTitle: "مهمة متكررة بلا مكلَّف",
+            tooManyOpen:
+                "لدى «{title}» ‏10 مهام مفتوحة، لذلك لم تُنشأ مهمة جديدة. أغلق بعضها ثم استأنفها.",
+            noTasks: "حُذفت كل مهام «{title}» أو نُقلت، فلا يوجد ما يُنسخ.",
+            plan: "خطتك لا تشمل المهام المتكررة. تبقى «{title}» محفوظة وتستمر عندما تشملها.",
+            noAssignee:
+                "غادر المكلَّف بمهمة «{title}». تبقى المهام الجديدة بلا مكلَّف حتى تختار أحدًا.",
         },
         taskReminder: {
             headline: "تذكير بمهمة المشروع هذه",
@@ -7901,6 +8033,7 @@ export const ar: DeepPartial<FullMessages> = {
                 chats: "المحادثات",
                 threadReplies: "ردود المواضيع",
                 mentions: "الإشارات",
+                reactions: "التفاعلات",
                 taskComments: "تعليقات المهام",
                 comments: "التعليقات",
                 inbox: "صندوق الوارد",
@@ -7966,8 +8099,8 @@ export const ar: DeepPartial<FullMessages> = {
                 undo: "تراجع",
                 openLinks: "فتح روابط Genos في التطبيق",
                 openLinksHelp: "الروابط التي تنقرها في برامج أخرى، أثناء تشغيل التطبيق.",
-                asked: "طُلب من تطبيق Genos فتح هذا",
-                openHere: "الفتح هنا بدلاً من ذلك",
+                asked: "جارٍ الفتح في تطبيق Genos",
+                openHere: "استخدام المتصفح بدلاً من ذلك",
                 openInApp: "الفتح في التطبيق",
                 notRunning: "تطبيق Genos لا يعمل الآن",
                 titleInApp: "متصفحك على هذا الكمبيوتر",
@@ -8008,6 +8141,8 @@ export const ar: DeepPartial<FullMessages> = {
                     chats: "الرسائل المباشرة والمحادثات الجماعية ورسائل محادثة المشاريع.",
                     threadReplies: "الردود المنشورة تحت أي رسالة يمكنك رؤيتها.",
                     mentions: "عند الإشارة إليك بـ @ في أي مكان.",
+                    reactions:
+                        "عندما يتفاعل شخص مع رسالتك. يظهر ذلك أيضًا في نشاطك، سواء كان مفعّلًا أم لا.",
                     taskComments: "التعليقات الجديدة على المهام التي تشارك فيها.",
                     comments:
                         "التعليقات الجديدة على أوصاف المهام والملاحظات التي تملكها أو يمكنك الوصول إليها.",
@@ -8071,6 +8206,8 @@ export const ar: DeepPartial<FullMessages> = {
                 threadReplyTitle: "ردّ {senderName} في {parentLabel}",
                 mentionTitle: "أشار {senderName} إليك في {subjectLabel}",
                 mentionTitleByBot: "تمت الإشارة إليك في {subjectLabel}",
+                ownAiApp: "تطبيق الذكاء الاصطناعي الخاص بك",
+                reactionTitle: "تفاعل {senderName} بـ {emoji}",
                 taskCommentTitle: "علّق {senderName} على مهمة",
                 commentTitle: "ترك {senderName} تعليقًا",
                 taskClosedTitle: "أغلق {senderName} مهمة",
@@ -8309,6 +8446,8 @@ export const ar: DeepPartial<FullMessages> = {
                     required:
                         "للمتابعة وإنشاء حساب، يجب الموافقة على شروط الخدمة وسياسة الخصوصية.",
                     opensInNewTab: "(يفتح في علامة تبويب جديدة)",
+                    rulesLine: "توضح {rules} ما هو غير مسموح به هنا.",
+                    rules: "قواعد المجتمع",
                 },
             },
             forgotPassword: {
@@ -8457,11 +8596,18 @@ export const ar: DeepPartial<FullMessages> = {
             openAgain: "فتح التطبيق",
             cancelledTitle: "تم الإلغاء",
             cancelledBody: "لم يُرسل أي شيء إلى التطبيق. يمكنك إغلاق علامة التبويب هذه.",
+            strayTitle: "ارجع إلى Genos",
+            strayBody:
+                "التطبيق هو الذي يسجّل دخولك، وليس هذه الصفحة. إذا لم يحدث ذلك، فابدأ من جديد من التطبيق. يمكنك إغلاق علامة التبويب هذه.",
             failedTitle: "لم يكتمل هذا",
             failedBody: "ارجع إلى التطبيق وابدأ من جديد. يمكنك إغلاق علامة التبويب هذه.",
             tryAgain: "تعذر الوصول إلى Genos. تحقق من اتصالك وحاول مرة أخرى.",
             retry: "حاول مرة أخرى",
             reasons: {
+                update_mac_app:
+                    "حدّث Genos لنظام Mac ثم حاول مرة أخرى. يتطلب هذا macOS 14.4 أو أحدث؛ على أجهزة Mac الأقدم، سجّل الدخول في التطبيق ببريدك الإلكتروني وكلمة المرور.",
+                update_phone_app:
+                    "حدّث Genos على جهاز iPhone ثم حاول مرة أخرى. يتطلب هذا iOS 17.4 أو أحدث؛ على أجهزة iPhone الأقدم، سجّل الدخول في التطبيق ببريدك الإلكتروني وكلمة المرور.",
                 app_request_invalid: "هذا الرابط غير مكتمل أو قديم جدًا.",
                 over: "تمت الإجابة عن هذا الطلب بالفعل، أو انتهت مهلته.",
                 invalid_state: "هذا الطلب قديم جدًا، أو بدأ في متصفح آخر.",
@@ -10206,6 +10352,7 @@ export const ar: DeepPartial<FullMessages> = {
                 private_info: "معلومات خاصة",
                 other: "سبب آخر",
             },
+            rules: "قواعد المجتمع",
             noteLabel: "توضيح (اختياري)",
             notePlaceholder: "ما الذي ينبغي أن يعرفوه؟",
             sendTo: "إرسال إلى",

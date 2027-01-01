@@ -200,7 +200,7 @@ export const RuleList = (props: Props) => {
                         fontVariantNumeric: "tabular-nums",
                         minWidth: 16,
                         textAlign: "end",
-                        lineHeight: "24px",
+                        lineHeight: "1.5rem",
                     }}
                 >
                     {index + 1}

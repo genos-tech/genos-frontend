@@ -9,6 +9,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { useIsMobile } from "../../../../hooks/common/useIsMobile";
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { useTranslation } from "../../../../i18n";
+import { rem } from "../../../../theme/tokens";
 import { buildFolderCrumbChain, folderIdOfNote } from "../../../../utils/note";
 import { ContextCrumb, NoteBreadcrumbs } from "../../common/components/NoteBreadcrumbs";
 import { requestSidebarReveal, useCanRevealInSidebar } from "../../common/utils/sidebarReveal";
@@ -109,7 +110,7 @@ export const TeamNoteHeader = ({ useNM }: TeamNoteHeaderProps) => {
                 <Chip
                     color={visibility === "public" ? "success" : "neutral"}
                     size="sm"
-                    sx={{ flexShrink: 0, fontSize: 10 }}
+                    sx={{ flexShrink: 0, fontSize: rem(10) }}
                     variant="soft"
                     startDecorator={
                         visibility === "public" ? (

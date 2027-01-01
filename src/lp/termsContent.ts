@@ -1,3 +1,10 @@
+import {
+    IN_FORCE_ON_EN,
+    IN_FORCE_ON_JA,
+    PUBLISHED_ON_EN,
+    PUBLISHED_ON_JA,
+} from "./reportTextsDates";
+
 /**
  * The words of the Terms of Service (`/terms`), and nothing else.
  *
@@ -21,6 +28,9 @@
  *
  * Where a sentence repeats the 特定商取引法 page (`/legal`) or the Privacy
  * Policy, it repeats their wording and does not add a rule of its own.
+ *
+ * Reports, blocks and the community rules (MIP-3634): Articles 1, 2, 4, 6, 7 and 13. The Japanese is
+ * the approved text, word for word; the English follows it.
  *
  * The page (TermsPage.tsx) only lays this out; it holds no legal wording.
  */
@@ -46,8 +56,43 @@ export const ENACTED_ON_JA = "2026年11月21日";
 export const ENACTED_ON_EN = "November 21, 2026";
 
 /** Date of the newest change to the text below. Move it with every change to a clause. */
-export const LAST_CHANGED_ON_JA = "2026年12月25日";
-export const LAST_CHANGED_ON_EN = "December 25, 2026";
+export const LAST_CHANGED_ON_JA = PUBLISHED_ON_JA;
+export const LAST_CHANGED_ON_EN = PUBLISHED_ON_EN;
+
+/**
+ * The notice of a change that is not in force yet (Article 14), at the top of the page, with the
+ * earlier wording under it. Both stay true after the day; take them out with the next change.
+ */
+export const TERMS_CHANGE_NOTICE = {
+    ja: `この版は、${IN_FORCE_ON_JA}に効力を生じます。それまでは、2026年12月25日に改定した版が適用されます。変更したのは、第1条、第2条、第4条、第6条、第7条、第13条です。`,
+    en: `This version takes effect on ${IN_FORCE_ON_EN}. Until then, the version of December 25, 2026 applies. Articles 1, 2, 4, 6, 7 and 13 changed.`,
+} as const;
+
+export const TERMS_BEFORE_LABEL = "変更前の文面 / Earlier wording";
+
+/** Each clause that was replaced, as it was. Clauses that are only new are not here. */
+export const TERMS_BEFORE: { ja: string; en: string }[] = [
+    {
+        ja: "第1条第1項：本規約は、本サービスの利用に関する当社と利用者の間の関係に適用されます。プライバシーポリシー及び特定商取引法に基づく表記は、本規約の一部です。",
+        en: "Article 1, item 1: These Terms apply to the relationship between us and you in connection with the Service. The Privacy Policy and the Legal Notice form part of these Terms.",
+    },
+    {
+        ja: "第2条第2項：未成年の方は、法定代理人の同意を得た上で本サービスを利用してください。",
+        en: "Article 2, item 2: If you are a minor, use the Service only with the consent of your legal guardian.",
+    },
+    {
+        ja: "第4条第5号：迷惑メールやマルウェアの送信・配布。",
+        en: "Article 4, item 5: Sending spam or distributing malware.",
+    },
+    {
+        ja: "第4条第6号：AI機能を使って違法又は有害なコンテンツを作成・拡散すること。",
+        en: "Article 4, item 6: Using the AI features to create or spread illegal or harmful content.",
+    },
+    {
+        ja: "第7条第1項：当社は、本サービスを提供するために必要な範囲でのみ、ユーザーコンテンツを利用します。具体的には、保存、バックアップ、検索（検索用の索引の作成を含む）、表示、安全の維持、不具合の修正です。",
+        en: "Article 7, item 1: We use your content only as far as needed to run the Service: to store it, back it up, search it (including building a search index), show it to you, keep it safe and fix faults.",
+    },
+];
 
 export const TERMS_TITLE_JA = "利用規約";
 export const TERMS_TITLE_EN = "Terms of Service";
@@ -67,7 +112,15 @@ export const TERMS_CHANGED_LABEL_JA = "最終改定日";
 export const TERMS_CHANGED_LABEL_EN = "Last changed";
 
 /** One language of one article. `items` are the numbered clauses. */
-export type TermsLang = { heading: string; items: string[] };
+export type TermsLang = {
+    heading: string;
+    items: string[];
+    /** A sentence after the clauses. `{rules}` is the link to the community rules. */
+    after?: string;
+};
+
+/** The name of the community rules, as the terms write it: the words of the link in `after`. */
+export const RULES_NAME = { ja: "コミュニティルール", en: "Community Rules" } as const;
 
 /** One article, in both languages. The ids match across languages. */
 export type TermsArticle = { id: string; ja: TermsLang; en: TermsLang };
@@ -80,14 +133,14 @@ export const TERMS_ARTICLES: TermsArticle[] = [
         ja: {
             heading: "第1条（適用）",
             items: [
-                "本規約は、本サービスの利用に関する当社と利用者の間の関係に適用されます。プライバシーポリシー及び特定商取引法に基づく表記は、本規約の一部です。",
+                "本規約は、本サービスの利用に関する当社と利用者の間の関係に適用されます。プライバシーポリシー、特定商取引法に基づく表記及びコミュニティルールは、本規約の一部です。コミュニティルールと本規約の内容が異なる場合は、本規約が優先します。",
                 "利用者は、アカウントを作成するか本サービスを利用することにより、本規約に同意したものとします。",
             ],
         },
         en: {
             heading: "Article 1 (Scope)",
             items: [
-                "These Terms apply to the relationship between us and you in connection with the Service. The Privacy Policy and the Legal Notice form part of these Terms.",
+                "These Terms apply to the relationship between us and you in connection with the Service. The Privacy Policy, the Legal Notice and the Community Rules form part of these Terms. If the Community Rules and these Terms differ, these Terms count.",
                 "By creating an account or using the Service, you agree to these Terms.",
             ],
         },
@@ -98,7 +151,7 @@ export const TERMS_ARTICLES: TermsArticle[] = [
             heading: "第2条（アカウント）",
             items: [
                 "アカウントは、正確な情報で作成してください。サインアップの画面で本規約とプライバシーポリシーへの同意が必要です。",
-                "未成年の方は、法定代理人の同意を得た上で本サービスを利用してください。",
+                "本サービスを利用できるのは、16歳以上の方です。お住まいの国や地域の法令で未成年に当たる方は、法定代理人の同意を得た上で本サービスを利用してください。",
                 "当社は、本規約に違反したことがある方などの登録を断ることがあります。",
             ],
         },
@@ -106,7 +159,7 @@ export const TERMS_ARTICLES: TermsArticle[] = [
             heading: "Article 2 (Accounts)",
             items: [
                 "Create your account with accurate information. Sign-up asks you to agree to these Terms and the Privacy Policy.",
-                "If you are a minor, use the Service only with the consent of your legal guardian.",
+                "You must be at least 16 years old to use the Service. If you are a minor under the law where you live, use it only with the consent of your legal guardian.",
                 "We may refuse to open an account for someone who has broken these Terms before.",
             ],
         },
@@ -137,12 +190,17 @@ export const TERMS_ARTICLES: TermsArticle[] = [
                 "他人の著作権、プライバシーその他の権利を侵害する行為。",
                 "なりすまし、他人のアカウントや認証情報の使用。",
                 "本サービスや他の利用者の運営を妨げる行為（過度な負荷をかける行為、不正アクセス、リバースエンジニアリング、利用上限を回避する行為など）。",
-                "迷惑メールやマルウェアの送信・配布。",
-                "AI機能を使って違法又は有害なコンテンツを作成・拡散すること。",
+                "嫌がらせ、いじめ、脅迫、暴力の呼びかけ、又は出自、宗教、障害、性別、ジェンダー、性的指向などの属性を理由に人を攻撃する行為。",
+                "性的なコンテンツを共有する行為。本人の同意がない性的な画像や動画（AIで作成又は加工したものを含みます。）及び18歳未満の者を性的に扱うものを含みます。",
+                "正当な権利なく、他人の私的な情報を共有する行為。",
+                "スパムや詐欺に当たるものの送信、又はマルウェアその他の危険なファイルの配布。",
+                "AI機能を使って、違法又は有害なコンテンツその他この条で禁止するものを作成・拡散すること。",
+                "虚偽と知りながら通報する行為。",
                 // Huddles (MIP-3534): approved on 2026-12-24 (the Japanese). Published when huddles
                 // are switched on, not before.
                 "他の参加者の同意なく、通話を録音・録画する行為。",
             ],
+            after: "{rules}は、この条の内容を分かりやすく説明するものです。",
         },
         en: {
             heading: "Article 4 (What you must not do)",
@@ -151,10 +209,15 @@ export const TERMS_ARTICLES: TermsArticle[] = [
                 "Infringing someone else's copyright, privacy or other rights.",
                 "Impersonating someone, or using another person's account or credentials.",
                 "Interfering with the Service or other users (for example, putting excessive load on it, unauthorised access, reverse engineering, or getting around usage limits).",
-                "Sending spam or distributing malware.",
-                "Using the AI features to create or spread illegal or harmful content.",
+                "Harassing, bullying or threatening anyone, calling for violence, or attacking people for who they are, such as their origin, religion, disability, sex, gender or sexual orientation.",
+                "Sharing sexual content. This includes sexual pictures or videos of a person without their consent (also when they are made or changed with AI) and anything that sexualises a person under 18.",
+                "Sharing someone else's private information without a right to do so.",
+                "Sending spam or scams, or distributing malware or other dangerous files.",
+                "Using the AI features to create or spread illegal or harmful content, or anything else this Article forbids.",
+                "Sending a report you know is false.",
                 "Recording a call (audio or video) without the other participants' consent.",
             ],
+            after: "The {rules} explain this Article in plain words.",
         },
     },
     {
@@ -182,6 +245,8 @@ export const TERMS_ARTICLES: TermsArticle[] = [
             heading: "第6条（あなたのコンテンツ）",
             items: [
                 "利用者が本サービスに投稿・保存したメッセージ、タスク、ノート、ファイルその他のデータ（以下「ユーザーコンテンツ」）の権利は、利用者又は正当な権利者に残ります。",
+                "本サービスは、メッセージ又はコメントが送信される前に、既知の詐欺ページへのリンク、危険な種類のファイル及び短いリストに定めた語句が含まれていないかを自動で確認します。確認は当社のサーバー上で行い、そのために他の事業者が本文を受け取ることはありません。該当するものがあった場合は送信されず、本文は入力欄に残ります。当社が保存するのは件数のみで、本文は保存しません。チームのオーナー及び編集者は、特定の語句を許可することができます。",
+                "第4条に反するコンテンツは、通報を受けて、第13条のとおり削除されることがあります。",
                 // Published skills: approved by Ken on 2026-12-24 (MIP-3713).
                 "利用者がスキルを Genos Hub に公開した場合、Genos にサインインしているすべての利用者は、そのスキルを閲覧し、実行し、コピーし、そのコピーを変更できます。公開した利用者は、これを無償で許諾します。スキルの権利は、公開した利用者に残ります。",
                 "公開できるのは、自分で書いたスキル、又は共有する権限のあるスキルだけです。個人情報、パスワードや APIキーなどの秘密情報、第4条に反する内容を含めないでください。",
@@ -194,6 +259,8 @@ export const TERMS_ARTICLES: TermsArticle[] = [
             heading: "Article 6 (Your content)",
             items: [
                 "You keep the rights in the messages, tasks, notes, files and other data you post or store in the Service (“your content”). Rights held by others stay with them.",
+                "Before a message or comment is sent, the Service checks it automatically for links to known scam pages, dangerous types of files and the words on a short list. The check runs on our own server, and no other company receives your text for it. If something is found, it is not sent, and your text stays in the box. We store only a count, not the text. Your team's owner and editors can allow a word.",
+                "Content that breaks Article 4 can be deleted after a report, as Article 13 explains.",
                 "If you publish a skill to the Genos Hub, everyone signed in to Genos can read it, run it, copy it and change their copy. You allow this free of charge. You keep your rights in the skill.",
                 "Publish only a skill you wrote or may share. Do not put personal data, secrets such as passwords or API keys, or anything Article 4 forbids in it.",
                 "You can stop sharing it at any time. Copies others already made stay with them, and they may go on using them.",
@@ -207,7 +274,7 @@ export const TERMS_ARTICLES: TermsArticle[] = [
         ja: {
             heading: "第7条（当社によるユーザーコンテンツの利用）",
             items: [
-                "当社は、本サービスを提供するために必要な範囲でのみ、ユーザーコンテンツを利用します。具体的には、保存、バックアップ、検索（検索用の索引の作成を含む）、表示、安全の維持、不具合の修正です。",
+                "当社は、本サービスを提供するために必要な範囲でのみ、ユーザーコンテンツを利用します。具体的には、保存、バックアップ、検索（検索用の索引の作成を含む）、表示、安全の維持、通報への対応（第13条）、不具合の修正です。",
                 "利用者が依頼したAI機能の処理のため、ユーザーコンテンツを当社の委託先であるAI事業者に送ることがあります（第8条）。",
                 "当社は、ユーザーコンテンツをAIモデルの学習に使用しません。",
             ],
@@ -215,7 +282,7 @@ export const TERMS_ARTICLES: TermsArticle[] = [
         en: {
             heading: "Article 7 (What we may do with your content)",
             items: [
-                "We use your content only as far as needed to run the Service: to store it, back it up, search it (including building a search index), show it to you, keep it safe and fix faults.",
+                "We use your content only as far as needed to run the Service: to store it, back it up, search it (including building a search index), show it to you, keep it safe, answer reports (Article 13) and fix faults.",
                 "To run an AI feature you ask for, we may send your content to an AI provider we use (see Article 8).",
                 "We do not use your content to train AI models.",
             ],
@@ -327,17 +394,29 @@ export const TERMS_ARTICLES: TermsArticle[] = [
     {
         id: "article-13",
         ja: {
-            heading: "第13条（利用の停止と解除）",
+            heading: "第13条（通報、利用の停止と解除）",
             items: [
+                "利用者は、メッセージ、コメント、ノート、他の利用者又はGenosのAIアシスタントの回答を通報することができます。当社は、通報された時点の内容で判断できるよう、通報された内容の写しを保存します。",
+                "通報には、まずチームのオーナー及び編集者が対応します。24時間以内に対応がない場合、通報がオーナー若しくは編集者に関するものである場合、チーム内に他に対応できる者がいない場合、GenosのAIアシスタントの回答に関するものである場合、脅迫、属性を理由にした攻撃（ヘイト）若しくは性的なコンテンツに関するものである場合、又は通報した利用者がGenosサポートを選んだ場合は、Genosサポートが対応します。Genosサポートは、24時間以内に対応することを目標とします。",
+                "通報に対応する者には、通報された内容の写しと、通報した利用者の名前が表示されます。通報された内容が非公開のチャットのものである場合も同じです。そのチャットのその他の内容が、通報によって表示されることはありません。当社は、誰が通報したかを、通報された利用者に知らせません。",
+                "通報を受けて、通報された内容が削除され、又は通報された利用者がチームから外されることがあります。通報した利用者には、結果をお知らせします。",
+                "通報を受けてユーザーコンテンツが削除された場合は、その利用者に、削除されたものとその理由をお知らせします。ただし、法令で禁じられている場合又は誰かに危険が及ぶおそれがある場合を除きます。異議がある場合は、下記のお問い合わせ先へご連絡ください。担当者が改めて確認します。",
                 "利用者が本規約に違反した場合、当社は、利用の停止又はアカウントの削除を行うことがあります。違反が重大でない場合は、その理由を事前にお知らせします。",
+                "利用者は、他の利用者をブロックすることができます。ブロックの効果は、ブロックした利用者にのみ生じます。ブロックされた利用者には知らせません。ブロック中に送られたダイレクトメッセージは、ブロックした利用者に届かず、解除した後も届きません。一覧に表示される名前や、共有のノートに書かれた内容など、引き続き表示されるものもあります。",
                 "利用者は、第12条のとおりアカウントをいつでも削除できます。",
                 "有料プランが終了すると無料プランになります。無料プランで表示されない過去の履歴は削除されず、有料プランに戻すと再び表示されます。",
             ],
         },
         en: {
-            heading: "Article 13 (Suspension and ending)",
+            heading: "Article 13 (Reports, suspension and ending)",
             items: [
+                "You can report a message, a comment, a note, another user or an answer of the Genos AI assistant. We keep a copy of what you reported, so that it can be judged as it was when you reported it.",
+                "Your team's owner and editors answer a report first. Genos support answers when they have not answered within 24 hours, when the report is about an owner or editor, when nobody else in the team can answer, when it is about an answer of the Genos AI assistant, when it is about threats, attacks on a person for who they are (hate) or sexual content, or when you choose Genos support. Genos support aims to answer within 24 hours.",
+                "Whoever answers a report sees the copy of the reported item and the name of the person who reported it, also when the item comes from a private chat. A report does not show them anything else in that chat. We do not tell the reported person who reported them.",
+                "After a report, the reported item can be deleted, or the reported person can be removed from the team. We tell the person who reported what the result was.",
+                "If your content is deleted after a report, we tell you what was deleted and why, unless the law forbids it or it could put someone in danger. If you disagree, write to the contact address below, and a person will look at it again.",
                 "If you break these Terms, we may suspend your use of the Service or delete your account. Unless the breach is serious, we will tell you the reason in advance.",
+                "You can block another user. A block has an effect only for you. The blocked person is not told. Direct messages they send while you block them do not reach you, also not after you unblock them. Some things stay visible, such as their name in lists and what they write in a shared note.",
                 "You can delete your account at any time, as Article 12 explains.",
                 "When a paid plan ends, the account goes back to the free plan. History the free plan does not show is not deleted, and it shows again if you return to a paid plan.",
             ],

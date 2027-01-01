@@ -15,7 +15,7 @@ import { useFirstUnreadIndex } from "./hooks/useFirstUnreadIndex";
 import { useMessageManagement } from "./hooks/useMessageManagement";
 import { useReadStatusManagement } from "./hooks/useReadStatusManagement";
 import { useScrollManagement } from "./hooks/useScrollManagement";
-import { useThreadTaskMeta } from "./hooks/useThreadTaskMeta";
+import { useThreadTasks } from "./hooks/useThreadTasks";
 import { createFileDropHandler } from "./services/handleFileDrop";
 
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
@@ -70,12 +70,9 @@ export const ThreadPane = (props: MessagesPaneProps) => {
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
 
-    // Full task/milestone meta behind this thread — feeds the header's
-    // task-info breadcrumb, and (for DM/GM/MDM threads whose messages
-    // carry no task marker) verifies against the server's task↔thread
-    // linkage so the "Create task" action reliably disappears once the
-    // thread has a task.
-    const threadTaskMeta = useThreadTaskMeta({
+    // The tasks and milestones made from this thread (a PM thread: its one
+    // task), for the header's pill or list.
+    const { tasks: threadTasks, reload: reloadThreadTasks } = useThreadTasks({
         myself,
         useCM,
         useTM,
@@ -191,10 +188,11 @@ export const ThreadPane = (props: MessagesPaneProps) => {
                 <ThreadChatPaneHeader
                     hostZIndex={hostZIndex}
                     myself={myself}
-                    threadTaskMeta={threadTaskMeta}
+                    threadTasks={threadTasks}
                     useCM={useCM}
                     useNM={useNM}
                     useTM={useTM}
+                    onReloadThreadTasks={reloadThreadTasks}
                 />
 
                 {showThreadTabStrip && (

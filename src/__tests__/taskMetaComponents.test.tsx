@@ -238,8 +238,8 @@ describe("Tag size md (MIP-1984, task/milestone preview tag fields)", () => {
         const sm = render(<Tag color="#ef4444" label="bug" />).container.firstChild as HTMLElement;
         const md = render(<Tag color="#ef4444" label="bug" size="md" />).container
             .firstChild as HTMLElement;
-        expect(sm.style.height).toBe("20px");
-        expect(md.style.height).toBe("var(--g-space-6, 24px)");
+        expect(sm.style.height).toBe("1.25rem");
+        expect(md.style.height).toBe("1.5rem");
         expect(md.style.fontSize).toContain("--g-type-body-sm-size");
         expect(md.style.padding).toContain("--g-space-1-5");
     });
@@ -250,7 +250,7 @@ describe("Tag size md (MIP-1984, task/milestone preview tag fields)", () => {
         const md = render(<ProjectTagChip label="bug" size="md" tagColor="#ef4444" />).container
             .firstChild as HTMLElement;
         expect(def.style.fontSize).toBe("var(--table-tag-size, 0.7rem)");
-        expect(md.style.height).toBe("var(--g-space-6, 24px)");
+        expect(md.style.height).toBe("1.5rem");
         expect(md.style.fontSize).toContain("--g-type-body-sm-size");
     });
 });

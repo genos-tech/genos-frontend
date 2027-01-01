@@ -41,7 +41,7 @@ import {
     setPrivateProfile,
 } from "../../../services/privateProfileStore";
 import { purplePalette } from "../../../theme/purplePalette";
-import { g } from "../../../theme/tokens";
+import { g, rem } from "../../../theme/tokens";
 import type { SignInResponse } from "../../../types/admin";
 import { hasDemoIntent, takeDemoIntent } from "../../../utils/demoIntent";
 import { takeReturn } from "../../../utils/pendingReturn";
@@ -339,7 +339,7 @@ export const SignInForm = () => {
         "--Input-radius": "12px",
         background: styles.inputBg,
         border: `1px solid ${styles.inputBorder}`,
-        fontSize: "15px",
+        fontSize: rem(15),
         py: 1.25,
         transition: "all 0.2s ease",
         "&:hover": {
@@ -500,7 +500,7 @@ export const SignInForm = () => {
                                                         py: 1.25,
                                                         borderRadius: "12px",
                                                         fontWeight: 600,
-                                                        fontSize: "15px",
+                                                        fontSize: rem(15),
                                                         borderColor: styles.inputBorder,
                                                         // As dark as Apple's button, which must be black on a light page.
                                                         color: styles.textColor,
@@ -527,7 +527,7 @@ export const SignInForm = () => {
                                                         py: 1.25,
                                                         borderRadius: "12px",
                                                         fontWeight: 600,
-                                                        fontSize: "15px",
+                                                        fontSize: rem(15),
                                                         borderColor: styles.inputBorder,
                                                         color: styles.textColor,
                                                         background: styles.inputBg,
@@ -775,7 +775,7 @@ export const SignInForm = () => {
                                                 py: 1.5,
                                                 borderRadius: "12px",
                                                 fontWeight: 600,
-                                                fontSize: "15px",
+                                                fontSize: rem(15),
                                                 borderColor: styles.accentColor,
                                                 color: styles.linkColor,
                                                 transition:

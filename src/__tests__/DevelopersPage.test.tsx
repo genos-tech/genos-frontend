@@ -50,6 +50,14 @@ describe("DevelopersPage", () => {
         expect(container.textContent).toContain("claude mcp remove genos");
     });
 
+    it("says the framework's refusals answer `detail`, not `error` (MIP-4130)", () => {
+        const { container } = renderPage();
+        expect(container.textContent).toContain(
+            'A refused key or a rate limit answers { "detail": "…" }.'
+        );
+        expect(container.textContent).not.toContain("Every error body");
+    });
+
     it("links to the Genos page on Glama", () => {
         renderPage();
         expect(screen.getByRole("link", { name: "Glama" }).getAttribute("href")).toBe(
@@ -176,6 +184,14 @@ describe("DevelopersPage", () => {
         ).toBeGreaterThan(0);
     });
 
+    it("tells a monthly limit from a rate limit", () => {
+        renderPage();
+        const text = document.body.textContent;
+        expect(text).toMatch(/counts toward the\s+monthly task limit/);
+        expect(text).toMatch(/retrying does not help before/);
+        expect(text).toMatch(/"resets_at"/);
+    });
+
     it("states that bad input is never a 500", () => {
         renderPage();
         expect(document.body.textContent).toMatch(/Bad input is always a/);
@@ -215,9 +231,9 @@ describe("DevelopersPage", () => {
         ]);
     });
 
-    it("lists as many tools as production offers (119)", () => {
+    it("lists as many tools as production offers (120)", () => {
         renderPage();
-        expect(mcpTable()).toHaveLength(119);
+        expect(mcpTable()).toHaveLength(120);
     });
 
     it("says every destructive tool needs the destructive opt-in", () => {

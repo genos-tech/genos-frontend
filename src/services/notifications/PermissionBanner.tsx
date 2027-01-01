@@ -52,12 +52,12 @@ const writeStored = (key: string, on: boolean) => {
     }
 };
 
-/** Height of the bar in px. Fixed, so the shell can reserve exactly this much
+/** Height of the bar in px at the default text size. Fixed (in rem), so the shell can reserve exactly this much
  *  (`--app-banner-h`, read by `--app-vh` in index.css) without measuring. */
 export const PERMISSION_BANNER_HEIGHT = 44;
 /** The bar's height as CSS. The status-bar inset of a notched iPhone is not in it: the body pads
  *  that away for the whole shell (`--app-top-inset`, MIP-1665), so the bar already starts below it. */
-export const PERMISSION_BANNER_HEIGHT_CSS = `${PERMISSION_BANNER_HEIGHT}px`;
+export const PERMISSION_BANNER_HEIGHT_CSS = `${PERMISSION_BANNER_HEIGHT / 16}rem`;
 const BANNER_HEIGHT_VAR = "--app-banner-h";
 
 /**

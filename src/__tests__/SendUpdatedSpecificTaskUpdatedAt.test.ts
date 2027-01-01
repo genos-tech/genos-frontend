@@ -162,3 +162,26 @@ describe("sendUpdatedSpecificTask caches the save's own updated time (MIP-948)",
         expect(cachedRow().updatedAt).toBeNull();
     });
 });
+
+describe("a save writes the whole cached row, the repeat too (MIP-4106)", () => {
+    beforeEach(() => {
+        put.mockReset();
+        fn(addTask).mockClear();
+        fn(cacheFullTask).mockClear();
+    });
+    const repeat = { id: 5, state: "active", frequency: "monthly" } as never;
+
+    it("keeps the mark after a save", async () => {
+        put.mockResolvedValue({ data: UPDATE_RESPONSE });
+        await sendUpdatedSpecificTask(null, myself, makeTask({ repeat }), false, "tok");
+        expect(cachedRow().repeat).toEqual(repeat);
+        expect(cachedFullTask().repeat).toEqual(repeat);
+    });
+
+    it("drops it when the save moved the task to another project, as the server does", async () => {
+        put.mockResolvedValue({ data: { ...UPDATE_RESPONSE, movedFromProjectId: 7 } });
+        await sendUpdatedSpecificTask(null, myself, makeTask({ repeat }), false, "tok");
+        expect(cachedRow().repeat).toBeNull();
+        expect(cachedFullTask().repeat).toBeNull();
+    });
+});

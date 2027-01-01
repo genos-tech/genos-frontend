@@ -151,6 +151,11 @@ export interface NotificationIntent {
     /** The id at the end of the tag of the server's push for this event, where the tags differ:
      *  the activity's id, or the chat's for a plain message. See `cardReceipts.ts`. */
     pushKey?: string;
+    /** When it happened, where one `pushKey` names several events, such as each ring of a huddle: a
+     *  card handed over before that was about an earlier one. */
+    since?: number;
+    /** The id of an earlier intent whose card this one takes the place of. */
+    cardTag?: string;
     /** The chat message the event is about, set where the activity the push is named after
      *  arrives on its own (`linkMessageToActivity`). */
     messageId?: string;

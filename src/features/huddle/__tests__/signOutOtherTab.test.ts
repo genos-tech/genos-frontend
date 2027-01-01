@@ -16,6 +16,7 @@ const listed = (huddles: LiveHuddle[]) => ({
     dismissed: [],
     quiet: [],
     rings: [],
+    canStart: true,
 });
 
 vi.mock("../huddleRoom", () => ({

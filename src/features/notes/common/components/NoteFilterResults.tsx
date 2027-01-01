@@ -95,6 +95,7 @@ export const NoteFilterResults = ({
                     note={note}
                     noteType={noteType}
                     useNM={useNM}
+                    inUl
                     onOpened={onOpened}
                 />
             ))}

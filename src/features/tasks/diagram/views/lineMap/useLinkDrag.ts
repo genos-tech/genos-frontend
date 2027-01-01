@@ -2,6 +2,8 @@
 // nothing is sent while the line is drawn, and Escape or a drop on empty space ends it.
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { textScale } from "../../../../../theme/tokens";
+
 /** A press that travels this far is a drag. */
 const DRAG_PX = 4;
 /** Near an edge of the scrolled map, it scrolls on by this much. */
@@ -57,8 +59,9 @@ export const useLinkDrag = () => {
             let edge: number | undefined;
             const at = (): LinkDrag => {
                 const box = surface.getBoundingClientRect();
-                const x = lastX - box.left;
-                const y = lastY - box.top;
+                // In the map's layout units: it is drawn `textScale()` times as large.
+                const x = (lastX - box.left) / textScale();
+                const y = (lastY - box.top) / textScale();
                 const to = taskAt(x, y);
                 return { from, x, y, to: to === from ? null : to };
             };

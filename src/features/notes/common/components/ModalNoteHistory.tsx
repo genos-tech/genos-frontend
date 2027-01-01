@@ -17,7 +17,7 @@ import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { fmt, Messages, useTranslation, type Locale } from "../../../../i18n";
-import { focusRing, g } from "../../../../theme/tokens";
+import { focusRing, g, rem } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { NoteVersionDetail } from "../../../../types/notes";
 import { viaSourceOfNoteVersion } from "../../../tasks/utils/viaSource";
@@ -352,7 +352,7 @@ export const ModalNoteHistory = ({
                                                     <Chip
                                                         color="primary"
                                                         size="sm"
-                                                        sx={{ fontSize: 10 }}
+                                                        sx={{ fontSize: rem(10) }}
                                                         variant="soft"
                                                     >
                                                         {t.notes.history.currentChip}

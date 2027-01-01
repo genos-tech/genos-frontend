@@ -65,7 +65,7 @@ settings:
 
 ## Everything else
 
-- **An upload was refused**: the file is over your plan's per-file size limit.
+- **An upload was refused**: the file is over your plan's per-file size limit, or your file storage has no room for it. Settings → Plan & Usage shows both. Delete files you no longer need to make room.
 - **The page looks stale or a button does nothing**: reload the tab. A tab left open for days keeps running the code it started with.
 - **You deleted a note's content by accident**: open the note's history and restore an earlier version.
 - **You deleted the in-app guide and want it back**: it is not re-created by itself. Ask support to restore it.

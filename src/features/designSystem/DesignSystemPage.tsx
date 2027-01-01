@@ -38,7 +38,7 @@ import { SectionHeader } from "../../components/ui/nav/SectionHeader";
 import { useColorTheme } from "../../theme/colorThemeState";
 import { DENSITIES } from "../../theme/density";
 import { THEME_IDS, ThemeId } from "../../theme/themePalettes";
-import { focusRing, g, type, TYPE_SCALE, TypeLevel } from "../../theme/tokens";
+import { focusRing, g, rem, type, TYPE_SCALE, TypeLevel } from "../../theme/tokens";
 import { composite, contrast } from "../../theme/tokens/color";
 import { alphaCss, buildRoles, Mode, RoleColors } from "../../theme/tokens/roles";
 import { MOTION, RADIUS, ROW } from "../../theme/tokens/scales";
@@ -587,8 +587,12 @@ const ColorRoles = ({ roles }: { roles: RoleColors }) => {
                             <Box sx={{ minWidth: 0 }}>
                                 <Text
                                     level="body-sm"
-                                    sx={{ fontWeight: 500, fontFamily: g.font.mono, fontSize: 12 }}
                                     translate="no"
+                                    sx={{
+                                        fontWeight: 500,
+                                        fontFamily: g.font.mono,
+                                        fontSize: rem(12),
+                                    }}
                                 >
                                     --g-{row.name}
                                 </Text>
@@ -599,7 +603,7 @@ const ColorRoles = ({ roles }: { roles: RoleColors }) => {
                             <Box sx={{ textAlign: "end" }}>
                                 <Text
                                     level="body-xs"
-                                    sx={{ fontFamily: g.font.mono, fontSize: 11 }}
+                                    sx={{ fontFamily: g.font.mono, fontSize: rem(11) }}
                                     tone="tertiary"
                                 >
                                     {row.value}

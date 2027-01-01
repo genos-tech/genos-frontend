@@ -17,6 +17,7 @@ import { refusalOf, type TextRefusal } from "../../../features/safety/filterLine
 import { useEditorDraft } from "../../../hooks/common/useEditorDraft";
 import { channelService } from "../../../services/channel/channelService";
 import { emitRequestError } from "../../../services/requestErrorNotifier";
+import { isNoRoom } from "../../../services/uploadRoom";
 import { matchesShortcut, type KeyLike } from "../../../shortcuts";
 import { isPictureType } from "../../../utils/drawableImage";
 import {
@@ -260,7 +261,7 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
               }
               const at = placeRef.current;
               return upload(file).catch((error: unknown) => {
-                  if (refusalOf(error)) {
+                  if (refusalOf(error) || isNoRoom(error)) {
                       // BlockNote keeps the empty block it made for a failed upload: a refused
                       // file is not part of the text.
                       if (blockId && editor.getBlock(blockId)) editor.removeBlocks([blockId]);

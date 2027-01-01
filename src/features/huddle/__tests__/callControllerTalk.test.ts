@@ -77,6 +77,7 @@ describe("hold to talk (MIP-3963)", () => {
             dismissed: [],
             quiet: [],
             rings: [],
+            canStart: true,
         });
         startTalking();
         events.onClosed("lost");

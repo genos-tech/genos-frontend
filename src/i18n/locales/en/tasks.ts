@@ -50,12 +50,12 @@ export const tasks = {
         createTaskFailed: "Failed to create a task",
         bodyEditorUnavailable:
             "Failed to create a task — the description editor lost its local storage and may not have your latest text. Please try again.",
-        threadAlreadyHasTask:
-            "This thread already has a task — a thread can only be linked to one task.",
         taskLimitReached:
             "You've used {used} of your plan's {limit} monthly task creations. Upgrade your plan to create more tasks.",
         deleteEmptyTaskFailed: "Failed to delete the empty task",
         attachmentUploadFailed: "Attachment Upload Failed",
+        milestoneFilesNotAdded:
+            "Milestone created, but these files were not added: {files}. Add them in its Attachments.",
         sendInboxMessageFailed: "Failed to send a inbox message",
         updateTagFailed: "Failed to update tag",
         deleteTagFailed: "Failed to delete tag",
@@ -126,6 +126,14 @@ export const tasks = {
         noSprint: "No sprint",
     },
 
+    exportCsv: {
+        menuItem: "Export tasks as CSV",
+        preparing: "Preparing the CSV file…",
+        done: "CSV file downloaded",
+        failed: "The export failed. Try again.",
+        rateLimited: "Too many exports. Try again in an hour.",
+        forbidden: "You can't export this project's tasks.",
+    },
     // TODO(copy): MIP-1835 draft wording for a native reader (task import from CSV).
     importCsv: {
         menuItem: "Import tasks from CSV…",
@@ -597,6 +605,9 @@ export const tasks = {
         createLabel: "Create:",
         kindTask: "Task",
         kindMilestone: "Milestone",
+        alreadyOnThread: "Already on this thread",
+        /** Before the id and title of a task or a milestone. */
+        similar: { looksLike: "Looks like", open: "Open it" },
         selectFiles: "Select Files",
         discardTaskTitle: "Discard this draft?",
         discardTaskBody: "Your title, body, and attachments will be lost. This can't be undone.",
@@ -627,6 +638,7 @@ export const tasks = {
             isDefault: "Project default",
         },
         templatePrefix: "Template: ",
+        templatePickerName: "Template",
         sprintFallback: "No sprint",
         missingRequired: "Required: {fields}",
     },
@@ -679,6 +691,54 @@ export const tasks = {
     },
 
     // Sub-tasks block.
+    // Repeat, next to the due date (MIP-4106).
+    repeat: {
+        button: "Repeat",
+        title: "Repeat this task",
+        howOften: "How often",
+        daily: "Daily",
+        weekdays: "Weekdays",
+        weekly: "Weekly",
+        monthly: "Monthly",
+        onTheseDays: "On these days",
+        onDay: "On day",
+        createIt: "Create it",
+        onThatDay: "On that day",
+        daysBefore: "{count, plural, one {# day before} other {# days before}}",
+        next: "Next: {date}",
+        nextThen: "then {dates}",
+        listComma: ", ",
+        pickADay: "Pick at least one day",
+        pickAMonthDay: "Pick a day from 1 to 31",
+        pause: "Pause",
+        resume: "Resume",
+        stop: "Stop",
+        stopQuestion: "Stop repeating? Its tasks stay.",
+        paused: "Paused",
+        pausedNoNext: "No next task while paused",
+        pausedDetail: "Resuming starts from the next date",
+        pausedTooManyOpen: "Paused: 10 of its tasks are open. Close some of them, then resume it.",
+        pausedNoTasks: "Paused: all its tasks were deleted or moved.",
+        pausedPlan: "Paused: your plan does not include repeating tasks.",
+        pausedNoOwner: "Paused: the person who set it left the project.",
+        planNotice: "Your plan does not include repeating tasks.",
+        planNoticeKept:
+            "Your plan does not include repeating tasks. This one is kept and goes on when it does.",
+        seePlans: "See plans",
+        earlierOpen: "{count, plural, one {# earlier still open} other {# earlier still open}}",
+        ruleWeekdays: "Every weekday",
+        ruleWeekly: "Weekly on {days}",
+        ruleMonthly: "Monthly on the {day}",
+        markPaused: "{rule} (paused)",
+        errorNotOnProject: "Only people on this project can do this.",
+        errorTooManyRepeats:
+            "This project already has 20 active repeats. Pause or stop one first.",
+        errorArchived: "This project is archived.",
+        errorGone: "This task does not repeat any more.",
+        errorNoAccess: "You cannot change this task.",
+        errorFailed: "That did not work. Try again.",
+    },
+
     subTasks: {
         loadFailed: "Couldn't load the sub tasks",
         title: "Sub Tasks",

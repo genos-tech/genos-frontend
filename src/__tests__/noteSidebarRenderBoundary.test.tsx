@@ -111,6 +111,8 @@ type World = {
     teamId: string;
     // Which render's manager object a load was called on.
     generation: number;
+    favoriteNotes: typeof FAVORITES;
+    recentNotes: typeof RECENTS;
 };
 
 const initialWorld = (): World => ({
@@ -120,6 +122,8 @@ const initialWorld = (): World => ({
     noteResync: {},
     teamId: myself.teamId,
     generation: 0,
+    favoriteNotes: FAVORITES,
+    recentNotes: RECENTS,
 });
 
 // Functions the real hook does not memoize: a new one for every render of the world.
@@ -162,8 +166,6 @@ const Harness = () => {
         chatNoteMetaTree: EMPTY,
         sharedNoteMetaTree: EMPTY,
         teamNoteMetaTree: EMPTY,
-        favoriteNotes: FAVORITES,
-        recentNotes: RECENTS,
         highlightedFolderId: null,
         getFavoriteNotesMeta: loadFn("favorites", world.generation),
         getRecentNotesMeta: loadFn("recent", world.generation),
@@ -326,5 +328,50 @@ describe("NoteSidebar render boundary (MIP-2379)", () => {
         });
         expect(counts.sections).toBeGreaterThan(before.sections);
         expect(counts.rows).toBe(before.rows);
+    });
+});
+
+/** An `li` with an `li` above it and no list of its own between: what React reports. */
+const itemsInItems = () =>
+    Array.from(document.querySelectorAll("li"))
+        .filter((li) => li.parentElement!.closest("ul, ol, li")?.tagName === "LI")
+        .map((li) => li.textContent);
+
+/** A list item that is, to a screen reader, directly inside another one. */
+const doubledItems = () =>
+    Array.from(document.querySelectorAll('[role="listitem"]'))
+        .filter(
+            (item) =>
+                item
+                    .parentElement!.closest('[role="list"], [role="listitem"]')
+                    ?.getAttribute("role") === "listitem"
+        )
+        .map((item) => item.textContent);
+
+describe("the Notes sidebar in the dev build (MIP-4111)", () => {
+    beforeEach(() => {
+        Element.prototype.scrollIntoView = vi.fn();
+    });
+
+    it.each([
+        ["without favorites", EMPTY],
+        ["with a favorite and a recent note", [NOTES[0]]],
+    ])("logs no list warning, %s", async (_, favorites) => {
+        const error = vi.spyOn(console, "error").mockImplementation(() => {});
+        await mount();
+        await act(async () =>
+            setWorld((w) => ({
+                ...w,
+                favoriteNotes: { ...FAVORITES, personalNotes: favorites as never[] },
+                recentNotes: { ...RECENTS, personalNotes: favorites as never[] },
+            }))
+        );
+        const logged = error.mock.calls.map((args) => args.join(" "));
+        error.mockRestore();
+
+        expect(logged.filter((text) => /data-first-child/.test(text))).toEqual([]);
+        expect(logged.filter((text) => /cannot (be|contain)/.test(text))).toEqual([]);
+        expect(itemsInItems()).toEqual([]);
+        expect(doubledItems()).toEqual([]);
     });
 });

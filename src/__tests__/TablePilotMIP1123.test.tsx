@@ -76,7 +76,7 @@ describe("row chrome (rules behind the measured 32 / 36 / 44px)", () => {
         expect(row).toContain("<WeightChip weight={weight} />");
         const chip = source("features/tasks/components/meta/WeightChip.tsx");
         expect(chip).toContain('justifyContent: "center"');
-        expect(chip).toContain("minWidth: small ? 22 : 30");
+        expect(chip).toContain('minWidth: small ? "1.375rem" : "1.875rem"');
     });
 
     it("hover and selected come from the tokens", () => {
@@ -161,14 +161,14 @@ describe("the table text is one step larger than the app's small text (MIP-1175)
     const table = source("features/tasks/components/table/DraggableTaskTable.tsx");
 
     it("the table container re-scales the small levels, and only the table", () => {
-        expect(table).toContain('"--g-type-body-sm-size": "14px"');
-        expect(table).toContain('"--g-type-body-xs-size": "13px"');
+        expect(table).toContain('"--g-type-body-sm-size": "0.875rem"');
+        expect(table).toContain('"--g-type-body-xs-size": "0.8125rem"');
         expect(table).toContain('"--table-tag-size": "0.8125rem"');
         // Joy's body-sm / body-xs are fixed rem, so they are matched explicitly.
         expect(table).toContain("& .MuiTypography-root.MuiTypography-body-sm");
         expect(table).toContain("& .MuiTypography-root.MuiTypography-body-xs");
         // The override lives on the scroll container below the filter bar, not above it.
-        expect(table.indexOf('"--g-type-body-sm-size": "14px"')).toBeGreaterThan(
+        expect(table.indexOf('"--g-type-body-sm-size": "0.875rem"')).toBeGreaterThan(
             table.indexOf("<TaskFilterMenu")
         );
     });

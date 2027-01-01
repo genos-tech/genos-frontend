@@ -15,7 +15,7 @@ type TagProps = {
 };
 
 const chipMd: CSSProperties = {
-    height: "var(--g-space-6, 24px)",
+    height: "1.5rem",
     padding: "0 var(--g-space-1-5, 6px)",
     gap: "var(--g-space-1, 4px)",
 };
@@ -26,7 +26,7 @@ const chip: CSSProperties = {
     gap: 4,
     boxSizing: "border-box",
     maxWidth: "100%",
-    height: 20,
+    height: "1.25rem",
     padding: "0 5px",
     overflow: "hidden",
     whiteSpace: "nowrap",

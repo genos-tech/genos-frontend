@@ -17,6 +17,7 @@ import {
     articleMeta,
     BLOG_META,
     CHANGELOG_META,
+    COMMUNITY_RULES_META,
     COMPARE_META,
     CONTACT_META,
     COOKIES_META,
@@ -130,6 +131,7 @@ const SINGLE_META: Record<string, Meta> = {
     "/cookies": COOKIES_META,
     "/legal": LEGAL_META,
     "/terms": TERMS_META,
+    "/community-rules": COMMUNITY_RULES_META,
 };
 
 /** The head spec of a public page, or undefined when the page has no meta of its own. */

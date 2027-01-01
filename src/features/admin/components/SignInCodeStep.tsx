@@ -22,6 +22,7 @@ import {
     type PasskeyChallenge,
 } from "../../../services/passkeyCeremony";
 import type { purplePalette } from "../../../theme/purplePalette";
+import { rem } from "../../../theme/tokens";
 import type { SignInResponse } from "../../../types/admin";
 import { lockMinutes, signInWithCode } from "../../security/services/mfa";
 import {
@@ -244,7 +245,7 @@ export const SignInCodeStep = ({ token, methods, styles, palette, onSignedIn, on
                             "--Input-radius": "12px",
                             background: styles.inputBg,
                             border: `1px solid ${styles.inputBorder}`,
-                            fontSize: "18px",
+                            fontSize: rem(18),
                             fontFamily: "monospace",
                             letterSpacing: recovery ? "0.1em" : "0.3em",
                             py: 1.25,

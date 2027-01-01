@@ -24,11 +24,13 @@ type Snapshot = {
     /** False while the server has huddles off, for a demo visitor, and until both are known. */
     readonly on: boolean;
     readonly byChannel: ReadonlyMap<string, LiveHuddle>;
+    /** False when my plan only lets me join (MIP-4072). */
+    readonly canStart: boolean;
 };
 
 export type HuddleSession = { accessToken: string; userId: string };
 
-const EMPTY: Snapshot = { on: false, byChannel: new Map() };
+const EMPTY: Snapshot = { on: false, byChannel: new Map(), canStart: true };
 const DIRECT = 1;
 /** A server with huddles off is not asked again on every reconnect. */
 const OFF_FOR_MS = 10 * 60_000;
@@ -106,7 +108,7 @@ const read = async (): Promise<void> => {
         }
         noteDismissed(list.dismissed);
         noteQuiet(list.quiet);
-        publish({ on: true, byChannel: next });
+        publish({ on: true, byChannel: next, canStart: list.canStart !== false });
         for (const huddle of next.values()) {
             if (huddle.ageSeconds === undefined) continue;
             offerHuddle(huddle, asked.userId, huddle.ageSeconds * 1000, false);
@@ -209,6 +211,8 @@ export const noteILeft = (channelId: string): void => {
 
 export const liveHuddleIn = (channelId: string): LiveHuddle | undefined =>
     snapshot.byChannel.get(channelId);
+/** Does my plan let me start a huddle? */
+export const canStartHuddles = (): boolean => snapshot.canStart;
 export const isHuddleOver = (huddleId: string): boolean => over.has(huddleId);
 
 /** Does this person have huddles? */

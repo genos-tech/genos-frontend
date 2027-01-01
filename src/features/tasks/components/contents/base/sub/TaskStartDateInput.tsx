@@ -1,6 +1,8 @@
-import { Button, Input, Stack, useColorScheme } from "@mui/joy";
+import { Button, Input, Stack } from "@mui/joy";
 
+import { datePickerSx } from "../../../../../../components/ui/datePickerSx";
 import { useTranslation } from "../../../../../../i18n";
+import { withTasks } from "../../../../../../i18n/sections/tasks";
 import { TaskProps } from "../../../../../../types/tasks";
 import { getFormattedDateStr } from "../../../../../../utils/dateUtils";
 
@@ -16,23 +18,18 @@ type Props = {
 // past (e.g. when scheduling for a task already in progress).
 export const TaskStartDateInput = (props: Props) => {
     const { taskContent, setTaskContent, setTaskUpdated, disabled } = props;
-    const { mode } = useColorScheme();
-    const { t } = useTranslation();
+    const { t } = useTranslation(withTasks);
     return (
         <Stack alignItems="center" direction="row" justifyContent="center" spacing={1.5}>
             <Input
                 color="neutral"
                 disabled={disabled}
                 size="sm"
+                slotProps={{ input: { "aria-label": t.tasks.fields.startDate } }}
+                sx={datePickerSx}
                 type="date"
                 value={taskContent.startDate ?? ""}
                 variant="outlined"
-                sx={{
-                    "& input::-webkit-calendar-picker-indicator": {
-                        filter: mode === "dark" ? "invert()" : "none",
-                        cursor: "pointer",
-                    },
-                }}
                 onChange={(e) => {
                     setTaskContent({
                         ...taskContent,

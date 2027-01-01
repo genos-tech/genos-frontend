@@ -1,5 +1,5 @@
 import { memo, ReactNode, useRef, useState } from "react";
-import { Box, List, ListItem } from "@mui/joy";
+import { Box, List } from "@mui/joy";
 
 import { MoreMenu, MoreMenuItem } from "../../../../components/ui/MoreMenu";
 import { NavItem } from "../../../../components/ui/nav/NavItem";
@@ -15,6 +15,7 @@ import { isHtmlNote } from "../utils/htmlNote";
 import { isNoteOpen } from "../utils/openNote";
 import { HtmlNoteChipFor } from "./HtmlNoteChip";
 import { NoteFavoriteStar } from "./NoteFavoriteStar";
+import { NoteListItem } from "./NoteListItem";
 import { NoteKindIcon } from "./noteOrigin";
 import { NoteSidebarRowNM } from "./noteSidebarSlices";
 import { NoteUnreadDot } from "./NoteUnreadDot";
@@ -111,7 +112,7 @@ function NoteTreeRendererComponent<T extends BaseNoteTreeNode>({
             }}
         >
             {isSelected && <ScrollToOpenRow rowRef={rowRef} />}
-            <ListItem component="li" sx={{ p: 0, m: 0 }} nested>
+            <NoteListItem sx={{ p: 0, m: 0 }} nested>
                 {/* The row is the shared NavItem. It does NOT expand on click:
                     opening a note should reveal the note, not unfold its child
                     notes (the chevron, or the arrow keys, are the control for
@@ -188,7 +189,7 @@ function NoteTreeRendererComponent<T extends BaseNoteTreeNode>({
                         ))}
                     </List>
                 )}
-            </ListItem>
+            </NoteListItem>
         </Box>
     );
 }

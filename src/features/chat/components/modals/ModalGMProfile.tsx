@@ -59,8 +59,9 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { addMembersToGMWithNotice } from "../../../../services/addMembersWithNotice";
 import { channelService } from "../../../../services/channel/channelService";
 import { emitRequestError } from "../../../../services/requestErrorNotifier";
+import { noRoomError } from "../../../../services/uploadRoomText";
 import { v3ApiBaseURL } from "../../../../services/v3Api";
-import { g } from "../../../../theme/tokens";
+import { g, rem } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { ChannelKind } from "../../../../types/channel";
 import { AllChatProps, GMProfileProps } from "../../../../types/chat";
@@ -484,7 +485,8 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
         );
 
         if (!uploadProfileImageResponse.ok) {
-            throw new Error(t.chat.modals.gmProfile.uploadImageError);
+            const answer = await uploadProfileImageResponse.json().catch(() => null);
+            throw noRoomError(answer) ?? new Error(t.chat.modals.gmProfile.uploadImageError);
         }
 
         // The v3 REST endpoint doesn't fan out a socket broadcast (the
@@ -788,7 +790,7 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
                                                     sx={{
                                                         userSelect: "text",
                                                         color: g.text.primary,
-                                                        fontSize: "18px",
+                                                        fontSize: rem(18),
                                                     }}
                                                 >
                                                     {liveChat.chatName}
@@ -990,7 +992,7 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
                                                     fontWeight={600}
                                                     sx={{
                                                         userSelect: "text",
-                                                        fontSize: "20px",
+                                                        fontSize: rem(20),
                                                         color: g.text.primary,
                                                         whiteSpace: "nowrap",
                                                     }}
@@ -1101,7 +1103,7 @@ export const ModalGMProfile = (props: ModalGMProfileProps) => {
                                                         }
                                                         sx={{
                                                             borderRadius: g.radius.md,
-                                                            fontSize: "12px",
+                                                            fontSize: rem(12),
                                                             fontWeight: 600,
                                                             flexShrink: 0,
                                                         }}

@@ -30,12 +30,23 @@ const SERVER_CODES: ReadonlySet<string> = new Set<RefusalCode>([
 
 const asRefusal = (error: unknown): HuddleRefused => {
     const response = (
-        error as AxiosError<{ code?: string; maxParticipants?: number; monthlyMinutes?: number }>
+        error as AxiosError<{
+            code?: string;
+            maxParticipants?: number;
+            monthlyMinutes?: number;
+            needsPlan?: string;
+            minutesOf?: "you" | "starter";
+        }>
     )?.response;
     if (!response) return new HuddleRefused("unreachable");
-    const { code, maxParticipants, monthlyMinutes } = response.data ?? {};
+    const { code, maxParticipants, monthlyMinutes, needsPlan, minutesOf } = response.data ?? {};
     if (code === "huddle_minutes_used" && monthlyMinutes === 0) {
-        return new HuddleRefused("huddle_not_in_plan");
+        return new HuddleRefused(needsPlan ? "huddle_needs_plan" : "huddle_not_in_plan");
+    }
+    if (code === "huddle_total_minutes_used" && minutesOf) {
+        return new HuddleRefused(
+            minutesOf === "you" ? "huddle_my_minutes_used" : "huddle_starter_minutes_used"
+        );
     }
     if (code && SERVER_CODES.has(code)) {
         return new HuddleRefused(code as RefusalCode, maxParticipants);
@@ -69,6 +80,8 @@ export const fetchLiveHuddles = async (accessToken: string | null): Promise<Live
             dismissed: data.dismissed ?? [],
             quiet: data.quiet ?? [],
             rings: data.rings ?? [],
+            // A server from before the rule lets everybody start.
+            canStart: data.canStart ?? true,
         };
     } catch (error) {
         if ((error as AxiosError)?.response?.status === 404) return "off";

@@ -129,6 +129,7 @@ export const services = {
             chats: "Chats",
             threadReplies: "Thread replies",
             mentions: "Mentions",
+            reactions: "Reactions",
             taskComments: "Task comments",
             // BlockNote inline-comment participant fan-out. Not shown as its
             // own toggle (it rides the Task comments master), but the manager
@@ -207,8 +208,8 @@ export const services = {
             // Genos links clicked in other programs open in the app (MIP-3779).
             openLinks: "Open Genos links in the app",
             openLinksHelp: "Links clicked in other programs, while the app runs.",
-            asked: "Asked the Genos app to open this",
-            openHere: "Open here instead",
+            asked: "Opening in the Genos app",
+            openHere: "Use the browser instead",
             openInApp: "Open in the app",
             notRunning: "The Genos app is not running",
             titleInApp: "Your browser on this computer",
@@ -268,6 +269,8 @@ export const services = {
                 chats: "Direct messages, group chats, and project chat messages.",
                 threadReplies: "Replies posted under any message you can see.",
                 mentions: "When someone @-mentions you anywhere.",
+                reactions:
+                    "When someone reacts to your message. It is in your Activity feed either way.",
                 taskComments: "New comments on tasks you participate in.",
                 comments: "New comments on task descriptions and notes you own or have access to.",
                 inbox: "Join requests, approvals, and other inbox items.",
@@ -359,6 +362,8 @@ export const services = {
             // user (the PM bot) — saying "{projectName} mentioned you
             // in Project • {projectName}" reads as a duplicate.
             mentionTitleByBot: "Mentioned you in {subjectLabel}",
+            ownAiApp: "Your AI app",
+            reactionTitle: "{senderName} reacted {emoji}",
             taskCommentTitle: "{senderName} commented on a task",
             // BlockNote inline comment left on a task body / note, fanned out
             // to that surface's owner + stakeholders (no @-mention needed).

@@ -10,7 +10,7 @@
  * `rgba(var(--g-ink-rgb), α)`.
  */
 
-import { TYPE_SCALE, TypeLevel } from "./scales";
+import { rem, TYPE_SCALE, TypeLevel } from "./scales";
 
 const v = (name: string) => `var(--g-${name})`;
 
@@ -95,11 +95,16 @@ export const type = (level: TypeLevel) => ({
     letterSpacing: v(`type-${level}-tracking`),
 });
 
+/** How much larger than the default the browser's text size is (1 at 16px), for the few places
+ *  that have to work out in px whether `type()` text fits. */
+export const textScale = (): number =>
+    parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
+
 /** The keyboard focus ring. One definition for the whole app. */
 export const focusRing = {
     outline: `2px solid ${v("focus")}`,
     outlineOffset: "2px",
 } as const;
 
-export { TYPE_SCALE };
+export { rem, TYPE_SCALE };
 export type { TypeLevel };

@@ -75,6 +75,7 @@ export const LP_ROUTES: readonly LpRoute[] = [
     { path: "/cookies", langs: "bilingual" },
     { path: "/legal", langs: "bilingual" },
     { path: "/terms", langs: "bilingual" },
+    { path: "/community-rules", langs: "bilingual" },
 ];
 
 const BLOG_ARTICLE = /^\/blog\/[^/]+$/;
@@ -107,6 +108,16 @@ export const routeFor = (requested: string): LpRoute | undefined => {
     if (DOCS_TOPIC.test(clean.toLowerCase()))
         return { path: clean.toLowerCase(), langs: "toggle" };
     return undefined;
+};
+
+/**
+ * Whether a path is the Japanese address of a public page (MIP-1749). The address then decides
+ * the language, for the page's own copy and for the app's catalogs alike (MIP-4080). `/ja/signin`
+ * and `/ja/workspace` are not pages, so nothing inside the app is affected.
+ */
+export const isJaPageAddress = (pathname: string): boolean => {
+    const { ja, path } = splitJaPrefix(pathname);
+    return ja && routeFor(path) !== undefined;
 };
 
 /**

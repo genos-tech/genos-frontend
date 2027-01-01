@@ -248,20 +248,21 @@ export const PlanUsageSection = ({
     const htmlUsed = data.html_notes?.used_bytes;
     // A size is one word: no line break between the number and its unit on a phone.
     const size = (bytes: number) => storageLabel(bytes, p, locale).replace(/ /g, "\u00a0");
+    const storage = (used: number, limit: number) => ({
+        text: fmt(p.htmlStorageLeft, {
+            remaining: size(Math.max(limit - used, 0)),
+            limit: size(limit),
+            used: size(used),
+        }),
+        meter: { remaining: 1 - Math.min(used / limit, 1), atCap: used >= limit },
+    });
     const htmlStorage =
-        htmlQuota != null && htmlUsed != null
-            ? {
-                  text: fmt(p.htmlStorageLeft, {
-                      remaining: size(Math.max(htmlQuota - htmlUsed, 0)),
-                      limit: size(htmlQuota),
-                      used: size(htmlUsed),
-                  }),
-                  meter: {
-                      remaining: 1 - Math.min(htmlUsed / htmlQuota, 1),
-                      atCap: htmlUsed >= htmlQuota,
-                  },
-              }
-            : null;
+        htmlQuota != null && htmlUsed != null ? storage(htmlUsed, htmlQuota) : null;
+    // Every file the member uploaded (MIP-4075). A plan without a limit has no row: there is
+    // nothing to run out of.
+    const files = data.upload_storage;
+    const fileStorage =
+        files?.limit_bytes != null ? storage(files.used_bytes, files.limit_bytes) : null;
 
     return (
         <Sheet sx={{ p: 2, borderRadius: "lg" }} variant="outlined">
@@ -351,6 +352,7 @@ export const PlanUsageSection = ({
                         windowLabel={p.monthSuffix}
                     />
                 )}
+                {fileStorage && <MeterRow label={p.fileStorage} {...fileStorage} />}
                 {htmlStorage && <MeterRow label={p.htmlStorage} {...htmlStorage} />}
             </Stack>
 

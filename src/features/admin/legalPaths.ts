@@ -8,3 +8,6 @@ export const TERMS_PATH = "/terms";
 
 /** The Privacy Policy page. */
 export const PRIVACY_PATH = "/privacy";
+
+/** The Community Rules: part of the terms, in plain words (MIP-3634). */
+export const COMMUNITY_RULES_PATH = "/community-rules";

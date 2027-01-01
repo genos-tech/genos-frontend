@@ -53,7 +53,8 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { addMembersToProjectWithNotice } from "../../../../services/addMembersWithNotice";
 import { channelService } from "../../../../services/channel/channelService";
 import { loadProjectProfile } from "../../../../services/loadProjectProfile";
-import { g } from "../../../../theme/tokens";
+import { noRoomError } from "../../../../services/uploadRoomText";
+import { g, rem } from "../../../../theme/tokens";
 import { ProjectProfileProps, UserProps } from "../../../../types/admin";
 import { ChannelKind } from "../../../../types/channel";
 import { AllChatProps } from "../../../../types/chat";
@@ -496,7 +497,10 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
             const uploadProfileImageData = await uploadProfileImageResponse.json();
 
             if (!uploadProfileImageResponse.ok) {
-                throw new Error(t.admin.projectProfile.uploadFailed);
+                throw (
+                    noRoomError(uploadProfileImageData) ??
+                    new Error(t.admin.projectProfile.uploadFailed)
+                );
             }
             // The PUT returns the updated ProjectMaster row.
             // `profile_image_file_name` is the FE-canonical media path with
@@ -791,7 +795,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                     sx={{
                                                         userSelect: "text",
                                                         color: g.text.primary,
-                                                        fontSize: "18px",
+                                                        fontSize: rem(18),
                                                     }}
                                                 >
                                                     {projectProfile?.projectName ??
@@ -880,7 +884,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                     fontWeight={600}
                                                     sx={{
                                                         userSelect: "text",
-                                                        fontSize: "20px",
+                                                        fontSize: rem(20),
                                                         color: g.text.primary,
                                                         whiteSpace: "nowrap",
                                                     }}
@@ -1044,7 +1048,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                                 }
                                                                 sx={{
                                                                     borderRadius: g.radius.md,
-                                                                    fontSize: "12px",
+                                                                    fontSize: rem(12),
                                                                     fontWeight: 600,
                                                                     flexShrink: 0,
                                                                 }}
@@ -1072,7 +1076,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                                 }
                                                                 sx={{
                                                                     borderRadius: g.radius.md,
-                                                                    fontSize: "12px",
+                                                                    fontSize: rem(12),
                                                                     fontWeight: 600,
                                                                     flexShrink: 0,
                                                                 }}

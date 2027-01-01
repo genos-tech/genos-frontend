@@ -138,7 +138,8 @@ const tree = (props: { tree: Node[]; selectedTabIndex?: number; useNM: NoteManag
     </CssVarsProvider>
 );
 
-const rowElements = (container: HTMLElement) => Array.from(container.querySelectorAll("li"));
+const rowElements = (container: HTMLElement) =>
+    Array.from(container.querySelectorAll('[role="listitem"]'));
 const rowButtons = (container: HTMLElement) =>
     Array.from(container.querySelectorAll<HTMLElement>("[role='button'], button, a")).filter(
         (el) => el.classList.contains("MuiListItemButton-root")
@@ -255,7 +256,7 @@ describe("note rows still update when the tree really changes", () => {
     it("moves a note under its new parent", () => {
         const useNM = makeUseNM();
         const { container, rerender } = render(tree({ tree: baseTree(), useNM }));
-        const alphaRow = container.querySelectorAll("li")[0];
+        const alphaRow = rowElements(container)[0];
         const betaRow = rowElements(container).find((li) => li.textContent?.startsWith("Beta"));
 
         // 12 leaves Alpha and becomes a child of Beta.
@@ -315,11 +316,11 @@ describe("ChildNoteCreator", () => {
             </CssVarsProvider>
         );
         const { container, rerender } = render(view("a"));
-        const before = container.querySelector("li");
+        const before = container.querySelector('[role="listitem"]');
         expect(before).not.toBeNull();
 
         rerender(view("b"));
 
-        expect(container.querySelector("li")).toBe(before);
+        expect(container.querySelector('[role="listitem"]')).toBe(before);
     });
 });

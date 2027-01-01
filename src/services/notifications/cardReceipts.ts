@@ -90,7 +90,7 @@ export const pageCardShown = (tag: string): void => {
     listenForCards()?.postMessage(tag);
 };
 
-const wasCardShown = (key: CardKey): boolean => receipts.some((r) => matches(r, key));
+export const wasCardShown = (key: CardKey): boolean => receipts.some((r) => matches(r, key));
 
 /** Did another tab raise this very card a moment ago? */
 export const wasCardJustShown = (tag: string): boolean =>

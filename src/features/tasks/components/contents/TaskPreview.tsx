@@ -3332,7 +3332,7 @@ const MilestonePreviewInner = ({
                                             display: "inline-flex",
                                             alignItems: "center",
                                             gap: 0.75,
-                                            height: 24,
+                                            height: "1.5rem",
                                             px: 1,
                                             borderRadius: g.radius.sm,
                                             border: `1px solid ${g.border.default}`,

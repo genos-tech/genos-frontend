@@ -120,6 +120,9 @@ import { useKeyboardInset } from "./hooks/common/useKeyboardInset";
 import { useMissedCards } from "./hooks/common/useMissedCards";
 import { useNoteListsOnDemand } from "./hooks/common/useNoteListsOnDemand";
 import { useNotifications } from "./hooks/common/useNotifications";
+import { useOpenInTeam } from "./hooks/common/useOpenInTeam";
+import { useOtherTeamActivity } from "./hooks/common/useOtherTeamActivity";
+import { useOtherTeams } from "./hooks/common/useOtherTeams";
 import { PersonalGMTagsBootstrap } from "./hooks/common/usePersonalGMTags";
 import { useProjectRoomSync } from "./hooks/common/useProjectRoomSync";
 import { useProjectTaskManagement } from "./hooks/common/useProjectTaskManagement";
@@ -141,6 +144,7 @@ import { useWakeRefresh } from "./hooks/common/useWakeRefresh";
 import { useWebSocket } from "./hooks/common/useWebSocket";
 import { useWindowSize } from "./hooks/common/useWindowSize";
 import { useInboxResync } from "./hooks/inbox/useInboxResync";
+import { useOtherTeamInbox } from "./hooks/inbox/useOtherTeamInbox";
 import { useShareAcceptedRefresh } from "./hooks/inbox/useShareAcceptedRefresh";
 import type { NoteListName } from "./hooks/notes/useNoteManagement";
 import { useTodoGroups } from "./hooks/useTodoGroups";
@@ -156,7 +160,6 @@ import { isTeamHydrated, markTeamHydrated } from "./services/hydrationState";
 import { intentDestination } from "./services/notifications/intentDestination";
 import { NotificationsProvider } from "./services/notifications/NotificationsContext";
 import { NotificationToastHost } from "./services/notifications/NotificationToastHost";
-import { OpenedInAppNotice } from "./services/notifications/OpenedInAppNotice";
 import { NotificationIntent } from "./services/notifications/types";
 import { startPerfRecorder, type PerfRecorder } from "./services/perf/startPerfRecorder";
 import { currentConnection, shouldPrewarm } from "./services/prewarmHomes";
@@ -1001,7 +1004,19 @@ const AppBody = () => {
     // reminder sweep and an arriving push ask for a delta sync here instead —
     // which repaints the list and raises the notification the push may have
     // failed to deliver. See `features/inbox/inboxResyncEvent`.
-    useInboxResync(myself, accessToken, useNotif.manager, useIM.setInboxItems);
+    useInboxResync(
+        myself,
+        accessToken,
+        useNotif.manager,
+        useIM.setInboxItems,
+        useTEM.currentTeam?.teamImgPath
+    );
+    // The same for the person's other teams: a message only, their lists are not here.
+    const otherTeams = useOtherTeams({ myself, setMyself, accessToken, navigate });
+    const otherTeamNews = { myself, accessToken, manager: useNotif.manager, teams: otherTeams };
+    useOtherTeamInbox(otherTeamNews);
+    useOtherTeamActivity(otherTeamNews);
+    useOpenInTeam({ myself, accessToken, teams: otherTeams });
     // A profile is opened by a click and its code is apart from the first load: fetch it early.
     useEffect(() => preloadWhenIdle(UserProfileDialog.preload), []);
     // In the Mac app: the cards for what it did not hear while the computer slept or was offline.
@@ -1621,11 +1636,6 @@ const AppBody = () => {
                                                                     useNotif.subscribeToasts
                                                                 }
                                                                 onOpenIntent={openIntent}
-                                                            />
-                                                        )}
-                                                        {!webPart && (
-                                                            <OpenedInAppNotice
-                                                                accessToken={accessToken}
                                                             />
                                                         )}
                                                         {!webPart && (

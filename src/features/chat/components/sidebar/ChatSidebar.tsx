@@ -23,7 +23,7 @@ import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../../../i18n";
 import { useShortcut } from "../../../../shortcuts";
-import { g } from "../../../../theme/tokens";
+import { g, rem } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { useChatRouting } from "../../hooks/useChatRouting";
 import { useMarkFilteredActivityRead } from "../../hooks/useMarkFilteredActivityRead";
@@ -548,7 +548,7 @@ export const ChatSidebar = (props: ChatSidebarProps) => {
                                 fontWeight: 600,
                                 textTransform: "uppercase",
                                 letterSpacing: "0.08em",
-                                fontSize: 10,
+                                fontSize: rem(10),
                                 color: isDark ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.4)",
                                 px: 0.5,
                             }}
@@ -815,7 +815,7 @@ export const ChatSidebar = (props: ChatSidebarProps) => {
                         level="body-xs"
                         sx={{
                             color: isDark ? "rgba(255,255,255,0.25)" : "rgba(0,0,0,0.25)",
-                            fontSize: 10,
+                            fontSize: rem(10),
                         }}
                     >
                         {totalUnread > 0

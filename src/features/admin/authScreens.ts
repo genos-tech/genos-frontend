@@ -38,6 +38,7 @@ const BY_PATH: Record<string, { preload: () => Promise<void> }> = {
     "/accept-invite": AcceptInviteHandler,
     "/jointeam": JoinTeam,
     "/oauth/app": AppReturnPage,
+    "/oauth/app/return": AppReturnPage,
     "/oauth/consent": OAuthConsentPage,
     "/oauth/success": OAuthSuccessHandler,
     "/reset-password": ResetPasswordForm,

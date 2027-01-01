@@ -6,6 +6,7 @@ import { useCallState } from "./callStore";
 import { callScreens } from "./huddle";
 import { HuddleApp, HuddleAppContext } from "./huddleApp";
 import { huddleSession } from "./liveHuddles";
+import { planDialog } from "./needsPlan";
 import { IN_CALL_LOCK, useRings } from "./ringing";
 
 type Rings = ComponentType<{ accessToken: string | null }>;
@@ -66,6 +67,7 @@ export const HuddleHost = ({
     const previews = useCallState((s) => s.preview !== null);
     const Screens = channelId || previews ? callScreens() : null;
     const Cards = useRingCards();
+    const PlanDialog = useCallState((s) => s.needsPlan) ? planDialog() : null;
     return (
         <>
             {Screens && (
@@ -74,6 +76,7 @@ export const HuddleHost = ({
                 </HuddleAppContext.Provider>
             )}
             {Cards && <Cards accessToken={huddleSession()?.accessToken ?? null} />}
+            {PlanDialog && <PlanDialog />}
         </>
     );
 };

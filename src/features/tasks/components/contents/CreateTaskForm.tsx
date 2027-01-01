@@ -40,6 +40,7 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { LimitReachedError } from "../../../../services/limitErrors";
 import { shortcutText, useShortcut } from "../../../../shortcuts";
+import { rem } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { TagListProps, TaskProps } from "../../../../types/tasks";
 import { LinkedPrCard } from "../../../integrations/components/LinkedPrCard";
@@ -60,7 +61,10 @@ import {
     updateTeamMembersOptions,
 } from "../../services/updateTaskAutoCompleteOptions";
 import { sendMilestoneCreatedMessage } from "../../sprint-milestone/services";
+import { addMilestoneFiles } from "../../sprint-milestone/services/addMilestoneFiles";
 import { MILESTONE_LIST_STATUSES } from "../../sprint-milestone/utils/sortMilestones";
+import { SimilarTaskHint } from "../../titleHint/SimilarTaskHint";
+import { useTitleHintOn } from "../../titleHint/titleHintSwitch";
 import { isNoMainPanelVisible } from "../../utils/mainPanelVisibility";
 import {
     applyRuleDefaults,
@@ -88,6 +92,7 @@ import { TaskCreateFooter, type TaskCreateFooterHandle } from "./base/TaskCreate
 import { TaskMainBlock } from "./base/TaskMainBlock";
 import { TaskPaneError } from "./base/TaskPaneError";
 import { TaskPaneLoading } from "./base/TaskPaneLoading";
+import { TasksOnThread } from "./base/TasksOnThread";
 import { TaskTitleBlock } from "./base/TaskTitleBlock";
 
 // How long to wait for the empty-task POST before treating it as failed.
@@ -119,7 +124,7 @@ const SectionHeader = ({ children, isDark }: { children: React.ReactNode; isDark
             fontWeight: 600,
             textTransform: "uppercase",
             letterSpacing: "0.08em",
-            fontSize: 10,
+            fontSize: rem(10),
             color: isDark ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.4)",
             mb: 1,
         }}
@@ -153,6 +158,7 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
     const { mode } = useColorScheme();
     const isDark = mode === "dark";
     const { t } = useTranslation(withTasks);
+    const titleHintOn = useTitleHintOn();
 
     // Init task contents
     const [taskContent, setTaskContent] = useState<TaskProps>();
@@ -786,7 +792,8 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                 tagDefaultsAppliedRef.current = true;
                 setTaskTitle(draft.taskTitle);
                 setBody(draft.body);
-                setAssignee(draft.assignee ?? myself);
+                // Unassigned is a choice too: never the viewer in its place (MIP-4145).
+                setAssignee(draft.assignee ?? null);
                 setReporter(draft.reporter ?? myself);
                 setTemplateId(draft.templateId);
                 setTaskContent({
@@ -843,6 +850,24 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
             } as TaskProps);
         }
     }, [useTM.initialEmptyTaskId, seedWithRef, loadWithRef]);
+
+    // Another create asked for while the form is open ("Thread task" over a half-written
+    // sub-task) keeps what is typed and moves the links to the new intent: only those that
+    // changed, so a milestone picked in the form stays.
+    const { flag: isFormOpen, parentTaskId, rootTaskId, milestoneId } = useTM.isCreatingTask;
+    const intentRef = useRef({ thread: fromThread?.threadId, parentTaskId, milestoneId });
+    useEffect(() => {
+        if (!isFormOpen) return;
+        const before = intentRef.current;
+        intentRef.current = { thread: fromThread?.threadId, parentTaskId, milestoneId };
+        const links: Partial<TaskProps> = {
+            ...(before.thread !== fromThread?.threadId ? seedWithRef.current.threadLinkage : {}),
+            ...(before.parentTaskId !== parentTaskId ? { parentTaskId, rootTaskId } : {}),
+            ...(before.milestoneId !== milestoneId ? { milestoneId: milestoneId ?? null } : {}),
+        };
+        if (Object.keys(links).length === 0) return;
+        setTaskContent((prev) => (prev ? { ...prev, ...links } : prev));
+    }, [isFormOpen, fromThread?.threadId, parentTaskId, rootTaskId, milestoneId, seedWithRef]);
 
     // A form opened now belongs to the session that is signed in now, so its draft is kept.
     useEffect(resumeKeepingUnsavedBodies, []);
@@ -1005,6 +1030,9 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                 // Collaborators picked in the form — seeded onto the backing
                 // task M2M server-side.
                 collaborators: (taskContent.collaborators ?? []).map((c) => c.userId),
+                // The empty task this form saved when it opened: it has counted
+                // toward the monthly limit, so the milestone must not count again.
+                draftTaskId: freshEmptyTaskIdRef.current ?? null,
             },
             {
                 // A collaborator the server says could not open the milestone
@@ -1038,6 +1066,8 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
             // Milestone landed — the draft no longer represents in-progress
             // work, so drop it before we close the form.
             useTM.setTaskDraft(null);
+            // Before the reads below, so the preview opens with the files on it (MIP-4147).
+            await addMilestoneFiles(created.taskId, taskContent.attachments ?? [], accessToken);
             // Refresh milestones list. We
             // include "Closed" so the dashboard's sprint milestone list
             // can keep showing milestones that flip to Closed without
@@ -1096,7 +1126,7 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                                 ? resolvedAssignees
                                 : assignee
                                   ? [assignee]
-                                  : [myself],
+                                  : [],
                         fromThread,
                     });
                 }
@@ -1116,6 +1146,9 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
             }
         } finally {
             setIsCreatingMilestone(false);
+            // Again: a save of the draft that was still to come may have run while the files
+            // went up, and the next form would make this milestone a second time.
+            useTM.setTaskDraft(null);
             useTM.setIsCreatingTask({
                 flag: false,
                 parentTaskId: null,
@@ -1324,11 +1357,15 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                             </Box>
                         )}
 
+                    {fromThread && <TasksOnThread myself={myself} thread={fromThread} />}
+
                     {/* Header with Task Title Block */}
                     <Box
                         sx={{
                             p: 2.5,
                             pt: 3,
+                            // The hint keeps a place of its own under the title.
+                            ...(titleHintOn && { pb: 0.5 }),
                             borderBottom: "1px solid",
                             borderColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)",
                         }}
@@ -1351,6 +1388,15 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                             useTM={useTM}
                             useUISM={useUISM}
                         />
+                        {titleHintOn && (
+                            <SimilarTaskHint
+                                milestoneId={taskContent.milestoneId}
+                                parentTaskId={taskContent.parentTaskId}
+                                projectId={taskContent.project?.projectId}
+                                // Being created: the new one would be found as its own double.
+                                title={isCreatingTask || isCreatingMilestone ? "" : taskTitle}
+                            />
+                        )}
                     </Box>
 
                     {/* Main Content Section */}
@@ -1482,6 +1528,7 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                                     </IconButton>
                                 </AppTooltip>
                                 <Select
+                                    aria-label={t.tasks.createForm.templatePickerName}
                                     size="sm"
                                     value={templateId}
                                     renderValue={(opt) => {
@@ -1512,7 +1559,7 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                                     }
                                     sx={{
                                         minWidth: 220,
-                                        fontSize: 12,
+                                        fontSize: rem(12),
                                         "--Select-paddingInline": "10px",
                                         background: isDark
                                             ? "rgba(255,255,255,0.04)"
@@ -1568,7 +1615,7 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                                                 fontWeight: 600,
                                                 textTransform: "uppercase",
                                                 letterSpacing: "0.06em",
-                                                fontSize: 10,
+                                                fontSize: rem(10),
                                                 color: isDark
                                                     ? "rgba(255,255,255,0.4)"
                                                     : "rgba(0,0,0,0.4)",
@@ -1633,9 +1680,12 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                             {t.tasks.createForm.attachments}
                         </SectionHeader>
                         <TaskCreateAttachmentBlock
-                            isUploading={isCreatingTask}
                             setTaskContent={setTaskContent}
                             taskContent={taskContent}
+                            isUploading={
+                                isCreatingTask ||
+                                (isCreatingMilestone && !!taskContent.attachments?.length)
+                            }
                         />
                     </Box>
 
@@ -1675,8 +1725,11 @@ export const CreateTaskForm = (props: CreateTaskProps) => {
                         )}
                         {creationKind === "milestone" ? (
                             <Stack direction="row" sx={{ justifyContent: "flex-end", gap: 1.5 }}>
+                                {/* As a task's footer: nothing to cancel once the create
+                                    (and its files) is on the way. */}
                                 <Button
                                     color="neutral"
+                                    disabled={isCreatingMilestone}
                                     size="sm"
                                     variant="plain"
                                     onClick={handleMilestoneCancelClick}

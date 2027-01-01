@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 
-import { g } from "../../../../../theme/tokens";
+import { g, textScale } from "../../../../../theme/tokens";
 import { AXIS_HEIGHT, labelWidth } from "../../utils/lineMapGeometry";
 
 type Props = {
@@ -30,8 +30,10 @@ export const MoveMark = ({ r, x, landX, fromX, y, date, width, height }: Props) 
         const view = el
             ?.closest("[data-linemap-scroll], [data-project-map-scroll]")
             ?.getBoundingClientRect();
-        const left = map && view && view.width > 0 ? view.left - map.left : 0;
-        const right = map && view && view.width > 0 ? left + view.width : width;
+        // In the map's layout units: it is drawn `textScale()` times as large.
+        const zoom = textScale();
+        const left = map && view && view.width > 0 ? (view.left - map.left) / zoom : 0;
+        const right = map && view && view.width > 0 ? left + view.width / zoom : width;
         const half = w / 2 + 2;
         const mid = Math.max(left + half, Math.min(x, right - half));
         el?.setAttribute("transform", `translate(${mid} ${y})`);

@@ -285,7 +285,8 @@ export const useSendUpdatedTask = (params: UseSendUpdatedTaskParams) => {
             const onStoredProject = (storedProjectId: number) => {
                 const stamp = (prev: TaskProps): TaskProps =>
                     Number(prev.id) === Number(baseTaskContent.id)
-                        ? { ...prev, storedProjectId }
+                        ? // The server took it off its repeat when it moved (MIP-4106).
+                          { ...prev, storedProjectId, ...(prev.repeat ? { repeat: null } : {}) }
                         : prev;
                 setTmpCurrentTaskContent((prev) => stamp(prev));
                 setCurrentPreviewTask((prev) => (prev ? stamp(prev) : prev));

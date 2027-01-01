@@ -9,10 +9,12 @@ import { useUrlLinkModal } from "../../../../hooks/common/UrlLinkModalContext";
 import { useIsMobile } from "../../../../hooks/common/useIsMobile";
 import { fmt, useTranslation } from "../../../../i18n";
 import { openAppUrl } from "../../../../services/notifications/openAppUrl";
+import { somebodyIsHere } from "../../../../services/notifications/windowInUse";
 import { g } from "../../../../theme/tokens";
 import { onHtmlNoteReload } from "../services/htmlNoteReload";
 import { loadHtmlNoteFrame } from "../services/loadHtmlNote";
 import {
+    HTML_NOTE_HERE_KEY,
     HTML_NOTE_KEY_KEY,
     HTML_NOTE_LOADED_KEY,
     HTML_NOTE_OPEN_KEY,
@@ -74,6 +76,10 @@ const newNonce = (): string =>
  * from this frame carrying the nonce, and `htmlNoteOpenTarget` checks the address again before
  * anything opens: an app route as a preview, an `http(s)` address in a new tab, nothing else.
  * Nothing is added to the sandbox. A message without the nonce is never listened to.
+ *
+ * SOMEBODY IS HERE (MIP-4138): the app sees no mouse or wheel inside the frame, so the page's first
+ * script says, without any detail, that they moved. Without it a person who reads a long page
+ * counts as away from the computer after 3 minutes. Nothing is added to the sandbox.
  *
  * THE THEME (MIP-2751): the frame's `color-scheme` is the app's theme, so the page's
  * `prefers-color-scheme` follows the app, not the system setting, and changes with it while open.
@@ -249,6 +255,8 @@ export const HtmlNoteView = ({
             }
             // A shortcut pressed inside the page, replayed where the app listens (MIP-2762).
             if (!data || typeof data !== "object" || data.nonce !== frameNonce) return;
+            // Somebody moves over the page: they are at the computer (MIP-4138).
+            if (data[HTML_NOTE_HERE_KEY]) somebodyIsHere();
             const init = htmlNoteKeyInit(data[HTML_NOTE_KEY_KEY]);
             if (init) document.dispatchEvent(new KeyboardEvent("keydown", init));
         };

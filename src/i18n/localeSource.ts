@@ -1,3 +1,4 @@
+import { isJaPageAddress } from "../lp/seo/routes";
 import { Locale } from "./types";
 
 // Where the app's locale comes from, in one place.
@@ -69,13 +70,22 @@ const langParamLocale = (): Locale | null => {
     return requested;
 };
 
-/** The locale the app should start in: an explicit stored choice wins, then
- *  a `?lang=` handoff, then the browser's language, otherwise English. */
-export const resolveInitialLocale = (): Locale => {
+/** The person's own locale: an explicit stored choice wins, then a `?lang=`
+ *  handoff, then the browser's language, otherwise English. */
+export const resolveOwnLocale = (): Locale => {
     if (typeof window === "undefined") return "en";
     const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
     if (isLocale(stored)) return stored;
     // Below the stored check, so a `?lang=` link can never override a
     // choice the visitor has already made inside the app.
     return langParamLocale() ?? navigatorLocale();
+};
+
+/** The locale the app should start in. A Japanese address of a public page
+ *  (`/ja/plans`) is Japanese whatever the person's own locale is (MIP-4080);
+ *  nothing is stored for that, so their choice holds everywhere else. */
+export const resolveInitialLocale = (): Locale => {
+    if (typeof window === "undefined") return "en";
+    if (isJaPageAddress(window.location.pathname)) return "ja";
+    return resolveOwnLocale();
 };

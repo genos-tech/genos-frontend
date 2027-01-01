@@ -258,6 +258,12 @@ export const TERMS_META: Meta = {
     description: `${TERMS_TEXT.ja.description} ${TERMS_TEXT.en.description}`,
 };
 
+export const COMMUNITY_RULES_META: Meta = {
+    title: "コミュニティルール | Community Rules | Genos",
+    description:
+        "Genosで禁止されていることと、問題を見つけたときの通報・ブロックの方法。 What is not allowed in Genos, and how to report or block when you see something.",
+};
+
 /** A blog article's own title and excerpt are its meta. */
 export const articleMeta = (article: { title: string; excerpt: string }): Meta => ({
     title: `${article.title} | Genos`,

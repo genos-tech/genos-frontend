@@ -46,6 +46,7 @@ import { useIsNarrowerThan } from "../../../hooks/common/useIsNarrowerThan";
 import { TeamManagementState } from "../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../hooks/common/useUIStateManagement";
 import { useTranslation } from "../../../i18n";
+import { rem } from "../../../theme/tokens";
 import { UserProps } from "../../../types/admin";
 import { NoteRoleMember } from "../../../types/notes";
 import { ImageZoomModal } from "../../messageBody/ImageZoomModal";
@@ -573,7 +574,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
                                 variant="soft"
                                 sx={{
                                     fontWeight: 500,
-                                    fontSize: "13px",
+                                    fontSize: rem(13),
                                     "--Chip-paddingInline": "10px",
                                     animation: "fadeIn 0.3s ease-in-out",
                                     "@keyframes fadeIn": {

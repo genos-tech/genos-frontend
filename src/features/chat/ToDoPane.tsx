@@ -823,8 +823,14 @@ export const ToDoPane = (props: ToDoPaneProps) => {
                             <Stack
                                 alignItems="center"
                                 direction="row"
+                                flexWrap="wrap"
                                 spacing={1}
-                                sx={isMobile ? compactChipRowTouchSx : chipRowTouchSx}
+                                sx={[
+                                    isMobile ? compactChipRowTouchSx : chipRowTouchSx,
+                                    // Wrapped rows: apart enough that their hit areas do not overlap.
+                                    { "@media (pointer: coarse)": { rowGap: "24px" } },
+                                ]}
+                                useFlexGap
                             >
                                 <Chip
                                     size="sm"

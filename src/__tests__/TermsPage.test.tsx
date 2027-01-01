@@ -16,10 +16,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTACT_EMAIL } from "../lp/kit/links";
 import { LpShell } from "../lp/kit/LpShell";
+import {
+    IN_FORCE_ON_EN,
+    IN_FORCE_ON_JA,
+    PUBLISHED_ON_EN,
+    PUBLISHED_ON_JA,
+} from "../lp/reportTextsDates";
 import { buildSitemapXml } from "../lp/seo/sitemap";
 import {
     TERMS_ARTICLE_IDS,
     TERMS_ARTICLES,
+    TERMS_BEFORE,
     TERMS_INTERIM_NOTICE,
     TERMS_INTRO_JA,
     TERMS_STATUS,
@@ -123,8 +130,9 @@ describe("Article 6: published skills (MIP-3713)", () => {
     const article6 = () => TERMS_ARTICLES.find((a) => a.id === "article-6")!;
 
     it("adds the approved clauses after the sentence about your content, in both languages", () => {
-        expect(article6().ja.items.slice(1)).toEqual(PUBLISHED_SKILLS_JA);
-        expect(article6().en.items.slice(1)).toEqual(PUBLISHED_SKILLS_EN);
+        // After the two about the check before sending and reported content (MIP-3634).
+        expect(article6().ja.items.slice(3)).toEqual(PUBLISHED_SKILLS_JA);
+        expect(article6().en.items.slice(3)).toEqual(PUBLISHED_SKILLS_EN);
         expect(article6().ja.items[0]).toMatch(/ユーザーコンテンツ/);
         expect(article6().en.items[0]).toMatch(/your content/);
     });
@@ -139,10 +147,74 @@ describe("the dates of the terms", () => {
         );
         const text = screen.getByRole("main").textContent ?? "";
         expect(text).toContain("施行日：2026年11月21日");
-        expect(text).toContain("最終改定日：2026年12月25日");
+        expect(text).toContain(`最終改定日：${PUBLISHED_ON_JA}`);
         expect(text).toContain("Effective date: November 21, 2026");
-        expect(text).toContain("Last changed: December 25, 2026");
+        expect(text).toContain(`Last changed: ${PUBLISHED_ON_EN}`);
         expect(text).not.toMatch(/予定|planned for/);
+    });
+});
+
+describe("reports, blocks and the community rules (MIP-3634)", () => {
+    const show = () =>
+        render(
+            <MemoryRouter>
+                <TermsPage />
+            </MemoryRouter>
+        );
+    const items = (n: number) => TERMS_ARTICLES[n - 1].ja.items;
+
+    it("gives at least 7 days between the change and the day it takes effect", () => {
+        const days =
+            (Date.parse(`${IN_FORCE_ON_EN} UTC`) - Date.parse(`${PUBLISHED_ON_EN} UTC`)) /
+            86_400_000;
+        expect(days).toBeGreaterThanOrEqual(7);
+    });
+
+    it("writes each date the same in Japanese and English", () => {
+        const iso = (ja: string) =>
+            ja.replace(/(\d+)年(\d+)月(\d+)日/, (_, y, m, d) => `${y}-${+m}-${+d}`);
+        const day = (en: string) => {
+            const at = new Date(`${en} UTC`);
+            return `${at.getUTCFullYear()}-${at.getUTCMonth() + 1}-${at.getUTCDate()}`;
+        };
+        expect(iso(PUBLISHED_ON_JA)).toBe(day(PUBLISHED_ON_EN));
+        expect(iso(IN_FORCE_ON_JA)).toBe(day(IN_FORCE_ON_EN));
+    });
+
+    it("says at the top when the change takes effect, and shows the wording until then", () => {
+        show();
+        const notice = screen.getByTestId("terms-change-notice");
+        expect(notice).toHaveTextContent(IN_FORCE_ON_JA);
+        expect(notice).toHaveTextContent(IN_FORCE_ON_EN);
+        const before = screen.getByTestId("terms-before");
+        expect(before.querySelectorAll("li")).toHaveLength(TERMS_BEFORE.length);
+        // What is listed there is really gone from the text.
+        const now = TERMS_ARTICLES.flatMap((a) => a.ja.items);
+        for (const { ja } of TERMS_BEFORE) expect(now).not.toContain(ja.split("：")[1]);
+    });
+
+    it("links the community rules from Article 4 in both languages, and from the bottom", () => {
+        show();
+        const article4 = screen
+            .getAllByTestId("terms-article")
+            .find((s) => s.dataset.article === "article-4")!;
+        const links = within(article4).getAllByRole("link");
+        expect(links.map((a) => a.textContent)).toEqual(["コミュニティルール", "Community Rules"]);
+        for (const a of links) expect(a).toHaveAttribute("href", "/community-rules");
+        expect(document.querySelectorAll('main a[href="/community-rules"]')).toHaveLength(3);
+    });
+
+    it("keeps what was agreed before: recording, suspension and the end of a plan", () => {
+        expect(items(4)).toHaveLength(11);
+        expect(items(13)).toHaveLength(9);
+        expect(items(13)[5]).toContain("利用の停止又はアカウントの削除");
+        expect(items(13)[7]).toContain("アカウントをいつでも削除できます");
+        expect(items(13)[8]).toContain("無料プランになります");
+    });
+
+    it("promises 24 hours as an aim only", () => {
+        expect(items(13)[1]).toContain("24時間以内に対応することを目標とします");
+        expect(TERMS_ARTICLES[12].en.items[1]).toContain("aims to answer within 24 hours");
     });
 });
 

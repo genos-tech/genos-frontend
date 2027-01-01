@@ -11,48 +11,20 @@ import {
     requestInboxResync,
 } from "../../features/inbox/inboxResyncEvent";
 import { popInboxItems } from "../../features/inbox/services/popInboxItems";
+import { announceInboxItems } from "../../services/notifications/inboxNotice";
 import type { NotificationManager } from "../../services/notifications/notificationManager";
 import {
-    isReminderItem,
+    isReminderNews,
     notifyReminderDue,
     reminderIntentId,
 } from "../../services/notifications/reminderNotice";
+import { isWindowInUse } from "../../services/notifications/windowInUse";
 import type { UserProps } from "../../types/admin";
 import type { InboxItemProps } from "../../types/common";
 
 /**
- * How stale a reminder may be and still be worth a popup.
- *
- * Only the NOTIFICATION is gated — the inbox always repaints with whatever
- * the sync found, however old. Two reasons for a bound at all:
- *
- *   * A device with an empty IndexedDB (first sign-in, cleared storage) has
- *     its first `loadInbox` pull the whole recent inbox at once. Every row is
- *     "new" to the diff below, so without this a fresh laptop would fire a
- *     notification per historical reminder the moment a sweep ran.
- *   * A reminder is a statement about *now*. One that came due last night
- *     belongs in the inbox list, not in a popup this morning.
- *
- * Half an hour rather than something tight, because the delivery chain has
- * real slack in it: the cron drains on a five-minutely tick (Railway's floor
- * — see `CronCommand.drain_passes`), the sweep timer waits out a 90s grace,
- * and a background tab's timers are throttled. All of that is still plainly
- * "just now" to a person; a night's sleep is not.
- */
-const NOTIFY_WITHIN_MS = 30 * 60 * 1000;
-
-/** When the reminder was due, from the optionals the server filed. Falls
- *  back to when the row was created — the two are within a tick of each
- *  other by construction, since the cron files the row as it fires. */
-const dueAt = (item: InboxItemProps): number => {
-    const remindAt = item.itemOptionals?.remind_at;
-    const parsed = Date.parse(typeof remindAt === "string" ? remindAt : (item.tsSent ?? ""));
-    return Number.isNaN(parsed) ? 0 : parsed;
-};
-
-/**
  * Answer an inbox-resync request: delta-sync the inbox, repaint it, and
- * announce any reminder that just landed.
+ * announce what just landed: a reminder here, the rest in `inboxNotice.ts`.
  *
  * This is the live path a cron-filed inbox item has never had. The socket
  * `wsType: "inbox"` event is relayed by the client whose request created the
@@ -69,15 +41,16 @@ export const useInboxResync = (
     myself: UserProps,
     accessToken: string | null,
     manager: NotificationManager | null | undefined,
-    setInboxItems: (items: InboxItemProps[]) => void
+    setInboxItems: (items: InboxItemProps[]) => void,
+    teamImgPath?: string
 ): void => {
     // Every input goes through a ref so the listener below is installed once
     // and never torn down. Re-subscribing whenever the token or the manager
     // identity changed would open a window with no listener in it, and a
     // sweep that fires in that window is simply lost — each reminder's timer
     // fires exactly once.
-    const latest = useRef({ myself, accessToken, manager, setInboxItems });
-    latest.current = { myself, accessToken, manager, setInboxItems };
+    const latest = useRef({ myself, accessToken, manager, setInboxItems, teamImgPath });
+    latest.current = { myself, accessToken, manager, setInboxItems, teamImgPath };
 
     // A run in flight, and whether another was asked for while it ran.
     // Overlap is the expected case, not an edge one: a push and the sweep
@@ -100,8 +73,27 @@ export const useInboxResync = (
     const addedIds = useRef<Set<number>>(new Set());
     const failed = useRef(false);
 
+    // The tabs of one browser share the storage, so a row is new only to the tab that syncs first,
+    // and that may be a hidden one. It tells the others, and the one in use shows the message.
+    const tabs = useRef<BroadcastChannel | null>(null);
+    useEffect(() => {
+        if (typeof BroadcastChannel === "undefined") return;
+        const channel = new BroadcastChannel("genos.inboxAdded");
+        channel.onmessage = async ({ data }: MessageEvent<number[]>) => {
+            if (!isWindowInUse()) return;
+            const added = (await popInboxItems())?.filter((item) => data.includes(item.itemId));
+            const { manager, teamImgPath } = latest.current;
+            announceInboxItems(manager, added ?? [], teamImgPath);
+        };
+        tabs.current = channel;
+        return () => {
+            channel.close();
+            tabs.current = null;
+        };
+    }, []);
+
     const resync = useCallback(async (): Promise<void> => {
-        const { myself, accessToken, manager, setInboxItems } = latest.current;
+        const { myself, accessToken, manager, setInboxItems, teamImgPath } = latest.current;
         if (!accessToken || !myself?.userId) {
             failed.current = true;
             return;
@@ -127,12 +119,12 @@ export const useInboxResync = (
         }
         setInboxItems(after);
 
-        const now = Date.now();
-        for (const item of after) {
-            if (before.has(item.itemId)) continue;
+        const added = after.filter((item) => !before.has(item.itemId));
+        announceInboxItems(manager, added, teamImgPath);
+        if (added.length > 0) tabs.current?.postMessage(added.map((item) => item.itemId));
+        for (const item of added) {
             addedIds.current.add(item.itemId);
-            if (!isReminderItem(item)) continue;
-            if (now - dueAt(item) > NOTIFY_WITHIN_MS) continue;
+            if (!isReminderNews(item)) continue;
             // The ONLY reason to stay quiet is a card this device has
             // demonstrably already shown. Notably NOT "push looks configured"
             // — a subscription the push service has stopped honouring is

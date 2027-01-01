@@ -38,6 +38,8 @@ export type LiveList = {
     quiet: string[];
     /** Of `huddles`: the ones somebody is ringing me into. */
     rings: RingIn[];
+    /** Whether my plan lets me start one (MIP-4072). Joining is on every plan. */
+    canStart: boolean;
 };
 
 export type JoinAnswer = {
@@ -54,8 +56,13 @@ export type RefusalCode =
     | "huddles_unavailable"
     | "huddle_minutes_used"
     | "huddle_total_minutes_used"
+    /** The same code with `minutesOf`: a huddle uses the minutes of the person who started it. */
+    | "huddle_my_minutes_used"
+    | "huddle_starter_minutes_used"
     /** The server says `huddle_minutes_used`, with no minutes a month. */
     | "huddle_not_in_plan"
+    /** The same code with `needsPlan`: nobody is in the huddle, and my plan starts none. */
+    | "huddle_needs_plan"
     | "huddle_ended"
     | "huddle_demo"
     | "self_chat"

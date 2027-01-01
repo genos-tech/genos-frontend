@@ -24,6 +24,7 @@ export const AttachFileToolbarButton = (props: AttachFileToolbarButtonProps) => 
 
     return (
         <Components.FormattingToolbar.Button
+            label={t.common.editor.attachFile}
             mainTooltip={t.common.editor.attachFile}
             onClick={onClick}
         >

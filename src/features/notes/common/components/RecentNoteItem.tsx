@@ -12,6 +12,7 @@ import { extractYYYYMMDDHHMM } from "../../../../utils/dateUtils";
 import { useNoteRowTags } from "../../tags/noteTagsStore";
 import { withNoteTags } from "../../tags/withNoteTags";
 import { useActiveNoteTab } from "../context/ActiveNoteTabContext";
+import { NOTE_ROW } from "../context/noteItemContext";
 import { useNoteUnread } from "../context/noteUnreadState";
 import { isHtmlNote } from "../utils/htmlNote";
 import { isNoteOpen } from "../utils/openNote";
@@ -36,6 +37,8 @@ interface RecentNoteItemProps {
      * when the click came from the keyboard (Enter), which has no pointer: `detail` is 0.
      */
     onOpened?: (viaKeyboard: boolean) => void;
+    /** The row sits in a `ul` (the filter results), so it is the `li`. */
+    inUl?: boolean;
 }
 
 /**
@@ -57,7 +60,7 @@ const RowTitle = ({ title, opened }: { title: string; opened: string }) => {
     });
     const measure = (event: PointerEvent<HTMLElement>) => {
         const el = event.currentTarget;
-        const row = el.closest("li");
+        const row = el.closest('li, [role="listitem"]');
         setHint({
             title: el.scrollWidth > el.clientWidth,
             opened: !!opened && !!row && row.clientWidth <= NARROW_ROW_MAX,
@@ -103,6 +106,7 @@ function RecentNoteItemComponent({
     openedAt,
     locate,
     onOpened,
+    inUl,
 }: RecentNoteItemProps) {
     const { t } = useTranslation();
     const { isUnread, markRead } = useNoteUnread();
@@ -138,6 +142,7 @@ function RecentNoteItemComponent({
 
     return (
         <NavItem
+            {...(inUl ? { as: "li" as const } : NOTE_ROW)}
             // The star takes the time's place while the row is hovered or focused, so the row
             // is the same width either way (MIP-1430). A lit star stays beside the time.
             actions={<NoteFavoriteStar noteId={note.noteId} noteType={noteType} useNM={useNM} />}

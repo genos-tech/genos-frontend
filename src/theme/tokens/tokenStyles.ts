@@ -21,7 +21,7 @@
 import { DENSITIES, installActiveDensity } from "../density";
 import { DEFAULT_THEME_ID, THEME_IDS, ThemeId } from "../themePalettes";
 import { alphaCss, buildRoles, Mode, RoleColors, SemanticRoles } from "./roles";
-import { CONTROL, FONT_STACKS, MOTION, RADIUS, ROW, SPACE, TYPE_SCALE } from "./scales";
+import { CONTROL, FONT_STACKS, MOTION, RADIUS, rem, ROW, SPACE, TYPE_SCALE } from "./scales";
 
 const STYLE_ELEMENT_ID = "genos-design-tokens";
 export const MODES: Mode[] = ["light", "dark"];
@@ -90,8 +90,8 @@ const spaceKey = (k: string) => k.replace(".", "-");
 
 export const scaleVars = (): [string, string][] => [
     ...Object.entries(TYPE_SCALE).flatMap(([level, s]): [string, string][] => [
-        [`type-${level}-size`, `${s.size}px`],
-        [`type-${level}-line`, `${s.line}px`],
+        [`type-${level}-size`, rem(s.size)],
+        [`type-${level}-line`, rem(s.line)],
         [`type-${level}-weight`, String(s.weight)],
         [`type-${level}-tracking`, s.tracking],
     ]),

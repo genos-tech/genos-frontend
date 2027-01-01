@@ -33,7 +33,7 @@ export const NoteListState = ({
     const { t } = useTranslation();
     const sync = useSyncFailure(`notes:${scope}`);
     return (
-        <Box component="li" sx={{ px: 2, listStyle: "none" }}>
+        <Box role="listitem" sx={{ px: 2 }}>
             <DataState
                 error={sync.failed && !hasAny}
                 hasData={false}

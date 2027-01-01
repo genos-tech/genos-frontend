@@ -81,7 +81,13 @@ export const initPushBridge = (getAccessToken: () => string | null | undefined):
             // the one who announces. Decided here rather than re-read at
             // resync time: the answer the worker acted on is this one, and a
             // tab that goes hidden in between must not retract it.
-            if (isReminderTag(tag)) requestInboxResync("push", cardShown ? tag : undefined);
+            if (isReminderTag(tag)) {
+                requestInboxResync(
+                    "push",
+                    cardShown ? tag : undefined,
+                    announceHere ? tag : undefined
+                );
+            }
             return;
         }
 
