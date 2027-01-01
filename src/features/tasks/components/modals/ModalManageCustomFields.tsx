@@ -313,8 +313,8 @@ export const ModalManageCustomFields: React.FC<Props> = ({
                                         }}
                                     />
                                     <IconButton
-                                        loading={busy}
                                         disabled={!editName.trim()}
+                                        loading={busy}
                                         size="sm"
                                         variant="plain"
                                         onClick={() => handleRename(field)}
@@ -472,8 +472,8 @@ export const ModalManageCustomFields: React.FC<Props> = ({
                                             tagColor={newOptionColor.chipColor}
                                         />
                                         <Button
-                                            loading={busy}
                                             disabled={newOptionLabel.trim() === ""}
+                                            loading={busy}
                                             size="sm"
                                             sx={{ minHeight: 28, fontSize: "0.72rem" }}
                                             variant="soft"
@@ -527,8 +527,8 @@ export const ModalManageCustomFields: React.FC<Props> = ({
                     ))}
                 </Select>
                 <Button
-                    loading={busy}
                     disabled={newFieldName.trim() === ""}
+                    loading={busy}
                     size="sm"
                     startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
                     variant="solid"

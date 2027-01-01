@@ -109,8 +109,8 @@ export const GMTagCreateRow = ({ onCreated }: { onCreated?: (tag: PersonalTag) =
                     }}
                 />
                 <Button
-                    loading={busy}
                     disabled={name.trim().length === 0}
+                    loading={busy}
                     size="sm"
                     variant="soft"
                     onClick={() => void handleCreate()}

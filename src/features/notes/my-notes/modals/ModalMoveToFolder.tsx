@@ -110,8 +110,8 @@ export const ModalMoveToFolder = (props: ModalMoveToFolderProps) => {
                         {t.notes.folders.cancel}
                     </Button>
                     <Button
-                        loading={saving.busy}
                         disabled={selected != null && disabledIds.has(selected)}
+                        loading={saving.busy}
                         onClick={() => {
                             const moving = onSelect(selected);
                             if (!(moving instanceof Promise)) return onClose();

@@ -299,9 +299,9 @@ export const ModalTeamFolderTags = (props: Props) => {
                                 title={`${t.notes.folders.rename} · ${t.notes.teamNotes.tagTeamWide}`}
                             >
                                 <IconButton
+                                    loading={tagCalls.isBusy(tag.tagId)}
                                     size="sm"
                                     variant="plain"
-                                    loading={tagCalls.isBusy(tag.tagId)}
                                     onClick={() => {
                                         if (isEditing)
                                             void tagCalls.run(tag.tagId, () =>
@@ -322,9 +322,9 @@ export const ModalTeamFolderTags = (props: Props) => {
                             >
                                 <IconButton
                                     color="danger"
+                                    loading={tagCalls.isBusy(tag.tagId)}
                                     size="sm"
                                     variant="plain"
-                                    loading={tagCalls.isBusy(tag.tagId)}
                                     onClick={() => askRemoveTag(tag)}
                                 >
                                     <DeleteOutlineRoundedIcon sx={{ fontSize: 16 }} />
@@ -365,10 +365,10 @@ export const ModalTeamFolderTags = (props: Props) => {
                 />
                 <Button
                     disabled={!canCreate}
+                    loading={creating.busy}
                     size="sm"
                     startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
                     variant="soft"
-                    loading={creating.busy}
                     onClick={() => void creating.run(addNew)}
                 >
                     {t.notes.folders.create}

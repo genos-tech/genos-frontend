@@ -11,7 +11,6 @@ import UploadFileRoundedIcon from "@mui/icons-material/UploadFileRounded";
 import {
     Box,
     Button,
-    CircularProgress,
     IconButton,
     List,
     ListItem,
@@ -31,6 +30,7 @@ import { ImageZoomModal } from "../../../../../components/messageBody/ImageZoomM
 import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { FileSizeRejectionSnackbar } from "../../../../../components/ui/feedback/FileSizeRejectionSnackbar";
 import { UploadingTileBadge } from "../../../../../components/ui/feedback/FileUploadProgress";
+import { Spinner } from "../../../../../components/ui/feedback/Skeleton";
 import { useFileSizeGuard } from "../../../../../components/ui/feedback/useFileSizeGuard";
 import { DownloadingIcon } from "../../../../../components/ui/misc/DownloadingIcon";
 import { PlainButton } from "../../../../../components/ui/PlainButton";
@@ -857,9 +857,9 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                 <ListItem sx={{ p: 0, mt: 0.5, gap: 1, alignItems: "stretch" }}>
                                     <ListItemButton
                                         color="primary"
+                                        disabled={creatingNote}
                                         sx={addNoteButtonSx}
                                         variant="soft"
-                                        disabled={creatingNote}
                                         onClick={async () => {
                                             if (!taskContent.project) return;
                                             if (isModalHosted && urlLinkModal) {
@@ -895,7 +895,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                         }}
                                     >
                                         {creatingNote ? (
-                                            <CircularProgress size="sm" />
+                                            <Spinner />
                                         ) : (
                                             <AddRoundedIcon sx={{ fontSize: 18, flexShrink: 0 }} />
                                         )}
@@ -1061,6 +1061,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                     >
                                         <IconButton
                                             disabled={isUploading}
+                                            loading={deletingFiles.isBusy(item.attachment_id)}
                                             size="sm"
                                             variant="plain"
                                             aria-label={fmt(t.tasks.tabs.deleteFileLabel, {
@@ -1087,7 +1088,6 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                                     opacity: 0.4,
                                                 },
                                             }}
-                                            loading={deletingFiles.isBusy(item.attachment_id)}
                                             onClick={() => handleDelete(item.attachment_id)}
                                         >
                                             <CloseRoundedIcon
@@ -1182,6 +1182,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                     >
                                         <IconButton
                                             disabled={isUploading}
+                                            loading={deletingFiles.isBusy(item.attachment_id)}
                                             size="sm"
                                             variant="plain"
                                             aria-label={fmt(t.tasks.tabs.deleteFileLabel, {
@@ -1207,7 +1208,6 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                                     opacity: 0.4,
                                                 },
                                             }}
-                                            loading={deletingFiles.isBusy(item.attachment_id)}
                                             onClick={() => handleDelete(item.attachment_id)}
                                         >
                                             <CloseRoundedIcon

@@ -316,8 +316,8 @@ export const ModalManageProjectLabels = ({
                     onSelectColor={(c) => setNewColor({ color: c.value, textColor: c.textColor })}
                 />
                 <Button
-                    loading={busy}
                     disabled={newName.trim().length === 0}
+                    loading={busy}
                     size="sm"
                     startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
                     sx={{ borderRadius: g.radius.md, flexShrink: 0 }}

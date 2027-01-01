@@ -97,10 +97,10 @@ export const NoteSearchBar = ({
                 <AppTooltip title={t.notes.list.newNote}>
                     <IconButton
                         aria-label={t.notes.list.newNote}
+                        loading={creating}
                         size="sm"
                         sx={{ flexShrink: 0 }}
                         variant="soft"
-                        loading={creating}
                         onClick={onNewNote}
                     >
                         <NoteAddRoundedIcon sx={{ fontSize: 18 }} />

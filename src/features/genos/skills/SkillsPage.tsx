@@ -431,6 +431,7 @@ export const SkillsPage = ({ teamId, host, initialTab }: Props) => {
                         <SkillListItem
                             key={skill.id}
                             installedTab={tab === "installed"}
+                            installing={skillCalls.isBusy(skill.id)}
                             skill={skill}
                             teamTab={tab === "team"}
                             when={
@@ -439,19 +440,18 @@ export const SkillsPage = ({ teamId, host, initialTab }: Props) => {
                                     : ""
                             }
                             onCopy={() => void skillCalls.run(skill.id, () => copy(skill))}
-                            installing={skillCalls.isBusy(skill.id)}
                             onInstall={() => void skillCalls.run(skill.id, () => install(skill))}
                             onOpen={() => setView({ kind: "edit", id: skill.id })}
                             onReport={() => setReporting(skill)}
                             onToggleHidden={() => void toggleHidden(skill)}
-                            onUninstall={() =>
-                                void skillCalls.run(skill.id, () => uninstall(skill))
-                            }
                             onUpdate={() => setUpdating(skill)}
                             onDelete={() => {
                                 setDeleteError(null);
                                 setDeleting(skill);
                             }}
+                            onUninstall={() =>
+                                void skillCalls.run(skill.id, () => uninstall(skill))
+                            }
                         />
                     ))}
                 </Box>
@@ -735,6 +735,7 @@ const SkillListItem = ({
                         }}
                     >
                         <Button
+                            loading={installing}
                             size="sm"
                             startDecorator={<DownloadRoundedIcon />}
                             variant="outlined"
@@ -743,7 +744,6 @@ const SkillListItem = ({
                                 height: FOOTER_HEIGHT - 8,
                                 "@media (pointer: coarse)": { height: FOOTER_HEIGHT },
                             }}
-                            loading={installing}
                             onClick={onInstall}
                         >
                             {h.install}

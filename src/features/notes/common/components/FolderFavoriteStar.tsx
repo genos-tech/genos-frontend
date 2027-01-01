@@ -23,9 +23,9 @@ export const FolderFavoriteStar = ({
     const saving = useBusyAction();
     return (
         <IconButton
-            loading={saving.busy}
             className={isFavorited ? NAV_KEEP_CLASS : undefined}
             data-testid={`folder-favorite-${folderId}`}
+            loading={saving.busy}
             size="sm"
             variant="plain"
             aria-label={

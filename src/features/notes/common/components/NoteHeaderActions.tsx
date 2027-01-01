@@ -638,9 +638,9 @@ export const NoteHeaderActions = ({
                 >
                     <IconButton
                         color="primary"
+                        loading={creating}
                         size="sm"
                         variant="solid"
-                        loading={creating}
                         onClick={onCreateNewNote}
                     >
                         <NoteAddRoundedIcon sx={{ fontSize: 18 }} />

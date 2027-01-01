@@ -219,9 +219,9 @@ export const DynamicURLManager = (props: DynamicURLManagerProps) => {
                     />
                     <Button
                         color="primary"
+                        loading={adding.busy}
                         size="sm"
                         variant="outlined"
-                        loading={adding.busy}
                         onClick={() => void adding.run(handleAddLink)}
                     >
                         {t.tasks.dynamicUrl.addButton}
@@ -364,9 +364,9 @@ const LinkDisplay = (props: LinkDisplayProps) => {
                 />
                 <Button
                     color="primary"
+                    loading={saving.busy}
                     size="sm"
                     variant="outlined"
-                    loading={saving.busy}
                     onClick={() =>
                         void saving.run(async () => onSave(link.id, editUrl, editTitle))
                     }

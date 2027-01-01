@@ -185,9 +185,9 @@ export const SubChatPaneHeader = (props: SubChatPaneHeaderProps) => {
                     <AppTooltip size="sm" title={t.chat.headers.markAllReadAria}>
                         <IconButton
                             aria-label={t.chat.headers.markAllReadAria}
+                            loading={markingRead}
                             size="sm"
                             variant="plain"
-                            loading={markingRead}
                             onClick={() => markAllAsRead(subChat.chatType, subChatIdLegacy!)}
                         >
                             <DoneAllRoundedIcon sx={{ fontSize: 18, color: styles.accentColor }} />

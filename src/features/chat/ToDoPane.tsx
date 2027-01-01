@@ -756,9 +756,9 @@ export const ToDoPane = (props: ToDoPaneProps) => {
                                 {!isMobile && !todayExists && (
                                     <AppTooltip title={t.chat.todoPane.createTodayTooltip}>
                                         <Button
+                                            loading={starting}
                                             size="sm"
                                             startDecorator={<AddIcon sx={{ fontSize: "18px" }} />}
-                                            loading={starting}
                                             onClick={handleCreateTodayGroup}
                                         >
                                             {t.chat.todoPane.startToday}
@@ -782,6 +782,7 @@ export const ToDoPane = (props: ToDoPaneProps) => {
                                         }
                                     >
                                         <IconButton
+                                            loading={starting}
                                             size="sm"
                                             aria-label={
                                                 startIconDay === "today"
@@ -805,7 +806,6 @@ export const ToDoPane = (props: ToDoPaneProps) => {
                                                         : "rgba(var(--gp-brand-700-rgb), 0.08)",
                                                 },
                                             }}
-                                            loading={starting}
                                             onClick={
                                                 startIconDay === "today"
                                                     ? handleCreateTodayGroup

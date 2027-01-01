@@ -30,8 +30,8 @@ export const NoteFavoriteStar = ({
     const saving = useBusyAction();
     return (
         <IconButton
-            loading={saving.busy}
             className={`favorite-btn${isFavorited ? ` ${NAV_KEEP_CLASS}` : ""}`}
+            loading={saving.busy}
             size="sm"
             variant="plain"
             aria-label={

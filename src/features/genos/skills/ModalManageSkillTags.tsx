@@ -182,9 +182,9 @@ export const ModalManageSkillTags = ({
                         <AppTooltip title={f.tagsRename}>
                             <IconButton
                                 aria-label={`${f.tagsRename}: ${tag.name}`}
+                                loading={tagCalls.isBusy(tag.tagId)}
                                 size="sm"
                                 variant="plain"
-                                loading={tagCalls.isBusy(tag.tagId)}
                                 onClick={() => setRenamingId(tag.tagId)}
                             >
                                 <EditRoundedIcon sx={{ fontSize: 16 }} />
@@ -193,9 +193,9 @@ export const ModalManageSkillTags = ({
                         {armedDeleteId === tag.tagId ? (
                             <Button
                                 color="danger"
+                                loading={tagCalls.isBusy(tag.tagId)}
                                 size="sm"
                                 variant="solid"
-                                loading={tagCalls.isBusy(tag.tagId)}
                                 onClick={() => void tagCalls.run(tag.tagId, () => remove(tag))}
                             >
                                 {f.tagsDeleteConfirm}

@@ -20,9 +20,9 @@
  */
 
 import { useState, type CSSProperties } from "react";
-import { CircularProgress } from "@mui/joy";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
+import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { useProtectedMediaSrc } from "../../../hooks/common/useProtectedMediaSrc";
 import { useInFlight } from "../../../services/pending/inFlightStore";
 import { g, rem } from "../../../theme/tokens";
@@ -153,16 +153,7 @@ function AttachmentChip({ messageId, attachment, onImportAsNote }: AttachmentChi
                         }}
                     >
                         <span aria-hidden="true">
-                            {downloading ? (
-                                <CircularProgress
-                                    size="sm"
-                                    sx={{ "--CircularProgress-size": "14px" }}
-                                />
-                            ) : isImage ? (
-                                "🖼️"
-                            ) : (
-                                "📎"
-                            )}
+                            {downloading ? <Spinner size="xs" /> : isImage ? "🖼️" : "📎"}
                         </span>
                         <span
                             style={{

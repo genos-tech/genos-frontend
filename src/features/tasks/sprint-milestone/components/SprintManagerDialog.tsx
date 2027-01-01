@@ -2,21 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EditIcon from "@mui/icons-material/Edit";
-import {
-    Box,
-    Button,
-    Chip,
-    CircularProgress,
-    IconButton,
-    Input,
-    Option,
-    Select,
-    Stack,
-    Typography,
-} from "@mui/joy";
+import { Box, Button, Chip, IconButton, Input, Option, Select, Stack, Typography } from "@mui/joy";
 import { useTheme } from "@mui/joy/styles";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
+import { Spinner } from "../../../../components/ui/feedback/Skeleton";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { useBusyKeys } from "../../../../hooks/common/useBusyKeys";
@@ -160,8 +150,8 @@ const SprintRow = ({
                             onChange={(e) => setEnd(e.target.value)}
                         />
                         <Button
-                            size="sm"
                             loading={saving.busy}
+                            size="sm"
                             onClick={() => void saving.run(save)}
                         >
                             {t.tasks.sprintManager.saveButton}
@@ -227,15 +217,13 @@ const SprintRow = ({
                                     status={m.status as string}
                                 />
                                 <Select
+                                    disabled={moving.isBusy(m.milestoneId)}
                                     placeholder={t.tasks.sprintManager.moveToPlaceholder}
                                     size="sm"
                                     sx={{ minWidth: 160 }}
                                     value={null}
-                                    disabled={moving.isBusy(m.milestoneId)}
                                     endDecorator={
-                                        moving.isBusy(m.milestoneId) ? (
-                                            <CircularProgress size="sm" />
-                                        ) : null
+                                        moving.isBusy(m.milestoneId) ? <Spinner /> : null
                                     }
                                     onChange={async (_, v) => {
                                         if (v === undefined || v === null) return;

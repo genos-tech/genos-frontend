@@ -207,9 +207,9 @@ export const ModalManageTodoTags = ({
                             <AppTooltip title={t.chat.todoPane.tags.renameTag}>
                                 <IconButton
                                     aria-label={`${t.chat.todoPane.tags.renameTag}: ${category.name}`}
+                                    loading={tagCalls.isBusy(category.categoryId)}
                                     size="sm"
                                     variant="plain"
-                                    loading={tagCalls.isBusy(category.categoryId)}
                                     onClick={() => setRenamingId(category.categoryId)}
                                 >
                                     <EditRoundedIcon sx={{ fontSize: 16 }} />
@@ -218,9 +218,9 @@ export const ModalManageTodoTags = ({
                             {isArmed ? (
                                 <Button
                                     color="danger"
+                                    loading={tagCalls.isBusy(category.categoryId)}
                                     size="sm"
                                     variant="solid"
-                                    loading={tagCalls.isBusy(category.categoryId)}
                                     onClick={() =>
                                         void tagCalls.run(category.categoryId, async () => {
                                             await onDelete(category.categoryId);

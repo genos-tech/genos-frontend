@@ -529,10 +529,10 @@ export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBa
                             skill.visibility !== "private" &&
                             (skill.mine || skill.visibility !== "specific") && (
                                 <Button
+                                    loading={copying.busy}
                                     size="sm"
                                     startDecorator={<ContentCopyRoundedIcon />}
                                     variant="solid"
-                                    loading={copying.busy}
                                     onClick={() => void copying.run(copy)}
                                 >
                                     {m.list.copy}

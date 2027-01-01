@@ -77,6 +77,7 @@ export const ImageZoomModal = ({
                         <IconButton
                             aria-label={t.common.editor.download}
                             color="neutral"
+                            loading={saving.busy}
                             size="sm"
                             variant="plain"
                             sx={{
@@ -86,7 +87,6 @@ export const ImageZoomModal = ({
                                 "&:focus:not(:focus-visible)": { outline: "none" },
                                 "&:focus-visible": focusRing,
                             }}
-                            loading={saving.busy}
                             onClick={() => void saving.run(() => handleDownload(source))}
                         >
                             <DownloadIcon />

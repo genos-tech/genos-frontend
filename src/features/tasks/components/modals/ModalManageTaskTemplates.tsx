@@ -326,10 +326,10 @@ export const ModalManageTaskTemplates: React.FC<Props> = ({
                                         </Typography>
                                         <Button
                                             color="danger"
+                                            loading={deleting.busy}
                                             size="sm"
                                             sx={{ minHeight: 26, fontSize: "0.7rem" }}
                                             variant="soft"
-                                            loading={deleting.busy}
                                             onClick={() =>
                                                 void deleting.run(() => deleteTemplate(tpl.id))
                                             }
@@ -337,6 +337,7 @@ export const ModalManageTaskTemplates: React.FC<Props> = ({
                                             {tt.yes}
                                         </Button>
                                         <Button
+                                            disabled={deleting.busy}
                                             size="sm"
                                             variant="plain"
                                             sx={{
@@ -344,7 +345,6 @@ export const ModalManageTaskTemplates: React.FC<Props> = ({
                                                 fontSize: "0.7rem",
                                                 color: g.text.secondary,
                                             }}
-                                            disabled={deleting.busy}
                                             onClick={() => setConfirmDeleteId(null)}
                                         >
                                             {tt.no}

@@ -79,17 +79,19 @@ export const InboxRequestActions = ({ status, onApprove, onReject, error, busy }
                     }}
                 >
                     <Button
+                        disabled={busy === "reject"}
+                        loading={busy === "approve"}
                         size="sm"
                         startDecorator={<CheckRoundedIcon sx={{ fontSize: 16 }} />}
                         variant="solid"
-                        disabled={busy === "reject"}
-                        loading={busy === "approve"}
                         onClick={onApprove}
                     >
                         {t.inbox.bubble.approve}
                     </Button>
                     <Button
                         color="neutral"
+                        disabled={busy === "approve"}
+                        loading={busy === "reject"}
                         size="sm"
                         startDecorator={<CloseRoundedIcon sx={{ fontSize: 16 }} />}
                         variant="plain"
@@ -97,8 +99,6 @@ export const InboxRequestActions = ({ status, onApprove, onReject, error, busy }
                             color: g.text.secondary,
                             "&:hover": { bgcolor: g.hover, color: g.text.primary },
                         }}
-                        disabled={busy === "approve"}
-                        loading={busy === "reject"}
                         onClick={onReject}
                     >
                         {t.inbox.bubble.reject}

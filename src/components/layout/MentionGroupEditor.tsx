@@ -7,7 +7,6 @@ import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import {
     Box,
     Chip,
-    CircularProgress,
     Divider,
     IconButton,
     Input,
@@ -39,6 +38,7 @@ import { UserProps } from "../../types/admin";
 import { AppTooltip } from "../ui/AppTooltip";
 import { AvatarWithStatus } from "../ui/avatars/avatarWithStatus";
 import { EmptyState } from "../ui/feedback/EmptyState";
+import { Spinner } from "../ui/feedback/Skeleton";
 import { InlineTitleEdit } from "../ui/fields/InlineTitleEdit";
 import { SearchField } from "../ui/fields/SearchField";
 import { RadioCardText } from "../ui/groupLinks/RadioCardText";
@@ -385,9 +385,9 @@ export const MentionGroupEditor = ({
                                 >
                                     <IconButton
                                         color="neutral"
+                                        loading={memberCalls.isBusy(row.userId)}
                                         size="sm"
                                         variant="plain"
-                                        loading={memberCalls.isBusy(row.userId)}
                                         onClick={() =>
                                             void memberCalls.run(row.userId, () =>
                                                 removeMember(group.groupId, row.userId)
@@ -447,8 +447,8 @@ export const MentionGroupEditor = ({
                         {candidateMembers.map((u) => (
                             <ListItem key={u.userId} sx={{ p: 0 }}>
                                 <ListItemButton
-                                    sx={{ px: 1.5, py: 0.75 }}
                                     disabled={memberCalls.isBusy(u.userId)}
+                                    sx={{ px: 1.5, py: 0.75 }}
                                     onClick={() =>
                                         void memberCalls.run(u.userId, () =>
                                             addMembers(group.groupId, [u.userId])
@@ -481,7 +481,9 @@ export const MentionGroupEditor = ({
                                         sx={{ fontSize: 18, color: "primary.500" }}
                                     />
                                     {memberCalls.isBusy(u.userId) && (
-                                        <CircularProgress size="sm" sx={{ ml: "auto" }} />
+                                        <Box sx={{ ml: "auto", display: "inline-flex" }}>
+                                            <Spinner />
+                                        </Box>
                                     )}
                                 </ListItemButton>
                             </ListItem>

@@ -316,9 +316,9 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                                     title={`${t.notes.folders.rename} · ${t.notes.tags.teamWide}`}
                                 >
                                     <IconButton
+                                        loading={tagCalls.isBusy(tag.tagId)}
                                         size="sm"
                                         variant="plain"
-                                        loading={tagCalls.isBusy(tag.tagId)}
                                         onClick={() => {
                                             if (isEditing)
                                                 void tagCalls.run(tag.tagId, () =>
@@ -341,9 +341,9 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                                     >
                                         <IconButton
                                             color="danger"
+                                            loading={tagCalls.isBusy(tag.tagId)}
                                             size="sm"
                                             variant="plain"
-                                            loading={tagCalls.isBusy(tag.tagId)}
                                             onClick={() => askRemoveTag(tag)}
                                         >
                                             <DeleteOutlineRoundedIcon sx={{ fontSize: 16 }} />
@@ -390,11 +390,11 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                 />
                 <Button
                     disabled={!canCreate}
+                    loading={creating.busy}
                     size="sm"
                     startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
                     sx={{ flexShrink: 0 }}
                     variant="soft"
-                    loading={creating.busy}
                     onClick={() => void creating.run(addNew)}
                 >
                     {t.notes.folders.create}

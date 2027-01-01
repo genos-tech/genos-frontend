@@ -226,6 +226,7 @@ export const NodeIconButton = ({
     return (
         <IconButton
             aria-label={label}
+            loading={call.busy}
             size="sm"
             variant="plain"
             sx={{
@@ -241,7 +242,6 @@ export const NodeIconButton = ({
                     "--Icon-color": g.text.primary,
                 },
             }}
-            loading={call.busy}
             onClick={() => {
                 const result = onClick();
                 if (result instanceof Promise) void call.run(() => result);

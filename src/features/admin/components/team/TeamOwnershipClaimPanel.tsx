@@ -61,8 +61,8 @@ export const TeamOwnershipClaimPanel = ({ claim, onOwnershipTaken }: Props) => {
                                     finalizing is how this ends. */}
                                 <Button
                                     color="warning"
-                                    loading={busy}
                                     disabled={!panel.canFinalize}
+                                    loading={busy}
                                     size="sm"
                                     sx={{ borderRadius: "8px" }}
                                     variant="solid"
