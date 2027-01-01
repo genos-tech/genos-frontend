@@ -10829,6 +10829,7 @@ export const fr: DeepPartial<FullMessages> = {
         appAllowTitle: "2. Appuyez sur Autoriser",
         appAllowNote:
             "Claude peut lire et écrire des tâches et des notes. La suppression reste désactivée.",
+        appPasteTitle: "3. Collez une ligne dans Claude",
         codePasteTitle: "1. Collez dans le chat de Claude Code",
         codeSignInTitle: "2. Connectez-vous",
         codeSignInNote:
@@ -10847,7 +10848,8 @@ export const fr: DeepPartial<FullMessages> = {
             "Toujours rien ? Vérifiez que vous avez appuyé sur Autoriser. Puis ouvrez une nouvelle session.",
         guideLink: "Guide de démarrage rapide",
         jobTitle: "Donnez maintenant à Claude un vrai travail",
-        jobLead: "Le mieux est quelque chose de votre journée. Inutile de mentionner Genos.",
+        jobLead: "Le mieux est quelque chose de votre journée.",
+        jobLeadAlone: "Inutile de mentionner Genos.",
         workAria: "Votre domaine",
         work: {
             code: "Code",

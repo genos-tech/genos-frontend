@@ -275,6 +275,7 @@ const FirstSteps = ({ teamId }: { teamId: string }) => {
                         <JobStep
                             headingRef={focusHeading}
                             slow={slow}
+                            use={use}
                             work={work}
                             onSkip={() => leave("/workspace")}
                             onWork={(picked) => go({ step: "job", work: picked }, true)}

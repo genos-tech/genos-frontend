@@ -10606,6 +10606,7 @@ export const hi: DeepPartial<FullMessages> = {
         appOpenButton: "Claude में Genos खोलें",
         appAllowTitle: "2. अनुमति दें दबाएँ",
         appAllowNote: "Claude टास्क और नोट पढ़ और लिख सकता है। हटाना बंद रहता है।",
+        appPasteTitle: "3. Claude में एक पंक्ति पेस्ट करें",
         codePasteTitle: "1. Claude Code की चैट में पेस्ट करें",
         codeSignInTitle: "2. साइन इन करें",
         codeSignInNote: "Genos चुनें, फिर ब्राउज़र में अनुमति दें दबाएँ। हटाना बंद रहता है।",
@@ -10623,7 +10624,8 @@ export const hi: DeepPartial<FullMessages> = {
             "अभी तक कुछ नहीं? देखें कि आपने अनुमति दें दबाया था। फिर नया सेशन शुरू करें।",
         guideLink: "क्विक स्टार्ट गाइड",
         jobTitle: "अब Claude को एक असली काम दें",
-        jobLead: "आपके आज के काम से कुछ हो तो सबसे अच्छा। Genos का नाम लेने की ज़रूरत नहीं।",
+        jobLead: "आपके आज के काम से कुछ हो तो सबसे अच्छा।",
+        jobLeadAlone: "Genos का नाम लेने की ज़रूरत नहीं।",
         workAria: "आप किस पर काम करते हैं",
         work: {
             code: "कोड",

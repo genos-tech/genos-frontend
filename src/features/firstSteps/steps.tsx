@@ -7,6 +7,7 @@ import { Link as RouterLink } from "react-router-dom";
 import { visuallyHidden } from "../../components/ui/a11y/visuallyHidden";
 import { fmt, useTranslation } from "../../i18n";
 import { withFirstSteps } from "../../i18n/sections/firstSteps";
+import { withSettings } from "../../i18n/sections/settings";
 import { withTasks } from "../../i18n/sections/tasks";
 import { g } from "../../theme/tokens";
 import { ClaudeUse, JOB_KINDS, JobKind } from "../../utils/firstSteps";
@@ -104,8 +105,9 @@ export const ConnectStep = ({
     onBack: () => void;
     onSkip: () => void;
 }) => {
-    const { t } = useTranslation(withFirstSteps);
+    const { t } = useTranslation(withFirstSteps, withSettings);
     const s = t.firstSteps;
+    const ai = t.settings.connectedApps.connectAi;
     return (
         <>
             <StepHeading ref={headingRef}>{s.connectTitle}</StepHeading>
@@ -133,6 +135,14 @@ export const ConnectStep = ({
                     <Card title={s.appAllowTitle}>
                         <Typography level="body-sm" sx={{ color: g.text.secondary }}>
                             {s.appAllowNote}
+                        </Typography>
+                    </Card>
+                    {/* Without it the Claude app rarely records by itself (MIP-4200). The line
+                        and where to paste it are the ones Settings shows. */}
+                    <Card title={s.appPasteTitle}>
+                        <CopyBlock ariaLabel={ai.prefCopyAria} text={ai.prefText} plain />
+                        <Typography level="body-sm" sx={{ color: g.text.secondary, mt: 1.25 }}>
+                            {ai.prefWhereClaudeDesktop}
                         </Typography>
                     </Card>
                 </>
@@ -183,11 +193,13 @@ export const ConnectStep = ({
 
 export const JobStep = ({
     headingRef,
+    use,
     work,
     slow,
     onWork,
     onSkip,
 }: HeadingProps & {
+    use: ClaudeUse;
     work: JobKind;
     slow: boolean;
     onWork: (work: JobKind) => void;
@@ -198,7 +210,10 @@ export const JobStep = ({
     return (
         <>
             <StepHeading ref={headingRef}>{s.jobTitle}</StepHeading>
-            <Lead>{s.jobLead}</Lead>
+            <Lead>
+                {s.jobLead}
+                {use === "code" && <> {s.jobLeadAlone}</>}
+            </Lead>
             <Stack
                 aria-label={s.workAria}
                 direction="row"

@@ -154,6 +154,26 @@ describe("the steps", () => {
         await heading(s.whereTitle);
     });
 
+    it("the app way adds the line to paste, the one Settings shows (MIP-4200)", async () => {
+        open("/first-steps?step=connect");
+        await heading(s.connectTitle);
+        const ai = en.settings.connectedApps.connectAi;
+        expect([...document.querySelectorAll("pre")].map((c) => c.textContent)).toEqual([
+            ai.prefText,
+        ]);
+        expect(screen.getByText(ai.prefWhereClaudeDesktop)).toBeTruthy();
+        expect(screen.getByRole("button", { name: ai.prefCopyAria })).toBeTruthy();
+    });
+
+    it.each([
+        ["", false],
+        ["&with=code", true],
+    ])("only Claude Code is told it need not mention Genos (%s)", async (query, said) => {
+        open(`/first-steps?step=job${query}`);
+        await heading(s.jobTitle);
+        expect(screen.queryByText(s.jobLeadAlone, { exact: false }) !== null).toBe(said);
+    });
+
     it("the Claude Code way shows the commands, left to right", async () => {
         open("/first-steps?step=connect&with=code");
         await heading(s.connectTitle);

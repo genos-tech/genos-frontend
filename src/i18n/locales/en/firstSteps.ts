@@ -32,6 +32,7 @@ export const firstSteps = {
     appOpenButton: "Open Genos in Claude",
     appAllowTitle: "2. Press Allow",
     appAllowNote: "Claude may read and write tasks and notes. Deleting stays off.",
+    appPasteTitle: "3. Paste one line into Claude",
     codePasteTitle: "1. Paste in the Claude Code chat",
     codeSignInTitle: "2. Sign in",
     codeSignInNote: "Choose Genos, then press Allow in the browser. Deleting stays off.",
@@ -49,7 +50,9 @@ export const firstSteps = {
     guideLink: "Quick start guide",
     // 3. A real job.
     jobTitle: "Now give Claude a real job",
-    jobLead: "Something from your day is best. You don't have to mention Genos.",
+    jobLead: "Something from your day is best.",
+    // Said for Claude Code only: the Claude app did not record without being asked (MIP-4200).
+    jobLeadAlone: "You don't have to mention Genos.",
     workAria: "What you work on",
     work: {
         code: "Code",

@@ -10194,6 +10194,7 @@ export const zh: DeepPartial<FullMessages> = {
         appOpenButton: "在 Claude 中打开 Genos",
         appAllowTitle: "2. 点击“允许”",
         appAllowNote: "Claude 可以读写任务和笔记。删除保持关闭。",
+        appPasteTitle: "3. 把一行文字粘贴到 Claude",
         codePasteTitle: "1. 粘贴到 Claude Code 对话中",
         codeSignInTitle: "2. 登录",
         codeSignInNote: "选择 Genos，然后在浏览器中点击“允许”。删除保持关闭。",
@@ -10209,7 +10210,8 @@ export const zh: DeepPartial<FullMessages> = {
         helpConnectCode: "还没有反应？请确认你点过“允许”，然后开始一个新会话。",
         guideLink: "快速入门指南",
         jobTitle: "现在给 Claude 一个真实任务",
-        jobLead: "最好是你今天要做的事。不必提到 Genos。",
+        jobLead: "最好是你今天要做的事。",
+        jobLeadAlone: "不必提到 Genos。",
         workAria: "你从事什么",
         work: {
             code: "代码",

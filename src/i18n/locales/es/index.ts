@@ -10738,6 +10738,7 @@ export const es: DeepPartial<FullMessages> = {
         appOpenButton: "Abrir Genos en Claude",
         appAllowTitle: "2. Pulsa Permitir",
         appAllowNote: "Claude puede leer y escribir tareas y notas. Borrar sigue desactivado.",
+        appPasteTitle: "3. Pega una línea en Claude",
         codePasteTitle: "1. Pega en el chat de Claude Code",
         codeSignInTitle: "2. Inicia sesión",
         codeSignInNote: "Elige Genos y pulsa Permitir en el navegador. Borrar sigue desactivado.",
@@ -10755,7 +10756,8 @@ export const es: DeepPartial<FullMessages> = {
             "¿Nada todavía? Comprueba que pulsaste Permitir. Luego empieza una sesión nueva.",
         guideLink: "Guía de inicio rápido",
         jobTitle: "Ahora dale a Claude un trabajo real",
-        jobLead: "Lo mejor es algo de tu día. No hace falta que menciones Genos.",
+        jobLead: "Lo mejor es algo de tu día.",
+        jobLeadAlone: "No hace falta que menciones Genos.",
         workAria: "En qué trabajas",
         work: {
             code: "Código",

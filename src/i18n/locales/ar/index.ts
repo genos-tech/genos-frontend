@@ -10494,6 +10494,7 @@ export const ar: DeepPartial<FullMessages> = {
         appOpenButton: "فتح Genos في Claude",
         appAllowTitle: "2. اضغط «سماح»",
         appAllowNote: "يمكن لـ Claude قراءة المهام والملاحظات وكتابتها. يبقى الحذف متوقفًا.",
+        appPasteTitle: "3. الصق سطرًا واحدًا في Claude",
         codePasteTitle: "1. الصق في محادثة Claude Code",
         codeSignInTitle: "2. سجّل الدخول",
         codeSignInNote: "اختر Genos ثم اضغط «سماح» في المتصفح. يبقى الحذف متوقفًا.",
@@ -10509,7 +10510,8 @@ export const ar: DeepPartial<FullMessages> = {
         helpConnectCode: "لا شيء بعد؟ تأكّد من أنك ضغطت «سماح»، ثم ابدأ جلسة جديدة.",
         guideLink: "دليل البدء السريع",
         jobTitle: "الآن أعطِ Claude مهمة حقيقية",
-        jobLead: "الأفضل شيء من يومك. لا حاجة إلى ذكر Genos.",
+        jobLead: "الأفضل شيء من يومك.",
+        jobLeadAlone: "لا حاجة إلى ذكر Genos.",
         workAria: "مجال عملك",
         work: {
             code: "البرمجة",
