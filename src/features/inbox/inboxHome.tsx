@@ -179,6 +179,13 @@ export const InboxHome = (props: InboxHomeProps) => {
 
     const summary = useBoardSummary(props.myself.userId, props.myself.teamId);
     const onAgentsRoute = useLocation().pathname.includes("/inbox/agents");
+
+    // Opening the Inbox, or its Agent work tab, reads the open questions at once: the app's own
+    // read can be a minute old, and then "Needs you" says 0 beside an agent that asked (MIP-4279).
+    const readQuestions = useIM.questions?.refresh;
+    useEffect(() => {
+        void readQuestions?.();
+    }, [readQuestions, onAgentsRoute]);
     // A link straight to the tab shows it while the server has not answered yet.
     const agentWork = summary.tab === "on" || (onAgentsRoute && summary.tab === "unknown");
     const questionCount = useIM.openQuestionCount ?? 0;
