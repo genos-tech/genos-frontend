@@ -92,6 +92,8 @@ export interface AskState {
     // turn can attach 👍/👎 feedback (F1). Null/absent until the turn
     // finishes.
     runId?: string | null;
+    // As `CompletedTurn.reportRunId`.
+    reportRunId?: string;
     // Total server-side wall time of the stream that finished this turn,
     // from the `done` event's `elapsed_ms`. Null/absent until then (and
     // against older backends). Powers the "Answered in Xs" line.
@@ -129,6 +131,9 @@ export interface CompletedTurn {
     // AgentRun id for this turn (F1 feedback target). Absent for turns
     // restored from older snapshots / cancelled before `done`.
     runId?: string | null;
+    // For a collected past answer shown from search: the run it came from. Only a report takes
+    // it; `runId` also opens the thumbs, which are for one's own asks.
+    reportRunId?: string;
     // The structured mentions this turn was asked with — Retry re-sends
     // them verbatim (labels are advisory; the server re-resolves + ACL-
     // checks on every ask, so a stale ref degrades to a silent drop).
@@ -230,6 +235,7 @@ export interface StaticAnswer {
     askedQuery: string;
     answer: string;
     answerSources: SpotlightResult[];
+    reportRunId?: string;
 }
 
 export interface UseAgentQAArgs {

@@ -72,7 +72,7 @@ describe("a Recents row when the sidebar is narrow", () => {
         expect(slot("second-line").querySelector("[data-html-note-chip]")).not.toBeNull();
         expect(narrowCss(slot("title-line"))).toContain("display:none");
         expect(narrowCss(time())).toContain("display:none");
-        expect(narrowCss(document.querySelector("li")!)).toContain(
+        expect(narrowCss(document.querySelector('[role="listitem"]')!)).toContain(
             ".NavItem-trailing display:none"
         );
     });
@@ -88,7 +88,7 @@ describe("a Recents row when the sidebar is narrow", () => {
         renderRow({ html: false });
         expect(document.querySelector("[data-chip-slot]")).toBeNull();
         expect(narrowCss(time())).toContain("display:none");
-        expect(narrowCss(document.querySelector("li")!)).toContain(
+        expect(narrowCss(document.querySelector('[role="listitem"]')!)).toContain(
             ".NavItem-trailing display:none"
         );
     });
@@ -96,7 +96,9 @@ describe("a Recents row when the sidebar is narrow", () => {
     it("keeps the slot for the unread dot", () => {
         renderRow({ html: false, unread: true });
         expect(narrowCss(time())).toContain("display:none");
-        expect(narrowCss(document.querySelector("li")!)).not.toContain("NavItem-trailing");
+        expect(narrowCss(document.querySelector('[role="listitem"]')!)).not.toContain(
+            "NavItem-trailing"
+        );
     });
 
     it.each([
@@ -106,7 +108,7 @@ describe("a Recents row when the sidebar is narrow", () => {
         renderRow({ html });
         const opened = time().textContent!.replace(/\s+/g, " ");
         const title = screen.getByText("Weekly support metrics");
-        Object.defineProperty(title.closest("li"), "clientWidth", { value: 199 });
+        Object.defineProperty(title.closest('[role="listitem"]'), "clientWidth", { value: 199 });
         fireEvent.pointerEnter(title);
         fireEvent.mouseOver(title);
         expect(await screen.findByRole("tooltip")).toHaveTextContent(opened);

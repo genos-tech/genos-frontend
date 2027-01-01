@@ -18,6 +18,7 @@ import { EmptyState } from "../../../components/ui/feedback/EmptyState";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
 import { useTranslation } from "../../../i18n";
 import { channelService, ChannelServiceError } from "../../../services/channel/channelService";
+import { rem } from "../../../theme/tokens";
 import { useAttachmentDraft } from "../hooks/useAttachmentDraft";
 import { useBoxState } from "../hooks/useBoxState";
 import { useChannelThread } from "../hooks/useChannelThread";
@@ -126,7 +127,7 @@ function ThreadPanel({ channelId, rootMessageId, onClose, onImportAsNote }: Thre
                 <span>{t.chat.channel.thread.title}</span>
                 <button
                     data-testid="thread-panel-v3-close"
-                    style={{ fontSize: 12 }}
+                    style={{ fontSize: rem(12) }}
                     type="button"
                     onClick={onClose}
                 >
@@ -210,7 +211,7 @@ function ThreadPanel({ channelId, rootMessageId, onClose, onImportAsNote }: Thre
                                             background: "transparent",
                                             border: "none",
                                             cursor: "pointer",
-                                            fontSize: 12,
+                                            fontSize: rem(12),
                                             opacity: snapshot.flagByMessageId.has(root.id)
                                                 ? 1
                                                 : 0.45,
@@ -262,7 +263,7 @@ function ThreadPanel({ channelId, rootMessageId, onClose, onImportAsNote }: Thre
                                             style={{
                                                 marginLeft: 8,
                                                 opacity: 0.5,
-                                                fontSize: 12,
+                                                fontSize: rem(12),
                                             }}
                                         >
                                             {t.chat.channel.thread.edited}
@@ -284,7 +285,7 @@ function ThreadPanel({ channelId, rootMessageId, onClose, onImportAsNote }: Thre
                                                     background: "transparent",
                                                     border: "none",
                                                     cursor: "pointer",
-                                                    fontSize: 12,
+                                                    fontSize: rem(12),
                                                     opacity: snapshot.flagByMessageId.has(r.id)
                                                         ? 1
                                                         : 0.45,
@@ -347,7 +348,7 @@ function ThreadPanel({ channelId, rootMessageId, onClose, onImportAsNote }: Thre
                     style={{
                         color: "crimson",
                         padding: "4px 12px",
-                        fontSize: 12,
+                        fontSize: rem(12),
                     }}
                 >
                     <button
@@ -400,7 +401,7 @@ function ThreadPanel({ channelId, rootMessageId, onClose, onImportAsNote }: Thre
                             border: "1px solid #ccc",
                             borderRadius: 4,
                             boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
-                            fontSize: 13,
+                            fontSize: rem(13),
                             minWidth: 160,
                             zIndex: 10,
                         }}
@@ -444,7 +445,7 @@ function ThreadPanel({ channelId, rootMessageId, onClose, onImportAsNote }: Thre
                     <button
                         data-testid="thread-panel-v3-attach"
                         disabled={busy || !root}
-                        style={{ fontSize: 14 }}
+                        style={{ fontSize: rem(14) }}
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                     >

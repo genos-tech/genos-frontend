@@ -48,6 +48,15 @@ export class FakeEditor {
         this.view()?.onChange?.();
     });
     getTextCursorPosition = () => ({ block: this.document[0] });
+    transact = vi.fn();
+    insertInlineContent = vi.fn((content: any[]) => {
+        const [first, ...rest] = this.document;
+        const added = content.map((c) =>
+            typeof c === "string" ? { type: "text", text: c, styles: {} } : c
+        );
+        this.document = [{ ...first, content: [...(first.content ?? []), ...added] }, ...rest];
+        this.view()?.onChange?.();
+    });
     constructor(options: any, view: () => ViewProps | null) {
         this.options = options;
         if (Array.isArray(options?.initialContent)) this.document = options.initialContent;

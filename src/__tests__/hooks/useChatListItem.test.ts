@@ -30,6 +30,7 @@ vi.mock("../../services/channel/channelService", () => ({
         syncChannel: (...args: unknown[]) => syncChannelMock(...args),
         pinChannel: vi.fn(),
         unpinChannel: vi.fn(),
+        clearUnread: vi.fn(),
     },
 }));
 

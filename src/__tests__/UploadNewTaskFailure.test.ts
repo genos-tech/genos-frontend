@@ -15,6 +15,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { uploadNewTask } from "../features/tasks/services/uploadNewTask";
+import { enFull as en } from "../i18n/locales/en/full";
 import { channelService } from "../services/channel/channelService";
 import { ChannelKind } from "../types/channel";
 
@@ -204,6 +205,35 @@ describe("uploadNewTask failure reporting", () => {
 
         expect(result.ok).toBe(false);
         expect(input.setTitleError).toHaveBeenCalledWith('File "a.txt" exceeds the 5 MB limit');
+    });
+
+    it("says there is no room, and a retry sends only the files that are not up yet", async () => {
+        const saved = {
+            ok: true,
+            json: async () => ({ task: { task_id: 101, displayId: "PRF-1", status: "Open" } }),
+        };
+        const kept = { ok: true, json: async () => ({ attachment_id: 1 }) };
+        const full = {
+            ok: false,
+            status: 413,
+            json: async () => ({ limit_reached: true, category: "upload_storage" }),
+        };
+        const fetchMock = vi.fn();
+        for (const answer of [saved, kept, full, saved, kept]) {
+            fetchMock.mockResolvedValueOnce(answer);
+        }
+        vi.stubGlobal("fetch", fetchMock);
+        const files = ["a.txt", "b.txt"].map((name) => ({ file: new File(["x"], name) }));
+        const input = { ...baseInput(), taskContent: makeTaskContent({ attachments: files }) };
+
+        expect((await uploadNewTask(input)).ok).toBe(false);
+        expect(input.setTitleError).toHaveBeenCalledWith(en.app.snackbar.uploadStorageFull);
+
+        expect((await uploadNewTask(input)).ok).toBe(true);
+        const sent = fetchMock.mock.calls
+            .filter(([url]) => String(url).endsWith("/task/attachment/"))
+            .map(([, init]) => (init.body.get("attached_file") as File).name);
+        expect(sent).toEqual(["a.txt", "b.txt", "b.txt"]);
     });
 
     it("returns the new task id on success", async () => {

@@ -151,6 +151,7 @@ export const fr: DeepPartial<FullMessages> = {
                 orDivider: "ou",
                 continueWithGoogle: "Continuer avec Google",
                 continueWithGithub: "Continuer avec GitHub",
+                continueWithApple: "Continuer avec Apple",
                 demoButton: "Essayer avec un utilisateur démo",
                 demoLoading: "Préparation de la démo…",
                 demoHint: "Aucune inscription requise — explorez l'application immédiatement.",
@@ -220,6 +221,8 @@ export const fr: DeepPartial<FullMessages> = {
                     required:
                         "Pour créer un compte, vous devez accepter les Conditions d'utilisation et la Politique de confidentialité.",
                     opensInNewTab: "(s'ouvre dans un nouvel onglet)",
+                    rulesLine: "Nos {rules} indiquent ce qui n'est pas autorisé ici.",
+                    rules: "Règles de la communauté",
                 },
             },
             forgotPassword: {
@@ -304,6 +307,8 @@ export const fr: DeepPartial<FullMessages> = {
                         "Le jeton d'état OAuth n'était pas valide ou avait expiré. Veuillez relancer le processus de connexion.",
                     provider_error:
                         "Le fournisseur OAuth a renvoyé une erreur. Veuillez réessayer.",
+                    no_account:
+                        "Aucun compte Genos ne se connecte avec ce compte Apple. Connectez-vous comme vous avez créé votre compte, ou inscrivez-vous avec un e-mail, Google ou GitHub.",
                     account_inactive:
                         "Ce compte est suspendu et ne peut pas se connecter. Contactez la personne qui gère votre équipe.",
                     not_authenticated: "Vous devez être connecté pour connecter un compte tiers.",
@@ -338,6 +343,7 @@ export const fr: DeepPartial<FullMessages> = {
                     email: "votre email et votre mot de passe",
                     google: "Google",
                     github: "GitHub",
+                    apple: "Apple",
                     fallback: "la méthode avec laquelle vous vous êtes initialement inscrit",
                 },
                 useAnotherMethod:
@@ -376,11 +382,18 @@ export const fr: DeepPartial<FullMessages> = {
             openAgain: "Ouvrir l'app",
             cancelledTitle: "Annulé",
             cancelledBody: "Rien n'a été envoyé à l'app. Vous pouvez fermer cet onglet.",
+            strayTitle: "Retournez à Genos",
+            strayBody:
+                "C'est l'app qui vous connecte, pas cette page. Si ce n'est pas fait, recommencez depuis l'app. Vous pouvez fermer cet onglet.",
             failedTitle: "L'opération n'a pas abouti",
             failedBody: "Retournez à l'app et recommencez. Vous pouvez fermer cet onglet.",
             tryAgain: "Impossible de joindre Genos. Vérifiez votre connexion et réessayez.",
             retry: "Réessayer",
             reasons: {
+                update_mac_app:
+                    "Mettez à jour Genos pour Mac, puis réessayez. Il faut macOS 14.4 ou une version ultérieure ; sur un Mac plus ancien, connectez-vous dans l'app avec votre e-mail et votre mot de passe.",
+                update_phone_app:
+                    "Mettez à jour Genos sur votre iPhone, puis réessayez. Il faut iOS 17.4 ou une version ultérieure ; sur un iPhone plus ancien, connectez-vous dans l'app avec votre e-mail et votre mot de passe.",
                 app_request_invalid: "Ce lien est incomplet ou trop ancien.",
                 over: "Cette demande a déjà reçu une réponse ou a attendu trop longtemps.",
                 invalid_state:
@@ -674,6 +687,20 @@ export const fr: DeepPartial<FullMessages> = {
             updateStatus: "Mettre à jour le statut",
             setStatusPlaceholder: "Définir votre statut…",
             statusPresetsLabel: "Statuts prédéfinis",
+            presets: {
+                zone: "En pleine concentration",
+                afk: "De retour bientôt",
+                coffee: "Pause café",
+                lunch: "Pause déjeuner",
+                holiday: "En vacances",
+                commuting: "Dans les transports",
+                sick: "En arrêt maladie",
+                traveling: "En déplacement",
+                office: "Au bureau",
+                home: "En télétravail",
+                away: "Hors du bureau",
+                quiet: "Ne pas déranger",
+            },
             cancel: "ANNULER",
             reset: "RÉINITIALISER",
             set: "DÉFINIR",
@@ -1235,6 +1262,12 @@ export const fr: DeepPartial<FullMessages> = {
             requestFailed: "Impossible de traiter la requête. Veuillez réessayer.",
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "Ceci est archivé et en lecture seule. Désarchivez-le pour le modifier.",
+            uploadStorageFull:
+                "Ce fichier n'a pas été ajouté : il ne tient pas dans votre espace de stockage. Supprimez les fichiers dont vous n'avez plus besoin, puis ajoutez-le à nouveau.",
+            uploadStorageDeleted:
+                "Vous avez supprimé beaucoup de fichiers ces 30 derniers jours, et ils occupent encore de l'espace. Réessayez dans quelques jours.",
+            uploadsPaused:
+                "Ce fichier n'a pas été ajouté : Genos ne peut pas recevoir de nouveaux fichiers pour le moment. Tout ce qui est déjà enregistré est en sécurité. Ajoutez-le à nouveau plus tard.",
             limitReachedInApp: "Vous avez atteint une limite du forfait de votre équipe.",
             notInPlanInApp: "Non inclus dans le forfait de votre équipe.",
             limitReached:
@@ -1779,6 +1812,8 @@ export const fr: DeepPartial<FullMessages> = {
             addMembersMenu: "Ajouter des membres",
             manageTagsMenu: "Balises",
             openInSplitView: "Ouvrir en vue divisée",
+            markUnread: "Marquer comme non lu",
+            markUnreadFailed: "Impossible de marquer cette discussion comme non lue. Réessayez.",
             threadChip: "Fil",
         },
         gmTags: {
@@ -1852,7 +1887,7 @@ export const fr: DeepPartial<FullMessages> = {
             join: "Rejoindre",
             joinAria:
                 "Rejoindre l'appel, avec {count, plural, one {# personne} other {# personnes}}",
-            inThis: "Vous êtes dans cet appel",
+            openCall: "Ouvrir la fenêtre d’appel",
             full: "Cet appel est complet ({count, plural, one {# personne} other {# personnes}})",
             live: "Appel en cours, avec {count, plural, one {# personne} other {# personnes}}",
             reload: "Genos a été mis à jour. Rechargez la page pour ouvrir un appel.",
@@ -1869,6 +1904,10 @@ export const fr: DeepPartial<FullMessages> = {
             thread: "Fil",
             openTask: "Ouvrir la tâche",
             threadTaskMenuItem: "Tâche du fil",
+            threadTasks: "{count, plural, one {# tâche} other {# tâches}}",
+            threadTasksClosed: "{count, plural, one {# clôturée} other {# clôturées}}",
+            threadTasksAria: "Tâches créées depuis ce fil",
+            threadTasksCreate: "Créer une tâche",
             threadNoteMenuItem: "Note du fil",
             copyThreadLink: "Copier le lien du fil",
             threadTaskBadge: "Tâche",
@@ -2085,6 +2124,7 @@ export const fr: DeepPartial<FullMessages> = {
                 addMembers: "Ajouter des membres",
             },
             gmProfile: {
+                title: "Profil du message de groupe - {name}",
                 editProfileImageTooltip: "Modifier l'image de profil",
                 searchMembersPlaceholder: "Rechercher des membres…",
                 yes: "Oui",
@@ -2602,6 +2642,7 @@ export const fr: DeepPartial<FullMessages> = {
             cancel: "Annuler",
             nameEmpty: "Le nom ne peut pas être vide.",
             renameError: "Impossible de renommer. Veuillez réessayer.",
+            projectNameTaken: "Un autre projet de cette équipe utilise déjà ce nom.",
             transferOwner: "Transférer la propriété",
             transferTitle: "Transférer la propriété ?",
             transferTeamDescription:
@@ -2745,6 +2786,8 @@ export const fr: DeepPartial<FullMessages> = {
             emoji: "Emoji",
             attachFile: "Joindre une image ou un fichier",
             gif: "GIF",
+            meetSlashTitle: "Lien Google Meet",
+            meetSlashDescription: "Créer un lien et le placer dans le message",
             gifSlashDescription: "Recherchez GIPHY et insérez un GIF",
             gifSlashGroup: "Médias",
             gifSearchPlaceholder: "Rechercher des GIF…",
@@ -2754,6 +2797,8 @@ export const fr: DeepPartial<FullMessages> = {
             gifLoadMore: "Charger plus",
             gifLoading: "Chargement…",
             gifAttribution: "Propulsé par GIPHY",
+            descriptionBoxName: "Description",
+            commentBoxName: "Commentaire",
             emojiTypingHint: ":+saisie",
             askGenosSelection: "Demander à Genos à propos du texte sélectionné",
             emojiGroup: "Emoji",
@@ -3258,16 +3303,68 @@ export const fr: DeepPartial<FullMessages> = {
     },
     huddle: {
         region: "Appel dans {chat}",
+        panel: "Discussion, personnes et éléments partagés",
+        withNew: "{name}, du nouveau",
+        chat: {
+            tab: "Discussion",
+            messages: "Messages",
+            message: "Écrire à {chat}…",
+            send: "Envoyer",
+            sendFailed: "Le message n'a pas été envoyé. Réessayez.",
+            noMessages: "Aucun message pour l'instant.",
+            loading: "Chargement des messages…",
+            loadFailed: "Impossible de charger les messages.",
+            retry: "Réessayer",
+            blocked: "Message d'une personne que vous avez bloquée",
+            files: "{count, plural, one {# fichier} other {# fichiers}}",
+            projectChat: "Dans une discussion de projet, on échange dans le fil de chaque tâche.",
+            newer: "Nouveaux messages",
+        },
+        together: {
+            tab: "Ensemble",
+            put: "Mettre dans l'appel",
+            pickTitle: "Mettre une tâche ou une note dans l'appel",
+            search: "Rechercher des tâches et des notes",
+            noMatches: "Aucun résultat.",
+            searchFailed: "La recherche n'a pas fonctionné. Réessayez.",
+            empty: "Rien dans l'appel pour l'instant. Mettez une tâche ou une note ici, et chaque participant pourra l'ouvrir.",
+            task: "Tâche",
+            note: "Note",
+            taskBy: "Tâche · mise dans l'appel par {name}",
+            noteBy: "Note · mise dans l'appel par {name}",
+            taskByYou: "Tâche · vous l'avez mise dans l'appel",
+            noteByYou: "Note · vous l'avez mise dans l'appel",
+            open: "Ouvrir",
+            openNamed: "Ouvrir {title}",
+            remove: "Retirer de l'appel",
+            cannotTask: "Vous ne pouvez pas ouvrir cette tâche.",
+            cannotNote: "Vous ne pouvez pas ouvrir cette note.",
+            loading: "Chargement…",
+            loadFailed: "Impossible de charger.",
+            retry: "Réessayer",
+            changeFailed: "Cela n'a pas fonctionné. Réessayez.",
+            untitled: "Sans titre",
+        },
         controls: {
             mute: "Couper le micro",
             unmute: "Activer le micro",
             cameraOn: "Activer la caméra",
             cameraOff: "Désactiver la caméra",
+            blurOn: "Flouter mon arrière-plan",
+            blurOff: "Ne plus flouter mon arrière-plan",
             share: "Partager l'écran",
             stopShare: "Arrêter le partage",
-            openFull: "Ouvrir la vue complète",
-            closeFull: "Revenir à Genos",
+            openCall: "Ouvrir la fenêtre d’appel",
+            minimize: "Réduire",
             leave: "Quitter",
+            openMini: "Ouvrir la mini-fenêtre",
+            more: "Plus",
+        },
+        /** The word under a button of the call window. */
+        captions: {
+            camera: "Caméra",
+            share: "Partager",
+            stopShare: "Arrêter",
         },
         people: {
             you: "Vous",
@@ -3278,7 +3375,103 @@ export const fr: DeepPartial<FullMessages> = {
             youShare: "Vous partagez votre écran",
             inHuddle: "{count, plural, one {# personne} other {# personnes}} dans cet appel",
         },
+        ring: {
+            region: "Appels huddle",
+            isCalling: "vous appelle",
+            isCallingInto: "vous appelle dans {chat}",
+            calling: "{name} vous appelle",
+            missed: "Huddle manqué",
+            missedFrom: "Huddle manqué de {name}",
+            join: "Rejoindre",
+            notNow: "Pas maintenant",
+            callBack: "Rappeler",
+            close: "Fermer",
+            started: "{name} a lancé un huddle",
+        },
+        invite: {
+            title: "Personnes",
+            inCall: "Dans l'appel",
+            notHere: "Pas encore là",
+            ring: "Appeler",
+            ringName: "Appeler {name}",
+            ringing: "Appel en cours…",
+            everyoneHere: "Tout le monde dans cette discussion est là.",
+            loadFailed: "Impossible de charger la liste.",
+            tryAgain: "Réessayer",
+            ringFailed: "Impossible d'appeler. Réessayez.",
+            tooMany: "Trop d'appels. Attendez une minute.",
+            close: "Fermer",
+        },
+        settings: {
+            joining: "En rejoignant",
+            joinMicrophone: "Rejoindre avec le micro activé",
+            joinCamera: "Rejoindre avec la caméra activée",
+            preview: "Vérifier avant de rejoindre",
+            previewHelp:
+                "Affiche la fenêtre avec votre image et vos appareils quand vous rejoignez. Au démarrage, elle s'affiche toujours.",
+            noiseRemoval: "Supprimer le bruit de fond",
+            background: "Arrière-plan",
+            backgrounds: {
+                none: "Aucun effet",
+                blur: "Arrière-plan flouté",
+                shelves: "Étagères",
+                window: "Fenêtre",
+                hills: "Collines au crépuscule",
+                shapes: "Couleurs douces",
+            },
+            backgroundHelp:
+                "Traité sur cet ordinateur : aucune image n’est envoyée à un autre service. S’applique aussitôt.",
+            backgroundCannot: "Ce navigateur ne peut pas changer votre arrière-plan.",
+            devices: "Micro, caméra et haut-parleur",
+            devicesHelp:
+                "Conservés sur cet ordinateur. Un changement vaut dès votre prochain huddle.",
+            videoQuality: "Qualité vidéo",
+            videoQualityHelp:
+                "Ce que votre caméra envoie. Plus la qualité est haute, plus elle consomme de données.",
+            qualities: {
+                low: "Qualité basse (360p)",
+                standard: "Qualité standard (720p)",
+                high: "Qualité haute (1080p)",
+            },
+            speakerHelp:
+                "Utilisé pendant les appels. La sonnerie passe par le haut-parleur par défaut de l'ordinateur.",
+            microphone: "Micro",
+            camera: "Caméra",
+            speaker: "Haut-parleur",
+            systemDefault: "Appareil par défaut de l'ordinateur",
+            defaultNamed: "{name} (par défaut)",
+            testMicrophone: "Tester le micro",
+            testCamera: "Tester la caméra",
+            testSpeaker: "Jouer un son de test",
+            stopTest: "Arrêter",
+            playing: "Lecture…",
+            micLevel: "Niveau du micro",
+            speakerByBrowser: "Ce navigateur choisit lui-même le haut-parleur.",
+            ringing: "Sonneries et avis",
+            notificationsOff: "Vos réglages de notifications les désactivent.",
+            ring: "Sonner quand quelqu'un vous appelle en message direct",
+            ringHelp: "Désactivé : l'appel s'affiche dans Genos, sans son ni notification.",
+            ringSound: "Sonnerie",
+            sounds: { chime: "Carillon", bell: "Cloche", pulse: "Pulsation" },
+            listen: "Écouter",
+            groupNotice: "Vous prévenir quand un huddle commence dans un groupe ou un canal",
+            captions: "Sous-titres en direct",
+            captionsHelp: "Lisez ce qui se dit au fil de la parole. Fonction d'une offre payante.",
+            coming: "Bientôt",
+        },
+        preview: {
+            startTitle: "Démarrer un huddle",
+            joinTitle: "Rejoindre le huddle",
+            start: "Démarrer",
+            join: "Rejoindre",
+            cancel: "Annuler",
+            cameraOff: "Votre caméra est éteinte",
+            micOff: "Votre micro est coupé",
+        },
         messages: {
+            ringing: "Appel de {name}…",
+            noAnswer: "{name} n'a pas encore répondu",
+            miniFailed: "La mini-fenêtre ne s’est pas ouverte.",
             connecting: "Connexion…",
             alone: "Vous êtes la seule personne ici. Fin dans {minutes} min",
             stay: "Rester",
@@ -3295,6 +3488,8 @@ export const fr: DeepPartial<FullMessages> = {
             close: "Fermer le message",
         },
         problems: {
+            backgroundFailed:
+                "L’arrière-plan n’a pas démarré, votre image n’est donc pas affichée. Choisissez « Aucun effet » pour utiliser la caméra.",
             microphone: {
                 blocked: "Genos ne peut pas utiliser votre micro",
                 missing: "Aucun micro trouvé",
@@ -3335,8 +3530,12 @@ export const fr: DeepPartial<FullMessages> = {
                 allow: "Activez Micro et Caméra.",
             },
             desktop: {
-                open: "L'application de bureau Genos n'a pas encore de micro ni de caméra.",
-                allow: "Ouvrez Genos dans votre navigateur et rejoignez l'appel là-bas.",
+                open: "Ouvrez les réglages de confidentialité de votre ordinateur pour le micro et la caméra.",
+                allow: "Activez Genos, puis réessayez. Absent de la liste ? Mettez à jour l'application Genos.",
+            },
+            desktopAsks: {
+                open: "Dans l'application Genos, ouvrez « Settings » et réglez « Microphone and camera » sur « Allow ».",
+                allow: "Puis réessayez. Toujours bloqué ? Vérifiez les réglages de confidentialité de votre ordinateur pour le micro et la caméra.",
             },
             system: "Toujours bloqué ? Votre ordinateur ou téléphone peut bloquer le navigateur dans ses propres réglages de confidentialité.",
         },
@@ -3347,6 +3546,12 @@ export const fr: DeepPartial<FullMessages> = {
                 "L'appel s'est terminé pour vous. Si vous êtes toujours dans la discussion, vous pouvez le rejoindre à nouveau.",
             alone: "L'appel est terminé : personne d'autre n'était là depuis 10 minutes.",
         },
+        plan: {
+            needsPlanTitle: "Démarrer un appel nécessite le forfait Core ou supérieur",
+            needsPlanBody:
+                "Votre propre forfait ou celui de votre équipe convient. Vous pouvez rejoindre les appels des autres avec tous les forfaits.",
+            seePlans: "Voir les forfaits",
+        },
         refused: {
             huddle_full: "Cet appel est complet.",
             huddles_unavailable:
@@ -3355,6 +3560,10 @@ export const fr: DeepPartial<FullMessages> = {
                 "Votre équipe a utilisé ses minutes d'appel du mois. De nouvelles minutes arrivent le 1er.",
             huddle_total_minutes_used:
                 "Les minutes d'appel de ce mois sont épuisées. De nouvelles minutes arrivent le 1er.",
+            huddle_my_minutes_used:
+                "Vous avez utilisé vos minutes d'appel du mois. De nouvelles minutes arrivent le 1er (UTC).",
+            huddle_starter_minutes_used:
+                "La personne qui a démarré cet appel a utilisé ses minutes du mois. De nouvelles minutes arrivent le 1er (UTC).",
             huddle_not_in_plan: "Le forfait de votre équipe n'inclut pas les appels.",
             huddle_ended:
                 "Cet appel vient de se terminer. Cliquez sur le casque pour en démarrer un autre.",
@@ -3365,6 +3574,19 @@ export const fr: DeepPartial<FullMessages> = {
             too_many_tries: "Trop de tentatives. Attendez une minute, puis réessayez.",
             unreachable: "Genos est injoignable. Vérifiez votre connexion, puis réessayez.",
             failed: "L'appel ne s'est pas ouvert. Réessayez.",
+        },
+        live: {
+            chooseMicrophone: "Choisir le micro et le haut-parleur",
+            chooseCamera: "Choisir la caméra",
+            speakerFailed: "Le haut-parleur n’a pas changé.",
+            holdSpace: "maintenez Espace pour parler",
+            muted: "Votre micro est coupé",
+            mutedHold: "Votre micro est coupé. Maintenez Espace pour parler",
+            react: "Réagir",
+            raiseHand: "Lever la main",
+            lowerHand: "Baisser la main",
+            handUp: "{name}, main levée",
+            raised: "{name} a levé la main",
         },
     },
     inbox: {
@@ -3419,6 +3641,7 @@ export const fr: DeepPartial<FullMessages> = {
             todoReminder: "Rappel de tâche",
             genosReport: "Rapport Genos",
             trialNotice: "Essai gratuit",
+            taskRepeat: "Tâche répétée",
             reportResult: "Votre signalement",
             contentDeleted: "Contenu supprimé",
         },
@@ -3457,6 +3680,24 @@ export const fr: DeepPartial<FullMessages> = {
             answerGone: "Cette tâche n'existe plus.",
             answerFailed: "Impossible d'enregistrer. Réessaie.",
             answerUndoFailed: "Impossible d'annuler. Réessaie.",
+            statTidySame: "même travail",
+            statTidyStatus: "statut",
+            statTidyDates: "dates",
+            statTidyQuiet: "sans activité",
+            statTidyNoPlace: "sans place",
+            tidyPair: "{task} et {other}",
+            tidySameWork: "Probablement le même travail",
+            tidyNotSame: "Pas le même",
+            tidyNotSameNamed: "Pas le même : {task} et {other}",
+            tidyNotSameTip: "Genos ne les associera plus. Aucune des deux tâches ne change.",
+            tidyNotSameDone: "C'est noté. Genos ne les associera plus.",
+            tidyUndoNamed: "Annuler « Pas le même » pour {task} et {other}",
+            tidyDeeper: "Regarder de plus près (utilise des crédits IA)",
+            tidyDeeperCost: "Environ {from} à {to} crédits IA",
+            tidyDeeperBody:
+                "Genos lit les tâches et propose d'autres corrections. Il s'ouvre avec la question déjà écrite : rien n'est dépensé avant l'envoi, et rien ne change sans votre accord.",
+            tidyDeeperOpen: "Ouvrir Genos",
+            tidyDeeperCancel: "Pas maintenant",
         },
         aiUsage: {
             used: "Crédits IA utilisés : {credits}",
@@ -3499,6 +3740,17 @@ export const fr: DeepPartial<FullMessages> = {
         todoReminder: {
             headline: "Rappel pour cette tâche",
             openTodo: "Ouvrir la tâche",
+        },
+        taskRepeat: {
+            pausedTitle: "Une tâche répétée a été mise en pause",
+            noAssigneeTitle: "Une tâche répétée n’a pas de responsable",
+            tooManyOpen:
+                "« {title} » a 10 tâches ouvertes, donc aucune nouvelle n’a été créée. Fermez-en quelques-unes, puis reprenez.",
+            noTasks:
+                "Toutes les tâches de « {title} » ont été supprimées ou déplacées : il n’y a rien à copier.",
+            plan: "Votre forfait ne comprend pas les tâches répétées. « {title} » est conservée et reprendra quand il les comprendra.",
+            noAssignee:
+                "La personne responsable de « {title} » est partie. Les nouvelles tâches n’ont pas de responsable tant que vous n’en choisissez pas.",
         },
         taskReminder: {
             headline: "Rappel pour cette tâche de projet",
@@ -3665,10 +3917,10 @@ export const fr: DeepPartial<FullMessages> = {
                 "Connectez Google pour lire et gérer les événements de votre agenda ici.",
             connectButton: "Connecter Google",
             grantPrompt:
-                "L'accès au calendrier n'a pas encore été accordé. Accordez-lui la lecture et la gestion des événements ici. Le Quick Meet de l'en-tête de discussion, la synchronisation automatique des tâches et l'onglet Calendrier ont tous besoin de cette autorisation.",
+                "L'accès au calendrier n'a pas encore été accordé. Accordez-lui la lecture et la gestion des événements ici. Les liens Google Meet dans les discussions, la synchronisation automatique des tâches et l'onglet Calendrier ont tous besoin de cette autorisation.",
             grantButton: "Accorder l'accès au calendrier",
             reconnectPrompt:
-                "Votre connexion Google Calendar a expiré : l'autorisation stockée a été révoquée ou a expiré. Reconnectez-vous pour restaurer Quick Meet, la synchronisation automatique des tâches et l'onglet Calendrier.",
+                "Votre connexion Google Calendar a expiré : l'autorisation stockée a été révoquée ou a expiré. Reconnectez-vous pour restaurer les liens Google Meet, la synchronisation automatique des tâches et l'onglet Calendrier.",
             upcoming: "Événements à venir",
             newEvent: "Nouvel événement",
             empty: 'Aucun événement dans les 30 prochains jours. Cliquez sur "Nouvel événement" pour en créer un.',
@@ -4464,6 +4716,7 @@ export const fr: DeepPartial<FullMessages> = {
     services: {
         agent: {
             notSignedIn: "Non connecté.",
+            aiNotAllowed: "Rien n’a été envoyé à une IA. Autorisez l’IA pour obtenir une réponse.",
             streamNoBody: "La réponse en streaming est sans corps.",
             streamEndedUnexpectedly:
                 "Le flux de réponse s'est terminé de manière inattendue. Veuillez réessayer.",
@@ -4482,8 +4735,25 @@ export const fr: DeepPartial<FullMessages> = {
                 "Vous avez utilisé tous vos crédits d'IA : Genos ne peut pas répondre pour le moment.",
             outOfCreditsBuy: "Acheter des crédits",
             outOfCreditsUpgrade: "Changer de formule",
+            costPaused:
+                "L’assistance IA est temporairement suspendue sur votre compte pour ce mois-ci. Contactez l’assistance si vous avez besoin de plus.",
+            temporarilyUnavailable:
+                "L’assistance IA est temporairement indisponible. Réessayez dans un instant.",
             monthlyLimit:
                 "Genos AI a atteint sa limite mensuelle et ne peut donc pas le faire pour le moment. Elle revient au début du mois prochain. La recherche et tout le reste continuent de fonctionner.",
+            dailyAskLimit:
+                "Vous avez utilisé vos {limit} questions à l’IA pour aujourd’hui. Changez de formule pour continuer.",
+            dailyModelLimit:
+                "Vous avez utilisé vos {limit} questions à {model} pour aujourd’hui. Changez de modèle ou de formule pour continuer.",
+            dailyEffortLimit:
+                "Vous avez utilisé vos {limit} questions du jour au niveau d’effort « {effort} ». Choisissez un effort plus faible ou changez de formule pour continuer.",
+            effortLow: "Faible",
+            effortMedium: "Moyen",
+            effortHigh: "Élevé",
+            demoDailyLimit:
+                "L’IA de la démo a atteint sa limite pour aujourd’hui. Créez un compte gratuit pour continuer à utiliser Genos AI.",
+            unusualDailyUse:
+                "Vous avez fait un nombre inhabituel de demandes à l’IA aujourd’hui. Réessayez demain ou contactez l’assistance si vous avez besoin d’une limite plus élevée.",
             taskSessionLoadFailed:
                 "Impossible de charger votre conversation précédente à propos de cette tâche.",
         },
@@ -4551,9 +4821,12 @@ export const fr: DeepPartial<FullMessages> = {
                 until: "jusqu'à {time}",
             },
             categories: {
+                huddleRing: "Appels huddle",
+                huddleStart: "Huddles de groupes et de canaux",
                 chats: "Conversations",
                 threadReplies: "Réponses dans les fils",
                 mentions: "Mentions",
+                reactions: "Réactions",
                 taskComments: "Commentaires de tâche",
                 comments: "Commentaires",
                 inbox: "Boîte de réception",
@@ -4620,8 +4893,8 @@ export const fr: DeepPartial<FullMessages> = {
                 openLinks: "Ouvrir les liens Genos dans l’application",
                 openLinksHelp:
                     "Les liens cliqués dans d’autres programmes, tant que l’application est ouverte.",
-                asked: "Ouverture demandée à l’application Genos",
-                openHere: "Ouvrir ici",
+                asked: "Ouverture dans l’application Genos",
+                openHere: "Utiliser le navigateur",
                 openInApp: "Ouvrir dans l’application",
                 notRunning: "L’application Genos n’est pas ouverte",
                 titleInApp: "Votre navigateur sur cet ordinateur",
@@ -4672,9 +4945,15 @@ export const fr: DeepPartial<FullMessages> = {
                     note: "Remarque",
                 },
                 categoryDescriptions: {
+                    huddleRing:
+                        "Sonne quand quelqu'un lance un huddle dans un message direct avec vous.",
+                    huddleStart:
+                        "Une notification silencieuse quand un huddle commence dans un groupe ou un canal.",
                     chats: "Messages directs, conversations de groupe et messages de conversation de projet.",
                     threadReplies: "Réponses publiées sous tout message que vous pouvez voir.",
                     mentions: "Lorsque quelqu'un vous mentionne avec @, où que ce soit.",
+                    reactions:
+                        "Quand quelqu’un réagit à votre message. Activé ou non, cela apparaît aussi dans votre activité.",
                     taskComments:
                         "Nouveaux commentaires sur les tâches auxquelles vous participez.",
                     comments:
@@ -4750,10 +5029,12 @@ export const fr: DeepPartial<FullMessages> = {
                 threadReplyTitle: "{senderName} a répondu dans {parentLabel}",
                 mentionTitle: "{senderName} vous a mentionné dans {subjectLabel}",
                 mentionTitleByBot: "Vous avez été mentionné dans {subjectLabel}",
+                ownAiApp: "Votre application IA",
+                reactionTitle: "{senderName} a réagi avec {emoji}",
                 taskCommentTitle: "{senderName} a commenté une tâche",
                 commentTitle: "{senderName} a laissé un commentaire",
                 taskClosedTitle: "{senderName} a clôturé une tâche",
-                taskClosedTitleNoActor: "Une tâche a été clôturée",
+                taskClosedTitleNoActor: "Genos a clôturé une tâche",
                 activityProjectLabel: "Projet • {projectName}",
                 inboxFallback: "Nouvel élément de boîte de réception",
                 inboxTitleNewActivity: "Nouvelle activité",
@@ -4802,6 +5083,8 @@ export const fr: DeepPartial<FullMessages> = {
                 "Vous avez 20 clés d'accès, le maximum autorisé. Retirez-en une d'abord.",
             unsupported:
                 "Ce navigateur ne peut pas créer de clés d'accès. Essayez Safari, Chrome ou Edge.",
+            unsupportedMacApp:
+                "L'app Mac ne peut pas créer de clés d'accès. Ajoutez-en une dans votre navigateur.",
             confirmDescription:
                 "Pour votre sécurité, saisissez votre mot de passe avant d'ajouter ou de retirer une clé d'accès. Il ne vous sera pas redemandé pendant quelques minutes.",
             signInAgain:
@@ -4928,6 +5211,7 @@ export const fr: DeepPartial<FullMessages> = {
             tasks: "Tâches",
             spotlight: "Genos",
             notifications: "Notifications",
+            huddles: "Huddles",
             mentionGroups: "Groupes de mentions",
             customEmoji: "Émojis personnalisés",
             shortcuts: "Raccourcis",
@@ -5366,6 +5650,25 @@ export const fr: DeepPartial<FullMessages> = {
                 thingUrl: "URL du webhook",
             },
         },
+        // Before a person's data first goes to an AI, on the phone app's pages (MIP-3489).
+        // DRAFT wording until the owner and the lawyer approve it; it changes together with
+        // AI_CONSENT_VERSION.
+        legal: {
+            privacy: "Politique de confidentialité",
+            terms: "Conditions d'utilisation",
+        },
+        aiConsent: {
+            title: "Autoriser l’IA dans Genos ?",
+            body: "Pour répondre, Genos envoie votre question et les parties de votre espace de travail nécessaires (messages, tâches, notes, événements d’agenda) à Google (Gemini). Une recherche web envoie les mots recherchés à Tavily.",
+            allow: "Autoriser",
+            notNow: "Plus tard",
+            privacy: "Politique de confidentialité",
+            failed: "Votre choix n’a pas été enregistré. Réessayez.",
+            outdated: "Mettez Genos à jour pour autoriser l’IA.",
+            setting: "IA dans Genos",
+            settingHelp:
+                "Demander à Genos, les résumés et les rapports IA envoient le contenu nécessaire à Google (Gemini), et les recherches web à Tavily. Le désactiver désactive aussi l’IA de vos rapports programmés.",
+        },
         account: {
             exportHeading: "Exporter vos données",
             exportDescription:
@@ -5481,6 +5784,7 @@ export const fr: DeepPartial<FullMessages> = {
             webSearches: "Recherches web",
             tasksCreated: "Tâches créées",
             notesCreated: "Notes créées",
+            fileStorage: "Stockage des fichiers",
             htmlStorage: "Stockage HTML",
             htmlStorageLeft: "{remaining} restants sur {limit} · {used} utilisés",
             messageHistory: "Historique des messages",
@@ -5618,11 +5922,19 @@ export const fr: DeepPartial<FullMessages> = {
             matrixRowSchedules: "Rapports planifiés",
             matrixHintPerTeam: "Par équipe",
             matrixHintPerPerson: "Par personne",
+            matrixRowRepeats: "Tâches répétées à la fois",
+            matrixHintPerProject: "Par projet",
             matrixCustom: "Sur mesure",
             matrixRowHistory: "Historique des messages",
             matrixRowTasks: "Tâches par mois",
             matrixRowNotes: "Notes par mois",
+            matrixRowHuddleStart: "Démarrer un appel",
+            matrixRowHuddleMinutes: "Minutes d'appel par mois",
+            matrixHintHuddleMinutes:
+                "Dans les appels que vous démarrez, pour tous les participants. Rejoindre est possible avec tous les forfaits",
+            matrixHintHuddleJoin: "Rejoindre est possible avec tous les forfaits",
             matrixRowUpload: "Taille du téléchargement du fichier",
+            matrixRowFileStorage: "Stockage total des fichiers",
             matrixRowHtmlPages: "Pages HTML",
             matrixRowHtmlSize: "Taille d'une page HTML",
             matrixRowHtmlStorage: "Stockage des pages HTML",
@@ -5750,13 +6062,15 @@ export const fr: DeepPartial<FullMessages> = {
             createFirst: "Créer votre première planification",
             suggestedHeading: "Suggéré pour vous",
             suggestedHint:
-                "Deux planifications ordinaires. Ajoutez-en une : vous pourrez la modifier, la mettre en pause ou la supprimer.",
+                "Des planifications ordinaires. Ajoutez-en une : vous pourrez la modifier, la mettre en pause ou la supprimer.",
             suggestAdd: "Ajouter",
             suggestAddFailed: "Impossible d'ajouter cette planification. Réessayez.",
             suggestMorningName: "Plan du matin",
             suggestMorningBlurb: "Ce qu'il y a à faire aujourd'hui",
             suggestEveningName: "Bilan du soir",
             suggestEveningBlurb: "Ce que vous avez fait aujourd'hui",
+            suggestTidyName: "Contrôle de rangement",
+            suggestTidyBlurb: "Ce qu'il faut ranger dans vos projets",
             suggestDaily: "Tous les jours à {time}",
             ruleDaily: "Tous les jours à {time}",
             ruleWeekdays: "Du lundi au vendredi à {time}",
@@ -5789,6 +6103,8 @@ export const fr: DeepPartial<FullMessages> = {
             newSchedule: "Nouvelle planification",
             limitReached:
                 "Vous avez atteint la limite de {limit} planifications. Supprimez-en une pour en ajouter une autre.",
+            skillLimitReached:
+                "Vous avez atteint la limite de {limit} planifications qui exécutent une compétence. Supprimez-en une pour en ajouter une autre.",
             saveFailed: "Impossible d'enregistrer cette modification. Réessayez.",
             deleteFailed: "Impossible de supprimer cette planification. Réessayez.",
             runFailed: "Impossible d'exécuter cette planification. Réessayez.",
@@ -5862,6 +6178,11 @@ export const fr: DeepPartial<FullMessages> = {
                     title: "Actualités du projet",
                     description:
                         "Ce qui a avancé, ce qui a pris du retard et ce qui est bloqué dans un projet récemment : tâches terminées et déplacées ces derniers jours, tâches en retard ou dont l'échéance a été repoussée, et tâches bloquées.",
+                },
+                tidy_check: {
+                    title: "Contrôle de rangement",
+                    description:
+                        "Ce qui peut être rangé dans un projet ou dans tous vos projets : tâches qui semblent être le même travail, statut qui n'est plus vrai, dates impossibles, tâches sans activité et tâches sans place. Règles fixes, sans IA. Envoyé seulement s'il y a quelque chose à ranger.",
                 },
                 milestone_updates: {
                     title: "Actualités du jalon",
@@ -6025,8 +6346,10 @@ export const fr: DeepPartial<FullMessages> = {
             kindMine: "Ma progression",
             periodWeek: "Dernière semaine",
             periodMonth: "Dernier mois",
-            periodQuarter: "Dernier trimestre",
+            periodQuarter: "3 derniers mois",
             periodYear: "Dernière année",
+            periodThisQuarter: "Ce trimestre",
+            periodLastQuarter: "Trimestre dernier",
             paramSkillInput: "Ce qu'il faut lui donner",
             paramSkillInputHint:
                 "Facultatif. Les mots que vous taperiez après le nom de la compétence, comme un projet ou une semaine.",
@@ -6946,6 +7269,16 @@ export const fr: DeepPartial<FullMessages> = {
                     open: "Ouvrir les événements du jour ou l'événement ; un jour vide crée un nouvel événement",
                 },
             },
+            huddle: {
+                title: "Huddles",
+                description:
+                    "Actif pendant un huddle : dans la fenêtre d’appel, sur la barre en haut et dans la mini-fenêtre.",
+                rows: {
+                    talk: "Maintenir pour parler quand le micro est coupé (fenêtre d’appel et mini-fenêtre)",
+                    microphone: "Couper ou réactiver le micro",
+                    camera: "Activer ou désactiver la caméra",
+                },
+            },
             editing: {
                 title: "Pendant la rédaction",
                 description:
@@ -7147,6 +7480,24 @@ export const fr: DeepPartial<FullMessages> = {
                 "Genos a atteint sa limite de longueur avant de pouvoir écrire une réponse. Demandez une partie plus petite.",
             conversationTooLong:
                 "Cette conversation est trop longue pour que Genos puisse répondre. Commencez une nouvelle conversation ou demandez une partie plus petite.",
+            declined:
+                "Genos a refusé de répondre à cette question. Formulez-la autrement ou posez une question plus précise.",
+            requestTooLarge:
+                "Cette question demandait trop de travail pour que Genos la termine. Posez une question plus précise.",
+            creditsRanOut:
+                "Vous n'avez plus de crédits d'IA : Genos s'est arrêté en cours de route. Vos crédits sont renouvelés au début du mois prochain. Pour continuer maintenant, achetez des crédits ou passez à une offre supérieure.",
+            writeTooLong:
+                "C'était trop long pour être écrit en une fois : rien n'a été proposé. Demandez-le en parties plus petites (par exemple quelques tâches ou une section à la fois), ou demandez une version plus courte.",
+            cutOffNotice:
+                "Cette réponse a atteint la limite de longueur et a été coupée. Demandez à Genos de continuer. Si vous lui avez demandé de rédiger quelque chose, demandez-le en parties plus petites.",
+            stoppedNotice:
+                "Cette réponse a été interrompue et peut être incomplète. Motif : {check}. Formulez votre question autrement ou demandez à Genos de continuer.",
+            checkSafety: "contrôle de sécurité",
+            checkRepeatedText: "contrôle de reprise de texte existant",
+            checkBlockedTerms: "contrôle des termes bloqués",
+            checkContentPolicy: "règles de contenu",
+            checkPersonalData: "contrôle des données personnelles",
+            checkContentFilter: "filtre de contenu",
         },
         dropped: {
             message:
@@ -7340,12 +7691,12 @@ export const fr: DeepPartial<FullMessages> = {
             createTaskFailed: "Échec de la création de la tâche",
             bodyEditorUnavailable:
                 "Échec de la création de la tâche : l'éditeur de description a perdu son stockage local et ne contient peut-être pas votre texte le plus récent. Veuillez réessayer.",
-            threadAlreadyHasTask:
-                "Ce fil a déjà une tâche — un fil ne peut être lié qu'à une seule tâche.",
             taskLimitReached:
                 "Vous avez utilisé {used} des {limit} créations de tâches mensuelles de votre forfait. Passez à un forfait supérieur pour créer plus de tâches.",
             deleteEmptyTaskFailed: "Échec de la suppression de la tâche vide",
             attachmentUploadFailed: "Échec de l'envoi de la pièce jointe",
+            milestoneFilesNotAdded:
+                "Jalon créé, mais ces fichiers n'ont pas été ajoutés : {files}. Ajoutez-les dans ses pièces jointes.",
             sendInboxMessageFailed: "Échec de l'envoi d'un message dans la boîte de réception",
             updateTagFailed: "Échec de la mise à jour du tag",
             deleteTagFailed: "Échec de la suppression du tag",
@@ -7414,6 +7765,14 @@ export const fr: DeepPartial<FullMessages> = {
             moveToSprintPrefix: "Déplacer vers : ",
             sprintFallback: "Sprint",
             noSprint: "Aucun sprint",
+        },
+        exportCsv: {
+            menuItem: "Exporter les tâches en CSV",
+            preparing: "Préparation du fichier CSV…",
+            done: "Fichier CSV téléchargé",
+            failed: "L'exportation a échoué. Réessayez.",
+            rateLimited: "Trop d'exportations. Réessayez dans une heure.",
+            forbidden: "Vous ne pouvez pas exporter les tâches de ce projet.",
         },
         // TODO(copy): MIP-1835 draft wording for a native reader (task import from CSV).
         importCsv: {
@@ -7868,6 +8227,8 @@ export const fr: DeepPartial<FullMessages> = {
             createLabel: "Créer :",
             kindTask: "Tâche",
             kindMilestone: "Jalon",
+            alreadyOnThread: "Déjà dans ce fil",
+            similar: { looksLike: "Ressemble à", open: "Ouvrir" },
             selectFiles: "Sélectionner des fichiers",
             discardTaskTitle: "Abandonner ce brouillon ?",
             discardTaskBody:
@@ -7900,6 +8261,7 @@ export const fr: DeepPartial<FullMessages> = {
                 isDefault: "Modèle par défaut du projet",
             },
             templatePrefix: "Modèle : ",
+            templatePickerName: "Modèle",
             sprintFallback: "Aucun sprint",
             missingRequired: "Obligatoire : {fields}",
         },
@@ -7944,6 +8306,54 @@ export const fr: DeepPartial<FullMessages> = {
             statusColumnLabel:
                 "{name} · {category} · {count, plural, one {# tâche} other {# tâches}}",
             statusOffTooltip: "Désactivé. Déplacez ces tâches vers un autre statut.",
+        },
+        repeat: {
+            button: "Répéter",
+            title: "Répéter cette tâche",
+            howOften: "Fréquence",
+            daily: "Chaque jour",
+            weekdays: "Jours ouvrés",
+            weekly: "Semaine",
+            monthly: "Mois",
+            onTheseDays: "Ces jours-là",
+            onDay: "Le jour",
+            createIt: "La créer",
+            onThatDay: "Le jour même",
+            daysBefore: "{count, plural, one {# jour avant} other {# jours avant}}",
+            next: "Prochaine : {date}",
+            nextThen: "puis {dates}",
+            listComma: ", ",
+            pickADay: "Choisissez au moins un jour",
+            pickAMonthDay: "Choisissez un jour de 1 à 31",
+            pause: "Pause",
+            resume: "Reprendre",
+            stop: "Arrêter",
+            stopQuestion: "Arrêter la répétition ? Ses tâches restent.",
+            paused: "En pause",
+            pausedNoNext: "Pas de prochaine tâche pendant la pause",
+            pausedDetail: "La reprise part de la prochaine date",
+            pausedTooManyOpen:
+                "En pause : 10 de ses tâches sont ouvertes. Fermez-en quelques-unes, puis reprenez.",
+            pausedNoTasks: "En pause : toutes ses tâches ont été supprimées ou déplacées.",
+            pausedPlan: "En pause : votre forfait ne comprend pas les tâches répétées.",
+            pausedNoOwner: "En pause : la personne qui l’a réglée a quitté le projet.",
+            planNotice: "Votre forfait ne comprend pas les tâches répétées.",
+            planNoticeKept:
+                "Votre forfait ne comprend pas les tâches répétées. Celle-ci est conservée et reprendra quand il les comprendra.",
+            seePlans: "Voir les forfaits",
+            earlierOpen:
+                "{count, plural, one {# précédente encore ouverte} other {# précédentes encore ouvertes}}",
+            ruleWeekdays: "Chaque jour ouvré",
+            ruleWeekly: "Chaque semaine : {days}",
+            ruleMonthly: "Chaque mois, le {day}",
+            markPaused: "{rule} (en pause)",
+            errorNotOnProject: "Seules les personnes de ce projet peuvent le faire.",
+            errorTooManyRepeats:
+                "Ce projet a déjà 20 répétitions actives. Mettez-en une en pause ou arrêtez-en une d’abord.",
+            errorArchived: "Ce projet est archivé.",
+            errorGone: "Cette tâche ne se répète plus.",
+            errorNoAccess: "Vous ne pouvez pas modifier cette tâche.",
+            errorFailed: "Cela n’a pas fonctionné. Réessayez.",
         },
         subTasks: {
             loadFailed: "Impossible de charger les sous-tâches",
@@ -9202,6 +9612,9 @@ export const fr: DeepPartial<FullMessages> = {
                     error: "Impossible de charger Aujourd'hui.",
                     retry: "Réessayer",
                     unavailable: "Aujourd'hui n'est pas encore disponible sur ce serveur.",
+                    updating: "Actualisation",
+                    stale: "Actualisation impossible. Chargé : {time}.",
+                    nextError: "Impossible de charger la liste la plus récente.",
                 },
             },
             tabMilestones: "Jalons",
@@ -10251,6 +10664,7 @@ export const fr: DeepPartial<FullMessages> = {
             reportComment: "Signaler le commentaire…",
             reportNote: "Signaler la note…",
             reportPerson: "Signaler cette personne…",
+            reportAnswer: "Signaler cette réponse…",
             block: "Bloquer…",
         },
         report: {
@@ -10258,6 +10672,7 @@ export const fr: DeepPartial<FullMessages> = {
             titleComment: "Signaler le commentaire",
             titleNote: "Signaler la note",
             titlePerson: "Signaler cette personne",
+            titleAnswer: "Signaler cette réponse",
             reasonLabel: "Motif",
             reasons: {
                 harassment: "Harcèlement ou intimidation",
@@ -10267,6 +10682,7 @@ export const fr: DeepPartial<FullMessages> = {
                 private_info: "Informations privées",
                 other: "Autre chose",
             },
+            rules: "Règles de la communauté",
             noteLabel: "Précision (facultatif)",
             notePlaceholder: "Que faut-il savoir ?",
             sendTo: "Envoyer à",
@@ -10276,6 +10692,10 @@ export const fr: DeepPartial<FullMessages> = {
             whoSees: "Votre nom et une copie de ce contenu leur seront visibles.",
             whoSeesPerson:
                 "Votre nom et une copie de ce contenu leur seront visibles. Aucun avis n'est envoyé à {name}.",
+            answerSupportOnly:
+                "Votre équipe ne le voit pas. Le support Genos voit votre nom et une copie de la réponse.",
+            includeQuestion: "Joindre la question",
+            includeQuestionHint: "Sans cette option, seule la réponse est envoyée.",
             alsoBlock: "Bloquer aussi {name}",
             alsoBlockHint: "Plus de messages directs, d'appels ni de notifications de sa part.",
             send: "Envoyer le signalement",
@@ -10300,6 +10720,7 @@ export const fr: DeepPartial<FullMessages> = {
             failed: "Le blocage n'a pas fonctionné. Réessayez.",
             limit: "Vous avez atteint le nombre maximal de personnes bloquées. Débloquez quelqu'un dans Paramètres → Sécurité.",
             unblock: "Débloquer",
+            youBlocked: "Vous avez bloqué {name}.",
             listTitle: "Personnes bloquées",
             since: "Depuis le {date}",
             none: "Vous n'avez bloqué personne.",
@@ -10315,6 +10736,7 @@ export const fr: DeepPartial<FullMessages> = {
                 answer: "{name} a signalé une réponse de Genos",
             },
             somebody: "Quelqu'un",
+            question: "Question",
             loading: "Signalement",
             answerBy: "À traiter avant : {when}",
             supportToo: "Le support Genos l'examine aussi",
@@ -10351,6 +10773,22 @@ export const fr: DeepPartial<FullMessages> = {
             word: "un mot non autorisé",
             cropped: "une photo recadrée impossible à traiter (enregistrez-la d’abord en JPEG)",
             quoted: "« {found} »",
+            taskCard:
+                "La tâche a été créée, mais sa carte n’a pas été publiée dans le fil : {reason}",
+            milestoneCard:
+                "Le jalon a été créé, mais sa carte n’a pas été publiée dans le fil : {reason}",
+        },
+        words: {
+            title: "Mots autorisés",
+            hint: "Le filtre de mots les laisse passer dans cette équipe.",
+            input: "Mot ou expression",
+            add: "Autoriser",
+            remove: "Retirer {word}",
+            none: "Aucun mot autorisé pour l’instant.",
+            loadFailed: "Les mots autorisés n’ont pas été chargés.",
+            addFailed: "Le mot n’a pas été ajouté. Réessayez.",
+            removeFailed: "« {word} » est toujours autorisé. Réessayez.",
+            full: "La liste est pleine. Retirez d’abord un mot.",
         },
         fold: {
             messageOne: "1 message de {name}",

@@ -7,13 +7,24 @@ import {
     liveHuddleIn,
     noteHuddle,
     noteHuddleEnded,
+    noteHuddleStarted,
     noteILeft,
     refreshLiveHuddles,
     resetLiveHuddles,
     setHuddleSession,
     subscribeLiveHuddles,
 } from "../liveHuddles";
+import { ringState } from "../ringing";
 import type { LiveHuddle } from "../types";
+
+const listed = (huddles: LiveHuddle[], quiet: string[] = []) => ({
+    huddles,
+    missed: [],
+    dismissed: [],
+    quiet,
+    rings: [],
+    canStart: true,
+});
 
 vi.mock("../huddleApi", () => ({ fetchLiveHuddles: vi.fn() }));
 vi.mock("../../admin/services/getMyProfile", () => ({ getMyProfile: vi.fn() }));
@@ -31,7 +42,7 @@ const who = (channelId: string) => liveHuddleIn(channelId)?.participants.map((p)
 beforeEach(() => {
     vi.useRealTimers();
     resetLiveHuddles();
-    list.mockReset().mockResolvedValue([]);
+    list.mockReset().mockResolvedValue(listed([]));
     profile.mockReset().mockResolvedValue({ isDemo: false } as never);
     setHuddleSession(ME);
 });
@@ -52,7 +63,7 @@ describe("whether this person has huddles", () => {
         expect(profile).not.toHaveBeenCalled();
         // Switched on later: a tab that stays open finds out.
         vi.advanceTimersByTime(11 * 60_000);
-        list.mockResolvedValue([huddle("c1", "h1", "ann")]);
+        list.mockResolvedValue(listed([huddle("c1", "h1", "ann")]));
         await refreshLiveHuddles();
         expect(who("c1")).toEqual(["ann"]);
     });
@@ -65,13 +76,13 @@ describe("whether this person has huddles", () => {
 
     it("a demo visitor has none", async () => {
         profile.mockResolvedValue({ isDemo: true } as never);
-        list.mockResolvedValue([huddle("c1", "h1", "ann")]);
+        list.mockResolvedValue(listed([huddle("c1", "h1", "ann")]));
         await refreshLiveHuddles();
         expect(liveHuddleIn("c1")).toBeUndefined();
     });
 
     it("another person starts from nothing", async () => {
-        list.mockResolvedValue([huddle("c1", "h1", "ann")]);
+        list.mockResolvedValue(listed([huddle("c1", "h1", "ann")]));
         await refreshLiveHuddles();
         setHuddleSession({ accessToken: "t2", userId: "me" });
         expect(who("c1")).toEqual(["ann"]);
@@ -82,16 +93,16 @@ describe("whether this person has huddles", () => {
 
 describe("the live markers", () => {
     it("a read replaces what was there: a huddle that ended in between is gone", async () => {
-        list.mockResolvedValueOnce([huddle("c1", "h1", "ann")]);
+        list.mockResolvedValueOnce(listed([huddle("c1", "h1", "ann")]));
         await refreshLiveHuddles();
-        list.mockResolvedValueOnce([huddle("c2", "h2", "bob")]);
+        list.mockResolvedValueOnce(listed([huddle("c2", "h2", "bob")]));
         await refreshLiveHuddles();
         expect(liveHuddleIn("c1")).toBeUndefined();
         expect(who("c2")).toEqual(["bob"]);
     });
 
     it("a read that failed changes nothing", async () => {
-        list.mockResolvedValueOnce([huddle("c1", "h1", "ann")]);
+        list.mockResolvedValueOnce(listed([huddle("c1", "h1", "ann")]));
         await refreshLiveHuddles();
         list.mockRejectedValueOnce(new Error("503"));
         await refreshLiveHuddles();
@@ -99,13 +110,19 @@ describe("the live markers", () => {
     });
 
     it("events that came during the read win over it", async () => {
-        let answer: (value: LiveHuddle[]) => void = () => undefined;
+        let answer: (value: ReturnType<typeof listed>) => void = () => undefined;
         list.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
         const reading = refreshLiveHuddles();
         noteHuddle(huddle("c1", "h1", "ann", "bob"));
         noteHuddle(huddle("c2", "h2", "cid"));
         noteHuddleEnded({ channelId: "c2", huddleId: "h2" });
-        answer([huddle("c1", "h1", "ann"), huddle("c2", "h2", "cid"), huddle("c3", "h3", "dan")]);
+        answer(
+            listed([
+                huddle("c1", "h1", "ann"),
+                huddle("c2", "h2", "cid"),
+                huddle("c3", "h3", "dan"),
+            ])
+        );
         await reading;
         expect(who("c1")).toEqual(["ann", "bob"]);
         expect(liveHuddleIn("c2")).toBeUndefined();
@@ -113,11 +130,11 @@ describe("the live markers", () => {
     });
 
     it("an event during the read does not lose how many fit", async () => {
-        let answer: (value: LiveHuddle[]) => void = () => undefined;
+        let answer: (value: ReturnType<typeof listed>) => void = () => undefined;
         list.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
         const reading = refreshLiveHuddles();
         noteHuddle(huddle("c1", "h1", "ann", "bob"));
-        answer([{ ...huddle("c1", "h1", "ann"), maxParticipants: 25 }]);
+        answer(listed([{ ...huddle("c1", "h1", "ann"), maxParticipants: 25 }]));
         await reading;
         expect(who("c1")).toEqual(["ann", "bob"]);
         expect(liveHuddleIn("c1")?.maxParticipants).toBe(25);
@@ -129,7 +146,7 @@ describe("the live markers", () => {
     });
 
     it("an event names everybody, and keeps how many fit", async () => {
-        list.mockResolvedValue([{ ...huddle("c1", "h1", "ann"), maxParticipants: 25 }]);
+        list.mockResolvedValue(listed([{ ...huddle("c1", "h1", "ann"), maxParticipants: 25 }]));
         await refreshLiveHuddles();
         noteHuddle(huddle("c1", "h1", "bob"));
         expect(who("c1")).toEqual(["bob"]);
@@ -160,5 +177,53 @@ describe("the live markers", () => {
         noteILeft("nowhere");
         expect(told).not.toHaveBeenCalled();
         stop();
+    });
+});
+
+describe("a huddle that starts", () => {
+    const direct = { ...huddle("c1", "h1", "ann"), channelKind: 1 };
+    const rings = () => ringState().rings.map((r) => [r.huddleId, r.state, r.quiet]);
+
+    beforeEach(async () => {
+        await refreshLiveHuddles();
+        list.mockClear();
+    });
+
+    it("in a direct message: asks the server whether it rings, and keeps it quiet", async () => {
+        list.mockResolvedValue(listed([{ ...direct, ageSeconds: 0 }], ["h1"]));
+        noteHuddleStarted(direct);
+        expect(rings()).toEqual([]);
+        await vi.waitFor(() => expect(rings()).toEqual([["h1", "ringing", true]]));
+    });
+
+    it("rings when the server does not call it quiet", async () => {
+        list.mockResolvedValue(listed([{ ...direct, ageSeconds: 0 }]));
+        noteHuddleStarted(direct);
+        await vi.waitFor(() => expect(rings()).toEqual([["h1", "ringing", false]]));
+    });
+
+    it("rings when the server cannot be asked", async () => {
+        list.mockRejectedValue(new Error("503"));
+        noteHuddleStarted(direct);
+        await vi.waitFor(() => expect(rings()).toEqual([["h1", "ringing", false]]));
+    });
+
+    it("does not ring when it ended while the server was asked", async () => {
+        noteHuddleStarted(direct);
+        noteHuddleEnded(direct);
+        await refreshLiveHuddles();
+        expect(rings()).toEqual([]);
+    });
+
+    it("the one I started: nothing to ask", () => {
+        noteHuddleStarted({ ...direct, participants: [{ id: "p-me", userId: "me" }] });
+        expect(rings()).toEqual([]);
+        expect(list).not.toHaveBeenCalled();
+    });
+
+    it("elsewhere: told at once, with nothing to ask", () => {
+        noteHuddleStarted({ ...direct, channelKind: 2 });
+        expect(rings()).toEqual([["h1", "started", false]]);
+        expect(list).not.toHaveBeenCalled();
     });
 });

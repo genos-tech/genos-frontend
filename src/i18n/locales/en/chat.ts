@@ -397,6 +397,8 @@ export const chat = {
         addMembersMenu: "Add members",
         manageTagsMenu: "Tags",
         openInSplitView: "Open in split view",
+        markUnread: "Mark as unread",
+        markUnreadFailed: "Couldn't mark this chat as unread. Try again.",
         threadChip: "Thread",
     },
     // Personal GM tags (private per-user labels) — the assign +
@@ -474,7 +476,7 @@ export const chat = {
         start: "Start huddle",
         join: "Join",
         joinAria: "Join huddle, {count, plural, one {# person} other {# people}} in it",
-        inThis: "You are in this huddle",
+        openCall: "Open call window",
         full: "This huddle is full ({count, plural, one {# person} other {# people}})",
         live: "Huddle, {count, plural, one {# person} other {# people}} in it",
         reload: "Genos was updated. Reload the page to open a huddle.",
@@ -492,6 +494,10 @@ export const chat = {
         openTask: "Open Task",
         // Short labels for the thread header's ⋮ (More) menu items.
         threadTaskMenuItem: "Thread task",
+        threadTasks: "{count, plural, one {# task} other {# tasks}}",
+        threadTasksClosed: "{count} closed",
+        threadTasksAria: "Tasks made from this thread",
+        threadTasksCreate: "Create task",
         threadNoteMenuItem: "Thread note",
         copyThreadLink: "Copy thread link",
         // Breadcrumb badge fallbacks when the task has no displayId.
@@ -709,6 +715,7 @@ export const chat = {
             addMembers: "Add Members",
         },
         gmProfile: {
+            title: "Group Message Profile - {name}",
             editProfileImageTooltip: "Edit Profile Image",
             searchMembersPlaceholder: "Search members...",
             yes: "Yes",

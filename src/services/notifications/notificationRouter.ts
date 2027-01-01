@@ -1,3 +1,4 @@
+import genosLogo from "../../assets/genos-logo.png";
 import { activityTaskHref } from "../../features/chat/utils/activityTaskLink";
 import {
     AI_APP_SURFACE,
@@ -6,17 +7,35 @@ import {
     inAppPath,
 } from "../../features/chat/utils/aiAppNotice";
 import { isActivityItemType } from "../../features/inbox/utils/inboxItemTypes";
-import { ChatManagementState } from "../../hooks/chats/useChatManagement";
-import { TeamManagementState } from "../../hooks/common/useTeamManagement";
+import { VIA_APP_NAMES } from "../../features/tasks/utils/viaSource";
 import { fmt, getMessages } from "../../i18n";
 import { UserProps } from "../../types/admin";
-import { ActivityMessageProps, NewMessageProps, NewThreadMessageProps } from "../../types/chat";
+import {
+    ActivityMessageProps,
+    AllChatProps,
+    NewMessageProps,
+    NewThreadMessageProps,
+} from "../../types/chat";
 import { InboxItemProps } from "../../types/common";
 import { buildAvatarSrc } from "../../utils/avatarSrc";
 import { storedMentionName } from "../../utils/mentionName";
 import { CATEGORY_BY_KEY, NotificationCategory } from "./categories";
 import { taskPath } from "./intentDestination";
 import { NotificationIntent } from "./types";
+
+/** What a message takes from the chat list and from the team's people: no more, because news of
+ *  another team has neither (`useOtherTeamActivity`). */
+export interface KnownChats {
+    allChats: readonly (Pick<AllChatProps, "chatId" | "chatType" | "profileImagePath"> & {
+        project?: { projectId: number };
+    })[];
+}
+export interface KnownPeople {
+    teamMemberProfiles: Readonly<Record<string, { avatarImgPath?: string } | undefined>>;
+}
+
+// What the service worker shows for a push without a picture.
+const APP_ICON_URL = "/icons/icon-192.png";
 
 /**
  * A task comment is either a v3 PM-thread mirror (the `isTaskComment` flag,
@@ -76,7 +95,7 @@ const classifyMention = (activity: ActivityMessageProps): NotificationCategory =
 // ---------------------------------------------------------------------
 
 const lookupChatProfileImage = (
-    useCM: ChatManagementState,
+    useCM: KnownChats,
     chatType: number,
     chatId: number | string
 ): string | undefined => {
@@ -90,7 +109,7 @@ const lookupChatProfileImage = (
 };
 
 const lookupProjectImage = (
-    useCM: ChatManagementState,
+    useCM: KnownChats,
     projectId: number | undefined
 ): string | undefined => {
     if (projectId === undefined || projectId === null) return undefined;
@@ -105,8 +124,8 @@ const resolveChatIcon = (
     chatId: number,
     senderId: string,
     projectId: number | undefined,
-    useCM: ChatManagementState,
-    useTEM: TeamManagementState
+    useCM: KnownChats,
+    useTEM: KnownPeople
 ): string | undefined => {
     const senderPath = useTEM.teamMemberProfiles[senderId]?.avatarImgPath || undefined;
 
@@ -184,11 +203,11 @@ const labelForChatType = (chatType: number, chatName?: string): string => {
     }
 };
 
-const buildChatIntent = (
+export const buildChatIntent = (
     msg: NewMessageProps,
     myself: UserProps,
-    useTEM: TeamManagementState,
-    useCM: ChatManagementState
+    useTEM: KnownPeople,
+    useCM: KnownChats
 ): NotificationIntent | null => {
     if (msg.isEdited || msg.isDeleted || msg.isReactionUpdated) return null;
     if (!msg.sender || msg.sender.userId === myself.userId) return null;
@@ -259,11 +278,11 @@ const buildChatIntent = (
     };
 };
 
-const buildThreadIntent = (
+export const buildThreadIntent = (
     msg: NewThreadMessageProps,
     myself: UserProps,
-    useTEM: TeamManagementState,
-    useCM: ChatManagementState
+    useTEM: KnownPeople,
+    useCM: KnownChats
 ): NotificationIntent | null => {
     if (msg.isEdited || msg.isDeleted || msg.isReactionUpdated) return null;
     if (!msg.sender || msg.sender.userId === myself.userId) return null;
@@ -318,15 +337,68 @@ const buildThreadIntent = (
     };
 };
 
+// A task comment (or a mention in one, or a reaction to one) is a PM thread reply under the hood, so
+// the source names the project chat and its thread, and a click opened the CHAT (MIP-1659). Open the
+// task at the comment instead. The activity has the task but not its project; the project chat it
+// lives in does, and a member of the project has that chat loaded. Without it the chat stays the
+// target. A row the API sends with a task link goes there (`activityTaskHref`).
+const taskLinkOf = (activity: ActivityMessageProps, useCM: KnownChats): string | undefined => {
+    const linked = activityTaskHref(activity);
+    if (linked) return linked;
+    if (!isTaskCommentActivity(activity) || !activity.taskId) return undefined;
+    const projectId =
+        activity.projectId ||
+        useCM.allChats.find((c) => c.chatType === 3 && c.chatId === String(activity.chatId))
+            ?.project?.projectId;
+    return projectId ? taskPath(projectId, activity.taskId, activity.taskCommentId) : undefined;
+};
+
+/** Someone reacted to this person's message (MIP-4120). The activity's `senderId` is the message's,
+ *  so the reader's own: who reacted is in `latestReaction`. */
+const buildReactionIntent = (
+    activity: ActivityMessageProps,
+    myself: UserProps,
+    useTEM: KnownPeople,
+    useCM: KnownChats
+): NotificationIntent | null => {
+    const { emoji, sender } = activity.latestReaction;
+    if (!sender?.userId || sender.userId === myself.userId) return null;
+
+    const routerMessages = getMessages().services.notifications.router;
+    const taskLink = taskLinkOf(activity, useCM);
+    return {
+        body: truncate(activity.firstLineContent || ""),
+        category: "reactions",
+        icon: buildAvatarSrc(
+            useTEM.teamMemberProfiles[sender.userId]?.avatarImgPath || sender.avatarImgPath
+        ),
+        id: `activity:reactions:${activity.activityId}`,
+        pushKey: String(activity.activityId),
+        senderId: sender.userId,
+        source: {
+            chatId: String(activity.chatId),
+            chatType: activity.chatType,
+            taskId: activity.taskId || undefined,
+            threadId: activity.threadId || undefined,
+        },
+        title: fmt(routerMessages.reactionTitle, {
+            // A team's own emoji is stored as ":name:": its name, as the push says it.
+            emoji: emoji.replace(/^:([^:\s]+):$/, "$1"),
+            senderName: sender.userName || routerMessages.someone,
+        }),
+        ...(taskLink ? { url: taskLink } : {}),
+    };
+};
+
 export const buildActivityIntent = (
     activity: ActivityMessageProps,
     myself: UserProps,
-    useTEM: TeamManagementState,
-    useCM: ChatManagementState
+    useTEM: KnownPeople,
+    useCM: KnownChats
 ): NotificationIntent | null => {
-    // Reactions are intentionally out of scope for the "balanced" coverage
-    // option the user picked.
-    if (activity.activityType === 2) return null;
+    // The server announces it nowhere, on purpose: a repeating task made its next one (MIP-4152).
+    if (activity.isQuiet) return null;
+    if (activity.activityType === 2) return buildReactionIntent(activity, myself, useTEM, useCM);
 
     // "Your AI app did X" (MIP-1432). The actor IS the recipient (an MCP write
     // runs as its owner), so the self-sender rule below would drop it — this
@@ -337,20 +409,34 @@ export const buildActivityIntent = (
     if (activity.aiApp) {
         const strings = getMessages().chat.activity.aiApp;
         const first = activity.aiApp.items[0];
+        const category = aiAppCategory(
+            activity.aiApp.verb,
+            activity.aiApp.kind,
+            activity.aiApp.bulk
+        ) as NotificationCategory;
         return {
             body: truncate(first?.title || first?.displayId || ""),
-            category: aiAppCategory(
-                activity.aiApp.verb,
-                activity.aiApp.kind,
-                activity.aiApp.bulk
-            ) as NotificationCategory,
-            // A bulk push is filed under `ai_app` by the API (webpush_dispatch), so share its tag.
-            id: `${activity.aiApp.bulk ? "ai_app" : aiAppCategory(activity.aiApp.verb, activity.aiApp.kind)}:${activity.activityId}`,
-            source: { surfaceType: AI_APP_SURFACE },
+            category,
+            // What answers to the group's own switch (a bulk change, a leaked key) is `ai_app` on
+            // the server, so its card is known by that name.
+            id: `${category === "ai_apps" ? "ai_app" : category}:${activity.activityId}`,
+            // The task it is about, so that a muted task stays silent. The server's push goes by the
+            // same one (`_activity_targets`).
+            source: { surfaceType: AI_APP_SURFACE, taskId: first?.taskId ?? undefined },
             // Where the change is (the created task, the edited note), as the Activity row opens
             // it. Without it a click had nothing to go on and fell through to the chat page.
             ...(inAppPath(activity.aiApp.url) ? { url: inAppPath(activity.aiApp.url)! } : {}),
-            title: aiAppHeadline(activity.aiApp, strings),
+            // An official app by its short name, as in the push: the Activity row has the
+            // connection's own.
+            title: aiAppHeadline(
+                {
+                    ...activity.aiApp,
+                    app: activity.aiApp.appFamily
+                        ? VIA_APP_NAMES[activity.aiApp.appFamily]
+                        : activity.aiApp.app,
+                },
+                strings
+            ),
             // The official app's mark on the toast (MIP-1608); `appFamily` was already
             // reduced to the two exact strings when the notice was parsed.
             ...(activity.aiApp.appFamily ? { viaApp: activity.aiApp.appFamily } : {}),
@@ -358,9 +444,11 @@ export const buildActivityIntent = (
     }
 
     // A task closed by a merged pull request has no actor (MIP-3057): it still tells the person.
-    if ((!activity.senderId && !activity.isTaskClosed) || activity.senderId === myself.userId) {
-        return null;
-    }
+    if (!activity.senderId && !activity.isTaskClosed) return null;
+    // An AI app writes under its owner's account: what it writes to them is news, what they typed
+    // themselves is not (MIP-4120). As for the push, it is an @mention that tells them.
+    const byOwnApp = activity.senderId === myself.userId && activity.viaAi === true;
+    if (activity.senderId === myself.userId && !byOwnApp) return null;
 
     // Task comments are mirrored as PM thread replies (chatType 3 +
     // isThread) but are authored by a REAL user, not the project bot —
@@ -371,28 +459,15 @@ export const buildActivityIntent = (
     // covered too, while a plain MDM (chat_type=4, no taskId) is NOT.
     const isTaskComment = isTaskCommentActivity(activity);
 
-    // PM activities are unconditionally sent as the project's system
-    // user — `message_handlers.py` overrides `sender_user_id` to
-    // `system_user_id` for every chat_type=3 broadcast. So `chatType === 3`
-    // identifies the bot path; the `systemUserId === senderId` check is a
-    // defensive extra. We exclude `isTaskComment` so genuine task comments
-    // (real sender) keep their real-sender title/icon and are not eaten by
-    // the thread-suppression rule.
-    const senderIsBot =
-        (!!activity.systemUserId && activity.senderId === activity.systemUserId) ||
-        (activity.chatType === 3 && !isTaskComment);
+    // The project's own account wrote it: bookkeeping ("New task created by @you", "@you moved this
+    // task"). In a thread it stays silent, also for the person who caused it. A person's @mention
+    // there is news like any other (MIP-4120).
+    const senderIsBot = !!activity.systemUserId && activity.senderId === activity.systemUserId;
+    if (senderIsBot && activity.isThread === true) return null;
 
-    // Suppress PM thread bubbles posted by the bot — they're always
-    // lifecycle bookkeeping ("New task created by @you", "@you moved
-    // this task to In Progress") and the user being mentioned IS the
-    // user who just took the action, so the notification is
-    // self-attribution. Task comments are exempt (senderIsBot is false
-    // for them). NOTE: a real human @mention in a NON-task PM thread is
-    // also still suppressed here — a known, accepted limitation. A reply
-    // typed under a task card is sent as a task comment, so it toasts (MIP-3601).
-    if (senderIsBot && activity.isThread === true) {
-        return null;
-    }
+    // In the project chat itself the title names the project, whoever made the card.
+    const speaksForProject =
+        senderIsBot || (activity.chatType === 3 && !isTaskComment && !activity.isThread);
 
     const mentionsMe = Array.isArray(activity.mentionedUserIds)
         ? (activity.mentionedUserIds as string[]).includes(myself.userId)
@@ -423,12 +498,14 @@ export const buildActivityIntent = (
         // (MIP-3072) under Task comments.
         category = "task_closed";
     }
-    if (!category) return null;
+    if (!category || (byOwnApp && !mentionsMe)) return null;
 
     const routerMessages = getMessages().services.notifications.router;
-    // `senderName` isn't declared on `ActivityMessageProps` today but
-    // the wire payload carries it for the display path. Narrow cast.
-    const senderName = (activity as { senderName?: string }).senderName || routerMessages.someone;
+    const senderName = byOwnApp
+        ? activity.viaApp
+            ? VIA_APP_NAMES[activity.viaApp]
+            : routerMessages.ownAiApp
+        : activity.senderName || routerMessages.someone;
     // A row with a task link is about the task for someone who has no project chat to name
     // (MIP-3596): the toast names the task by its display id.
     const subjectLabel = activity.taskUrl
@@ -436,17 +513,13 @@ export const buildActivityIntent = (
         : activity.projectName
           ? fmt(routerMessages.activityProjectLabel, { projectName: activity.projectName })
           : labelForChatType(activity.chatType, activity.chatName);
-    // Use the bot-form title when the sender is the project's system
-    // user — `senderIsBot` is already computed at the top of this
-    // function and reused here so the redundant-prefix fix kicks in
-    // whether or not the backend payload carries `systemUserId`.
     // All `mention_*` keys live in the "mentions" group and share the
     // mention/bot title; plain `task_comments` uses the task-comment title;
     // the BlockNote inline-comment fan-out (`comments`) uses its own
     // "commented" wording (it names no task/thread, just "who commented").
     const isMention = CATEGORY_BY_KEY[category]?.group === "mentions";
     const title = isMention
-        ? senderIsBot
+        ? speaksForProject
             ? fmt(routerMessages.mentionTitleByBot, { subjectLabel })
             : fmt(routerMessages.mentionTitle, { senderName, subjectLabel })
         : activity.isTaskClosed
@@ -475,27 +548,15 @@ export const buildActivityIntent = (
             ? lookupChatProfileImage(useCM, 3, activity.chatId)
             : lookupProjectImage(useCM, activity.projectId);
     const senderImage = useTEM.teamMemberProfiles[activity.senderId]?.avatarImgPath;
-    const icon = buildAvatarSrc(projectImage || senderImage);
+    // No person closed it: the Genos mark, not the project's picture (MIP-3901).
+    const icon =
+        activity.isTaskClosed && !activity.senderId
+            ? genosLogo
+            : buildAvatarSrc(projectImage || senderImage);
 
     const isNoteSurface =
         activity.chatType === 6 || activity.chatType === 7 || activity.chatType === 8;
-    // A task comment (or a mention in one) is a PM thread reply under the hood, so the source names
-    // the project chat and its thread, and a click opened the CHAT (MIP-1659). Open the task at the
-    // comment instead. The activity has the task but not its project; the project chat it lives in
-    // does, and a member of the project has that chat loaded. Without it the chat stays the target.
-    // A row the API sends with a task link goes there (`activityTaskHref`).
-    const taskLink = (() => {
-        const linked = activityTaskHref(activity);
-        if (linked) return linked;
-        if (!isTaskComment || !activity.taskId) return undefined;
-        const projectId =
-            activity.projectId ||
-            useCM.allChats.find((c) => c.chatType === 3 && c.chatId === String(activity.chatId))
-                ?.project?.projectId;
-        return projectId
-            ? taskPath(projectId, activity.taskId, activity.taskCommentId)
-            : undefined;
-    })();
+    const taskLink = taskLinkOf(activity, useCM);
     // Chat-note (surface 8) mentions carry their PARENT chat's routing
     // (chatType/chatId/threadId) so the click handler can deep-link to the
     // note. Use it for chatType/chatId/threadId (keeping noteId + surfaceType
@@ -512,7 +573,8 @@ export const buildActivityIntent = (
         icon,
         id: `activity:${category}:${activity.activityId}`,
         pushKey: String(activity.activityId),
-        senderId: activity.senderId,
+        // The manager leaves out what the person did themselves; this was their app.
+        ...(byOwnApp ? {} : { senderId: activity.senderId }),
         source: {
             chatId: hasParentChat
                 ? String(activity.noteChatId)
@@ -545,15 +607,15 @@ export const buildActivityIntent = (
 export const buildMissedReplyIntent = (
     activity: ActivityMessageProps,
     myself: UserProps,
-    useTEM: TeamManagementState,
-    useCM: ChatManagementState
+    useTEM: KnownPeople,
+    useCM: KnownChats
 ): NotificationIntent | null => {
-    // A project chat's own threads are the bot's; a person's reply there is a task comment.
-    if (activity.activityType !== 1 || !activity.isThread || activity.chatType === 3) return null;
+    if (activity.activityType !== 1 || !activity.isThread) return null;
     if (!activity.senderId || activity.senderId === myself.userId) return null;
+    if (activity.senderId === activity.systemUserId) return null;
 
     const routerMessages = getMessages().services.notifications.router;
-    const senderName = (activity as { senderName?: string }).senderName || routerMessages.someone;
+    const senderName = activity.senderName || routerMessages.someone;
     return {
         body: truncate(activity.firstLineContent || ""),
         category: "thread_replies",
@@ -581,15 +643,39 @@ export const buildMissedReplyIntent = (
     };
 };
 
-const buildInboxIntent = (
-    item: InboxItemProps,
-    alreadyExist: boolean,
-    useTEM: TeamManagementState
-): NotificationIntent | null => {
-    if (alreadyExist) return null;
+/** The heading and text of something Genos wrote itself: `{title, text}`, or blocks of which the
+ *  first is the heading. */
+const wordsOfGenos = (itemBody: unknown): { title: string; body: string } => {
+    if (Array.isArray(itemBody)) {
+        const [first, ...rest] = itemBody;
+        return { title: truncate(extractInboxText([first])), body: extractInboxText(rest) };
+    }
+    const { title, text } = (itemBody ?? {}) as { title?: unknown; text?: unknown };
+    return {
+        title: typeof title === "string" ? truncate(title) : "",
+        body: typeof text === "string" ? text : "",
+    };
+};
 
+/** An activity or a report that no person sent. Genos names the kind of each one it files; the "your
+ *  request was sent" line, which has no sender either, has none. */
+export const isGenosNotice = (
+    item: Pick<InboxItemProps, "itemType" | "itemOptionals" | "senderId">
+): boolean =>
+    isActivityItemType(item.itemType) &&
+    !item.senderId &&
+    typeof item.itemOptionals?.kind === "string";
+
+/** `teamImgPath`: the picture of the team on screen. */
+export const buildInboxIntent = (
+    item: InboxItemProps,
+    teamImgPath: string | undefined
+): NotificationIntent => {
     const routerMessages = getMessages().services.notifications.router;
-    const body = truncate(extractInboxText(item.itemBody) || routerMessages.inboxFallback);
+    const own = isGenosNotice(item) ? wordsOfGenos(item.itemBody) : null;
+    const body = truncate(
+        own?.title ? own.body : extractInboxText(item.itemBody) || routerMessages.inboxFallback
+    );
     const titleByType: Record<number, string> = {
         0: routerMessages.inboxTitleNewActivity,
         1: routerMessages.inboxTitleJoinTeam,
@@ -597,18 +683,11 @@ const buildInboxIntent = (
         3: routerMessages.inboxTitleJoinGroup,
         4: routerMessages.inboxTitleNoteAccess,
         5: routerMessages.inboxTitleOwnershipClaim,
-        // No entry for 9 (a fired reminder), and adding one would be a bug
-        // rather than a fix. Reminders never reach this function: it runs off
-        // a `wsType: "inbox"` socket event, which is relayed by the client
-        // whose request created the item, and a reminder is filed by a cron
-        // with no such client. They are announced by `reminderNotice.ts`
-        // instead — which matters because everything built here gets
-        // `category: "inbox"` and would ignore the `message_reminder` / `todo_reminder`
-        // toggles the user actually has. (6/7/8 are a different matter: those DO arrive by socket and
-        // read "New inbox item" only because nobody has written titles for
-        // them yet.)
+        // No entry for 9 (a fired reminder): `reminderNotice.ts` announces those, under their own
+        // switches (`message_reminder`, `todo_reminder`, `task_reminder`).
     };
-    const title = titleByType[item.itemType] || routerMessages.inboxFallback;
+    const title = own?.title || titleByType[item.itemType] || routerMessages.inboxFallback;
+    const tab = `/workspace/inbox/${isActivityItemType(item.itemType) ? "activities" : "requests"}`;
 
     // Keys sorted per `sort-keys`. Inline note on `icon`: inbox items
     // are team-scoped (join-team / join-project / join-gm requests
@@ -619,12 +698,15 @@ const buildInboxIntent = (
     return {
         body,
         category: "inbox",
-        icon: buildAvatarSrc(useTEM.currentTeam?.teamImgPath),
+        icon: own ? APP_ICON_URL : buildAvatarSrc(teamImgPath),
+        // The tag of the server's push (`webpush_dispatch`), so a card that was shown is known.
         id: `inbox:${item.itemId}`,
+        // The list it lands in is on screen: it appears there.
+        isOnScreen: () => window.location.pathname.startsWith(tab),
         title,
         // The item itself, on the tab it lives on: a request opened on Activities, where it is not
         // listed (MIP-1659).
-        url: `/workspace/inbox/${isActivityItemType(item.itemType) ? "activities" : "requests"}/${item.itemId}`,
+        url: `${tab}/${item.itemId}`,
         // `source` is left undefined — inbox items don't have a per-chat
         // mute target and bypass per-chat mute on purpose.
     };
@@ -632,8 +714,8 @@ const buildInboxIntent = (
 
 /**
  * Translate a raw websocket payload into a `NotificationIntent`, or `null`
- * for everything we do not surface (presence, edits, deletes, reactions,
- * self-originated traffic, refresh pings, ...).
+ * for everything we do not surface (presence, edits, deletes, self-originated
+ * traffic, refresh pings, ...).
  *
  * The filtering deliberately mirrors what the existing handlers in
  * `message-handlers.ts` and `activity-handlers.ts` already consider
@@ -654,8 +736,8 @@ type WSNotificationMessage = {
 export const buildIntentFromMessage = (
     message: WSNotificationMessage | null | undefined,
     myself: UserProps,
-    useTEM: TeamManagementState,
-    useCM: ChatManagementState
+    useTEM: KnownPeople & { currentTeam?: { teamImgPath?: string } | null },
+    useCM: KnownChats
 ): NotificationIntent | null => {
     if (!message || !message.wsType) return null;
     if (!myself || !myself.userId) return null;
@@ -672,11 +754,8 @@ export const buildIntentFromMessage = (
     }
 
     if (message.wsType === "inbox") {
-        return buildInboxIntent(
-            message.data as InboxItemProps,
-            message.alreadyExist === true,
-            useTEM
-        );
+        if (message.alreadyExist === true) return null;
+        return buildInboxIntent(message.data as InboxItemProps, useTEM.currentTeam?.teamImgPath);
     }
 
     return null;

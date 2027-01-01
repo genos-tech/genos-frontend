@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { tellApp } from "../../../features/webPart/webPart";
+import { ThemePreferenceProvider } from "../../../hooks/common/useThemePreference";
 import { useTranslation } from "../../../i18n";
 import { ColorThemeProvider } from "../../../theme/ColorThemeProvider";
 import { ErrorState } from "./ErrorState";
@@ -8,7 +9,7 @@ import { ErrorState } from "./ErrorState";
 const LoadFailed = ({ size }: { size: "md" | "sm" }) => {
     const { t } = useTranslation();
     // The phone app covers the page until it has something to show, and this is it (MIP-3500).
-    useEffect(() => tellApp({ type: "ready" }), []);
+    useEffect(() => tellApp({ type: "ready", failed: true }), []);
     return (
         <ErrorState
             data-error="screen-load"
@@ -34,6 +35,8 @@ export const PanelLoadFailed = () => <LoadFailed size="sm" />;
 /** The public pages mount their own providers, so their failure screen brings its theme. */
 export const PublicPageLoadFailed = () => (
     <ColorThemeProvider>
-        <LoadFailed size="md" />
+        <ThemePreferenceProvider>
+            <LoadFailed size="md" />
+        </ThemePreferenceProvider>
     </ColorThemeProvider>
 );

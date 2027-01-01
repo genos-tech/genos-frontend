@@ -35,6 +35,11 @@ const isCovered = (id: object): boolean => {
     );
 };
 
+/** The layer of the highest open overlay: the one that holds a button the person can press now.
+ *  For a dialog drawn outside that overlay, which has to open above it. */
+export const topOverlayZIndex = (): number | undefined =>
+    layers.length ? Math.max(...layers.map((layer) => layer.zIndex)) : undefined;
+
 /** Registers an overlay that dims the whole screen while `open`, and says whether another one is
  *  above it. */
 export const useCoveredOverlay = (open: boolean, zIndex: number): boolean => {

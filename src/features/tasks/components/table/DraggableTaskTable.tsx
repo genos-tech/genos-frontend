@@ -1581,10 +1581,10 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
                     // so they are matched here. Scoped to the table: the filter bar above and
                     // the rest of the app keep the normal scale.
                     sx={{
-                        "--g-type-body-sm-size": "14px",
-                        "--g-type-body-sm-line": "20px",
-                        "--g-type-body-xs-size": "13px",
-                        "--g-type-body-xs-line": "18px",
+                        "--g-type-body-sm-size": "0.875rem",
+                        "--g-type-body-sm-line": "1.25rem",
+                        "--g-type-body-xs-size": "0.8125rem",
+                        "--g-type-body-xs-line": "1.125rem",
                         // The tag chip's own size (ProjectTagChip keeps 0.7rem elsewhere).
                         "--table-tag-size": "0.8125rem",
                         "& .MuiTypography-root.MuiTypography-body-sm": {

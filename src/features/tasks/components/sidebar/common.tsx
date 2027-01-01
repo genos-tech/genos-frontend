@@ -4,6 +4,13 @@ import { Box, ListItem } from "@mui/joy";
 import { TogglerWantedContext } from "./togglerWanted";
 import { useSidebarOpen } from "./useSidebarOpen";
 
+/** A component where a Fragment would do: Joy's `ListItem` clones its direct child with
+ *  `data-first-child`, which a Fragment may not take (MIP-1056). This takes it and drops it,
+ *  so the `<li>` holds the same elements with no box around them. */
+function TogglerRows({ children }: { children: React.ReactNode }) {
+    return <>{children}</>;
+}
+
 export function Toggler({
     defaultExpanded,
     storageKey,
@@ -50,7 +57,7 @@ export function Toggler({
     );
     return asListItem ? (
         <ListItem sx={{ p: 0 }} nested onFocus={point} onPointerEnter={point}>
-            {body}
+            <TogglerRows>{body}</TogglerRows>
         </ListItem>
     ) : (
         body

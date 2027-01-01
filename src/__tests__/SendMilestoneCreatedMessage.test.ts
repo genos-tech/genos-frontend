@@ -5,6 +5,8 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { toast } from "../components/ui/feedback/toastStore";
+import { withRefusal } from "../features/safety/filterLine/textRefusal";
 import { sendMilestoneCreatedMessage } from "../features/tasks/sprint-milestone/services/sendMilestoneCreatedMessage";
 import { channelService } from "../services/channel/channelService";
 
@@ -84,5 +86,30 @@ describe("sendMilestoneCreatedMessage", () => {
             milestone: makeMilestone({ taskId: null }),
         });
         expect(sends()).toHaveLength(0);
+    });
+
+    it("tells the person when the filter refuses the card (MIP-3756)", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const shown = vi.spyOn(toast, "error");
+        vi.spyOn(channelService, "send").mockRejectedValue(
+            withRefusal(new Error("422"), { code: "filter_link", found: "x.test/a" })
+        );
+
+        await sendMilestoneCreatedMessage(baseInput());
+
+        expect(shown).toHaveBeenCalledWith(
+            "The milestone was created, but its card was not posted in the thread: a known scam link “x.test/a”",
+            { id: "thread-card-refused", duration: null }
+        );
+    });
+
+    it("says nothing when the card failed for another reason", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const shown = vi.spyOn(toast, "error");
+        vi.spyOn(channelService, "send").mockRejectedValue(new Error("socket gone"));
+
+        await sendMilestoneCreatedMessage(baseInput());
+
+        expect(shown).not.toHaveBeenCalled();
     });
 });

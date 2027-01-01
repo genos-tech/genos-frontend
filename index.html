@@ -86,7 +86,7 @@
         </script>
         <!-- Boot splash (MIP-2774): the dots of the boot screen, in plain HTML and CSS, until
              React replaces the content of #root. No script and no text: the script below adds
-             words only when a start file does not load. It fades in after 150 ms so a cached load never shows it.
+             words only when a start file does not load or the browser is too old. It fades in after 150 ms so a cached load never shows it.
              The dots sit where `BootScreen` draws its own, so the hand-over does not jump. -->
         <style>
             #boot-splash {
@@ -117,7 +117,7 @@
             #boot-splash span:nth-child(3) {
                 animation-delay: 0.32s;
             }
-            /* The splash of a start that failed: the words replace the dots. */
+            /* The splash of an app that cannot start: the words replace the dots. */
             #boot-splash[data-failed] {
                 flex-direction: column;
                 padding-inline: 24px;
@@ -199,7 +199,9 @@
         <!-- A start file that does not load (MIP-3879): while the boot splash is still up, one
              reload, then words and a Reload button. It is inline because it has to run when no file
              arrives; the policy allows it by its hash (scripts/generate-serve-config.mjs). The
-             sentences are the app's own (`common.initialLoad`), pinned by a test. -->
+             sentences are the app's own (`common.initialLoad`), pinned by a test; `old*` live
+             only here. A browser too old for the app gets those in place of the dots
+             (MIP-3920), so this script stays ES5. -->
         <script data-boot-guard>
             (function () {
                 var TRIED = "genos-boot-retry";
@@ -212,6 +214,9 @@
                         offlineTitle: "You're offline",
                         offlineBody:
                             "Genos can't reach the server right now. It will pick up on its own as soon as your connection returns.",
+                        oldTitle: "Your browser is too old for Genos",
+                        oldBody:
+                            "Update your browser or device, then open this page again. Genos needs Safari or iOS 16.4 or later.",
                     },
                     ja: {
                         takingLonger: "時間がかかっていますか？",
@@ -221,6 +226,9 @@
                         offlineTitle: "オフラインです",
                         offlineBody:
                             "現在サーバーに接続できません。接続が回復すると自動的に再開します。",
+                        oldTitle: "お使いのブラウザーは古いため、Genos を表示できません",
+                        oldBody:
+                            "ブラウザーまたは端末を更新してから、このページをもう一度開いてください。Genos には Safari または iOS 16.4 以降が必要です。",
                     },
                     zh: {
                         takingLonger: "加载时间比预期长？",
@@ -228,6 +236,9 @@
                         reload: "重新加载",
                         offlineTitle: "你已离线",
                         offlineBody: "目前无法连接服务器。网络恢复后会自动继续。",
+                        oldTitle: "你的浏览器版本过旧，无法使用 Genos",
+                        oldBody:
+                            "请更新浏览器或设备，然后重新打开此页面。Genos 需要 Safari 或 iOS 16.4 及更高版本。",
                     },
                     es: {
                         takingLonger: "¿Está tardando más de lo esperado?",
@@ -237,6 +248,9 @@
                         offlineTitle: "Estás sin conexión",
                         offlineBody:
                             "No se puede conectar con el servidor ahora mismo. Se reanudará automáticamente en cuanto vuelva la conexión.",
+                        oldTitle: "Tu navegador es demasiado antiguo para Genos",
+                        oldBody:
+                            "Actualiza el navegador o el dispositivo y vuelve a abrir esta página. Genos necesita Safari o iOS 16.4 o posterior.",
                     },
                     fr: {
                         takingLonger: "Cela prend plus de temps que prévu ?",
@@ -246,6 +260,9 @@
                         offlineTitle: "Vous êtes hors ligne",
                         offlineBody:
                             "Genos ne peut pas joindre le serveur pour le moment. Tout reprendra automatiquement dès le retour de la connexion.",
+                        oldTitle: "Votre navigateur est trop ancien pour Genos",
+                        oldBody:
+                            "Mettez à jour votre navigateur ou votre appareil, puis rouvrez cette page. Genos nécessite Safari ou iOS 16.4 ou une version plus récente.",
                     },
                     hi: {
                         takingLonger: "उम्मीद से ज़्यादा समय लग रहा है?",
@@ -255,6 +272,9 @@
                         offlineTitle: "आप ऑफ़लाइन हैं",
                         offlineBody:
                             "अभी सर्वर से कनेक्ट नहीं हो पा रहा है। कनेक्शन लौटते ही यह अपने आप फिर से शुरू हो जाएगा।",
+                        oldTitle: "आपका ब्राउज़र Genos के लिए बहुत पुराना है",
+                        oldBody:
+                            "अपना ब्राउज़र या डिवाइस अपडेट करें, फिर यह पेज दोबारा खोलें। Genos के लिए Safari या iOS 16.4 या इससे नया संस्करण चाहिए।",
                     },
                     ar: {
                         takingLonger: "هل يستغرق الأمر وقتًا أطول من المتوقع؟",
@@ -264,6 +284,9 @@
                         offlineTitle: "أنت غير متصل بالإنترنت",
                         offlineBody:
                             "يتعذر الوصول إلى الخادم حاليًا. سيستأنف Genos تلقائيًا فور عودة الاتصال.",
+                        oldTitle: "متصفحك قديم جدًا ولا يدعم Genos",
+                        oldBody:
+                            "حدّث المتصفح أو الجهاز، ثم افتح هذه الصفحة مرة أخرى. يتطلب Genos متصفح Safari أو نظام iOS بالإصدار 16.4 أو أحدث.",
                     },
                 };
                 var retrying = false;
@@ -310,15 +333,20 @@
                     return el;
                 }
 
-                function show(box) {
-                    var lang = language();
-                    var offline = navigator.onLine === false;
+                /* The splash, emptied to hold words in `lang`. */
+                function clear(box, lang) {
                     box.textContent = "";
                     box.setAttribute("data-failed", "");
                     box.setAttribute("role", "alert");
                     box.removeAttribute("aria-label");
                     box.setAttribute("lang", lang);
                     box.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+                }
+
+                function show(box) {
+                    var lang = language();
+                    var offline = navigator.onLine === false;
+                    clear(box, lang);
                     add(box, "p", offline ? TEXT[lang].offlineTitle : TEXT[lang].takingLonger);
                     add(box, "p", offline ? TEXT[lang].offlineBody : TEXT[lang].stillConnecting);
                     if (offline) {
@@ -328,6 +356,46 @@
                     var button = add(box, "button", TEXT[lang].reload);
                     button.type = "button";
                     button.onclick = reload;
+                }
+
+                /* The app needs lookbehind in regular expressions and import maps (Safari and
+                   iOS 16.4). Asked of the engine, never read from the browser's name. A crawler
+                   is left with the page as it is. */
+                function tooOld() {
+                    if (/bot|crawl|spider|slurp/i.test(navigator.userAgent)) return false;
+                    try {
+                        RegExp("(?<=a)b");
+                    } catch (e) {
+                        return true;
+                    }
+                    return (
+                        typeof HTMLScriptElement === "function" &&
+                        !!HTMLScriptElement.supports &&
+                        !HTMLScriptElement.supports("importmap")
+                    );
+                }
+
+                function showTooOld() {
+                    var box = splash();
+                    if (!box) return;
+                    /* A Japanese address says the page's language itself. */
+                    var lang = /^\/ja(\/|$)/.test(location.pathname) ? "ja" : language();
+                    clear(box, lang);
+                    add(box, "p", TEXT[lang].oldTitle);
+                    add(box, "p", TEXT[lang].oldBody);
+                }
+
+                function whenParsed(run) {
+                    if (document.readyState === "loading") {
+                        document.addEventListener("DOMContentLoaded", run);
+                    } else {
+                        run();
+                    }
+                }
+
+                if (tooOld()) {
+                    whenParsed(showTooOld);
+                    return;
                 }
 
                 function failed() {
@@ -388,11 +456,7 @@
                     observer.observe(root, { childList: true });
                     check();
                 }
-                if (document.readyState === "loading") {
-                    document.addEventListener("DOMContentLoaded", watchStart);
-                } else {
-                    watchStart();
-                }
+                whenParsed(watchStart);
             })();
         </script>
     </head>

@@ -26,12 +26,14 @@ import AboutPage from "../lp/AboutPage";
 import AccessibilityPage from "../lp/AccessibilityPage";
 import BlogPage from "../lp/BlogPage";
 import ChangelogPage from "../lp/ChangelogPage";
+import CommunityRulesPage from "../lp/CommunityRulesPage";
 import ComparePage from "../lp/ComparePage";
 import ContactPage from "../lp/ContactPage";
 import CookiesPage from "../lp/CookiesPage";
 import DemoPage from "../lp/DemoPage";
 import DevelopersPage from "../lp/DevelopersPage";
 import DocsPage from "../lp/DocsPage";
+import DownloadPage from "../lp/DownloadPage";
 import FeaturesPage from "../lp/FeaturesPage";
 import IntegrationsPage from "../lp/IntegrationsPage";
 import LandingPage from "../lp/LandingPage";
@@ -75,11 +77,13 @@ const PAGES: [string, ReactElement][] = [
     ["/compare", <ComparePage key="p" />],
     ["/docs", <DocsPage key="p" />],
     ["/docs/quick-start", <QuickStartPage key="p" />],
+    ["/download", <DownloadPage key="p" />],
     ["/security", <SecurityPage key="p" />],
     ["/accessibility", <AccessibilityPage key="p" />],
     ["/changelog", <ChangelogPage key="p" />],
     ["/privacy", <PrivacyPage key="p" />],
     ["/terms", <TermsPage key="p" />],
+    ["/community-rules", <CommunityRulesPage key="p" />],
     ["/subprocessors", <SubprocessorsPage key="p" />],
     ["/cookies", <CookiesPage key="p" />],
     ["/legal", <LegalPage key="p" />],

@@ -1,12 +1,23 @@
 import { cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { enter } from "../callController";
 import { callState, resetCallState } from "../callStore";
 import { joinHuddle } from "../huddle";
 import { fetchLiveHuddles, requestJoin } from "../huddleApi";
 import { createHuddleRoom } from "../huddleRoom";
 import { resetLiveHuddles } from "../liveHuddles";
+import type { LiveHuddle } from "../types";
 import { useHuddles } from "../useHuddles";
+
+const listed = (huddles: LiveHuddle[]) => ({
+    huddles,
+    missed: [],
+    dismissed: [],
+    quiet: [],
+    rings: [],
+    canStart: true,
+});
 
 vi.mock("../huddleRoom", () => ({
     createHuddleRoom: vi.fn(),
@@ -32,6 +43,8 @@ const inACall = async () => {
         initialProps: { teamId: "team-1" },
     });
     await joinHuddle("c1", "general");
+    // Its "Start" button.
+    await enter("c1", "general", { microphone: true, camera: false });
     expect(callState().call?.phase).toBe("connected");
     return tab;
 };
@@ -40,7 +53,7 @@ beforeEach(() => {
     dropped.mockClear();
     resetCallState();
     resetLiveHuddles();
-    vi.mocked(fetchLiveHuddles).mockReset().mockResolvedValue([]);
+    vi.mocked(fetchLiveHuddles).mockReset().mockResolvedValue(listed([]));
     vi.mocked(requestJoin)
         .mockReset()
         .mockResolvedValue({
@@ -59,7 +72,13 @@ beforeEach(() => {
         setMicrophone: vi.fn(async () => undefined),
         setCamera: vi.fn(async () => undefined),
         setScreen: vi.fn(async () => undefined),
+        matchBackground: vi.fn(async () => undefined),
         startSound: vi.fn(async () => undefined),
+        talk: vi.fn(async () => undefined),
+        microphoneTrack: () => null,
+        switchDevice: vi.fn(async () => undefined),
+        canSend: () => false,
+        send: vi.fn(async () => undefined),
         people: () => [],
         leave: dropped,
     });

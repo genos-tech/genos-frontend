@@ -3,7 +3,7 @@ import { Box, Typography } from "@mui/joy";
 
 import { useTranslation } from "../../i18n";
 import { withTasks } from "../../i18n/sections/tasks";
-import { g } from "../../theme/tokens";
+import { g, rem } from "../../theme/tokens";
 import type { Schedule, ScheduledTask } from "../tasks/diagram/utils/computeSchedule";
 import { ScheduleHeadlineLine } from "../tasks/diagram/views/ScheduleHeadlineLine";
 import { TaskGraphViewFrame } from "../tasks/diagram/views/TaskGraphViewFrame";
@@ -120,7 +120,7 @@ export const TaskGraphViewSamples = () => {
                             py: 0.25,
                             borderRadius: g.radius.sm,
                             border: `1px solid ${i === which ? g.accent.text : g.border.default}`,
-                            fontSize: 12,
+                            fontSize: rem(12),
                             color: g.text.secondary,
                         }}
                         onClick={() => setWhich(i)}

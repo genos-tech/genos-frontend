@@ -145,7 +145,7 @@ describe("the toast", () => {
         const intent = intentOf(closedWire({ actor: null }));
 
         expect(intent).not.toBeNull();
-        expect(intent!.title).toBe("A task was closed");
+        expect(intent!.title).toBe("Genos closed a task");
         expect(intent!.body).toBe("Fix the login redirect");
     });
 

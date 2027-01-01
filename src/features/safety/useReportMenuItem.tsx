@@ -11,6 +11,7 @@ const LABEL = {
     comment: "reportComment",
     note: "reportNote",
     person: "reportPerson",
+    answer: "reportAnswer",
 } as const satisfies Record<ReportSubject, string>;
 
 export type ReportMenuItem = MoreMenuItem & { visible: true; kind: "report" };

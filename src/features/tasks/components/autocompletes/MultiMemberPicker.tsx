@@ -23,6 +23,8 @@ type Props = {
     selected: UserProps[];
     onChange: (next: UserProps[]) => void;
     placeholder: string;
+    /** The accessible name: the placeholder goes once anyone is picked. */
+    label?: string;
     // Same prop surface `ACTeamUsers` needs to render `AvatarWithStatus`,
     // so the option rows / avatars are pixel-identical to the assignee &
     // reporter pickers — this is a MULTI-select twin of that single picker.
@@ -66,6 +68,7 @@ export const MultiMemberPicker = ({
     selected,
     onChange,
     placeholder,
+    label,
     myself,
     setMyself,
     socket,
@@ -137,6 +140,7 @@ export const MultiMemberPicker = ({
             options={sortedMembers}
             placeholder={selected.length === 0 ? placeholder : ""}
             size="sm"
+            slotProps={{ input: { "aria-label": label } }}
             sx={{ width: "100%" }}
             value={selected}
             renderOption={(props, option) => (

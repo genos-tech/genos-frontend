@@ -30,6 +30,11 @@ vi.mock("../components/layout/DeveloperSettingsSection", () => ({
     DeveloperSettingsSection: () => null,
 }));
 vi.mock("../components/layout/TeamEmojiPanel", () => ({ TeamEmojiPanel: () => <div /> }));
+// The Huddles tab is there only where huddles are switched on.
+vi.mock("../features/huddle/liveHuddles", async (original) => ({
+    ...(await original<object>()),
+    useHuddlesOn: () => true,
+}));
 
 const sources = import.meta.glob(["../**/*.{ts,tsx}", "!../__tests__/**", "!../manual/**"], {
     query: "?raw",

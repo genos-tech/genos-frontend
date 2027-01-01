@@ -26,6 +26,7 @@ import { Fragment, useMemo, useState, useSyncExternalStore } from "react";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { Clickable } from "../../../components/ui/Clickable";
+import { EmojiText } from "../../../components/ui/emoji/EmojiText";
 import { DataState } from "../../../components/ui/feedback/DataState";
 import { EmptyState } from "../../../components/ui/feedback/EmptyState";
 import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
@@ -34,6 +35,7 @@ import { paneDivider } from "../../../components/ui/paneDivider";
 import { fmt, useTranslation } from "../../../i18n";
 import { channelService } from "../../../services/channel/channelService";
 import { useSyncFailure } from "../../../services/syncStatus";
+import { rem } from "../../../theme/tokens";
 import { ChannelKind, type Channel } from "../../../types/channel";
 import { useChannelList } from "../hooks/useChannelList";
 import { formatUnread } from "../utils/formatUnread";
@@ -249,13 +251,13 @@ export function ChannelListV3({ selectedChannelId, onSelect, fullWidth }: Channe
                                     }}
                                     onClick={() => toggleKindCollapse(kind)}
                                 >
-                                    <span style={{ fontSize: 10, opacity: 0.6 }}>
+                                    <span style={{ fontSize: rem(10), opacity: 0.6 }}>
                                         {collapsed ? "▶" : "▼"}
                                     </span>
-                                    <span style={{ fontWeight: 600, fontSize: 12 }}>
+                                    <span style={{ fontWeight: 600, fontSize: rem(12) }}>
                                         {KIND_LABEL[kind]}
                                     </span>
-                                    <span style={{ opacity: 0.5, fontSize: 11 }}>
+                                    <span style={{ opacity: 0.5, fontSize: rem(11) }}>
                                         ({items.length})
                                     </span>
                                     {kindUnread > 0 && (
@@ -267,7 +269,7 @@ export function ChannelListV3({ selectedChannelId, onSelect, fullWidth }: Channe
                                                 color: "white",
                                                 borderRadius: 10,
                                                 padding: "1px 6px",
-                                                fontSize: 10,
+                                                fontSize: rem(10),
                                                 fontWeight: 600,
                                             }}
                                         >
@@ -310,7 +312,7 @@ export function ChannelListV3({ selectedChannelId, onSelect, fullWidth }: Channe
                                                             data-testid={`channel-list-v3-pinned-indicator-${c.id}`}
                                                             style={{
                                                                 marginRight: 4,
-                                                                fontSize: 11,
+                                                                fontSize: rem(11),
                                                             }}
                                                         >
                                                             📌
@@ -320,14 +322,16 @@ export function ChannelListV3({ selectedChannelId, onSelect, fullWidth }: Channe
                                                 <strong>{c.title || c.id.slice(0, 8)}</strong>
                                                 <div
                                                     style={{
-                                                        fontSize: 11,
+                                                        fontSize: rem(11),
                                                         opacity: 0.6,
                                                         overflow: "hidden",
                                                         textOverflow: "ellipsis",
                                                         whiteSpace: "nowrap",
                                                     }}
                                                 >
-                                                    {c.latestMessage?.bodyText || "—"}
+                                                    <EmojiText
+                                                        text={c.latestMessage?.bodyText || "—"}
+                                                    />
                                                 </div>
                                             </span>
                                             {c.unreadCount > 0 && (
@@ -337,7 +341,7 @@ export function ChannelListV3({ selectedChannelId, onSelect, fullWidth }: Channe
                                                         color: "white",
                                                         borderRadius: 12,
                                                         padding: "1px 6px",
-                                                        fontSize: 11,
+                                                        fontSize: rem(11),
                                                     }}
                                                 >
                                                     {formatUnread(c.unreadCount)}
@@ -358,7 +362,7 @@ export function ChannelListV3({ selectedChannelId, onSelect, fullWidth }: Channe
                                                         border: "none",
                                                         cursor: "pointer",
                                                         padding: 0,
-                                                        fontSize: 14,
+                                                        fontSize: rem(14),
                                                         opacity: isPinned ? 1 : 0.35,
                                                     }}
                                                     onClick={(e) => {

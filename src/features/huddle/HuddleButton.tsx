@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import HeadsetMicRoundedIcon from "@mui/icons-material/HeadsetMicRounded";
 import { Box, Button, IconButton } from "@mui/joy";
 
@@ -26,7 +27,7 @@ type Props = {
 
 /**
  * The headset in a chat's header (MIP-3532): start a huddle, join the one that runs, or open the
- * full view of the one I am in. Everybody in the chat gets it, people with a View only share too.
+ * call window of the one I am in. Everybody in the chat gets it, people with a View only share too.
  * Nothing at all while huddles are off, and for a demo visitor.
  */
 export const HuddleButton = (props: Props) => {
@@ -48,15 +49,25 @@ const Headset = ({ chat, chatName, compact }: Props) => {
     const isJoining = useCallState((s) => s.joining === channelId);
     const refusedAt = useCallState((s) => (s.full?.channelId === channelId ? s.full : null));
     const open = () => void joinHuddle(channelId, chatName);
+    // The window before the huddle gives focus back here when it is closed. It cannot by itself:
+    // the button was disabled while the window was on its way.
+    const button = useRef<HTMLButtonElement>(null);
+    const isChecking = useCallState((s) => s.preview?.channelId === channelId);
+    const wasChecking = useRef(false);
+    useEffect(() => {
+        if (wasChecking.current && !isChecking) button.current?.focus();
+        wasChecking.current = isChecking;
+    }, [isChecking]);
     const people = live?.participants ?? [];
     const max = live?.maxParticipants ?? refusedAt?.maxParticipants;
 
     if (isMine) {
         return (
-            <AppTooltip size="sm" title={words.inThis}>
+            <AppTooltip size="sm" title={words.openCall}>
                 <IconButton
-                    aria-label={words.inThis}
+                    aria-label={words.openCall}
                     color="primary"
+                    data-huddle-headset={channelId}
                     size="sm"
                     variant="soft"
                     onClick={open}
@@ -71,7 +82,9 @@ const Headset = ({ chat, chatName, compact }: Props) => {
         return (
             <AppTooltip size="sm" title={words.start}>
                 <IconButton
+                    ref={button}
                     aria-label={words.start}
+                    data-huddle-headset={channelId}
                     loading={isJoining}
                     size="sm"
                     variant="plain"
@@ -107,7 +120,9 @@ const Headset = ({ chat, chatName, compact }: Props) => {
 
     return (
         <Button
+            ref={button}
             aria-label={fmt(words.joinAria, { count: people.length })}
+            data-huddle-headset={channelId}
             loading={isJoining}
             size="sm"
             startDecorator={<HeadsetMicRoundedIcon sx={{ fontSize: 18 }} />}

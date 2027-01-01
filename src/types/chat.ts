@@ -195,6 +195,8 @@ export type ActivityMessageProps = {
     // and not a mention: the feed chip reads "Closed", and the notification router words it
     // "{who} closed a task", under the same `comments` category as the other task notices.
     isTaskClosed?: boolean;
+    // Who did it, as named when the row was made; the live profile wins where there is one.
+    senderName?: string;
     // Parent-chat routing for CHAT-NOTE mentions (surface 8). The note's
     // own id rides in `chatId` for surface activities, so the chat the
     // note belongs to is carried separately here so a clicked chat-note
@@ -221,6 +223,8 @@ export type ActivityMessageProps = {
     // The change was made through an AI app at all (`meta.via`, any app): the card opens what it
     // names in the chat's preview modal (MIP-1755).
     viaAi?: boolean;
+    // The server announces this row nowhere, on purpose (`meta.quiet`, MIP-4152).
+    isQuiet?: boolean;
 };
 
 export type AiAppNoticeItem = {

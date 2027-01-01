@@ -22,6 +22,7 @@ The owner of a group can archive it. An archived group keeps everything but is r
 - **Mentions:** type @ to mention someone. They are notified in the app and by push. If your Genos has email notifications turned on, they also get an email while they are away. A mention group lets one @ reach a set of people. Any team member except guests manages them in Settings → Mention groups.
 - **Reactions:** hover a message to pick one of the three quick reactions, or open the emoji picker. Change the quick three in Settings → Chat → Quick reactions.
 - **Custom emoji and GIFs:** any team member can upload custom emoji in Settings → Custom emoji (PNG, JPG, GIF, WebP or SVG, up to 512 KB). Only the person who uploaded an emoji can delete it. Type /gif in the message editor to search GIPHY, when your Genos has it turned on.
+- **Google Meet link:** type / in the message box and choose **Google Meet link** (typing /meet finds it). The link goes into your message at the cursor, and nothing is sent until you send it. It needs Google Calendar connected in Settings → Integrations. On a phone, the chat header's … menu also has it: it copies the link and offers to share it. It is not offered in project chats or in your chat with yourself.
 - **Flags:** use **Flag for later** to keep a message as a personal follow-up. Flagged messages are listed under Flagged Messages. **Mark done** when you have handled one, and use **View completed flags** to see past ones.
 - **Pinned messages:** use **Pin for everyone** in a message's … menu to keep it at hand for the whole chat. The chat then shows a **Pinned** tab beside **Messages**; click a message there to go to it. Anyone in the chat can pin and unpin, up to 50 per chat. Thread replies cannot be pinned.
 - **Reminders:** use **Remind me…** on a message to pick a time, such as in 1 hour or tomorrow morning. When it comes due, you get a notification and an item in your Inbox. Task comments have the same option.
@@ -31,7 +32,7 @@ The owner of a group can archive it. An archived group keeps everything but is r
 
 ## Report something
 
-**Report** is the last item in the … menu of a message, a comment or a note, and beside **Send DM** on a person's profile. If you don't see it, reporting is not turned on in your Genos yet.
+**Report** is the last item in the … menu of a message, a comment or a note, beside **Send DM** on a person's profile, and next to the thumbs under an answer from Genos. If you don't see it, reporting is not turned on in your Genos yet.
 
 1. Choose a reason. You can add a short note.
 2. Check **Send to**. **Team managers** are the owners and editors of your team. You can choose **Genos support** instead. Reports about hate, threats or sexual content always go to Genos support.
@@ -39,7 +40,8 @@ The owner of a group can archive it. An archived group keeps everything but is r
 
 - Those who answer see your name and a copy of what you reported. The person you report isn't told that you did.
 - **Also block** blocks the person with the same tap. It is off until you turn it on, and the message that follows has **Undo block**.
-- You can't report your own content or messages from Genos itself.
+- A report of an answer from Genos always goes to **Genos support**, never to your team, and no AI is used. It holds the answer. The question is added only if you turn on **Include the question**.
+- You can't report your own content, or the messages Genos posts in a chat.
 
 ### When something is not sent
 

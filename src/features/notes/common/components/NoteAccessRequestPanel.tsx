@@ -52,6 +52,8 @@ export const NoteAccessRequestPanel = ({
 
     return (
         <Box
+            // For the phone app's view (`tellWhenDrawn.ts`).
+            data-note-refused="true"
             sx={{
                 display: "flex",
                 alignItems: "center",

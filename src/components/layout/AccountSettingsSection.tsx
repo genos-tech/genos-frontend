@@ -44,6 +44,8 @@ import {
 import { forgetTeam } from "../../features/admin/services/departedTeam";
 import { leaveTeam } from "../../features/admin/services/leaveTeam";
 import { loadMyTeams } from "../../features/admin/services/loadMyTeams";
+import { AiConsentSetting } from "../../features/webPart/AiConsentSetting";
+import { AppLegalLinks } from "../../features/webPart/AppLegalLinks";
 import { inWebPart, tellApp } from "../../features/webPart/webPart";
 import { useSignOut } from "../../hooks/common/useSignOut";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
@@ -223,6 +225,10 @@ export const AccountSettingsSection = ({ myself, onNavigateAway }: Props = {}) =
                     <Divider />
                 </>
             )}
+            {/* Only the phone app's session is asked before AI is used (MIP-3489) */}
+            {inWebPart() && <AiConsentSetting />}
+            {inWebPart() && <AppLegalLinks />}
+
             {/* Their own sign-ins, exports and connected accounts (MIP-745) */}
             <MySecurityActivity />
 

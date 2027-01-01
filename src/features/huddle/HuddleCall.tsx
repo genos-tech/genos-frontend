@@ -1,39 +1,86 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { toggleDevice } from "./callController";
+import { useCallKeys } from "./callKeys";
 import { callState, patchCall, useCallState } from "./callStore";
 import { HuddleAllowDialog } from "./HuddleAllowDialog";
 import { HuddleBar } from "./HuddleBar";
 import { HuddleFullView } from "./HuddleFullView";
-import type { DeviceName } from "./types";
+import { HuddleMiniWindow } from "./HuddleMiniWindow";
+import { HuddlePreview } from "./HuddlePreview";
+import { useDialogOpen } from "./lineBesideDialogs";
+import { closeMiniWindow } from "./miniWindow";
+import { HandAnnouncer } from "./SignalMarks";
+import type { Call, DeviceName } from "./types";
+import { useMutedSpeech } from "./useMutedSpeech";
 
-/** The call that runs: the line at the top, the full view, and the steps to allow a microphone. */
+/** The check before joining, and the call that runs: its one window, and the steps to allow a
+ *  microphone. */
 export const HuddleCall = () => {
+    const preview = useCallState((s) => s.preview);
+    return (
+        <>
+            {/* One per chat: what was chosen for one is not carried to the next. */}
+            {preview && <HuddlePreview key={preview.channelId} {...preview} />}
+            <RunningCall />
+        </>
+    );
+};
+
+const RunningCall = () => {
     const call = useCallState((s) => s.call);
+    // The app's screens go: so does the window drawn from them.
+    useEffect(() => closeMiniWindow, []);
+    return call && <Screens call={call} />;
+};
+
+const Screens = ({ call }: { call: Call }) => {
     // The device the steps are about; null while they are closed.
     const [allow, setAllow] = useState<DeviceName | null>(null);
-    if (!call) return null;
+    const dialogOpen = useDialogOpen();
 
     const onToggle = async (device: DeviceName) => {
         const wasBlocked = call.problem?.device === device && call.problem.trouble === "blocked";
         const problem = await toggleDevice(device);
         // Clicked again and still blocked: the message alone did not help.
-        if (problem?.trouble === "blocked" && wasBlocked) setAllow(device);
-        // Sharing opens the full view, so it is clear that a screen is shared, and how to stop.
+        if (problem?.trouble === "blocked" && wasBlocked) openAllow(device);
+        // Sharing opens the call window, so it is clear that a screen is shared, and how to stop.
         const me = callState().call?.people.find((person) => person.isMe);
-        if (device === "screen" && me?.screen) patchCall({ fullView: true });
+        if (device === "screen" && me?.screen && callState().call?.window === "bar") {
+            patchCall({ window: "call" });
+        }
+    };
+
+    /** The steps are a dialog of the page: from the mini window, the call window comes first. */
+    const openAllow = (device: DeviceName) => {
+        if (callState().call?.window === "mini") {
+            patchCall({ window: "call" });
+            window.focus();
+        }
+        setAllow(device);
+    };
+
+    // A dialog covers the call window: meanwhile the line, which is over dialogs, is what shows.
+    const overDialog = call.window === "call" && dialogOpen;
+    useCallKeys((device) => void onToggle(device), window, call.window !== "bar" && !overDialog);
+    const mutedSpeech = useMutedSpeech(call);
+
+    const actions = {
+        mutedSpeech,
+        onAllow: () => openAllow(call.problem?.device ?? "microphone"),
+        onToggle: (device: DeviceName) => void onToggle(device),
     };
 
     return (
         <>
-            <HuddleBar
-                call={call}
-                onAllow={() => setAllow(call.problem?.device ?? "microphone")}
-                onToggle={(device) => void onToggle(device)}
-            />
-            {call.fullView && (
-                <HuddleFullView call={call} onToggle={(device) => void onToggle(device)} />
+            <HandAnnouncer people={call.people} />
+            {(call.window === "bar" || overDialog) && (
+                <HuddleBar call={call} overDialog={overDialog} {...actions} />
             )}
+            {call.window === "call" && (
+                <HuddleFullView call={call} covered={overDialog} {...actions} />
+            )}
+            {call.window === "mini" && <HuddleMiniWindow call={call} {...actions} />}
             <HuddleAllowDialog
                 open={allow !== null}
                 onClose={() => setAllow(null)}

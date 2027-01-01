@@ -2,7 +2,7 @@ import { useProtectedMediaSrc } from "../../../../../../hooks/common/useProtecte
 
 /** The picture of a task's attachment. A saved one is private: an `<img>` cannot send the session,
  *  so it is loaded with it first (`utils/mediaAuth`). One still uploading is shown as it is. */
-export const AttachmentPicture = ({ url }: { url: string }) => {
+export const AttachmentPicture = ({ url, onError }: { url: string; onError?: () => void }) => {
     const src = useProtectedMediaSrc(url);
     return src ? (
         <img
@@ -15,6 +15,7 @@ export const AttachmentPicture = ({ url }: { url: string }) => {
                 height: "auto",
                 display: "block",
             }}
+            onError={onError}
         />
     ) : null;
 };

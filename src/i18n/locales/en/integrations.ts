@@ -79,10 +79,10 @@ export const integrations = {
         connectPrompt: "Connect Google to read and manage your calendar events here.",
         connectButton: "Connect Google",
         grantPrompt:
-            "Calendar access hasn't been granted yet. Grant it to read and manage events here. The chat header's Quick Meet, the task auto-sync, and the Calendar tab all need this permission.",
+            "Calendar access hasn't been granted yet. Grant it to read and manage events here. Google Meet links in chats, the task auto-sync, and the Calendar tab all need this permission.",
         grantButton: "Grant Calendar access",
         reconnectPrompt:
-            "Your Google Calendar connection has expired — the stored authorization was revoked or timed out. Reconnect to restore Quick Meet, task auto-sync, and the Calendar tab.",
+            "Your Google Calendar connection has expired — the stored authorization was revoked or timed out. Reconnect to restore Google Meet links, task auto-sync, and the Calendar tab.",
         upcoming: "Upcoming events",
         newEvent: "New event",
         empty: 'No events in the next 30 days. Click "New event" to create one.',

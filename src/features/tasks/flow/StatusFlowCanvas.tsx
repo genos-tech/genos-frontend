@@ -313,7 +313,7 @@ const ArrowEdge = memo(({ id, data }: EdgeProps<Edge<ArrowData>>) => {
                             alignItems: "center",
                             justifyContent: "center",
                             gap: "3px",
-                            height: 22,
+                            height: "1.375rem",
                             ...(compact
                                 ? { width: label.width, p: 0 }
                                 : { maxWidth: label.width, px: 1 }),

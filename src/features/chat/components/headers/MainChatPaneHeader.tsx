@@ -24,12 +24,10 @@ import { Socket } from "socket.io-client";
 import { useNoteModalHostZIndex } from "../../../../components/modals/noteModalHostZIndex";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { Spinner } from "../../../../components/ui/feedback/Skeleton";
-import { Toast } from "../../../../components/ui/feedback/Toast";
 import { modalChromeEndPadding } from "../../../../components/ui/modal/modalChrome";
 import { MenuRow, MenuSurface } from "../../../../components/ui/MoreMenu";
 import { pageHeaderFrameSx } from "../../../../components/ui/page/pageHeaderFrame";
 import { ChatPaneHeaderStyles } from "../../../../components/ui/styles/commonStyle";
-import { useAuth } from "../../../../context/authState";
 import { useCalendarModal } from "../../../../context/CalendarModalContext";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { useIsMobile } from "../../../../hooks/common/useIsMobile";
@@ -47,9 +45,8 @@ import { UserProps } from "../../../../types/admin";
 import { AllChatProps, ChatProps } from "../../../../types/chat";
 import { refuseCreateTaskInArchivedChat } from "../../../archive/createTaskGuard";
 import { HuddleButton } from "../../../huddle/HuddleButton";
-import { createEvent, deleteEvent, getEvent } from "../../../integrations/services/calendar";
-import { redirectToOAuthConnect } from "../../../integrations/services/oauth";
 import { useMarkAllChatActivityRead } from "../../hooks/useMarkAllChatActivityRead";
+import { useMeetLink } from "../../hooks/useMeetLink";
 import { sendChatMessage } from "../../services/sendChatMessage";
 import { chatDisplayName } from "../../utils/chatDisplayName";
 import { ModalAddMembers } from "../modals/ModalAddMembers";
@@ -124,98 +121,19 @@ export const MainChatPaneHeader = (props: MainChatPaneHeaderProps) => {
     // routes), in which case the IconButton renders nothing below.
     const calendarModal = useCalendarModal();
 
-    // Quick Meet flow state. The throwaway calendar event is deleted
-    // immediately after the Meet link is minted — Google keeps the
-    // meeting space valid for hours after the linking event is gone,
-    // so the calendar stays clean.
-    const { accessToken } = useAuth();
+    // The phone header's "…" menu: make a link, copy it, offer to share it. On a computer the
+    // link is made from the message box's "/" menu (MIP-3975).
+    const { createMeetLink, meetToast } = useMeetLink();
     const [quickMeetLoading, setQuickMeetLoading] = useState(false);
-    // `needsGrant` swaps the snackbar's action button to a
-    // "Grant access" CTA that re-runs the connect-intent OAuth flow.
-    // `needsReconnect` is the same OAuth flow but for a revoked/expired
-    // refresh token — only the button label differs ("Reconnect").
-    const [quickMeetSnackbar, setQuickMeetSnackbar] = useState<{
-        kind: "error" | "info";
-        text: string;
-        needsGrant?: boolean;
-        needsReconnect?: boolean;
-    } | null>(null);
     // Link held for the share-confirm modal; null when modal is closed.
     const [shareMeetLink, setShareMeetLink] = useState<string | null>(null);
 
     const handleQuickMeet = async () => {
-        if (!accessToken || quickMeetLoading) return;
+        if (quickMeetLoading) return;
         setQuickMeetLoading(true);
-        setQuickMeetSnackbar(null);
-
-        const now = new Date();
-        const inOneHour = new Date(now.getTime() + 60 * 60 * 1000);
-        const event = await createEvent(
-            accessToken,
-            {
-                add_meet: true,
-                end: { dateTime: inOneHour.toISOString() },
-                start: { dateTime: now.toISOString() },
-                summary: t.chat.headers.quickMeetEventTitle,
-            },
-            (err) => {
-                setQuickMeetSnackbar({
-                    kind: "error",
-                    text: err || t.chat.headers.quickMeetFailed,
-                });
-            }
-        );
-        if (event === "google_not_connected") {
-            setQuickMeetLoading(false);
-            setQuickMeetSnackbar({
-                kind: "error",
-                text: t.chat.headers.quickMeetNotConnected,
-            });
-            return;
-        }
-        if (event === "calendar_scope_missing") {
-            setQuickMeetLoading(false);
-            setQuickMeetSnackbar({
-                kind: "error",
-                text: t.chat.headers.quickMeetScopeMissing,
-                needsGrant: true,
-            });
-            return;
-        }
-        if (event === "google_reauth_required") {
-            setQuickMeetLoading(false);
-            setQuickMeetSnackbar({
-                kind: "error",
-                text: t.chat.headers.quickMeetReauth,
-                needsReconnect: true,
-            });
-            return;
-        }
-        if (!event) {
-            setQuickMeetLoading(false);
-            return;
-        }
-
-        // hangoutLink may not be present on the create response;
-        // conferenceData.createRequest.status.statusCode can be
-        // "pending". Poll up to ~5 s for the link to appear.
-        let link = event.hangoutLink;
-        for (let i = 0; !link && i < 5; i++) {
-            await new Promise((r) => setTimeout(r, 1000));
-            const refreshed = await getEvent(accessToken, event.id);
-            if (refreshed && typeof refreshed === "object" && "hangoutLink" in refreshed) {
-                link = refreshed.hangoutLink;
-            }
-        }
+        const link = await createMeetLink();
         setQuickMeetLoading(false);
-
-        // Always clean up the throwaway event; the Meet space survives.
-        void deleteEvent(accessToken, event.id);
-
-        if (!link) {
-            setQuickMeetSnackbar({ kind: "error", text: t.chat.headers.quickMeetFailed });
-            return;
-        }
+        if (!link) return;
 
         // Best-effort clipboard copy so the user can paste the link
         // elsewhere even if they cancel the share modal. Fails silently
@@ -262,15 +180,6 @@ export const MainChatPaneHeader = (props: MainChatPaneHeaderProps) => {
             useCM,
             setCurrentChat: useCM.setCurrentMainChat,
         });
-    };
-
-    const handleQuickMeetGrant = () => {
-        if (!accessToken) return;
-        setQuickMeetSnackbar(null);
-        // Redirects to Google's OAuth consent page; on return the
-        // callback handler upgrades the existing ConnectedAccount's
-        // scopes in place.
-        void redirectToOAuthConnect("google", accessToken, undefined, () => undefined);
     };
 
     // Quick Meet is meaningless in self-DMs (no one to meet) and
@@ -546,24 +455,7 @@ export const MainChatPaneHeader = (props: MainChatPaneHeaderProps) => {
                     onShare={handleShareMeetLink}
                     onCancel={() => setShareMeetLink(null)}
                 />
-                <Toast
-                    action={
-                        quickMeetSnackbar?.needsGrant || quickMeetSnackbar?.needsReconnect
-                            ? {
-                                  label: quickMeetSnackbar.needsReconnect
-                                      ? t.chat.headers.quickMeetReconnect
-                                      : t.chat.headers.quickMeetGrant,
-                                  onClick: handleQuickMeetGrant,
-                              }
-                            : undefined
-                    }
-                    duration={4000}
-                    open={quickMeetSnackbar !== null}
-                    tone={quickMeetSnackbar?.kind === "error" ? "danger" : "neutral"}
-                    onClose={() => setQuickMeetSnackbar(null)}
-                >
-                    {quickMeetSnackbar?.text}
-                </Toast>
+                {meetToast}
             </Stack>
         );
     }
@@ -614,23 +506,6 @@ export const MainChatPaneHeader = (props: MainChatPaneHeaderProps) => {
                             aria-label={t.chat.headers.markAllReadAria}
                         >
                             <DoneAllRoundedIcon sx={{ fontSize: 18, color: styles.accentColor }} />
-                        </IconButton>
-                    </AppTooltip>
-                )}
-
-                {/* Quick Meet — mint a Meet link, copy to clipboard, offer to share */}
-                {showQuickMeet && (
-                    <AppTooltip size="sm" title={t.chat.headers.quickMeetTooltip}>
-                        <IconButton
-                            size="sm"
-                            variant="plain"
-                            loading={quickMeetLoading}
-                            onClick={handleQuickMeet}
-                            aria-label={t.chat.headers.quickMeetTooltip}
-                        >
-                            <VideoCameraFrontRoundedIcon
-                                sx={{ fontSize: 18, color: styles.accentColor }}
-                            />
                         </IconButton>
                     </AppTooltip>
                 )}
@@ -791,39 +666,6 @@ export const MainChatPaneHeader = (props: MainChatPaneHeaderProps) => {
                     setMyself={setMyself}
                 />
             )}
-
-            {/* Share-Meet-Link confirm modal — opens once the link is
-                in the clipboard. Approve sends the link to chat using
-                the same optimistic-update path as the BlockNote editor;
-                Cancel just closes and the user keeps the clipboard. */}
-            <ModalShareMeetLink
-                open={shareMeetLink !== null}
-                link={shareMeetLink}
-                onShare={handleShareMeetLink}
-                onCancel={() => setShareMeetLink(null)}
-            />
-
-            {/* Quick Meet error snackbar — only renders on failure /
-                missing-scope / not-connected paths. The success path
-                opens the share modal instead. */}
-            <Toast
-                action={
-                    quickMeetSnackbar?.needsGrant || quickMeetSnackbar?.needsReconnect
-                        ? {
-                              label: quickMeetSnackbar.needsReconnect
-                                  ? t.chat.headers.quickMeetReconnect
-                                  : t.chat.headers.quickMeetGrant,
-                              onClick: handleQuickMeetGrant,
-                          }
-                        : undefined
-                }
-                duration={4000}
-                open={quickMeetSnackbar !== null}
-                tone={quickMeetSnackbar?.kind === "error" ? "danger" : "neutral"}
-                onClose={() => setQuickMeetSnackbar(null)}
-            >
-                {quickMeetSnackbar?.text}
-            </Toast>
         </Stack>
     );
 };

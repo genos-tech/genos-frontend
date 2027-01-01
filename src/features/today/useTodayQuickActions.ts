@@ -95,9 +95,14 @@ export const withQuickActions = (
     if (!data) return data;
     let out = data;
     for (const [key, a] of actions) {
-        const applies = hidden.has(key) || (a.committed === true && a.base === data);
-        if (!applies) continue;
-        out = applyTodayAction(out, Number(key.slice(KEY.length)), a.action, a.due);
+        // `window` is one object per answer, also after its "Look at these first" arrives.
+        const applies =
+            hidden.has(key) || (a.committed === true && a.base?.window === data.window);
+        // Rows still from an earlier answer: what was written against that one holds for them.
+        const onKept = a.committed === true && a.base?.window === data.suggestedSource;
+        if (!applies && !(data.suggestedSource && onKept)) continue;
+        const next = applyTodayAction(out, Number(key.slice(KEY.length)), a.action, a.due);
+        out = applies ? next : { ...out, suggestedNext: next.suggestedNext };
     }
     return out;
 };

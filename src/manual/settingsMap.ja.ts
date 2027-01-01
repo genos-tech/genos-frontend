@@ -30,7 +30,7 @@ export const JA_SETTINGS_TEXT: Record<SettingGuideId, JaSettingText> = {
     "general.shareUsage": { name: "利用データを共有する", default: "同意するまでオフ" },
     planUsage: {
         default:
-            "プラン、使用状況、アップグレード、請求、チームプラン、クレジットパック、プラン比較(HTML ページの上限を含む)",
+            "プラン、使用状況、アップグレード、請求、チームプラン、クレジットパック、ファイルの保存容量、プラン比較(HTML ページの上限を含む)",
     },
     aiCreditUsage: { default: "クレジットのメーター、ジョブ別、最近の請求(閲覧のみ)" },
     spotlight: {
@@ -125,6 +125,19 @@ export const JA_SETTINGS_TEXT: Record<SettingGuideId, JaSettingText> = {
         name: "ミュートされたアイテム",
         default: "ミュートしているものはなし",
     },
+    huddles: { default: "参加、マイク・カメラ・スピーカー、着信と通知" },
+    "huddles.joinMicrophone": { name: "マイクをオンにして参加", default: "オン" },
+    "huddles.joinCamera": { name: "カメラをオンにして参加", default: "オフ" },
+    "huddles.preview": { name: "参加する前に確認", default: "オン" },
+    "huddles.noiseRemoval": { name: "周囲の雑音を除去", default: "オン" },
+    "huddles.microphone": { name: "マイク", default: "パソコンの既定" },
+    "huddles.camera": { name: "カメラ", default: "パソコンの既定" },
+    "huddles.background": { name: "背景", default: "なし" },
+    "huddles.videoQuality": { name: "映像の画質", default: "標準(720p)" },
+    "huddles.speaker": { name: "スピーカー", default: "パソコンの既定" },
+    "huddles.ring": { name: "ダイレクトメッセージの着信音", default: "オン" },
+    "huddles.ringSound": { name: "着信音の種類", default: "チャイム" },
+    "huddles.groupNotice": { name: "グループ・チャンネルのハドルの通知", default: "オン" },
     mentionGroups: { default: "チームの @グループ(名前、説明、メンバー)" },
     "mentionGroups.membersPolicy": { name: "メンバーを変更できる人", default: "チームの誰でも" },
     customEmoji: {

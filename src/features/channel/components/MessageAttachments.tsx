@@ -19,13 +19,14 @@
  * them up without changes.
  */
 
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { useProtectedMediaSrc } from "../../../hooks/common/useProtectedMediaSrc";
-import { g } from "../../../theme/tokens";
+import { g, rem } from "../../../theme/tokens";
 import type { MessageAttachment } from "../../../types/channel";
 import { downloadFile } from "../../../utils/downloadUtils";
+import { isPictureType, isUndrawableImage, mayFailToDraw } from "../../../utils/drawableImage";
 import { AttachmentActionsMenu } from "../../notes/common/components/AttachmentActionsMenu";
 import { isImportableTextFile } from "../../notes/common/services/importableAttachment";
 import { formatSize } from "./messageAttachmentsHelpers";
@@ -57,7 +58,7 @@ const CHIP_STYLE: CSSProperties = {
     background: g.hover,
     border: `1px solid ${g.border.default}`,
     borderRadius: g.radius.sm,
-    fontSize: 12,
+    fontSize: rem(12),
     color: g.text.primary,
     textDecoration: "none",
     maxWidth: 280,
@@ -99,8 +100,13 @@ interface AttachmentChipProps {
 }
 
 function AttachmentChip({ messageId, attachment, onImportAsNote }: AttachmentChipProps) {
-    const isImage = (attachment.mime || "").startsWith("image/");
     const filename = attachment.fileName || extractFilename(attachment.fileUrl);
+    // A picture only of a type a browser draws; a HEIC this one cannot draw is found on load.
+    const [failedUrl, setFailedUrl] = useState<string>();
+    const isImage =
+        isPictureType(attachment.mime) &&
+        !isUndrawableImage(attachment.fileUrl, filename) &&
+        failedUrl !== attachment.fileUrl;
     const sizeLabel = formatSize(attachment.sizeBytes);
     // `/media/` attachments are gated per file, and an <img> can only offer
     // the browser's cookie — which has proven to be the wrong user's, or
@@ -115,6 +121,11 @@ function AttachmentChip({ messageId, attachment, onImportAsNote }: AttachmentChi
                     loading="lazy"
                     src={previewSrc}
                     style={PREVIEW_STYLE}
+                    onError={() => {
+                        if (mayFailToDraw(attachment.fileUrl, filename)) {
+                            setFailedUrl(attachment.fileUrl);
+                        }
+                    }}
                 />
             )}
             <div

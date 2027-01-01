@@ -3,6 +3,7 @@ import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { Box } from "@mui/joy";
 
 import { useIsMobile } from "../../../../hooks/common/useIsMobile";
+import { InNoteItemContext } from "../context/noteItemContext";
 import {
     buildNoteDraggableId,
     droppableId,
@@ -147,7 +148,9 @@ export const DraggableNoteRow = ({ kind, noteId, index, children }: DraggableNot
                             provided.dragHandleProps?.["data-rfd-drag-handle-context-id"] ?? null
                         }
                     >
-                        {children}
+                        <InNoteItemContext.Provider value={true}>
+                            {children}
+                        </InNoteItemContext.Provider>
                     </DragContextIdContext.Provider>
                 </Box>
             )}

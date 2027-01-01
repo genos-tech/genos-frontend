@@ -69,6 +69,15 @@ describe("activity delta with read state", () => {
         expect(await state()).toEqual({ a: true, b: false });
     });
 
+    it("marks a row unread again when another device took back the read (MIP-3926)", async () => {
+        answer([], { ids: ["a", "b"], unread_ids: ["b"] });
+        await load();
+        answer([], { ids: ["a", "b"], unread_ids: ["a", "b"] });
+        await load();
+
+        expect(await state()).toEqual({ a: false, b: false });
+    });
+
     it("keeps unread a row that arrived while the request was running", async () => {
         vi.mocked(axios.get).mockImplementationOnce((async () => {
             await new ActivityService().addActivityMessage({

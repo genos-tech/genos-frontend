@@ -106,6 +106,7 @@ const snapshotTurn = (ask: AskState): CompletedTurn => {
         askError: ask.askError,
         ...(ask.askErrorSkillList ? { askErrorSkillList: ask.askErrorSkillList } : {}),
         runId: ask.runId ?? null,
+        ...(ask.reportRunId ? { reportRunId: ask.reportRunId } : {}),
         mentions: ask.askedMentions,
         // Only a turn that had them carries the keys, so an ordinary turn is the object it was.
         ...(ask.askedSelection ? { selection: ask.askedSelection } : {}),
@@ -247,6 +248,9 @@ export const useAgentQA = ({
         (askedTurnId: number, resumedRunId?: string) => {
             const stillCurrent = (prev: AskState) => prev.turnId === askedTurnId;
             return {
+                onSession: (sessionId: string) => {
+                    setAsk((prev) => (stillCurrent(prev) ? { ...prev, sessionId } : prev));
+                },
                 onSources: (sources: SpotlightResult[]) => {
                     const live = liveSourcesRef.current;
                     if (!live || live.turnId !== askedTurnId) return;
@@ -1026,6 +1030,7 @@ export const useAgentQA = ({
             askedQuery: answer.askedQuery,
             answer: answer.answer,
             answerSources: answer.answerSources,
+            reportRunId: answer.reportRunId,
         }));
     }, []);
 

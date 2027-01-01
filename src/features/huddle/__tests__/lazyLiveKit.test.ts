@@ -24,16 +24,42 @@ describe("LiveKit stays off the first download", () => {
         expect(importers(/from "\.\/huddleRoom"/)).toEqual(["features/huddle/callController.ts"]);
         // These are fetched with the call itself.
         expect(importers(/from ".*\/callController"/)).toEqual([
-            "features/huddle/HuddleBar.tsx",
+            "features/huddle/DeviceMenu.tsx",
             "features/huddle/HuddleCall.tsx",
             "features/huddle/HuddleControls.tsx",
+            "features/huddle/HuddlePreview.tsx",
+            "features/huddle/callKeys.ts",
+            "features/huddle/callMessage.ts",
+            "features/huddle/useMutedSpeech.ts",
+        ]);
+        // What draws the call's windows, and so comes with it.
+        expect(importers(/from "\.\/(callMessage|HuddleMessage|HuddleCallHeader)"/)).toEqual([
+            "features/huddle/HuddleBar.tsx",
+            "features/huddle/HuddleCallHeader.tsx",
+            "features/huddle/HuddleFullView.tsx",
+            "features/huddle/HuddleMessage.tsx",
+            "features/huddle/HuddleMiniWindow.tsx",
         ]);
         expect(importers(/from ".*\/(HuddleCall|HuddleBar|HuddleControls)"/)).toEqual([
-            "features/huddle/HuddleAllowDialog.tsx",
+            "features/huddle/CallControls.tsx",
             "features/huddle/HuddleBar.tsx",
             "features/huddle/HuddleCall.tsx",
-            "features/huddle/HuddleFullView.tsx",
+            "features/huddle/HuddleCallHeader.tsx",
+            "features/huddle/HuddleMessage.tsx",
+            "features/huddle/HuddleMiniWindow.tsx",
+            "features/huddle/MiniWindowControl.tsx",
         ]);
         expect(importers(/import\("\.\/callController"\)/)).toEqual(["features/huddle/huddle.ts"]);
+    });
+
+    it("the background package is fetched only when a background is used (MIP-3897)", () => {
+        expect(importers(/from "@livekit\/track-processors"/)).toEqual([
+            "features/huddle/background.ts",
+        ]);
+        expect(importers(/from ".*\/background"/)).toEqual([]);
+        expect(importers(/import\("\.\/background"\)/)).toEqual([
+            "features/huddle/huddleRoom.ts",
+            "features/huddle/useDevices.ts",
+        ]);
     });
 });

@@ -84,9 +84,17 @@ const run = async (): Promise<RefreshResult> => {
 };
 
 let lastFromApp: string | null = null;
+let handedOver: string | null = null;
+
+/** The token a phone app screen's entry just got: the workspace starts with it (MIP-3743). */
+export const handOverToken = (access: string): void => {
+    handedOver = access;
+};
 
 const askApp = async (): Promise<RefreshResult> => {
-    const access = await tokenFromApp();
+    const kept = handedOver;
+    handedOver = null;
+    const access = kept && !isDueForRefresh(kept, Date.now()) ? kept : await tokenFromApp();
     // The same token again although it is about to end is no renewal: the caller asks again later.
     if (!access || (access === lastFromApp && isDueForRefresh(access, Date.now()))) {
         return { kind: "transient" };

@@ -1,6 +1,7 @@
 export const services = {
     agent: {
         notSignedIn: "Not signed in.",
+        aiNotAllowed: "Nothing was sent to an AI. Allow AI to get an answer.",
         streamNoBody: "Streaming response has no body.",
         streamEndedUnexpectedly: "The answer stream ended unexpectedly. Please try again.",
         unknownError: "Unknown error",
@@ -17,8 +18,25 @@ export const services = {
         outOfCredits: "You've used all your AI credits, so Genos can't answer right now.",
         outOfCreditsBuy: "Buy credits",
         outOfCreditsUpgrade: "Upgrade plan",
+        costPaused:
+            "AI assistance is temporarily paused for your account this month. Please contact support if you need more.",
+        temporarilyUnavailable:
+            "AI assistance is temporarily unavailable. Please try again shortly.",
         monthlyLimit:
             "Genos AI has reached its monthly limit, so it can't do this right now. It comes back at the start of next month. Search and everything else still work.",
+        dailyAskLimit:
+            "You've used all {limit} AI asks for today. Upgrade your plan to keep going.",
+        dailyModelLimit:
+            "You've used all {limit} {model} asks for today. Switch to another model or upgrade your plan to keep going.",
+        dailyEffortLimit:
+            "You've used all {limit} {effort}-effort asks for today. Switch to a lower effort or upgrade your plan to keep going.",
+        effortLow: "Low",
+        effortMedium: "Medium",
+        effortHigh: "High",
+        demoDailyLimit:
+            "The demo's AI is at its limit for today. Create a free account to keep using Genos AI.",
+        unusualDailyUse:
+            "You've made an unusual number of AI requests today. Please try again tomorrow, or contact support if you need a higher limit.",
         taskSessionLoadFailed: "Couldn't load your earlier conversation about this task.",
     },
     // Install-to-home-screen banner (InstallBanner.tsx). `iosBody` is the
@@ -106,9 +124,12 @@ export const services = {
             until: "until {time}",
         },
         categories: {
+            huddleRing: "Huddle calls",
+            huddleStart: "Group and channel huddles",
             chats: "Chats",
             threadReplies: "Thread replies",
             mentions: "Mentions",
+            reactions: "Reactions",
             taskComments: "Task comments",
             // BlockNote inline-comment participant fan-out. Not shown as its
             // own toggle (it rides the Task comments master), but the manager
@@ -187,8 +208,8 @@ export const services = {
             // Genos links clicked in other programs open in the app (MIP-3779).
             openLinks: "Open Genos links in the app",
             openLinksHelp: "Links clicked in other programs, while the app runs.",
-            asked: "Asked the Genos app to open this",
-            openHere: "Open here instead",
+            asked: "Opening in the Genos app",
+            openHere: "Use the browser instead",
             openInApp: "Open in the app",
             notRunning: "The Genos app is not running",
             titleInApp: "Your browser on this computer",
@@ -243,9 +264,13 @@ export const services = {
                 note: "Note",
             },
             categoryDescriptions: {
+                huddleRing: "Ring when somebody starts a huddle in a direct message with you.",
+                huddleStart: "A quiet notice when a huddle starts in a group or channel.",
                 chats: "Direct messages, group chats, and project chat messages.",
                 threadReplies: "Replies posted under any message you can see.",
                 mentions: "When someone @-mentions you anywhere.",
+                reactions:
+                    "When someone reacts to your message. It is in your Activity feed either way.",
                 taskComments: "New comments on tasks you participate in.",
                 comments: "New comments on task descriptions and notes you own or have access to.",
                 inbox: "Join requests, approvals, and other inbox items.",
@@ -337,12 +362,14 @@ export const services = {
             // user (the PM bot) — saying "{projectName} mentioned you
             // in Project • {projectName}" reads as a duplicate.
             mentionTitleByBot: "Mentioned you in {subjectLabel}",
+            ownAiApp: "Your AI app",
+            reactionTitle: "{senderName} reacted {emoji}",
             taskCommentTitle: "{senderName} commented on a task",
             // BlockNote inline comment left on a task body / note, fanned out
             // to that surface's owner + stakeholders (no @-mention needed).
             commentTitle: "{senderName} left a comment",
             taskClosedTitle: "{senderName} closed a task",
-            taskClosedTitleNoActor: "A task was closed",
+            taskClosedTitleNoActor: "Genos closed a task",
             activityProjectLabel: "Project • {projectName}",
             inboxFallback: "New inbox item",
             inboxTitleNewActivity: "New activity",

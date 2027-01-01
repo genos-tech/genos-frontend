@@ -5,6 +5,8 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { toast } from "../components/ui/feedback/toastStore";
+import { withRefusal } from "../features/safety/filterLine/textRefusal";
 import { uploadNewTask } from "../features/tasks/services/uploadNewTask";
 import { channelService } from "../services/channel/channelService";
 
@@ -145,6 +147,38 @@ describe("uploadNewTask → PM channel", () => {
             "uploadNewTask: failed to post task summary into open thread",
             expect.any(Error)
         );
+    });
+
+    it("tells the person when the filter refuses the card (MIP-3756)", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const shown = vi.spyOn(toast, "error");
+        vi.spyOn(channelService, "send").mockRejectedValue(
+            withRefusal(new Error("422"), { code: "filter_word", found: "badword" })
+        );
+
+        const result = await uploadNewTask({
+            ...baseInput(),
+            taskContent: makeTaskContent(fromThread),
+        });
+        await Promise.resolve();
+
+        expect(result).toEqual({ ok: true, taskId: 101 });
+        expect(shown).toHaveBeenCalledTimes(1);
+        expect(shown).toHaveBeenCalledWith(
+            "The task was created, but its card was not posted in the thread: a word that isn't allowed “badword”",
+            { id: "thread-card-refused", duration: null }
+        );
+    });
+
+    it("says nothing when the card failed for another reason (it is sent again)", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const shown = vi.spyOn(toast, "error");
+        vi.spyOn(channelService, "send").mockRejectedValue(new Error("socket gone"));
+
+        await uploadNewTask({ ...baseInput(), taskContent: makeTaskContent(fromThread) });
+        await Promise.resolve();
+
+        expect(shown).not.toHaveBeenCalled();
     });
 
     it("does NOT cross-post from ambient chat state when taskContent has no linkage", async () => {

@@ -3,8 +3,8 @@
  *
  * Only in a browser that is linked to the app (MIP-3655), while the app runs. It is decided once,
  * about the address this page was loaded with, and only if that address came from outside Genos.
- * The browser cannot tell whether the app opened, so the page goes on as usual and says what it
- * asked for.
+ * The workspace is not loaded while the app has the link: the page offers the app or the browser
+ * (`OpenInAppGate`).
  *
  * "The app runs" is its presence: its own notifications are on and it is connected. With the app's
  * notifications off, links stay in the browser.
@@ -25,7 +25,7 @@ const TAB_KEY = "genos.tabHasShownGenos";
 const OWN_KEY = "genos.openedByGenos";
 /** How long such a note counts: long enough for a new tab to load its page. */
 export const OWN_LINK_MS = 30_000;
-/** Later than this after the load began, the person has long been looking at the page. */
+/** The page is held back until this long after the load began, at most. */
 export const TOO_LATE_MS = 8_000;
 const ASK_TIMEOUT_MS = 3_000;
 
@@ -147,22 +147,9 @@ export const watchOwnLinks = (): void => {
 export interface Arrival {
     /** Path and query, as loaded. */
     path: string;
-    /** The person has begun to use the page: it is theirs now. */
-    used: boolean;
 }
 
-const USE_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart"];
 let arrival: Arrival | null = null;
-let stopWatching = () => {};
-
-/** Mark `from` as used at the person's first press, key or scroll. */
-const watchUse = (from: Arrival) => {
-    const onUse = () => (from.used = true);
-    for (const type of USE_EVENTS) window.addEventListener(type, onUse, true);
-    return () => {
-        for (const type of USE_EVENTS) window.removeEventListener(type, onUse, true);
-    };
-};
 
 const sameSite = (address: string): boolean => {
     try {
@@ -205,7 +192,7 @@ const readArrival = (): Arrival | null => {
         if (localStorage.getItem("isSigningIn") !== "yes" || !opensLinksInApp()) return null;
         if (!isOneItem(pathname, search, hash)) return null;
         if (ownLinks().some((link) => link.to === pathname + search)) return null;
-        return { path: pathname + search, used: false };
+        return { path: pathname + search };
     } catch {
         return null;
     }
@@ -213,9 +200,7 @@ const readArrival = (): Arrival | null => {
 
 /** Read the address as the page loads, before the router changes it. */
 export const noteArrival = (): void => {
-    stopWatching();
     arrival = readArrival();
-    stopWatching = arrival ? watchUse(arrival) : () => {};
 };
 
 /** The arrival to act on, once per page. */
@@ -233,13 +218,15 @@ const appTakes = async (token: string): Promise<"yes" | "no" | "unknown"> => {
 };
 
 /** Hand the arrival to the app, if this browser is linked to it and it runs. Resolves to whether
- *  the app was asked. */
-export const handOver = async (token: string, from: Arrival): Promise<boolean> => {
+ *  the app was asked. `stillWanted`: the page has not been shown in the browser meanwhile. */
+export const handOver = async (
+    token: string,
+    from: Arrival,
+    stillWanted: () => boolean
+): Promise<boolean> => {
     if ((await appTakes(token)) !== "yes") return false;
-    // A late answer would pull the person away from a page they are reading or using, and a tab
-    // nobody looks at was not clicked to be looked at now.
-    if (from.used || performance.now() > TOO_LATE_MS) return false;
-    if (document.visibilityState !== "visible") return false;
+    // A tab nobody looks at was not clicked to be looked at now.
+    if (!stillWanted() || document.visibilityState !== "visible") return false;
     window.location.assign(appLink(from.path));
     return true;
 };
@@ -248,7 +235,7 @@ export const handOver = async (token: string, from: Arrival): Promise<boolean> =
  * The person's own "Open in the app" for the same address. Chrome opens an app once until the page
  * is clicked or typed in, so it can drop the request of `handOver` without a word; this one comes
  * with a click. The browser counts the click for a few seconds, longer than the question takes.
- * `stillWanted`: the person has not closed the notice meanwhile.
+ * `stillWanted`: the person has not chosen the browser meanwhile.
  */
 export const askAgain = async (
     token: string,

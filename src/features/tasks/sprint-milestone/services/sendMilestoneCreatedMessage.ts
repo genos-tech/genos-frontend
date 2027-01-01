@@ -1,6 +1,7 @@
 import { channelService } from "../../../../services/channel/channelService";
 import { UserProps } from "../../../../types/admin";
 import { ProjectProps } from "../../../../types/tasks";
+import { reportCardRefused } from "../../../safety/filterLine/cardRefused";
 import { milestoneMessageTemplate } from "../../utils/TaskMessageTemplate";
 import { Milestone } from "../types";
 
@@ -28,7 +29,7 @@ type SendMilestoneCreatedMessageInput = {
  * project chat's card is posted by the api (MIP-2483).
  *
  * Failures are logged, never thrown, so a chat hiccup can't block the
- * milestone preview from opening.
+ * milestone preview from opening. A card the filter refuses is also said to the person.
  */
 export const sendMilestoneCreatedMessage = async ({
     myself,
@@ -84,5 +85,6 @@ export const sendMilestoneCreatedMessage = async ({
             "[sendMilestoneCreatedMessage] failed to post milestone into open thread",
             e
         );
+        reportCardRefused(e, "milestone");
     }
 };

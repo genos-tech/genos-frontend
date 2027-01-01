@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-rou
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { requestOpenSettings, useOpenSettingsRequest } from "../components/layout/settingsEvents";
+import { PublicPageLoadFailed } from "../components/ui/feedback/ScreenLoadFailed";
 import { useOpenTasksInApp } from "../features/webPart/useOpenTasksInApp";
 import {
     cameFrom,
@@ -49,6 +50,16 @@ const answer = (token: string | null) =>
             ),
         })
     );
+/** The phone's own setting for light and dark. */
+const stubPhone = (dark: boolean) =>
+    vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: dark && query.includes("dark"),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+    }));
 const jwt = (minutes: number, mark = "a") =>
     `h.${btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + minutes * 60, mark }))}.s`;
 
@@ -351,6 +362,25 @@ describe("the entry", () => {
         expect(inWebPart()).toBe(false);
         expect(localStorage.getItem("isSigningIn")).toBeNull();
         expect(said.at(-1)).toEqual({ type: "ready" });
+    });
+
+    it.each([
+        ["dark", true],
+        ["light", false],
+    ])("says that it could not open in %s when the phone is", async (scheme, matches) => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        stubPhone(matches);
+        startApp(null);
+        open("/app/workspace/notes/my/12?team=t1");
+        await screen.findByRole("alert");
+        expect(document.documentElement).toHaveAttribute("data-joy-color-scheme", scheme);
+    });
+
+    it("says in the phone's dark that its own code did not arrive", async () => {
+        stubPhone(true);
+        render(<PublicPageLoadFailed />);
+        await screen.findByRole("alert");
+        expect(document.documentElement).toHaveAttribute("data-joy-color-scheme", "dark");
     });
 });
 

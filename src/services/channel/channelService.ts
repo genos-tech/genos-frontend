@@ -65,10 +65,11 @@ import {
 } from "../../types/channel";
 import { isV3Uuid } from "../../utils/legacyId";
 import { ANALYTICS_EVENTS } from "../analytics";
-import { attachArchivedToast } from "../api";
+import { attachRefusalToasts } from "../api";
 import { notifyNonMemberMentions } from "../nonMemberMentionBus";
 import { trackProductEvent } from "../productEvents";
 import { syncStatus } from "../syncStatus";
+import { withNoRoom } from "../uploadRoom";
 import { retryOnBackendError } from "./backendRetry";
 
 // A page of the chat list. The server pages at the size it is asked for (capped
@@ -167,9 +168,11 @@ function unwrapAxiosError(err: unknown): ChannelServiceError {
         if (status === 401) return new ChannelServiceError("UNAUTHENTICATED", detail);
         if (status === 403) return new ChannelServiceError("FORBIDDEN", detail);
         if (status === 404) return new ChannelServiceError("NOT_FOUND", detail);
-        if (status >= 500) return new ChannelServiceError("BACKEND_ERROR", detail);
+        if (status >= 500)
+            return withNoRoom(new ChannelServiceError("BACKEND_ERROR", detail), body);
         // A file the content filter did not take says so in `code` (MIP-3694).
-        return withRefusal(new ChannelServiceError("VALIDATION_FAILED", detail), body);
+        const refused = withRefusal(new ChannelServiceError("VALIDATION_FAILED", detail), body);
+        return withNoRoom(refused, body);
     }
     return new ChannelServiceError("INTERNAL", String((err as Error)?.message ?? err));
 }
@@ -808,9 +811,9 @@ export class ChannelService {
             headers: { Authorization: `Bearer ${this.accessToken}` },
             withCredentials: true,
         });
-        // A v3 write refused because the chat or its project is archived gets the archived toast,
-        // like the v2 instances (MIP-1933).
-        attachArchivedToast(this._axios);
+        // A v3 write refused because the chat or its project is archived (MIP-1933), or because
+        // there is no room for the file (MIP-4075), says so, like the v2 instances.
+        attachRefusalToasts(this._axios);
         this._axiosToken = this.accessToken;
         return this._axios;
     }
@@ -1070,8 +1073,11 @@ export class ChannelService {
             // Stop the server pushing events for a channel we no longer show.
             // Best-effort, exactly as in `handleChannelMemberRemoved`: the
             // store has already dropped it, so any ghost event finds no
-            // matching entry and is ignored.
-            if (this.socket?.connected) {
+            // matching entry and is ignored. A chat of another team goes on:
+            // its messages show with that team's name (MIP-4156).
+            const isOtherTeams =
+                !!channel.teamId && !!this.currentTeamId && channel.teamId !== this.currentTeamId;
+            if (this.socket?.connected && !isOtherTeams) {
                 void this.unsubscribeChannel(channel.id, channel.kind).catch(() => {
                     /* best-effort — store already dropped it */
                 });
@@ -2500,6 +2506,59 @@ export class ChannelService {
             throw unwrapAxiosError(e);
         }
         await this.refreshChannels();
+    }
+
+    // ---- The reader's own "unread" mark ----------------------------------
+    //
+    // The server tells this person's other apps to re-read their chat list
+    // (`channel.appeared`), which carries `markedUnread`.
+
+    /** Mark a chat unread for this person. Throws, having changed nothing, when it cannot. */
+    async markUnread(channelId: string): Promise<void> {
+        try {
+            await this.api().post(`/api/v3/channels/${channelId}/unread/`);
+        } catch (e) {
+            throw unwrapAxiosError(e);
+        }
+        this._setMarkedUnread(channelId, true);
+    }
+
+    /** Take the mark off a chat that has one. A failure keeps it, for the next open. */
+    async clearUnread(channelId: string): Promise<void> {
+        if (!this._channels.get(channelId)?.markedUnread) return;
+        try {
+            await this.api().delete(`/api/v3/channels/${channelId}/unread/`);
+        } catch (e) {
+            console.error("[ChannelService] could not take the unread mark off:", e);
+            return;
+        }
+        this._setMarkedUnread(channelId, false);
+    }
+
+    /**
+     * The person opened a chat: `clearUnread`, once the server's row for it is here (a cached row
+     * may be older than a mark made on another device). Returns a function that stops waiting.
+     */
+    clearUnreadOnOpen(channelId: string): () => void {
+        if (this._listedSeq.has(channelId)) {
+            void this.clearUnread(channelId);
+            return () => {};
+        }
+        const stop = this.subscribe(() => {
+            if (!this._listedSeq.has(channelId)) return;
+            stop();
+            void this.clearUnread(channelId);
+        });
+        return stop;
+    }
+
+    private _setMarkedUnread(channelId: string, markedUnread: boolean): void {
+        const ch = this._channels.get(channelId);
+        if (!ch) return;
+        this._channels.set(channelId, { ...ch, markedUnread });
+        this._bumpChannels();
+        this._notify();
+        void this._persistChannel(this._channels.get(channelId)!);
     }
 
     /**

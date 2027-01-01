@@ -25,7 +25,7 @@ settings: [shortcuts, notifications.master, notifications.quietHours]
 - The task table, the sprint board and the calendar work from the keyboard. Tab moves into them, and the arrow keys move inside.
 - Settings → Shortcuts lists every shortcut. You can change Spotlight and the letter shortcuts there.
 - Paste a Genos link into a message, and clicking it opens a preview over the page, so you never lose your place.
-- In a thread, **Thread task** in the thread's menu turns a "we should do this" conversation into tracked work. A thread can have one task.
+- In a thread, **Thread task** in the thread's menu turns a "we should do this" conversation into tracked work. A thread can have several tasks: the button in its header lists them, and the new-task form shows the ones already there.
 - The sprint board, the task table and the task graph are three views of the same tasks. Use the one that fits the moment.
 - In the task graph, go to the view you use most and press the pin to have it open there.
 

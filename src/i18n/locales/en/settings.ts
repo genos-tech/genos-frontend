@@ -11,6 +11,7 @@ export const settings = {
         tasks: "Tasks",
         spotlight: "Genos",
         notifications: "Notifications",
+        huddles: "Huddles",
         mentionGroups: "Mention groups",
         customEmoji: "Custom emoji",
         shortcuts: "Shortcuts",
@@ -89,14 +90,15 @@ export const settings = {
         empty: "You have no schedules yet.",
         createFirst: "Create your first schedule",
         suggestedHeading: "Suggested for you",
-        suggestedHint:
-            "Two ordinary schedules. Add one and it is yours to change, pause or delete.",
+        suggestedHint: "Ordinary schedules. Add one and it is yours to change, pause or delete.",
         suggestAdd: "Add",
         suggestAddFailed: "Couldn't add that schedule. Try again.",
         suggestMorningName: "Morning plan",
         suggestMorningBlurb: "What to do today",
         suggestEveningName: "Evening recap",
         suggestEveningBlurb: "What you did today",
+        suggestTidyName: "Tidy check",
+        suggestTidyBlurb: "What to tidy in your projects",
         suggestDaily: "Every day at {time}",
         ruleDaily: "Every day at {time}",
         ruleWeekdays: "Every Monday to Friday at {time}",
@@ -127,6 +129,8 @@ export const settings = {
         newSchedule: "New schedule",
         limitReached:
             "You have reached the limit of {limit} schedules. Delete one to add another.",
+        skillLimitReached:
+            "You have reached the limit of {limit} schedules that run a skill. Delete one to add another.",
         saveFailed: "Couldn't save that change. Try again.",
         deleteFailed: "Couldn't delete that schedule. Try again.",
         runFailed: "Couldn't run that schedule. Try again.",
@@ -198,6 +202,11 @@ export const settings = {
                 title: "Project updates",
                 description:
                     "What moved, what slipped and what is blocked in one project lately: tasks done and moved in the last days, tasks that went overdue or had their due date pushed later, and tasks that are blocked.",
+            },
+            tidy_check: {
+                title: "Tidy check",
+                description:
+                    "What can be tidied in one project, or in all your projects: tasks that look like the same work, a status that is no longer true, impossible dates, quiet tasks and tasks with no place. Fixed rules, no AI. Sent only when there is something to tidy.",
             },
             milestone_updates: {
                 title: "Milestone updates",
@@ -357,8 +366,10 @@ export const settings = {
         kindMine: "My progress",
         periodWeek: "Last week",
         periodMonth: "Last month",
-        periodQuarter: "Last quarter",
+        periodQuarter: "Last 3 months",
         periodYear: "Last year",
+        periodThisQuarter: "This quarter",
+        periodLastQuarter: "Last quarter",
         paramSkillInput: "What to give it",
         paramSkillInputHint:
             "Optional. The words you would type after the skill's name, such as a project or a week.",
@@ -657,6 +668,25 @@ export const settings = {
             thingUrl: "webhook URL",
         },
     },
+    // Before a person's data first goes to an AI, on the phone app's pages (MIP-3489).
+    // DRAFT wording until the owner and the lawyer approve it; it changes together with
+    // AI_CONSENT_VERSION.
+    legal: {
+        privacy: "Privacy Policy",
+        terms: "Terms of Service",
+    },
+    aiConsent: {
+        title: "Allow AI in Genos?",
+        body: "To answer, Genos sends your question and the parts of your workspace it needs (messages, tasks, notes, calendar events) to Google (Gemini). A web search sends the search words to Tavily.",
+        allow: "Allow",
+        notNow: "Not now",
+        privacy: "Privacy Policy",
+        failed: "Your choice wasn’t saved. Try again.",
+        outdated: "Update Genos to allow AI.",
+        setting: "AI in Genos",
+        settingHelp:
+            "Ask Genos, summaries and AI reports send the workspace content they need to Google (Gemini), and web searches to Tavily. Turning this off also turns AI off in your scheduled reports.",
+    },
     // Settings → Account: GDPR export + erasure.
     account: {
         exportHeading: "Export your data",
@@ -777,6 +807,7 @@ export const settings = {
         webSearches: "Web searches",
         tasksCreated: "Tasks created",
         notesCreated: "Notes created",
+        fileStorage: "File storage",
         htmlStorage: "HTML storage",
         htmlStorageLeft: "{remaining} of {limit} left · {used} used",
         messageHistory: "Message history",
@@ -926,11 +957,19 @@ export const settings = {
         matrixRowSchedules: "Scheduled reports",
         matrixHintPerTeam: "Per team",
         matrixHintPerPerson: "Per person",
+        matrixRowRepeats: "Repeating tasks at a time",
+        matrixHintPerProject: "Per project",
         matrixCustom: "Custom",
         matrixRowHistory: "Message history",
         matrixRowTasks: "Tasks per month",
         matrixRowNotes: "Notes per month",
+        matrixRowHuddleStart: "Start a huddle",
+        matrixRowHuddleMinutes: "Huddle minutes per month",
+        matrixHintHuddleMinutes:
+            "In huddles you start, for everyone in them. Joining is on every plan",
+        matrixHintHuddleJoin: "Joining is on every plan",
         matrixRowUpload: "File upload size",
+        matrixRowFileStorage: "Total file storage",
         matrixRowHtmlPages: "HTML pages",
         matrixRowHtmlSize: "HTML page size",
         matrixRowHtmlStorage: "HTML page storage",

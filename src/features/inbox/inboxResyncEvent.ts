@@ -91,6 +91,8 @@ export interface InboxResyncDetail {
      *  still needs its inbox row synced, but not a second notification: a page's
      *  card does not replace the worker's, even with the same tag (MIP-3654). */
     deliveredTag?: string;
+    /** The tag of a reminder's push that shows no card, because this window said that it tells it. */
+    promisedTag?: string;
     /** Set by the listener to say it took the request, and will call `done`
      *  once the whole (possibly coalesced) cycle ends. */
     accepted?: boolean;
@@ -105,16 +107,25 @@ const UNHEARD: InboxResyncResult = { ok: false, added: 0 };
  *  browser (tests), and resolves `ok: false` if no listener is mounted. */
 export const requestInboxResync = (
     reason: InboxResyncReason,
-    deliveredTag?: string
+    deliveredTag?: string,
+    promisedTag?: string
 ): Promise<InboxResyncResult> => {
     if (typeof window === "undefined") return Promise.resolve(UNHEARD);
     return new Promise((resolve) => {
-        const detail: InboxResyncDetail = { reason, deliveredTag, done: resolve };
+        const detail: InboxResyncDetail = { reason, deliveredTag, promisedTag, done: resolve };
         // Dispatch is synchronous: by the time it returns, a mounted listener
         // has set `accepted`. Without one, nothing will ever call `done`.
         window.dispatchEvent(new CustomEvent<InboxResyncDetail>(INBOX_RESYNC_EVENT, { detail }));
         if (!detail.accepted) resolve(UNHEARD);
     });
+};
+
+export const TEAM_INBOX_EVENT = "inbox:team-changed";
+
+/** The server said that the person's Inbox in `teamId` changed. `useOtherTeamInbox` listens. */
+export const tellTeamInboxChanged = (teamId: string): void => {
+    if (typeof window === "undefined") return;
+    window.dispatchEvent(new CustomEvent<string>(TEAM_INBOX_EVENT, { detail: teamId }));
 };
 
 /**

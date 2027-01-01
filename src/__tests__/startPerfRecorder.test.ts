@@ -337,6 +337,18 @@ describe("detectBuildId", () => {
         expect(detectBuildId()).toBe("DS7qp-tW");
     });
 
+    it("tells two builds with the same entry apart by their import maps", () => {
+        const idWith = (map: string) => {
+            document.head.innerHTML =
+                `<script type="importmap">${map}</script>` +
+                '<script type="module" src="http://x.test/assets/index-DS7qp-tW.js"></script>';
+            return detectBuildId();
+        };
+        const first = idWith('{"imports":{"/a":"/b"}}');
+        expect(first).toMatch(/^DS7qp-tW\.[0-9a-f]{8}$/);
+        expect(idWith('{"imports":{"/a":"/c"}}')).not.toBe(first);
+    });
+
     it("is empty when there is no entry script", () => {
         document.head.innerHTML = "";
         expect(detectBuildId()).toBe("");

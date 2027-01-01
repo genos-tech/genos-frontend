@@ -121,20 +121,20 @@ describe("loadAgentsToday", () => {
 describe("useAgentsToday", () => {
     it("gives the summary, and null on failure", async () => {
         mockGet(async () => ({ data: answer([session()]) }));
-        const ok = renderHook(() => useAgentsToday("tok", "team-1"));
+        const ok = renderHook(() => useAgentsToday("tok", "team-1", "u"));
         await waitFor(() => expect(ok.result.current?.sessions).toBe(1));
 
         mockGet(async () => {
             throw new Error("boom");
         });
-        const bad = renderHook(() => useAgentsToday("tok", "team-1"));
-        await new Promise((r) => setTimeout(r, 10));
-        expect(bad.result.current).toBeNull();
+        const bad = renderHook(() => useAgentsToday("tok", "team-1", "u"));
+        // The last numbers show while this request runs (MIP-3884); its failure hides the card.
+        await waitFor(() => expect(bad.result.current).toBeNull());
     });
 
     it("does not ask without a team", () => {
         const get = mockGet(async () => ({ data: {} }));
-        renderHook(() => useAgentsToday("tok", null));
+        renderHook(() => useAgentsToday("tok", null, "u"));
         expect(get).not.toHaveBeenCalled();
     });
 });

@@ -261,6 +261,34 @@ export type TaskDependencies = {
     blockedBy: TaskDependencyRef[];
 };
 
+export type RepeatFrequency = "daily" | "weekdays" | "weekly" | "monthly";
+
+/** The rule of a repeating task (MIP-4106). `weekdays`: 0 = Monday to 6 = Sunday. */
+export type RepeatRule = {
+    frequency: RepeatFrequency;
+    weekdays: number[];
+    monthDay: number | null;
+    /** The task is created this many days before its due date: 0, 1, 3 or 7. */
+    daysBefore: number;
+};
+
+/** A task's repeat as a list row carries it. */
+export type TaskRepeatRowProps = RepeatRule & {
+    id: number;
+    state: "active" | "paused";
+    /** The date this task is for. */
+    date: string | null;
+};
+
+/** The same as the open task carries it. */
+export type TaskRepeatProps = TaskRepeatRowProps & {
+    timeZone?: string;
+    pausedReason?: string | null;
+    /** The due date of the next task; null while paused. */
+    nextDate?: string | null;
+    earlierOpen?: { count: number; taskId: number | null };
+};
+
 export type TaskProps = {
     id?: number;
     // Human-readable task ID shown to users ("GEN-42"). Falls back to
@@ -350,6 +378,9 @@ export type TaskProps = {
     sprintId?: number | null;
     // Project folder picked in the create form (MIP-847); not a persisted TaskProps field.
     folderId?: number | null;
+    // The task's repeat, null when it has none; absent while the server's switch is off
+    // (MIP-4106). Never part of a save: `TaskRepeatControl` changes it by its own route.
+    repeat?: TaskRepeatProps | null;
     // Values for the project's custom fields, keyed by String(fieldId).
     // `undefined` means "not loaded" (e.g. a pre-deploy cache entry) —
     // save paths must OMIT the key in that case rather than sending {}
@@ -408,6 +439,8 @@ export type TaskTableProps = {
     // inside the milestone).
     milestoneId?: number | null;
     sprintId?: number | null;
+    // See `TaskProps.repeat`.
+    repeat?: TaskRepeatRowProps | null;
     // Values for the project's custom fields — see TaskProps.
     customFieldValues?: CustomFieldValues;
 };

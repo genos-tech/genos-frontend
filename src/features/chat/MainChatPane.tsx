@@ -17,6 +17,7 @@ import { ErrorSnackbar } from "./components/shared/ErrorSnackbar";
 import { MessageListRenderer } from "./components/shared/MessageListRenderer";
 import { PinnedMessagesFrame } from "./components/shared/PinnedMessagesFrame";
 import { RetentionBanner } from "./components/shared/RetentionBanner";
+import { useClearUnreadOnOpen } from "./hooks/useClearUnreadOnOpen";
 import { useFirstUnreadIndex } from "./hooks/useFirstUnreadIndex";
 import { useMessageManagement } from "./hooks/useMessageManagement";
 import { useChatProjectId, usePmCardFilter } from "./hooks/usePmCardFilter";
@@ -81,6 +82,8 @@ export const MessagesPane = (props: MessagesPaneProps) => {
         useSM,
         setTodoFromMessageBubble,
     } = props;
+
+    useClearUnreadOnOpen(useCM.currentMainChat?.chatId);
 
     // File drag-and-drop state
     const [pendingFiles, setPendingFiles] = useState<File[]>([]);

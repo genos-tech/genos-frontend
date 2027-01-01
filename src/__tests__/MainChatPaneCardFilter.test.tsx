@@ -24,6 +24,7 @@ vi.mock("../services/channel/channelService", () => ({
     channelService: {
         fetchCardFacets: (id: string) => fetchCardFacets(id),
         markRead: (...a: unknown[]) => markRead(...a),
+        clearUnreadOnOpen: () => () => undefined,
         subscribe: () => () => undefined,
         getSnapshot: () => ({ cursorsByChannel: cursors.value, channels: channels.value }),
     },

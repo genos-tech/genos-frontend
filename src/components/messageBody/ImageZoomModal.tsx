@@ -12,12 +12,12 @@
 import DownloadIcon from "@mui/icons-material/Download";
 import { IconButton } from "@mui/joy";
 
-import { inWebPart } from "../../features/webPart/webPart";
+import { inWebPart, sourceOf } from "../../features/webPart/webPart";
 import { useProtectedMediaSrc } from "../../hooks/common/useProtectedMediaSrc";
 import { useTranslation } from "../../i18n";
 import { focusRing, g } from "../../theme/tokens";
 import { getLocalCurrentTimestamp } from "../../utils/dateUtils";
-import { downloadFile } from "../../utils/downloadUtils";
+import { downloadPicture } from "../../utils/downloadUtils";
 import { useNoteModalHostZIndex } from "../modals/noteModalHostZIndex";
 import { AppTooltip } from "../ui/AppTooltip";
 import { ModalFrame } from "../ui/modal/ModalFrame";
@@ -27,7 +27,7 @@ export type ImageZoomModalProps = {
      *  session, like the picture that was clicked. */
     src: string | null;
     onClose: () => void;
-    /** Start of the downloaded file's name (`<stem>-<timestamp>.png`). */
+    /** Start of the downloaded file's name (`<stem>-<timestamp>.<extension>`). */
     filenameStem?: string;
     /** Replaces the default download (fetch the src, save it under `filenameStem`). */
     onDownload?: (src: string) => void | Promise<void>;
@@ -49,26 +49,28 @@ export const ImageZoomModal = ({
 }: ImageZoomModalProps) => {
     const { t } = useTranslation();
     const contextHost = useNoteModalHostZIndex();
-    const shown = useProtectedMediaSrc(src);
+    // A picture clicked in an editor hands over the address it is shown from (MIP-3744).
+    const source = src === null ? null : sourceOf(src);
+    const shown = useProtectedMediaSrc(source);
 
     const handleDownload = async (url: string) => {
         if (onDownload) {
             await onDownload(url);
             return;
         }
-        await downloadFile(url, `${filenameStem}-${getLocalCurrentTimestamp()}.png`);
+        await downloadPicture(url, `${filenameStem}-${getLocalCurrentTimestamp()}`);
     };
 
     return (
         <ModalFrame
             hostZIndex={hostZIndex ?? contextHost}
-            open={src !== null}
+            open={source !== null}
             size="fit"
             title={t.common.editor.imagePreviewTitle}
             zIndex={zIndex}
             headerAccessory={
                 // A download of its own saves a file that is only here: the phone app cannot (MIP-3500).
-                src && !(onDownload && inWebPart()) ? (
+                source && !(onDownload && inWebPart()) ? (
                     <AppTooltip placement="bottom" size="sm" title={t.common.editor.download}>
                         <IconButton
                             aria-label={t.common.editor.download}
@@ -82,7 +84,7 @@ export const ImageZoomModal = ({
                                 "&:focus:not(:focus-visible)": { outline: "none" },
                                 "&:focus-visible": focusRing,
                             }}
-                            onClick={() => void handleDownload(src)}
+                            onClick={() => void handleDownload(source)}
                         >
                             <DownloadIcon />
                         </IconButton>
@@ -93,7 +95,7 @@ export const ImageZoomModal = ({
             headerDivider
             onClose={onClose}
         >
-            {src && shown ? (
+            {source && shown ? (
                 <img
                     alt={t.common.editor.imagePreviewAlt}
                     src={shown}

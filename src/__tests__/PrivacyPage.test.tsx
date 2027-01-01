@@ -15,6 +15,12 @@ import { describe, expect, it } from "vitest";
 
 import PrivacyPage from "../lp/PrivacyPage";
 import { PROCESSORS } from "../lp/privacyProcessors";
+import {
+    IN_FORCE_ON_EN,
+    IN_FORCE_ON_JA,
+    PUBLISHED_ON_EN,
+    PUBLISHED_ON_JA,
+} from "../lp/reportTextsDates";
 
 const EXPECTED_PROCESSORS = [
     "Railway",
@@ -29,9 +35,12 @@ const EXPECTED_PROCESSORS = [
     "PostHog",
     "GIPHY",
     "Google（サインイン・カレンダー）",
+    "Apple（サインイン）",
     "GitHub",
     "ブラウザ提供元のプッシュ通知サービス（Apple・Google・Mozilla）",
+    "Apple（iPhone アプリの通知）",
     "Cloudflare",
+    "LiveKit",
 ];
 
 const renderPage = () =>
@@ -64,13 +73,25 @@ describe("PrivacyPage", () => {
 
     it("says when it was last updated, in both languages, under the title", () => {
         renderPage();
-        const ja = screen.getByText("最終更新日：2026年12月25日");
-        const en = screen.getByText("Last updated: December 25, 2026");
+        const ja = screen.getByText(
+            new RegExp(`^最終更新日：${PUBLISHED_ON_JA}.*${IN_FORCE_ON_JA}`)
+        );
+        const en = screen.getByText(
+            new RegExp(`^Last updated: ${PUBLISHED_ON_EN}.*${IN_FORCE_ON_EN}`)
+        );
         const header = screen.getByRole("heading", { level: 1 }).closest("header");
         expect(header).toContainElement(ja);
         expect(header).toContainElement(en);
         expect(ja).toHaveAttribute("lang", "ja");
         expect(en).toHaveAttribute("lang", "en");
+    });
+
+    it("says what the Mac app keeps and where it downloads from, in both languages", () => {
+        renderPage();
+        expect(
+            screen.getByText(/アプリは genosai\.dev を専用のウィンドウで表示する/)
+        ).toBeTruthy();
+        expect(screen.getByText("Genos for Mac.")).toBeTruthy();
     });
 
     // MIP-3663: the approved paragraph, word for word, after the AI-app call log one.
@@ -88,6 +109,24 @@ describe("PrivacyPage", () => {
         }
     });
 
+    it("says what is kept about reports and blocks, who sees it and for how long (MIP-3634)", () => {
+        renderPage();
+        const text = screen.getByRole("main").textContent ?? "";
+        for (const sentence of [
+            "保存するのは送信を止めた回数のみで、本文は保存しません。",
+            "AI 機能が通報の内容を読み取ることはありません。",
+            "通報された本人が見ることはできません。",
+            "写しと補足は対応の完了から 90 日後、通報のその他の記録は対応の完了から 1 年後に削除されます。",
+            "誰かがあなたを通報またはブロックしたかどうかは記載されません。",
+            "We store only how often something was stopped, not the text.",
+            "The AI features do not read them.",
+            "The reported person cannot see them.",
+            "deleted 90 days after the report was answered, and the rest of the report one year",
+            "It does not say whether someone reported or blocked you.",
+        ])
+            expect(text).toContain(sentence);
+    });
+
     it("lists exactly the expected processors, in both languages", () => {
         const { container } = renderPage();
         expect(PROCESSORS.map((p) => p.name)).toEqual(EXPECTED_PROCESSORS);
@@ -103,6 +142,16 @@ describe("PrivacyPage", () => {
         }
     });
 
+    it("carries the approved huddle wording for LiveKit, with 90 days, word for word", () => {
+        const livekit = PROCESSORS.find((p) => p.name === "LiveKit");
+        expect(livekit?.ja).toBe(
+            "ハドル（チャット内の音声・ビデオ通話）の中継。ハドルに参加すると、音声と、ご自身でオンにした場合のカメラの映像および共有した画面、ならびに送ったリアクションと挙手が、LiveKit のサーバーを経由して他の参加者に届きます。その際、IP アドレス、ブラウザや端末の技術的な情報、参加者と通話を区別するためのランダムな ID も LiveKit に届きます。氏名、メールアドレス、チャットの名前を ID や通話名として送ることはありません。通常は近くのサーバーが使われますが、米国を含む日本国外で処理されることがあります。当サービスはハドルの録音・録画を行いません。誰がいつどのハドルを開始し、また参加したかを当サービスで記録し、90 日後に削除します。また、プランごとの月間上限を適用するため、各利用者が開始したハドルで当月に使われた合計時間を記録します。過去の月の合計は、翌月以降にいずれかのハドルが利用された時点で削除します。"
+        );
+        expect(livekit?.en).toBe(
+            "Carries huddles (audio and video calls in a chat). When you join a huddle, your voice, and your camera picture and shared screen if you turn them on, and the reactions and raised hands you send, reach the other participants through LiveKit's servers. LiveKit also receives your IP address, technical details of your browser and device, and random IDs that tell participants and calls apart. We do not send your name, your email address or the chat's name as an ID or call name. A server near you is normally used, but the call may be processed outside Japan, including in the United States. We do not record huddles. We keep a record of who started and who joined which huddle and when, and delete it after 90 days. To apply each plan's monthly limit, we also keep the total time used this month in the huddles each person started. The total of a past month is deleted once any huddle is used in a later month."
+        );
+    });
+
     it("discloses the processors the page used to omit, with what they receive", () => {
         const { container } = renderPage();
         const { ja, en } = splitText(container.textContent ?? "");
@@ -115,12 +164,21 @@ describe("PrivacyPage", () => {
         // Cohere only when configured.
         expect(ja).toMatch(/Cohere：検索結果の並べ替え.*設定した場合のみ/);
         expect(en).toMatch(/Cohere: Used only when it is configured/);
-        // GIPHY media is loaded by the browser from GIPHY directly.
-        expect(ja).toMatch(/GIPHY.*ブラウザが直接読み込む/);
-        expect(en).toMatch(/GIPHY.*loaded by your browser directly/);
+        // GIPHY media is loaded by the browser or the app from GIPHY directly.
+        expect(ja).toMatch(/GIPHY.*ブラウザやアプリが直接読み込む/);
+        expect(en).toMatch(/GIPHY.*loaded by your browser or the iPhone app directly/);
         // Google sign-in and calendar.
         expect(ja).toMatch(/Google（サインイン・カレンダー）.*カレンダー/);
         expect(en).toMatch(/Signing in with Google.*calendar/);
+    });
+
+    it("says what the iPhone app's question before AI covers, and what it does not", () => {
+        const { container } = renderPage();
+        const { ja, en } = splitText(container.textContent ?? "");
+        expect(ja).toContain("アプリで AI 機能を初めて使う前に許可を確認します");
+        expect(ja).toContain("回答にかかわらず、すべてのコンテンツについて");
+        expect(en).toContain("asks for your permission before you first use an AI feature");
+        expect(en).toContain("the search index is built with Google's AI for all content");
     });
 
     it("describes the analytics truthfully: team ID, not the team name, and not anonymous", () => {
@@ -287,7 +345,7 @@ describe("PrivacyPage", () => {
         );
         expect(en).not.toContain("content has no automatic deletion period yet");
         // The 7-year billing redaction is not scheduled, so the page does not promise it.
-        expect(`${ja}${en}`).not.toMatch(/7 ?years|7 ?年/);
+        expect(`${ja}${en}`).not.toMatch(/(?<!\d)(?:7 ?years|7 ?年)/);
     });
 
     it("says deleting the account ends the paid plan at once, with no refund", () => {

@@ -46,6 +46,7 @@ import { useIsNarrowerThan } from "../../../hooks/common/useIsNarrowerThan";
 import { TeamManagementState } from "../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../hooks/common/useUIStateManagement";
 import { useTranslation } from "../../../i18n";
+import { rem } from "../../../theme/tokens";
 import { UserProps } from "../../../types/admin";
 import { NoteRoleMember } from "../../../types/notes";
 import { ImageZoomModal } from "../../messageBody/ImageZoomModal";
@@ -57,7 +58,7 @@ import { GifPicker } from "../../ui/gif/GifPicker";
 import { headerTouchTargetsSx } from "../../ui/touchTargets";
 import { useBlockNoteDictionary } from "../blockNoteI18n";
 import { logSanitizeReport, sanitizeBlocksForEditor, type SanitizeReport } from "../safeBlocks";
-import { EDITOR_BODY_SYNC_DEBOUNCE_MS } from "../sub/bodySync";
+import { editorBodySyncDelayMs } from "../sub/bodySync";
 import { CommentsWithMentions, type CommentedDocument } from "../sub/CommentEditorWithMentions";
 import { CommentHostContext } from "../sub/commentMentions";
 import {
@@ -103,7 +104,7 @@ export type GenosNoteConfig = {
     uploadFields?: Record<string, string>;
     /** Where a comment's @-mention is routed: the surface and its host ids. */
     commentHost: Omit<CommentHostContext, "noteId" | "title">;
-    /** Name stem of a downloaded image: `${stem}-<timestamp>.png`. */
+    /** Name stem of a downloaded image: `${stem}-<timestamp>.<extension>`. */
     imageFilenameStem: string;
 };
 
@@ -457,7 +458,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
         } else {
             startTransition(() => setBody(doc));
         }
-    }, EDITOR_BODY_SYNC_DEBOUNCE_MS);
+    }, editorBodySyncDelayMs());
 
     useEffect(() => {
         if (!bodyReadRef || !editor) return;
@@ -483,6 +484,8 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
             <Box
                 ref={editorBoxRef}
                 className={bnBoxClassName}
+                // For the phone app's view (`tellWhenDrawn.ts`).
+                data-note-body-loaded={bodyLoaded || undefined}
                 sx={{ position: "relative" }}
                 // A checkbox, a drag handle, a toolbar or the GIF picker changes the body
                 // with no key pressed (MIP-2819).
@@ -571,7 +574,7 @@ export const GenosNoteEditor = (props: GenosNoteEditorProps) => {
                                 variant="soft"
                                 sx={{
                                     fontWeight: 500,
-                                    fontSize: "13px",
+                                    fontSize: rem(13),
                                     "--Chip-paddingInline": "10px",
                                     animation: "fadeIn 0.3s ease-in-out",
                                     "@keyframes fadeIn": {

@@ -94,7 +94,10 @@ import { useStartTaskFromShortcut } from "./features/tasks/hooks/useStartTaskFro
 import { loadProjectTasks } from "./features/tasks/services/loadProjectTasks";
 import { loadTeamProjects } from "./features/tasks/services/loadTeamProjects";
 import { projectAvatarSrcMap } from "./features/tasks/utils/projectAvatar";
+import { AiConsentHost } from "./features/webPart/AiConsentHost";
+import { useAskWhen } from "./features/webPart/askWhen";
 import { sayReady } from "./features/webPart/firstShow";
+import { sectionScreen } from "./features/webPart/sectionScreen";
 import { SettingsScreen } from "./features/webPart/SettingsScreen";
 import { inWebPart, webPartView } from "./features/webPart/webPart";
 import { SyncedPreferencesBridge } from "./hooks/common/SyncedPreferencesBridge";
@@ -117,6 +120,9 @@ import { useKeyboardInset } from "./hooks/common/useKeyboardInset";
 import { useMissedCards } from "./hooks/common/useMissedCards";
 import { useNoteListsOnDemand } from "./hooks/common/useNoteListsOnDemand";
 import { useNotifications } from "./hooks/common/useNotifications";
+import { useOpenInTeam } from "./hooks/common/useOpenInTeam";
+import { useOtherTeamActivity } from "./hooks/common/useOtherTeamActivity";
+import { useOtherTeams } from "./hooks/common/useOtherTeams";
 import { PersonalGMTagsBootstrap } from "./hooks/common/usePersonalGMTags";
 import { useProjectRoomSync } from "./hooks/common/useProjectRoomSync";
 import { useProjectTaskManagement } from "./hooks/common/useProjectTaskManagement";
@@ -138,6 +144,7 @@ import { useWakeRefresh } from "./hooks/common/useWakeRefresh";
 import { useWebSocket } from "./hooks/common/useWebSocket";
 import { useWindowSize } from "./hooks/common/useWindowSize";
 import { useInboxResync } from "./hooks/inbox/useInboxResync";
+import { useOtherTeamInbox } from "./hooks/inbox/useOtherTeamInbox";
 import { useShareAcceptedRefresh } from "./hooks/inbox/useShareAcceptedRefresh";
 import type { NoteListName } from "./hooks/notes/useNoteManagement";
 import { useTodoGroups } from "./hooks/useTodoGroups";
@@ -153,7 +160,6 @@ import { isTeamHydrated, markTeamHydrated } from "./services/hydrationState";
 import { intentDestination } from "./services/notifications/intentDestination";
 import { NotificationsProvider } from "./services/notifications/NotificationsContext";
 import { NotificationToastHost } from "./services/notifications/NotificationToastHost";
-import { OpenedInAppNotice } from "./services/notifications/OpenedInAppNotice";
 import { NotificationIntent } from "./services/notifications/types";
 import { startPerfRecorder, type PerfRecorder } from "./services/perf/startPerfRecorder";
 import { currentConnection, shouldPrewarm } from "./services/prewarmHomes";
@@ -187,13 +193,15 @@ const InboxHome = lazyScreen(
     () => import("./features/inbox/inboxHome").then((m) => ({ default: m.InboxHome })),
     ScreenLoadFailed
 );
-const NoteHome = lazyScreen(
-    () => import("./features/notes/NoteHome").then((m) => ({ default: m.NoteHome })),
-    ScreenLoadFailed
+const NoteHome = sectionScreen(
+    () => import("./features/notes/NoteHome").then((m) => m.NoteHome),
+    ScreenLoadFailed,
+    <RouteLoadingFallback />
 );
-const TaskHome = lazyScreen(
-    () => import("./features/tasks/taskHome").then((m) => ({ default: m.TaskHome })),
-    ScreenLoadFailed
+const TaskHome = sectionScreen(
+    () => import("./features/tasks/taskHome").then((m) => m.TaskHome),
+    ScreenLoadFailed,
+    <RouteLoadingFallback />
 );
 const IntegrationsHome = lazyScreen(
     () =>
@@ -274,9 +282,10 @@ const AppBody = () => {
     // render a stale/blank self-avatar from localStorage. See the hook for why.
     useReconcileMyselfAvatar(myself, setMyself, useTEM.teamMemberProfiles);
 
-    // WebSocket management
+    // WebSocket management. In a screen of the phone app, once it is drawn (MIP-3743).
+    const live = useAskWhen("live");
     const { socketInstance, showDisconnected: showWsDisconnected } = useWebSocket(
-        accessToken,
+        live ? accessToken : null,
         myself,
         useTEM.currentTeamId
     );
@@ -995,7 +1004,19 @@ const AppBody = () => {
     // reminder sweep and an arriving push ask for a delta sync here instead —
     // which repaints the list and raises the notification the push may have
     // failed to deliver. See `features/inbox/inboxResyncEvent`.
-    useInboxResync(myself, accessToken, useNotif.manager, useIM.setInboxItems);
+    useInboxResync(
+        myself,
+        accessToken,
+        useNotif.manager,
+        useIM.setInboxItems,
+        useTEM.currentTeam?.teamImgPath
+    );
+    // The same for the person's other teams: a message only, their lists are not here.
+    const otherTeams = useOtherTeams({ myself, setMyself, accessToken, navigate });
+    const otherTeamNews = { myself, accessToken, manager: useNotif.manager, teams: otherTeams };
+    useOtherTeamInbox(otherTeamNews);
+    useOtherTeamActivity(otherTeamNews);
+    useOpenInTeam({ myself, accessToken, teams: otherTeams });
     // A profile is opened by a click and its code is apart from the first load: fetch it early.
     useEffect(() => preloadWhenIdle(UserProfileDialog.preload), []);
     // In the Mac app: the cards for what it did not hear while the computer slept or was offline.
@@ -1618,11 +1639,6 @@ const AppBody = () => {
                                                             />
                                                         )}
                                                         {!webPart && (
-                                                            <OpenedInAppNotice
-                                                                accessToken={accessToken}
-                                                            />
-                                                        )}
-                                                        {!webPart && (
                                                             <DesktopBrowserNotifyHint
                                                                 linkedApp={useNotif.linkedApp}
                                                                 userId={myself.userId}
@@ -1747,6 +1763,7 @@ const AppBody = () => {
                                                             open={idleReloadPending}
                                                         />
                                                         <RequestErrorSnackbar />
+                                                        <AiConsentHost />
                                                         <SyncStatusBanner hidden={showApiDown} />
                                                         {!webPart && (
                                                             <DemoWorkspaceSetupBanner
@@ -1779,6 +1796,13 @@ const AppBody = () => {
                                                         >
                                                             {!webPart && (
                                                                 <HuddleHost
+                                                                    app={{
+                                                                        myself,
+                                                                        notes: hashMentionData.notes,
+                                                                        open: urlLinkModal.openModalByHref,
+                                                                        refreshNotes:
+                                                                            hashMentionData.refresh,
+                                                                    }}
                                                                     members={
                                                                         useTEM.teamMemberProfiles
                                                                     }

@@ -44,9 +44,9 @@ export const readWebPartAddress = (
     const view: WebPartView = own ? wanted : viewOf(page);
     // Any other `view` is the page's own: a tab of the dashboard.
     const appBar = query.get("bar") === "1";
-    for (const name of own ? ["team", "lang", "bar", "view"] : ["team", "lang", "bar"]) {
-        query.delete(name);
-    }
+    // `kept` numbers the visit of a view that the app keeps (`KeptPage`).
+    const forEntry = ["team", "lang", "bar", "kept", ...(own ? ["view"] : [])];
+    for (const name of forEntry) query.delete(name);
     const rest = query.toString();
     const address = page + (rest ? `?${rest}` : "") + hash;
     return { address, team, view, ...(appBar && { appBar }) };

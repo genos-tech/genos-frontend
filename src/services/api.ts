@@ -1,7 +1,10 @@
 import axios, { AxiosError, AxiosInstance } from "axios";
 
+import { askForAiConsent, isAiConsentRefusal } from "../features/webPart/aiConsent";
+import { getMessages } from "../i18n/getMessages";
 import { notifyNonMemberMentions } from "./nonMemberMentionBus";
 import { emitRequestError } from "./requestErrorNotifier";
+import { uploadRoomKind } from "./uploadRoom";
 
 // Per-request opt-out for the global error toast. Callers that render their
 // own error UI from the failure (inline form validation off a 400 body, a
@@ -73,25 +76,38 @@ export const forgetApiWaiting = (): void => {
 };
 
 /**
- * Only the archived toast, for an instance that keeps its own error handling (the v3 channel
- * service, MIP-1933). A 409 with `code: "archived"` shows the archived sentence; every other
- * error passes through untouched.
+ * Only two toasts, for an instance that keeps its own error handling (the v3 channel service): a
+ * 409 with `code: "archived"` shows the archived sentence (MIP-1933), and an upload with no room
+ * for it says why (MIP-4075). Every other error passes through untouched.
  */
-export const attachArchivedToast = (instance: AxiosInstance): AxiosInstance => {
+export const attachRefusalToasts = (instance: AxiosInstance): AxiosInstance => {
     // Optional chain: a test double for the instance may have no interceptor registry.
     instance.interceptors?.response?.use(undefined, (error) => {
-        if (
-            !axios.isCancel(error) &&
-            error?.response?.status === 409 &&
-            error.response.data?.code === "archived" &&
-            !error.config?.suppressErrorToast
-        ) {
-            emitRequestError("archived");
+        if (!axios.isCancel(error) && error?.response && !error.config?.suppressErrorToast) {
+            const { status, data } = error.response;
+            const noRoom = uploadRoomKind(data);
+            if (noRoom) emitRequestError(noRoom);
+            else if (status === 409 && data?.code === "archived") emitRequestError("archived");
         }
         return Promise.reject(error);
     });
     return instance;
 };
+
+/**
+ * A request refused because the person has not allowed AI yet (the phone app's pages, MIP-3489):
+ * ask them, and send it again on a yes. The toasts leave this refusal alone, which they would
+ * call a permission problem.
+ */
+const attachAiConsent = (instance: AxiosInstance) =>
+    instance.interceptors?.response?.use(undefined, async (error) => {
+        if (!isAiConsentRefusal(error?.response?.status, error?.response?.data)) throw error;
+        if (error.config && !error.config.askedAiConsent && (await askForAiConsent())) {
+            return instance.request({ ...error.config, askedAiConsent: true });
+        }
+        error.response.data.error = getMessages().services.agent.aiNotAllowed;
+        throw error;
+    });
 
 const attachInterceptors = (instance: AxiosInstance): AxiosInstance => {
     instance.interceptors.response.use(
@@ -130,10 +146,16 @@ const attachInterceptors = (instance: AxiosInstance): AxiosInstance => {
             // (AuthContext retries / signs out), so toasting it would fire on
             // every normal token expiry.
             const status = error.response.status;
+            // Answered by the question about AI, which is its own explanation.
+            if (isAiConsentRefusal(status, error.response.data)) return Promise.reject(error);
             const quiet =
                 error.config?.suppressErrorToast || error.config?.quietStatuses?.includes(status);
             if (!quiet && status !== 401) {
-                if (status >= 500) {
+                const noRoom = uploadRoomKind(error.response.data);
+                if (noRoom) {
+                    // Before the lines by status: they would say "server error" or "plan limit".
+                    emitRequestError(noRoom);
+                } else if (status >= 500) {
                     emitRequestError("serverError");
                 } else if (status === 403) {
                     emitRequestError("permissionDenied");
@@ -153,6 +175,8 @@ const attachInterceptors = (instance: AxiosInstance): AxiosInstance => {
             return Promise.reject(error);
         }
     );
+    // Last: a request it sends again has been through everything above.
+    attachAiConsent(instance);
     return instance;
 };
 

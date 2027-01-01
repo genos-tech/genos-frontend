@@ -62,6 +62,36 @@ describe("plan table, tier plan v2 rows (MIP-1614)", () => {
         expect(shown(groups, key)).toEqual(cells);
     });
 
+    it("shows the huddle minutes a month, and none where the plan starts no huddle (MIP-4074)", () => {
+        const cells = ["no", "800", "1,500", "3,000", "3,000"];
+        expect(shown(groups, "huddle-minutes")).toEqual(cells);
+        expect(groups.flatMap((g) => g.rows).some((r) => r.key === "huddle-start")).toBe(false);
+    });
+
+    it("shows who can start one on a server that does not send the minutes", () => {
+        const before = payload.tiers.map((t) => {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { huddle_minutes_month, ...rest } = t.limits;
+            return { ...t, limits: rest };
+        }) as unknown as PlanTier[];
+        const old = planMatrixGroups(before, p, "en");
+        expect(shown(old, "huddle-start")).toEqual(["no", "yes", "yes", "yes", "yes"]);
+    });
+
+    it("shows premium models from Pro up (MIP-4072)", () => {
+        expect(shown(groups, "premium-models")).toEqual(["no", "no", "yes", "yes", "yes"]);
+    });
+
+    it("has no huddle row from a server that does not send it", () => {
+        const off = payload.tiers.map((t) => {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { huddle_start_enabled, huddle_minutes_month, ...rest } = t.limits;
+            return { ...t, limits: rest };
+        }) as unknown as PlanTier[];
+        const keys = planMatrixGroups(off, p, "en").flatMap((g) => g.rows.map((r) => r.key));
+        expect(keys.filter((key) => key.startsWith("huddle"))).toEqual([]);
+    });
+
     it("groups the MCP rows under one heading and the counts under Automation", () => {
         const mcp = groups.find((g) => g.key === "mcp");
         expect(mcp?.label).toBe("Connected AI apps (MCP)");
@@ -125,6 +155,21 @@ describe("plan table, tier plan v2 rows (MIP-1614)", () => {
         expect(g.flatMap((x) => x.rows).some((r) => r.key === "mcp-search")).toBe(false);
         // The numbers are not credit-dependent and stay.
         expect(shown(g, "mcp-per-day")).toEqual(["no", "3,000", "10,000", "30,000", "Unlimited"]);
+    });
+
+    it("names repeating tasks only when the server does (MIP-4106)", () => {
+        expect(groups.flatMap((x) => x.rows).some((r) => r.key === "repeats")).toBe(false);
+        const on = payload.tiers.map((t) => ({
+            ...t,
+            limits: { ...t.limits, repeats_per_project_max: t.tier === "free" ? 0 : 20 },
+        })) as unknown as PlanTier[];
+        expect(shown(planMatrixGroups(on, p, "en"), "repeats")).toEqual([
+            "no",
+            "20",
+            "20",
+            "20",
+            "20",
+        ]);
     });
 
     it("leaves every new row out for a server that does not send the keys", () => {

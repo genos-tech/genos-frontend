@@ -37,8 +37,8 @@ export const WeightChip = ({
                 alignItems: "center",
                 justifyContent: "center",
                 boxSizing: "border-box",
-                height: small ? 16 : 24,
-                minWidth: small ? 22 : 30,
+                height: small ? "1rem" : "1.5rem",
+                minWidth: small ? "1.375rem" : "1.875rem",
                 px: small ? "4px" : "8px",
                 borderRadius: small ? "4px" : "6px",
                 fontSize: small

@@ -25,9 +25,15 @@ import {
     installTaskCardSignals,
     noteCardMessageUpdated,
 } from "../../features/chat/taskCards/installTaskCardSignals";
-import { noteHuddle, noteHuddleEnded } from "../../features/huddle/liveHuddles";
+import {
+    noteHuddle,
+    noteHuddleEnded,
+    noteHuddleStarted,
+    noteRung,
+} from "../../features/huddle/liveHuddles";
+import { noteDismissed } from "../../features/huddle/ringing";
 import type { LiveHuddle } from "../../features/huddle/types";
-import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
+import { requestInboxResync, tellTeamInboxChanged } from "../../features/inbox/inboxResyncEvent";
 import { noteBlocksChanged } from "../../features/safety/blockStore";
 import { appCardArrived, type HandedCard } from "../../services/notifications/linkedApp";
 import type {
@@ -168,9 +174,11 @@ export function registerSocketRouter(socket: Socket): () => void {
     // Removed from a team / project / chat by its owner or an editor (MIP-1371): the server
     // has already taken this socket out of those rooms; this updates the app's own state.
     // Huddles (MIP-3532): each event names everybody who is in it now.
-    on<LiveHuddle>("huddle.started", noteHuddle);
+    on<LiveHuddle>("huddle.started", noteHuddleStarted);
     on<LiveHuddle>("huddle.updated", noteHuddle);
     on<LiveHuddle>("huddle.ended", noteHuddleEnded);
+    on<{ huddleId: string }>("huddle.dismissed", ({ huddleId }) => noteDismissed([huddleId]));
+    on("huddle.ring", noteRung);
     on<MembershipRemovedNotice>("membership.removed", (n) => handleMembershipRemoved(n));
     // The mirror of the removal above (MIP-1719): a chat became visible to this person with no
     // `channel.created` (a restored group, a group made over REST). The notice names no chat
@@ -219,13 +227,22 @@ export function registerSocketRouter(socket: Socket): () => void {
         void handleV3Activity(a);
     });
 
+    // Marked done, or not done, on one of the member's devices (MIP-3926). Ids and the flag only.
+    on<{ activityIds?: string[]; isRead?: boolean }>("activity.read_changed", (e) => {
+        if (Array.isArray(e.activityIds) && typeof e.isRead === "boolean") {
+            void handleV3ActivitiesRead(e.activityIds, e.isRead);
+        }
+    });
+
     // The member's Inbox changed on the server with no browser to relay it (a digest, reminder
     // or report filed by a cron, an approved agent write) or on another device (a read flag).
     // The event carries no row: run the checkpointed delta sync the Sync button runs, which
     // coalesces with any sync already in flight. Fire-and-forget; the next refocus or reload
     // reconciles if this one is missed (MIP-1627).
-    on<{ teamId?: string | null }>("inbox.changed", () => {
+    // It names the team: for another one than the open one, `useOtherTeamInbox` looks there.
+    on<{ teamId?: string | null }>("inbox.changed", (e) => {
         void requestInboxResync("server");
+        if (e?.teamId) tellTeamInboxChanged(e.teamId);
     });
 
     // A notification handed to the Mac app in place of a push to the browser linked to it

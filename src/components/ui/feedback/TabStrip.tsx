@@ -381,8 +381,8 @@ export const TabStrip = ({
                                     component="span"
                                     sx={{
                                         ...type("caption"),
-                                        minWidth: 18,
-                                        height: 18,
+                                        minWidth: "1.125rem",
+                                        height: "1.125rem",
                                         px: 0.75,
                                         display: "inline-flex",
                                         alignItems: "center",

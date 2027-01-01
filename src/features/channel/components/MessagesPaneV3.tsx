@@ -24,8 +24,10 @@ import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { useLongPress } from "../../../hooks/common/useLongPress";
 import { useTranslation } from "../../../i18n";
 import { channelService, ChannelServiceError } from "../../../services/channel/channelService";
+import { rem } from "../../../theme/tokens";
 import type { Message } from "../../../types/channel";
 import { isV3Uuid } from "../../../utils/legacyId";
+import { useClearUnreadOnOpen } from "../../chat/hooks/useClearUnreadOnOpen";
 import { useChannel } from "../hooks/useChannel";
 import { MessageAttachments, type ImportableAttachment } from "./MessageAttachments";
 import { MessageBody } from "./MessageBody";
@@ -64,6 +66,7 @@ export function MessagesPaneV3({
     const { t } = useTranslation();
     const { channel, messages, readCursor, isLoading, loadFailed, reload, reloading } =
         useChannel(channelId);
+    useClearUnreadOnOpen(channelId);
     // Separate subscription for the flag index so each row knows
     // whether it's flagged without a prop dance from useChannel.
     const snapshot = useSyncExternalStore(
@@ -131,7 +134,7 @@ export function MessagesPaneV3({
                             data-testid="messages-pane-v3-back"
                             type="button"
                             style={{
-                                fontSize: 14,
+                                fontSize: rem(14),
                                 padding: "4px 10px",
                                 border: "1px solid #ddd",
                                 borderRadius: 4,
@@ -200,7 +203,7 @@ export function MessagesPaneV3({
                     style={{
                         color: "crimson",
                         padding: "4px 12px",
-                        fontSize: 12,
+                        fontSize: rem(12),
                     }}
                 >
                     <button
@@ -462,7 +465,7 @@ function MessageRow({
                                             background: "rgba(239, 68, 68, 0.18)",
                                             color: "#b91c1c",
                                             borderRadius: 3,
-                                            fontSize: 10,
+                                            fontSize: rem(10),
                                             fontWeight: 700,
                                             textTransform: "uppercase",
                                         }}
@@ -472,7 +475,7 @@ function MessageRow({
                                 </AppTooltip>
                             )}
                             {message.editedAt && !message.deletedAt && (
-                                <span style={{ marginLeft: 8, opacity: 0.5, fontSize: 12 }}>
+                                <span style={{ marginLeft: 8, opacity: 0.5, fontSize: rem(12) }}>
                                     {t.chat.channel.pane.edited}
                                 </span>
                             )}
@@ -482,7 +485,7 @@ function MessageRow({
                         <AppTooltip title={t.chat.channel.pane.flaggedIndicator}>
                             <span
                                 data-testid={`message-row-flagged-indicator-${message.id}`}
-                                style={{ marginLeft: 6, fontSize: 12 }}
+                                style={{ marginLeft: 6, fontSize: rem(12) }}
                             >
                                 ⭐
                             </span>
@@ -535,7 +538,7 @@ function MessageRow({
                                 data-testid={`message-row-emoji-${message.id}-${e}`}
                                 type="button"
                                 style={{
-                                    fontSize: 14,
+                                    fontSize: rem(14),
                                     padding: "2px 6px",
                                     background: "transparent",
                                     border: "1px solid transparent",
@@ -616,7 +619,7 @@ function ReactionChips({ messageId, reactions, onToggle }: ReactionChipsProps) {
                         data-testid={`message-row-reaction-chip-${messageId}-${emoji}`}
                         type="button"
                         style={{
-                            fontSize: 12,
+                            fontSize: rem(12),
                             padding: "0 6px",
                             borderRadius: 10,
                             border: info.mine ? "1px solid #44a" : "1px solid #ccc",

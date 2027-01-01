@@ -34,6 +34,8 @@
 import { clipSelectionText } from "../features/agentQA/askSelection";
 import { asSkillsList, type SkillsList } from "../features/genos/skills/openSkillsList";
 import type { SpotlightResult } from "../features/spotlight/types";
+import { fetchAskingFirst, isAiConsentRefusal } from "../features/webPart/aiConsent";
+import { canBuyHere } from "../features/webPart/webPart";
 import { fmt, getMessages, resolveInitialLocale } from "../i18n";
 import { cleanRejectReason } from "./agentRejectReason";
 import { ANALYTICS_EVENTS } from "./analytics";
@@ -243,6 +245,9 @@ export type AgentEvent =
       } & PendingApprovalPayload);
 
 interface BaseStreamHandlers {
+    // The conversation the answer belongs to, told before its first event (`X-Genos-Session`), so
+    // an answer that is stopped, breaks off or fails keeps it (`onDone` says it again).
+    onSession?: (sessionId: string) => void;
     onSources: (sources: SpotlightResult[]) => void;
     onDelta: (text: string) => void;
     // `elapsedMs` = the stream's total wall time, server-measured
@@ -595,6 +600,9 @@ export interface AgentFeatures {
     note_create?: MonthlyQuotaBlock;
     message_retention_days?: number | null; // null = unlimited history
     upload_max_mb?: number | null; // null = no tier file cap
+    // What the member's own uploads take, and what the plan allows (null = no limit) (MIP-4075).
+    // Absent on an older server.
+    upload_storage?: { used_bytes: number; limit_bytes: number | null };
     // Present ⇔ credits are authoritative. When set, `llm_ask` and
     // `web_search` are still returned (old clients, and Free's abuse
     // breaker still uses the ask counter) but no longer describe any
@@ -881,7 +889,7 @@ export async function fetchNoteSummary(args: {
     if (!args.accessToken) {
         throw new Error(getMessages().services.agent.notSignedIn);
     }
-    const resp = await fetch(`${API_BASE}/agent/note-summary/`, {
+    const resp = await fetchAskingFirst(`${API_BASE}/agent/note-summary/`, {
         method: "POST",
         signal: args.signal,
         headers: {
@@ -900,6 +908,10 @@ export async function fetchNoteSummary(args: {
         try {
             const data = await resp.json();
             if (data?.error) msg = data.error;
+            if (isAiConsentRefusal(resp.status, data)) {
+                msg = getMessages().services.agent.aiNotAllowed;
+            }
+            msg = dailyLimitRefusal(resp.status, data) ?? msg;
             if (isMonthlyLimitRefusal(resp.status, data)) {
                 msg = getMessages().services.agent.monthlyLimit;
             }
@@ -928,7 +940,7 @@ export async function fetchThreadSummary(args: {
     if (!args.accessToken) {
         throw new Error(getMessages().services.agent.notSignedIn);
     }
-    const resp = await fetch(`${API_BASE}/agent/thread-summary/`, {
+    const resp = await fetchAskingFirst(`${API_BASE}/agent/thread-summary/`, {
         method: "POST",
         signal: args.signal,
         headers: {
@@ -948,6 +960,10 @@ export async function fetchThreadSummary(args: {
         try {
             const data = await resp.json();
             if (data?.error) msg = data.error;
+            if (isAiConsentRefusal(resp.status, data)) {
+                msg = getMessages().services.agent.aiNotAllowed;
+            }
+            msg = dailyLimitRefusal(resp.status, data) ?? msg;
             if (isMonthlyLimitRefusal(resp.status, data)) {
                 msg = getMessages().services.agent.monthlyLimit;
             }
@@ -1709,6 +1725,40 @@ const isMonthlyLimitRefusal = (status: number, data: unknown): boolean =>
 const isOutOfCreditsRefusal = (status: number, data: unknown): boolean =>
     status === 429 && (data as { category?: unknown } | null)?.category === "ai_credits";
 
+/** AI paused for the account this month (429 `{category: "cost_ceiling"}`) or unavailable for the
+ *  moment (503 `{category: "service_unavailable"}`): the server's sentence is English only, so ours
+ *  is shown. `null` for any other answer. */
+const pausedRefusal = (status: number, data: unknown): string | null => {
+    const category = (data as { category?: unknown } | null)?.category;
+    const m = getMessages().services.agent;
+    if (status === 429 && category === "cost_ceiling") return m.costPaused;
+    if (status === 503 && category === "service_unavailable") return m.temporarilyUnavailable;
+    return null;
+};
+
+/** A daily AI limit refuses the request (429): the server's sentence is English only, so ours is
+ *  shown. `null` for any other answer, and for a body without what the sentence names. */
+const dailyLimitRefusal = (status: number, data: unknown): string | null => {
+    if (status !== 429) return null;
+    const body = (data ?? {}) as Record<string, unknown>;
+    const m = getMessages().services.agent;
+    const { category, limit } = body;
+    if (category === "demo_limit") return m.demoDailyLimit;
+    if (category === "rate_limit") return m.unusualDailyUse;
+    if (typeof limit !== "number" || (category !== "llm_ask" && category !== "model")) return null;
+    // Each of these sentences says to upgrade, which the store app never does.
+    if (!canBuyHere()) return getMessages().app.snackbar.limitReachedInApp;
+    if (category === "llm_ask") return fmt(m.dailyAskLimit, { limit });
+    const effort = { low: m.effortLow, medium: m.effortMedium, high: m.effortHigh }[
+        String(body.effort)
+    ];
+    if (effort) return fmt(m.dailyEffortLimit, { limit, effort });
+    // The body carries the model's id; its name is in the server's sentence.
+    const named = /^You've used all \d+ (.+) asks for today\./.exec(String(body.error));
+    const model = named?.[1] ?? (typeof body.model === "string" ? body.model : "");
+    return model ? fmt(m.dailyModelLimit, { limit, model }) : null;
+};
+
 /** True for the turn error `runNdjsonStream` files when the AI credits are used up: the turn then
  *  shows the buy / upgrade actions. Compared by text, because a turn error is a plain string. */
 export const isOutOfCreditsError = (message: string | null | undefined): boolean =>
@@ -1732,7 +1782,7 @@ async function runNdjsonStream(
 ): Promise<void> {
     let resp: Response;
     try {
-        resp = await fetch(url, {
+        resp = await fetchAskingFirst(url, {
             method: "POST",
             signal,
             headers: {
@@ -1775,7 +1825,12 @@ async function runNdjsonStream(
             if (isMonthlyLimitRefusal(resp.status, data)) {
                 message = getMessages().services.agent.monthlyLimit;
             }
+            message = dailyLimitRefusal(resp.status, data) ?? message;
+            message = pausedRefusal(resp.status, data) ?? message;
             platformError = typeof data?.error === "string";
+            if (isAiConsentRefusal(resp.status, data)) {
+                message = getMessages().services.agent.aiNotAllowed;
+            }
             if (data?.code === "install_required" && typeof data.slug === "string") {
                 skillList = asSkillsList(data.where);
                 if (skillList) {
@@ -1828,6 +1883,8 @@ async function runNdjsonStream(
     }
 
     onAccepted?.();
+    const sessionId = resp.headers?.get("X-Genos-Session");
+    if (sessionId) handlers.onSession?.(sessionId);
 
     const reader = resp.body?.getReader();
     if (!reader) {

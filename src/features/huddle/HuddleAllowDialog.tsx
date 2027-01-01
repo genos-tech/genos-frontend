@@ -5,7 +5,7 @@ import { useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { g, type } from "../../theme/tokens";
 import { browserKind } from "./browserKind";
-import { HUDDLE_BAR_Z_INDEX } from "./HuddleBar";
+import { HUDDLE_BAR_Z_INDEX } from "./layers";
 
 type Props = { open: boolean; onClose: () => void; onDone: () => void };
 
@@ -23,11 +23,9 @@ export const HuddleAllowDialog = ({ open, onClose, onDone }: Props) => {
             // the button that opens it is on the line and can be pressed over any dialog.
             zIndex={HUDDLE_BAR_Z_INDEX - 1}
             actions={
-                kind === "desktop" ? undefined : (
-                    <Button size="sm" onClick={onDone}>
-                        {words.done}
-                    </Button>
-                )
+                <Button size="sm" onClick={onDone}>
+                    {words.done}
+                </Button>
             }
             onClose={onClose}
         >
@@ -42,7 +40,7 @@ export const HuddleAllowDialog = ({ open, onClose, onDone }: Props) => {
                     </Box>
                     <li>{steps.allow}</li>
                 </Box>
-                {kind !== "desktop" && (
+                {kind !== "desktop" && kind !== "desktopAsks" && (
                     <Box sx={{ ...type("body-sm"), color: g.text.secondary }}>{words.system}</Box>
                 )}
             </Box>

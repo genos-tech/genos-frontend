@@ -205,7 +205,10 @@ export const planMatrixGroups = (
     ai.push({
         key: "premium-models",
         label: p.matrixRowPremiumModels,
-        cells: tiers.map((t) => (t.tier === "free" ? { kind: "no" } : { kind: "yes" })),
+        // Core has none either: `tier_caps.core.highend` is 0 in the api's llm_models.yaml.
+        cells: tiers.map((t) =>
+            t.tier === "free" || t.tier === "core" ? { kind: "no" } : { kind: "yes" }
+        ),
     });
 
     groups.push({ key: "ai", label: p.matrixGroupAi, rows: ai });
@@ -312,6 +315,24 @@ export const planMatrixGroups = (
         quota("tasks", p.matrixRowTasks, (L) => L.task_create_monthly, p.matrixUnlimited),
         quota("notes", p.matrixRowNotes, (L) => L.note_create_monthly, p.matrixUnlimited),
     ];
+    // Both absent on a server without huddles; the first also on one from before the minutes (MIP-4074).
+    if (has("huddle_minutes_month")) {
+        workspace.push({
+            ...row("huddle-minutes", p.matrixRowHuddleMinutes, ({ huddle_minutes_month: v }) => {
+                if (v === 0) return { kind: "no" };
+                if (v == null) return { kind: "value", label: p.matrixUnlimited, emphasis: true };
+                return { kind: "value", label: num(v, locale) };
+            }),
+            hint: p.matrixHintHuddleMinutes,
+        });
+    } else if (has("huddle_start_enabled")) {
+        workspace.push({
+            ...row("huddle-start", p.matrixRowHuddleStart, (L) => ({
+                kind: L.huddle_start_enabled === false ? "no" : "yes",
+            })),
+            hint: p.matrixHintHuddleJoin,
+        });
+    }
     if (has("upload_max_mb")) {
         workspace.push(
             row("upload", p.matrixRowUpload, (L) =>
@@ -320,6 +341,19 @@ export const planMatrixGroups = (
                     : { kind: "value", label: fmt(p.matrixMb, { mb: String(L.upload_max_mb) }) }
             )
         );
+    }
+    if (has("upload_total_mb")) {
+        workspace.push({
+            ...row("file-storage", p.matrixRowFileStorage, (L) =>
+                L.upload_total_mb == null
+                    ? { kind: "value", label: p.matrixUnlimited, emphasis: true }
+                    : {
+                          kind: "value",
+                          label: storageLabel(L.upload_total_mb * 1024 ** 2, p, locale),
+                      }
+            ),
+            hint: p.matrixHintPerPerson,
+        });
     }
     // HTML pages: the count (never limited), then three numbers off the api's one HTML table. A plan
     // without them (Free, `null`) is a cross on every row, never "0" or "Unlimited". `has()` because
@@ -364,7 +398,7 @@ export const planMatrixGroups = (
     const count = (
         key: string,
         label: string,
-        limitKey: "webhooks_max" | "schedules_max",
+        limitKey: "webhooks_max" | "schedules_max" | "repeats_per_project_max",
         hint: string
     ) => {
         if (!has(limitKey)) return;
@@ -381,6 +415,7 @@ export const planMatrixGroups = (
     };
     count("webhooks", p.matrixRowWebhooks, "webhooks_max", p.matrixHintPerTeam);
     count("schedules", p.matrixRowSchedules, "schedules_max", p.matrixHintPerPerson);
+    count("repeats", p.matrixRowRepeats, "repeats_per_project_max", p.matrixHintPerProject);
     if (automation.length) {
         groups.push({ key: "automation", label: p.matrixGroupAutomation, rows: automation });
     }

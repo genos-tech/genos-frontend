@@ -42,24 +42,25 @@ import {
     statusExpiryIn,
     toLocalInputValue,
 } from "../../../../../services/notifications/statusExpiry";
-import { g } from "../../../../../theme/tokens";
+import { g, rem } from "../../../../../theme/tokens";
 import { UserProps } from "../../../../../types/admin";
 import { updateUserProfile } from "../../../services/updateUserProfile";
 
+/** Saved as one text in the language it was chosen in, so everybody reads what was chosen. */
 const PRESET_STATUSES = [
-    "🧠 In the Zone",
-    "💨 AFK",
-    "☕ Coffee Break",
-    "🥪 Enjoying Lunch",
-    "🌴 On Holiday",
-    "🚋 Commuting",
-    "🤒 Off Sick",
-    "✈️ Traveling",
-    "🏢 WFO",
-    "🏡 WFH",
-    "⛔ OOO",
-    "🚫 Do Not Disturb",
-];
+    ["🧠", "zone"],
+    ["💨", "afk"],
+    ["☕", "coffee"],
+    ["🥪", "lunch"],
+    ["🌴", "holiday"],
+    ["🚋", "commuting"],
+    ["🤒", "sick"],
+    ["✈️", "traveling"],
+    ["🏢", "office"],
+    ["🏡", "home"],
+    ["⛔", "away"],
+    ["🚫", "quiet"],
+] as const;
 
 type Props = {
     myself: UserProps;
@@ -344,14 +345,14 @@ export const UserProfileStatus = ({
 
     const chipBase = {
         borderRadius: "sm",
-        fontSize: "16px",
+        fontSize: rem(16),
     } as const;
 
     return (
         <Stack direction="column" spacing={1} sx={{ width: "100%", minWidth: 0 }}>
             <Typography
                 component="div"
-                fontSize={{ xs: 22, md: 28 }}
+                fontSize={{ xs: rem(22), md: rem(28) }}
                 fontWeight="bold"
                 // Allow the username + chips row to wrap on mobile so
                 // the "Update Status" chip doesn't get clipped at the
@@ -518,7 +519,13 @@ export const UserProfileStatus = ({
                         )}
 
                         {openEditor && (
-                            <Stack direction="row" justifyContent="center" spacing={0.5}>
+                            <Stack
+                                direction="row"
+                                justifyContent="center"
+                                // It wraps: in a narrow window "Clear after…" takes the next line
+                                // instead of running out of it.
+                                sx={{ flexWrap: "wrap", gap: 0.5, minWidth: 0 }}
+                            >
                                 <IconButton
                                     variant="outlined"
                                     onClick={() => setShowEmojiPicker(true)}
@@ -536,20 +543,23 @@ export const UserProfileStatus = ({
                                         <ArrowDropDown />
                                     </MenuButton>
                                     <MenuSurface zIndex={10010}>
-                                        {PRESET_STATUSES.map((template) => (
-                                            <MenuRow
-                                                key={template}
-                                                onClick={() => setNewStatus(template)}
-                                            >
-                                                {template}
-                                            </MenuRow>
-                                        ))}
+                                        {PRESET_STATUSES.map(([emoji, name]) => {
+                                            const status = `${emoji} ${t.admin.status.presets[name]}`;
+                                            return (
+                                                <MenuRow
+                                                    key={name}
+                                                    onClick={() => setNewStatus(status)}
+                                                >
+                                                    {status}
+                                                </MenuRow>
+                                            );
+                                        })}
                                     </MenuSurface>
                                 </Dropdown>
                                 <Input
                                     placeholder={t.admin.status.setStatusPlaceholder}
                                     size="sm"
-                                    sx={{ width: 200 }}
+                                    sx={{ flex: "1 1 140px", maxWidth: 200, minWidth: 0 }}
                                     value={newStatus}
                                     variant="outlined"
                                     onChange={(e) => setNewStatus(e.target.value)}
@@ -667,7 +677,7 @@ export const UserProfileStatus = ({
                                 flexGrow: 1,
                                 minWidth: 140,
                                 maxWidth: 320,
-                                fontSize: "16px",
+                                fontSize: rem(16),
                                 fontWeight: 400,
                                 "--Input-radius": "8px",
                             }}

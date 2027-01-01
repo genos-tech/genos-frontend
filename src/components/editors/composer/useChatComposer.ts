@@ -17,15 +17,24 @@ import { refusalOf, type TextRefusal } from "../../../features/safety/filterLine
 import { useEditorDraft } from "../../../hooks/common/useEditorDraft";
 import { channelService } from "../../../services/channel/channelService";
 import { emitRequestError } from "../../../services/requestErrorNotifier";
+import { isNoRoom } from "../../../services/uploadRoom";
 import { matchesShortcut, type KeyLike } from "../../../shortcuts";
-import { draftClearings, readDraft, writeDraft } from "../../../utils/editorDraftStorage";
+import { isPictureType } from "../../../utils/drawableImage";
+import {
+    draftClearings,
+    readDraft,
+    removeDraft,
+    writeDraft,
+} from "../../../utils/editorDraftStorage";
 import { readImageFileSize, withImageSize } from "../../../utils/imageSize";
+import { jpegNameOf } from "../../../utils/storedPhoto";
 import { useFileSizeGuard } from "../../ui/feedback/useFileSizeGuard";
 import { useUploadCounter } from "../../ui/feedback/useUploadCounter";
 import { useBlockNoteDictionary } from "../blockNoteI18n";
 import { GenosSchema } from "../genos/genosSchema";
 import { useGenosEditor } from "../genos/useGenosEditor";
 import { replaceBlocksSafely } from "../safeBlocks";
+import { insertAtCursor } from "../utils/insertAtCursor";
 import { hasSendableContent } from "../utils/messageBlocks";
 import {
     boxShowing,
@@ -159,10 +168,12 @@ export interface UseChatComposerOptions<R> {
     linePlace?: string | null;
 }
 
-const fileBlock = (file: File, url: string) =>
-    file.type.startsWith("image/")
-        ? { type: "image", props: { url, name: file.name } }
+export const fileBlock = (file: File, url: string) => {
+    const jpeg = jpegNameOf(file.name, url);
+    return jpeg || isPictureType(file.type)
+        ? { type: "image", props: { url, name: jpeg ?? file.name } }
         : { type: "file", props: { url, name: file.name } };
+};
 
 export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) => {
     const {
@@ -250,7 +261,7 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
               }
               const at = placeRef.current;
               return upload(file).catch((error: unknown) => {
-                  if (refusalOf(error)) {
+                  if (refusalOf(error) || isNoRoom(error)) {
                       // BlockNote keeps the empty block it made for a failed upload: a refused
                       // file is not part of the text.
                       if (blockId && editor.getBlock(blockId)) editor.removeBlocks([blockId]);
@@ -300,6 +311,28 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
             const since = readDraft(key);
             writeDraft(key, Array.isArray(since) ? [...since, block] : [block]);
         }
+    };
+
+    /** For what is ready only after a wait (a made link). Called when it is asked for; the answer
+     *  puts it at the cursor while the box still shows that draft, and into that draft once the
+     *  box shows another one. */
+    const holdPlace = () => {
+        const askedIn = draftKeyRef.current;
+        const clearings = draftClearings();
+        // Stored at once: the writer may move on inside the draft's wait.
+        if (askedIn) {
+            if (hasSendableContent(editor.document)) writeDraft(askedIn, editor.document);
+            else removeDraft(askedIn);
+        }
+        return (content: any[]) => {
+            if (draftClearings() !== clearings) return;
+            if (mountedRef.current && draftKeyRef.current === askedIn) {
+                insertAtCursor(editor, content);
+                if (askedIn) writeDraft(askedIn, editor.document);
+            } else {
+                putFile({ type: "paragraph", content }, askedIn);
+            }
+        };
     };
 
     // Upload files in series and insert each as an image/file block at the end of the doc.
@@ -557,6 +590,7 @@ export const useChatComposer = <R = void>(options: UseChatComposerOptions<R>) =>
 
     return {
         editor,
+        holdPlace,
         send,
         trigger,
         clear: clearComposer,

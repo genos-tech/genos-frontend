@@ -1,6 +1,6 @@
 /**
- * The one call this tab is in (MIP-3532). A module store: the headset in a chat header, the line at
- * the top and the full view all read it, and it lives on while pages and teams change.
+ * The one call this tab is in (MIP-3532). A module store: the headset in a chat header and the
+ * call's windows all read it, and it lives on while pages and teams change.
  *
  * This file is on the app's first download. LiveKit and the call screens are not: `huddle.ts`
  * fetches them when somebody opens a huddle.
@@ -15,9 +15,19 @@ export type CallState = {
     readonly joining: string | null;
     /** The chat whose huddle was full when I clicked, and how many fit. */
     readonly full: { channelId: string; maxParticipants: number } | null;
+    /** The chat whose huddle I check my camera and microphone for, before I go in. */
+    readonly preview: { channelId: string; chatName: string } | null;
+    /** I wanted to start a huddle, and my plan only lets me join: the dialog that says so is open. */
+    readonly needsPlan: boolean;
 };
 
-const IDLE: CallState = { call: null, joining: null, full: null };
+const IDLE: CallState = {
+    call: null,
+    joining: null,
+    full: null,
+    preview: null,
+    needsPlan: false,
+};
 
 let state: CallState = IDLE;
 const listeners = new Set<() => void>();

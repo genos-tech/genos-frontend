@@ -19,6 +19,7 @@ export const CustomEmojiToolbar = (props: CustomEmojiToolbarProps) => {
 
     return (
         <Components.FormattingToolbar.Button
+            label={t.common.editor.emoji}
             mainTooltip={t.common.editor.emoji}
             secondaryTooltip={t.common.editor.emojiTypingHint}
             onClick={() => setShowEmojiPicker(true)}

@@ -11,13 +11,16 @@ import {
 import { PartialBlock } from "@blocknote/core";
 import { Socket } from "socket.io-client";
 
+import { useLeavingPage } from "../../../../hooks/common/useLeavingPage";
 import { getCachedNote, noteCacheKind } from "../../../../hooks/notes/useNoteData";
+import { mentionsChanged, sendAsPageGoes } from "../../../../services/sendAsPageGoes";
 import { UserProps } from "../../../../types/admin";
 import { isRetryableSaveError } from "../../../tasks/services/isRetryableSaveError";
 import {
     bodyFingerprint,
     resumeKeepingUnsavedBodies,
 } from "../../../tasks/services/unsavedTaskBody";
+import { inWebPart } from "../../../webPart/webPart";
 import { repairUnsavedNoteBody } from "../services/repairUnsavedNoteBody";
 import { EditableNote } from "../services/saveNote";
 import {
@@ -30,6 +33,13 @@ import { createNoteSaveSession, NoteSaveSession, sendNoteSave } from "./noteSave
 
 // Debounce delay between the user's last body edit and the auto-save firing.
 const AUTO_SAVE_DELAY_MS = 3000;
+
+// Where each kind of note is saved (`sendUpdatedMyNote` and its two siblings).
+const NOTE_SAVE_PATHS: Record<number, string> = {
+    1: "/note/personal/",
+    2: "/note/task/",
+    3: "/note/chat/",
+};
 
 // How long the "saved" indicator stays visible after a successful save.
 const SAVED_INDICATOR_DURATION_MS = 5000;
@@ -373,21 +383,41 @@ export function useNoteEditorCore<T extends EditableNote>({
                 forgetUnsavedNoteBody(senderRef.current.myself.userId, session.noteKey);
                 return;
             }
-            if (!session.edited) return;
-            keepIfUnsaved(session);
+            // A title still being typed goes too: leaving does not always blur its input.
+            if (!session.edited && !session.pendingTitle) return;
+            if (session.edited) keepIfUnsaved(session);
             void save(session);
         },
         [session, save, keepIfUnsaved]
     );
 
-    // A reload or a closed tab: no request is sure to get out, so the words are kept.
-    useEffect(() => {
-        const onPageHide = () => {
-            if (sessionRef.current.edited) keepIfUnsaved(sessionRef.current);
-        };
-        window.addEventListener("pagehide", onPageHide);
-        return () => window.removeEventListener("pagehide", onPageHide);
-    }, [keepIfUnsaved]);
+    // The page hidden, closed or reloaded (MIP-3840). Hidden: it may be ended later without a
+    // word, so the save goes now. Closing: the words are kept in this browser, and also sent
+    // with a request that outlives the page.
+    useLeavingPage(
+        () => {
+            const { edited, pendingTitle } = sessionRef.current;
+            if (edited) keepIfUnsaved(sessionRef.current);
+            if (edited || pendingTitle) void save(sessionRef.current);
+        },
+        () => {
+            const target = sessionRef.current;
+            if (target.edited) keepIfUnsaved(target);
+            const { note, body, dropped, pendingTitle } = target;
+            // The body goes only when the person changed it here (as in `save`, MIP-2819).
+            const words = target.edited && !!body && bodyFingerprint(body) !== target.serverBody;
+            if (dropped || !note || (!words && !pendingTitle)) return;
+            if (words && mentionsChanged(body, target.serverBody ?? "")) return;
+            const { myself, accessToken } = senderRef.current;
+            const persisted = getCachedNote(noteCacheKind(note.noteType), note.noteId);
+            sendAsPageGoes(accessToken, "PUT", NOTE_SAVE_PATHS[note.noteType], {
+                user_id: myself.userId,
+                note_id: note.noteId,
+                title: pendingTitle || persisted?.title || note.title,
+                ...(words && { body }),
+            });
+        }
+    );
 
     useEffect(resumeKeepingUnsavedBodies, []);
 
@@ -459,8 +489,16 @@ export function useNoteEditorCore<T extends EditableNote>({
             // only real local keystrokes / paste / drop / IME input
             // count as edits.
             setBody(newBody);
+            // The phone app may destroy its screen at any moment (MIP-3840): save as soon as
+            // the editor's pause ends, not after the timer. A turn later, since this also runs
+            // from inside a save that is being built.
+            if (inWebPart())
+                setTimeout(() => {
+                    if (session.edited && !session.dropped && session.backoff.ready())
+                        void save(session);
+                }, 0);
         },
-        [setBody]
+        [setBody, save, session]
     );
 
     return {

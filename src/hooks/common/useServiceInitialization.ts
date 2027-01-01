@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 
+import { askWhen } from "../../features/webPart/askWhen";
 import type { UserProps } from "../../types/admin";
 import { useChatManagement } from "../chats/useChatManagement";
 import { useInboxManagement } from "../inbox/useInboxManagement";
@@ -120,13 +121,18 @@ export const useServiceInitialization = ({
         }
     }, [activeService, latestRef]);
 
+    // The chats: in a screen of the phone app, once it is drawn (MIP-3743).
+    useEffect(() => {
+        if (isLoading !== false) return;
+        return askWhen("channels", () => void latestRef.current.useCM.funcSetAllChats());
+    }, [isLoading, latestRef]);
+
     // Initialize data when loading completes
     useEffect(() => {
         const { useCM, useIM } = latestRef.current;
         if (isLoading === false) {
             useIM.funcSetInboxItems();
 
-            useCM.funcSetAllChats();
             useCM.funcSetFlaggedMessages();
             useCM.funcSetActivityMessages();
 
@@ -145,7 +151,10 @@ export const useServiceInitialization = ({
     const { ensureNoteLists } = useNM;
     useEffect(() => {
         if (isLoading !== false || !noteListsNeeded) return;
-        ensureNoteLists({ withShared: activeService !== "notes" });
+        return askWhen(
+            "noteLists",
+            () => void ensureNoteLists({ withShared: activeService !== "notes" })
+        );
     }, [isLoading, noteListsNeeded, activeService, myself.teamId, ensureNoteLists]);
 
     return {

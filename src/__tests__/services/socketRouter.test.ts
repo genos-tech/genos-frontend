@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handleV3ActivitiesRead } from "../../features/chat/services/handleV3ActivitiesRead";
 import { handleV3Activity } from "../../features/chat/services/handleV3Activity";
 import { liveHuddleIn } from "../../features/huddle/liveHuddles";
-import { requestInboxResync } from "../../features/inbox/inboxResyncEvent";
+import { requestInboxResync, tellTeamInboxChanged } from "../../features/inbox/inboxResyncEvent";
 import { onBlocksChanged } from "../../features/safety/blockStore";
 import { CHANNEL_APPEARED_DEBOUNCE_MS } from "../../services/channel/channelAppeared";
 import { channelService } from "../../services/channel/channelService";
@@ -39,6 +39,7 @@ vi.mock("../../features/chat/services/handleV3ActivitiesRead", () => ({
 // `inbox.changed` asks the inbox for a delta sync (MIP-1627); mocked so the test sees the ask.
 vi.mock("../../features/inbox/inboxResyncEvent", () => ({
     requestInboxResync: vi.fn(() => Promise.resolve({ ok: true, added: 0 })),
+    tellTeamInboxChanged: vi.fn(),
 }));
 
 // The removal notice reloads the page for a lost team, so it is mocked here and tested on its own.
@@ -128,7 +129,7 @@ describe("registerSocketRouter", () => {
         expect(V3_NAMESPACE).toBe("/v3");
     });
 
-    it("registers exactly one handler per server event (32 events)", () => {
+    it("registers exactly one handler per server event (34 events)", () => {
         const expected = [
             "message.created",
             "message.updated",
@@ -154,6 +155,7 @@ describe("registerSocketRouter", () => {
             "flag.completed",
             "flag.uncompleted",
             "activity.created",
+            "activity.read_changed",
             "app.card",
             "inbox.changed",
             "blocks.changed",
@@ -162,10 +164,12 @@ describe("registerSocketRouter", () => {
             "huddle.started",
             "huddle.updated",
             "huddle.ended",
+            "huddle.dismissed",
+            "huddle.ring",
         ];
         expect([...env.handlers.keys()].sort()).toEqual([...expected].sort());
         expect(env.socket.on).toHaveBeenCalledTimes(expected.length);
-        expect(expected).toHaveLength(32);
+        expect(expected).toHaveLength(35);
     });
 
     // ---- huddle.* (MIP-3532) ----------------------------------------------
@@ -184,10 +188,25 @@ describe("registerSocketRouter", () => {
         expect(liveHuddleIn("c1")).toBeUndefined();
     });
 
+    // ---- activity.read_changed (MIP-3926) ---------------------------------
+
+    it.each([true, false])("activity.read_changed lands the ids as isRead=%s", (isRead) => {
+        env.fire("activity.read_changed", { activityIds: ["a1"], isRead });
+        expect(handleV3ActivitiesRead).toHaveBeenCalledWith(["a1"], isRead);
+    });
+
+    it("activity.read_changed ignores a payload without ids and a flag", () => {
+        for (const bad of [{}, { activityIds: ["a1"] }, { isRead: false }]) {
+            env.fire("activity.read_changed", bad);
+        }
+        expect(handleV3ActivitiesRead).not.toHaveBeenCalled();
+    });
+
     // ---- inbox.changed (MIP-1627) -----------------------------------------
 
-    it("inbox.changed asks for one 'server' inbox resync and forwards nothing from the payload", () => {
-        env.fire("inbox.changed", { teamId: "t-1" });
+    it("inbox.changed asks for one 'server' inbox resync and says only which team it was", () => {
+        env.fire("inbox.changed", { teamId: "t-1", itemId: 9 });
+        expect(tellTeamInboxChanged).toHaveBeenCalledExactlyOnceWith("t-1");
         expect(requestInboxResync).toHaveBeenCalledTimes(1);
         expect(requestInboxResync).toHaveBeenCalledWith("server");
     });
@@ -590,13 +609,13 @@ describe("registerSocketRouter", () => {
         }
     });
 
-    it("a second registerSocketRouter call is independent: its teardown removes only its own 32 handlers", () => {
+    it("a second registerSocketRouter call is independent: its teardown removes only its own 35 handlers", () => {
         // Sanity: registering twice produces independent handler sets; the
         // second registration's teardown only removes its own handlers.
         const env2 = makeFakeSocket();
         const teardown2 = registerSocketRouter(env2.socket);
-        expect(env2.socket.on).toHaveBeenCalledTimes(32);
+        expect(env2.socket.on).toHaveBeenCalledTimes(35);
         teardown2();
-        expect(env2.socket.off).toHaveBeenCalledTimes(32);
+        expect(env2.socket.off).toHaveBeenCalledTimes(35);
     });
 });

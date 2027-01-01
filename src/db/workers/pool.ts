@@ -68,6 +68,11 @@ export class WorkerChannel<C extends ContractMap> {
         });
     }
 
+    /** Starts the worker ahead of its first request, so its code is fetched by then. */
+    start(): void {
+        if (!isLocalCacheClosed()) this.ensureWorker();
+    }
+
     terminate(): void {
         if (this.worker) {
             this.worker.terminate();

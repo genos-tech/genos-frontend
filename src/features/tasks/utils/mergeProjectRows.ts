@@ -1,5 +1,9 @@
 import { TaskTableProps } from "../../../types/tasks";
 
+/** Is the repeat on a row the same? Most rows have none, so most calls compare two nulls. */
+const sameRepeat = (a: TaskTableProps["repeat"], b: TaskTableProps["repeat"]): boolean =>
+    a === b || JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
 /**
  * Fold a fresh read of a project's rows into the rows already on screen.
  *
@@ -20,7 +24,8 @@ import { TaskTableProps } from "../../../types/tasks";
  * patch until the server's `updatedAt` for it moves). `lastProgressAt` is the
  * exception that matters (MIP-1351): a parent or milestone whose CHILD changed
  * has a new `lastProgressAt` and the same `updatedAt`, and without it here the
- * old row would be kept and the new value never drawn.
+ * old row would be kept and the new value never drawn. `repeat` is the other one
+ * (MIP-4106): setting, pausing or stopping a repeat does not stamp its tasks.
  */
 export const mergeProjectRows = (
     prev: TaskTableProps[],
@@ -38,7 +43,8 @@ export const mergeProjectRows = (
         if (
             old !== undefined &&
             old.updatedAt === row.updatedAt &&
-            (old.lastProgressAt ?? null) === (row.lastProgressAt ?? null)
+            (old.lastProgressAt ?? null) === (row.lastProgressAt ?? null) &&
+            sameRepeat(old.repeat, row.repeat)
         ) {
             matched.add(key);
             return old;

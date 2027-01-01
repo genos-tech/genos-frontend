@@ -285,6 +285,13 @@ const WithSidebarManagers = ({
     return <>{children(managers)}</>;
 };
 
+/** A component where a Fragment would do: Joy's `List` clones its direct child with
+ *  `data-first-child`, which a Fragment may not take (MIP-4111). This takes it and drops it, so
+ *  the list holds the same elements with no box around them. */
+function SectionRows({ children }: { children: ReactNode }) {
+    return <>{children}</>;
+}
+
 /**
  * The notes sidebar. This outer component only builds the stable handles (`useNoteSidebarSlices`)
  * and renders the memoized body, so a render of the page that changed nothing the sidebar reads
@@ -892,7 +899,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                     here but the empty state, which has to say where to start because the
                     "+" only shows on hover. */}
                 {myNotesIsEmpty && (
-                    <Box component="li" sx={{ px: 1.5, listStyle: "none" }}>
+                    <Box role="listitem" sx={{ px: 1.5 }}>
                         <EmptyState
                             body={t.notes.list.empty}
                             data-empty="my-notes"
@@ -1149,14 +1156,13 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
         <Box role="none">
             {teamFolderTags.length > 0 && (
                 <Box
-                    component="li"
+                    role="listitem"
                     sx={{
                         display: "flex",
                         flexWrap: "wrap",
                         gap: 0.5,
                         px: 1,
                         py: 0.5,
-                        listStyle: "none",
                     }}
                 >
                     {teamFolderTags.map((tag) => {
@@ -1493,7 +1499,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
     };
 
     const renderGroupedTaskNotes = () => (
-        <>
+        <SectionRows>
             {renderProjectTaskNotes()}
             {finishedMilestoneCount > 0 && (
                 <ClosedMilestonesToggle
@@ -1505,7 +1511,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                     onToggle={toggleClosedMilestones}
                 />
             )}
-        </>
+        </SectionRows>
     );
 
     const renderProjectTaskNotes = () =>

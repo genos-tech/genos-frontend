@@ -28,6 +28,7 @@ import {
     MentionSelfChip,
 } from "./mentionMenuRow";
 import { GROUP_PALETTE, USER_OTHER_PALETTE, USER_SELF_PALETTE } from "./mentionPalettes";
+import { PersonChipName } from "./PersonChipName";
 import { MENTION_SPEC_CONFIG, mentionGroupSpecConfig } from "./schemaSpecConfigs";
 
 // The Mention inline content
@@ -58,13 +59,7 @@ export const CreateMentionSpec = (
                             setOpenUserProfile(true);
                         }}
                     >
-                        <Typography
-                            fontWeight={"bold"}
-                            level="body-sm"
-                            sx={{ color: palette.text }}
-                        >
-                            @{displayName}
-                        </Typography>
+                        <PersonChipName name={displayName} palette={palette} />
                     </Box>
 
                     <UserProfile

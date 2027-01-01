@@ -26,7 +26,12 @@ type GenosSuggestionMenusProps = {
     editor: AnyEditor;
     getMentionSources: () => MentionSources;
     /** Omit for a surface with no `/` menu. */
-    slash?: { preset: SlashPreset; setShowGifPicker: (value: boolean) => void };
+    slash?: {
+        preset: SlashPreset;
+        setShowGifPicker: (value: boolean) => void;
+        /** Adds "Google Meet link" to the menu (the chat box). */
+        onMeetLink?: () => void;
+    };
 };
 
 /**
@@ -75,7 +80,12 @@ export const GenosSuggestionMenus = ({
                     // on the view (`slashMenu={false}`) or BOTH render on "/".
                     getItems={async (query) =>
                         filterSuggestionItems(
-                            genosSlashItems(slash.preset, editor, slash.setShowGifPicker),
+                            genosSlashItems(
+                                slash.preset,
+                                editor,
+                                slash.setShowGifPicker,
+                                slash.onMeetLink
+                            ),
                             query
                         )
                     }

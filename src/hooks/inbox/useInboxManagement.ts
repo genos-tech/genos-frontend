@@ -6,6 +6,7 @@ import {
 } from "../../features/inbox/hooks/useOpenAgentQuestions";
 import { popInboxItems } from "../../features/inbox/services/popInboxItems";
 import { isActivityItemType, isUnreadItem } from "../../features/inbox/utils/inboxItemTypes";
+import { inWebPart } from "../../features/webPart/webPart";
 import { InboxItemProps } from "../../types/common";
 
 export interface InboxManagementState {
@@ -28,6 +29,17 @@ export interface InboxManagementState {
     openQuestionCount?: number;
 }
 
+/** The inbox rows that arrived or changed since the app started: what makes the agent questions
+ *  worth reading again. The rows already there are covered by the read at start, however late the
+ *  local store or the server hands them over, and a list replaced by an equal one is no news. So a
+ *  start reads the questions once, not once per list (MIP-3845). */
+const arrivedSince = (items: InboxItemProps[], since: number): string =>
+    items
+        .filter((item) => Date.parse(item.tsSent) > since)
+        .map((item) => `${item.itemId}:${item.tsSent}`)
+        .sort()
+        .join();
+
 export const useInboxManagement = (teamId: string = ""): InboxManagementState => {
     const [inboxItems, setInboxItems] = useState<InboxItemProps[]>([]);
     const [unReadInboxItemCount, setUnReadInboxItemCount] = useState<number>(0);
@@ -35,12 +47,15 @@ export const useInboxManagement = (teamId: string = ""): InboxManagementState =>
     const [unReadActivityCount, setUnReadActivityCount] = useState<number>(0);
     // One shared read of the open agent questions (MIP-3311): the Inbox icon, the Requests tab
     // and the cards all use it, so the app asks the server once.
-    const questions = useOpenAgentQuestions(teamId, inboxItems);
+    const [startedAt] = useState(() => Date.now());
+    const questions = useOpenAgentQuestions(teamId, arrivedSince(inboxItems, startedAt));
 
     const countUnReadInboxItem = (inboxItems: InboxItemProps[]): number =>
         inboxItems.filter(isUnreadItem).length;
 
     const funcSetInboxItems = async () => {
+        // No screen of the phone app shows them, and reading them starts a worker (MIP-3743).
+        if (inWebPart()) return;
         const inboxItems: InboxItemProps[] = await popInboxItems();
         if (inboxItems) {
             setInboxItems(inboxItems);

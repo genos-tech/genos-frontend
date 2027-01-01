@@ -172,7 +172,7 @@ describe("readableAgentError", () => {
     it("leaves every other message as it is", () => {
         for (const own of [
             "You have no access to this note.",
-            "The AI model declined to answer this request.",
+            "Invalid decision 'maybe' (expected 'approve' or 'reject').",
         ]) {
             expect(readableAgentError(own, states)).toBe(own);
         }

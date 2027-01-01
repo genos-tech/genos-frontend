@@ -92,10 +92,10 @@ const renderHeader = ({
                 useCM={useCM as never}
                 useNM={{ chatPanelApi: { openOrCreate: vi.fn() } } as never}
                 useTM={useTM as never}
-                threadTaskMeta={
+                threadTasks={
                     thread.taskId === -1
-                        ? null
-                        : ({ id: "42", project: { projectId: "p9" } } as never)
+                        ? []
+                        : [{ id: "42", project: { projectId: "p9" } } as never]
                 }
             />
         </CssVarsProvider>

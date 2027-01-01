@@ -17,6 +17,7 @@ import { deriveEffectiveTasks } from "../features/tasks/utils/effectiveTasks";
 import { setPreferenceSink, SYNCED_PREFERENCES } from "../hooks/common/syncedPreferences";
 import { WORKLOAD_GROUPING_KEY } from "../hooks/common/useWorkloadViewPreference";
 import { buildJoyTheme } from "../theme/purplePalette";
+import { rem } from "../theme/tokens";
 import type { TaskTableProps } from "../types/tasks";
 
 vi.mock("../features/tasks/components/card", () => ({ AssigneeAvatar: () => null }));
@@ -136,7 +137,7 @@ describe("Workload board by due window", () => {
         const { data } = mount();
         fireEvent.click(radio("By due window"));
         const [block] = within(cell("u1:today")).getAllByTestId("board-block");
-        expect(getComputedStyle(block).height).toBe(`${5 * POINT_HEIGHT}px`);
+        expect(getComputedStyle(block).height).toBe(rem(5 * POINT_HEIGHT));
         fireEvent.click(within(block).getByRole("button", { name: "Task 3" }));
         expect(data.openPreview).toHaveBeenCalledWith(3);
     });

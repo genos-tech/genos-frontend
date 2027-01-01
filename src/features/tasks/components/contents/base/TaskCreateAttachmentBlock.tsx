@@ -21,7 +21,9 @@ import { getLocalCurrentTimestamp } from "../../../../../utils/dateUtils";
 import { downloadFile } from "../../../../../utils/downloadUtils";
 import { useAttachmentClientIds } from "../../../hooks/useAttachmentClientIds";
 import { useAttachmentPreviews } from "../../../hooks/useAttachmentPreviews";
+import { useUndrawnPictures } from "../../../hooks/useUndrawnPictures";
 import { attachmentDownloadName } from "../../../utils/attachmentDownloadName";
+import { AttachmentSize } from "./sub/AttachmentSize";
 
 type TaskCreateAttachmentBlockProps = {
     taskContent: TaskProps;
@@ -91,8 +93,15 @@ export const TaskCreateAttachmentBlock = (props: TaskCreateAttachmentBlockProps)
         document.body.removeChild(link);
     };
 
-    const imageItems = attachments.filter((a) => previews.get(a.attachment_id)?.kind === "image");
-    const fileItems = attachments.filter((a) => previews.get(a.attachment_id)?.kind === "file");
+    const { undrawn, onPictureError } = useUndrawnPictures();
+    const imageItems = attachments.filter((a) => {
+        const preview = previews.get(a.attachment_id);
+        return preview?.kind === "image" && !undrawn.has(preview.url);
+    });
+    const fileItems = attachments.filter((a) => {
+        const preview = previews.get(a.attachment_id);
+        return preview && (preview.kind === "file" || undrawn.has(preview.url));
+    });
 
     return (
         <Box sx={{ position: "relative" }}>
@@ -270,6 +279,7 @@ export const TaskCreateAttachmentBlock = (props: TaskCreateAttachmentBlockProps)
                             >
                                 {name}
                             </Typography>
+                            <AttachmentSize file={item.file} url={preview.url} />
                             <UploadingTileBadge open={isUploading} />
                         </Box>
                     );
@@ -335,6 +345,7 @@ export const TaskCreateAttachmentBlock = (props: TaskCreateAttachmentBlockProps)
                                         height: "auto",
                                         display: "block",
                                     }}
+                                    onError={() => onPictureError(preview.url, name)}
                                 />
                             </PlainButton>
                             <UploadingTileBadge open={isUploading} />

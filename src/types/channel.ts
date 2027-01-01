@@ -172,6 +172,8 @@ export interface Channel {
     legacyChatId: number | null;
     latestMessage: Message | null;
     unreadCount: number;
+    /** The reader marked this chat unread by hand. Theirs alone: only chat list rows carry it. */
+    markedUnread?: boolean;
     tsCreated: string;
     tsUpdated: string;
 }

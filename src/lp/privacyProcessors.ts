@@ -74,13 +74,18 @@ export const PROCESSORS: Processor[] = [
     },
     {
         name: "GIPHY",
-        ja: "GIF ピッカー。入力した検索語が当サービスのサーバーから GIPHY に送信されます。表示される GIF は GIPHY の配信サーバーからお使いのブラウザが直接読み込むため、その際に IP アドレスやブラウザ情報が GIPHY に届きます。",
-        en: "The GIF picker. The search term you type is sent from our server to GIPHY. GIFs are loaded by your browser directly from GIPHY's servers, so your IP address and browser details reach GIPHY when one is shown.",
+        ja: "GIF ピッカー。入力した検索語が当サービスのサーバーから GIPHY に送信されます。表示される GIF は GIPHY の配信サーバーからお使いのブラウザやアプリが直接読み込むため、その際に IP アドレスやブラウザ・端末の情報が GIPHY に届きます。",
+        en: "The GIF picker. The search term you type is sent from our server to GIPHY. GIFs are loaded by your browser or the iPhone app directly from GIPHY's servers, so your IP address and browser or device details reach GIPHY when one is shown.",
     },
     {
         name: "Google（サインイン・カレンダー）",
         ja: "Google アカウントでのサインインでは、基本プロフィールとメールアドレスを受け取ります。「カレンダー連携」を有効にした場合は、お客様のカレンダーの予定を読み取り、機能の利用に応じて作成・更新する予定（タイトル・日時・参加者）を Google に送信します。連携を解除または削除すると、保存しているトークンを削除し、Google 側の許可も取り消します。",
         en: "Signing in with Google gives us your basic profile and email address. If you connect your calendar, we read your calendar events and send the events we create or update through the features you use (title, time, attendees) to Google. If you disconnect or delete your account, we delete the token we store and also revoke the access at Google.",
+    },
+    {
+        name: "Apple（サインイン）",
+        ja: "Apple でサインイン：Apple からはアカウントの識別子と、初回の登録時にお名前とメールアドレス（メールを非公開にした場合は Apple の中継用アドレス）を受け取ります。アカウントを削除すると、保存しているトークンを削除し、Apple 側でも無効にします。",
+        en: "Sign in with Apple: Apple gives us an identifier for your account and, when you first sign up, your name and email address (or a private relay address if you hide your email). If you delete your account, we delete the token we keep and revoke it at Apple.",
     },
     {
         name: "GitHub",
@@ -93,8 +98,21 @@ export const PROCESSORS: Processor[] = [
         en: "Delivery of push notifications by the browser vendor's push service (Apple, Google, Mozilla). The notification content, which includes the sender's name and a message excerpt, is sent encrypted.",
     },
     {
+        name: "Apple（iPhone アプリの通知）",
+        ja: "Genos の iPhone アプリへの通知の配信（Apple Push Notification service）。Apple には、端末の通知用トークン、アプリのアイコンに表示する件数、通知をまとめるための識別子、固定の文（「新しい通知があります」）が送られます。送信者名、場所、メッセージの冒頭、タップで開く画面の情報は、お使いの iPhone で作成した鍵（その iPhone と当サービスのサーバーだけが持ちます）で暗号化して送るため、Apple は読めません。トークンと鍵は、サインアウトするかサインインの有効期限が切れるまで、当サービスのサーバーに保存します。",
+        en: "Delivery of notifications to the Genos iPhone app, through Apple Push Notification service. Apple receives your device's notification token, the number shown on the app icon, identifiers that group notifications, and a fixed sentence (\"You have a new notification\"). The sender's name, the place, the start of the message and what a tap opens are encrypted with a key made on your iPhone and held only by that iPhone and our server, so Apple cannot read them. We keep the token and the key on our server until you sign out or the sign-in expires.",
+    },
+    {
         name: "Cloudflare",
         ja: "新規登録・サインイン・パスワード再設定のフォームを自動化された不正利用から守るため、Cloudflare Turnstile を利用しています。これらのフォームを使用すると、人による操作かどうかを判定するために、IP アドレス、ブラウザの情報、ページの使われ方などの技術的な情報が、お使いのブラウザから Cloudflare に送られます。また、本サービスのウェブアプリおよび API の配信と保護にも Cloudflare を利用しています。本サービスのウェブサイトおよび API への通信（お使いのブラウザ、連携したアプリケーションおよび外部サービスからのもの）は Cloudflare のネットワークを経由するため、IP アドレスやブラウザの情報などの技術的な情報と、これらの通信で送受信される内容（メッセージ、タスク、ノート、ファイルなど）を Cloudflare が取り扱います。",
         en: "To keep automated abuse off our sign-up, sign-in and password-reset forms, we use Cloudflare Turnstile. When you use one of these forms, Cloudflare receives technical information from your browser, such as your IP address, browser details and how the page is used, to judge whether you are a person. We also use Cloudflare to deliver and protect the Genos web app and API. Requests to the Genos website and API, from your browser, connected apps and integrations, pass through Cloudflare's network, so Cloudflare processes technical information, such as your IP address and browser details, and the content sent and received in those requests (messages, tasks, notes, files and similar).",
+    },
+    {
+        // Huddles (MIP-3534): this wording was approved on 2026-12-24, and the reactions and raised
+        // hands on 2026-12-26 (MIP-4006), and who started it and the month's minutes on 2026-12-27
+        // (MIP-4083). Do not reword it without a new approval. It is published when huddles are switched on, not before.
+        name: "LiveKit",
+        ja: "ハドル（チャット内の音声・ビデオ通話）の中継。ハドルに参加すると、音声と、ご自身でオンにした場合のカメラの映像および共有した画面、ならびに送ったリアクションと挙手が、LiveKit のサーバーを経由して他の参加者に届きます。その際、IP アドレス、ブラウザや端末の技術的な情報、参加者と通話を区別するためのランダムな ID も LiveKit に届きます。氏名、メールアドレス、チャットの名前を ID や通話名として送ることはありません。通常は近くのサーバーが使われますが、米国を含む日本国外で処理されることがあります。当サービスはハドルの録音・録画を行いません。誰がいつどのハドルを開始し、また参加したかを当サービスで記録し、90 日後に削除します。また、プランごとの月間上限を適用するため、各利用者が開始したハドルで当月に使われた合計時間を記録します。過去の月の合計は、翌月以降にいずれかのハドルが利用された時点で削除します。",
+        en: "Carries huddles (audio and video calls in a chat). When you join a huddle, your voice, and your camera picture and shared screen if you turn them on, and the reactions and raised hands you send, reach the other participants through LiveKit's servers. LiveKit also receives your IP address, technical details of your browser and device, and random IDs that tell participants and calls apart. We do not send your name, your email address or the chat's name as an ID or call name. A server near you is normally used, but the call may be processed outside Japan, including in the United States. We do not record huddles. We keep a record of who started and who joined which huddle and when, and delete it after 90 days. To apply each plan's monthly limit, we also keep the total time used this month in the huddles each person started. The total of a past month is deleted once any huddle is used in a later month.",
     },
 ];

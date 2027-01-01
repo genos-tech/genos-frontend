@@ -10,6 +10,7 @@ import type { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import type { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { fmt, getMessages } from "../../i18n";
 import type { UserProps } from "../../types/admin";
+import type { Message } from "../../types/channel";
 import type { ActivityMessageProps } from "../../types/chat";
 import { channelService } from "../channel/channelService";
 import {
@@ -20,6 +21,7 @@ import {
 } from "./notificationRouter";
 import type { MissedEvent, NotificationIntent } from "./types";
 
+const REACTION = 2;
 const MENTION = 3;
 const APP_ICON_URL = "/icons/icon-192.png";
 
@@ -39,6 +41,24 @@ const placeOf = (activity: ActivityMessageProps): string => {
     }
     const isNote = activity.chatType >= 6 && activity.chatType <= 8;
     return `${isNote ? `note${activity.chatType}` : "chat"}:${activity.chatId}`;
+};
+
+/** Genos wrote it itself, or a repeating task's next one came by itself. */
+const callsNobody = ({ sender, metadata }: Message): boolean => !sender || !!metadata?.quiet;
+
+const newestFromAPerson = async (
+    channelId: string,
+    since: number
+): Promise<Message | undefined> => {
+    try {
+        const from = new Date(since).toISOString();
+        const { data } = await channelService.fetchMessagesDelta(channelId, from);
+        return data.messages
+            .filter((one) => !one.deletedAt && !callsNobody(one) && Date.parse(one.tsSent) > since)
+            .sort((a, b) => Date.parse(b.tsSent) - Date.parse(a.tsSent))[0];
+    } catch {
+        return undefined;
+    }
 };
 
 /** Mentions, replies and comments that are new and unread. `null`: the server could not be asked. */
@@ -63,12 +83,16 @@ export const findMissed = async ({
 
     const missed: MissedEvent[] = [];
     for (const channel of channels) {
-        const message = channel.latestMessage;
-        if (!message || channel.unreadCount <= 0 || channel.archived) continue;
+        const latest = channel.latestMessage;
+        if (!latest || channel.unreadCount <= 0 || channel.archived) continue;
+        if (!(Date.parse(latest.tsSent) > since)) continue;
+        // A report or a rule's line calls nobody (MIP-2500, MIP-4152), what is under it may.
+        const message =
+            callsNobody(latest) && channel.unreadCount > 1
+                ? await newestFromAPerson(channel.id, since)
+                : latest;
+        if (!message || callsNobody(message)) continue;
         const at = Date.parse(message.tsSent);
-        if (!(at > since)) continue;
-        // A rule's "moved a task" line rings nobody (MIP-2500).
-        if (!message.sender && message.metadata?.systemNotice === "task_moved_by_rule") continue;
         const payload = v3MessageToLegacyChatPayload(message, myself);
         const intent = buildIntentFromMessage(payload, myself, useTEM, useCM);
         if (!intent) continue;
@@ -80,9 +104,10 @@ export const findMissed = async ({
         });
     }
     for (const activity of feed.activity) {
-        if (activity.isDeleted || activity.isRead) continue;
+        if (activity.isDeleted || activity.isRead || activity.isQuiet) continue;
         // Neither a message nor a mention.
         if (activity.aiApp || activity.isTaskClosed) continue;
+        if (activity.activityType === REACTION) continue;
         const at = Date.parse(activity.tsSent);
         if (!(at > since)) continue;
         const intent =

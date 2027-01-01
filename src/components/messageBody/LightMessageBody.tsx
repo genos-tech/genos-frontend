@@ -35,6 +35,7 @@ import { Socket } from "socket.io-client";
 import { useAuth } from "../../context/authState";
 import { useMentionGroupModal } from "../../context/MentionGroupModalContext";
 import { UserProfile } from "../../features/admin/components/modals/ModalUserProfile";
+import { formatSize } from "../../features/channel/components/messageAttachmentsHelpers";
 import { LazyPrCard } from "../../features/integrations/components/LazyPrCard";
 import { extractPrUrlsFromBlocks } from "../../features/integrations/utils/extractPrUrls";
 import { HashNoteHtmlMark } from "../../features/notes/common/components/HtmlNoteChip";
@@ -49,7 +50,9 @@ import { UIStateManagementState } from "../../hooks/common/useUIStateManagement"
 import { getMessages, useTranslation } from "../../i18n";
 import { UserProps } from "../../types/admin";
 import { downloadFile } from "../../utils/downloadUtils";
+import { isUndrawableImage, mayFailToDraw } from "../../utils/drawableImage";
 import { entityRefToHref, HashEntityRef } from "../../utils/entityHref";
+import { useFileSize } from "../../utils/fileSize";
 import {
     isSizePlaceholder,
     knownImageSize,
@@ -73,6 +76,7 @@ import { withoutTrailingBlank } from "../editors/utils/messageBlocks";
 import { AppTooltip } from "../ui/AppTooltip";
 import { useResolvedUserName } from "../ui/avatars/AvatarContext";
 import { Clickable } from "../ui/Clickable";
+import { DOWNLOAD_ICON_SVG } from "./downloadIcon";
 import { isJumboEmojiBody } from "./emojiOnlyBody";
 import { ImageZoomModal } from "./ImageZoomModal";
 
@@ -456,18 +460,33 @@ const FILE_ICON_SVG =
  * Clicking downloads, exactly as `BnChatPreview`'s delegated file handler
  * does — but wired directly here since the light path emits no `data-id`.
  */
-const FileNameWithIcon = ({ url, name }: { url?: string; name?: string }) => (
-    <Clickable
-        className="bn-file-name-with-icon"
-        style={{ cursor: "pointer" }}
-        onActivate={() => {
-            if (url) downloadFile(url, name || undefined);
-        }}
-    >
-        <div className="bn-file-icon" dangerouslySetInnerHTML={{ __html: FILE_ICON_SVG }} />
-        <p className="bn-file-name">{name}</p>
-    </Clickable>
-);
+const FileNameWithIcon = ({ url, name }: { url?: string; name?: string }) => {
+    const { t } = useTranslation();
+    const bytes = useFileSize(url);
+    const label = t.common.actions.download;
+    return (
+        <Clickable
+            aria-label={name ? `${label}: ${name}` : label}
+            className="bn-file-name-with-icon"
+            style={{ cursor: "pointer" }}
+            title={label}
+            onActivate={() => {
+                if (url) downloadFile(url, name || undefined);
+            }}
+        >
+            <div className="bn-file-icon" dangerouslySetInnerHTML={{ __html: FILE_ICON_SVG }} />
+            <p className="bn-file-name">{name}</p>
+            <span className="gp-file-size" dir="ltr">
+                {bytes != null && formatSize(bytes)}
+            </span>
+            <span
+                aria-hidden="true"
+                className="gp-file-download"
+                dangerouslySetInnerHTML={{ __html: DOWNLOAD_ICON_SVG }}
+            />
+        </Clickable>
+    );
+};
 
 /**
  * Image block, plain DOM. Mirrors BlockNote's read-only image markup so
@@ -487,12 +506,30 @@ const FileNameWithIcon = ({ url, name }: { url?: string; name?: string }) => (
  *    that size stands in for `src`); without one, `data-media-loaded` holds
  *    a fixed height until load — see `.bn-visual-media-wrapper` in App.css.
  */
-const LightImageBlock = ({
+const LightImageBlock = (props: { block: AnyBlock; onImageZoom: (src: string) => void }) => {
+    const { url, name } = props.block.props ?? {};
+    const [failedUrl, setFailedUrl] = useState<string>();
+    // The card is another component, so that nothing asks for the file to draw it.
+    if (url && (isUndrawableImage(url, name) || failedUrl === url)) {
+        return <LightFileBlock block={props.block} />;
+    }
+    return (
+        <LightPicture
+            {...props}
+            onUndrawable={mayFailToDraw(url, name) ? () => setFailedUrl(url) : undefined}
+        />
+    );
+};
+
+const LightPicture = ({
+    onUndrawable,
     block,
     onImageZoom,
 }: {
     block: AnyBlock;
     onImageZoom: (src: string) => void;
+    /** Set for a file only some browsers draw. */
+    onUndrawable?: () => void;
 }) => {
     const props = block.props ?? {};
     const src = useProtectedMediaSrc(props.url);
@@ -563,7 +600,11 @@ const LightImageBlock = ({
                         src={blank ?? src}
                         tabIndex={0}
                         onClick={() => src && onImageZoom(src)}
-                        onError={() => (blank ? setBoxedUrl(props.url) : setFailedUrl(props.url))}
+                        onError={() => {
+                            if (blank) return setBoxedUrl(props.url);
+                            setFailedUrl(props.url);
+                            onUndrawable?.();
+                        }}
                         onKeyDown={(event) => {
                             if (event.key === "Enter" || event.key === " ") {
                                 event.preventDefault();

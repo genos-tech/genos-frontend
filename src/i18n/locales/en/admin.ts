@@ -20,6 +20,7 @@ export const admin = {
             orDivider: "or",
             continueWithGoogle: "Continue with Google",
             continueWithGithub: "Continue with GitHub",
+            continueWithApple: "Continue with Apple",
             demoButton: "Try with Demo User",
             demoLoading: "Setting up demo…",
             demoHint: "No signup needed — explore the app instantly.",
@@ -84,6 +85,8 @@ export const admin = {
                 required:
                     "Please agree to the Terms of Service and the Privacy Policy to create an account.",
                 opensInNewTab: "(opens in a new tab)",
+                rulesLine: "Our {rules} say what is not allowed here.",
+                rules: "Community Rules",
             },
         },
         forgotPassword: {
@@ -160,6 +163,8 @@ export const admin = {
                 invalid_state:
                     "OAuth state token was invalid or expired. Please start the sign-in flow again.",
                 provider_error: "The OAuth provider returned an error. Please try again.",
+                no_account:
+                    "No Genos account signs in with this Apple Account. Sign in the way you made your account, or sign up with email, Google, or GitHub.",
                 account_inactive:
                     "This account is suspended, so it can't sign in. Ask the person who runs your team.",
                 not_authenticated: "You need to be signed in to connect a third-party account.",
@@ -197,6 +202,7 @@ export const admin = {
                 email: "your email and password",
                 google: "Google",
                 github: "GitHub",
+                apple: "Apple",
                 fallback: "the method you originally signed up with",
             },
             useAnotherMethod:
@@ -231,11 +237,18 @@ export const admin = {
         openAgain: "Open the app",
         cancelledTitle: "Cancelled",
         cancelledBody: "Nothing was sent to the app. You can close this tab.",
+        strayTitle: "Go back to Genos",
+        strayBody:
+            "The app signs you in, not this page. If it did not, start again from the app. You can close this tab.",
         failedTitle: "This did not finish",
         failedBody: "Go back to the app and start again. You can close this tab.",
         tryAgain: "Genos could not be reached. Check your connection and try again.",
         retry: "Try again",
         reasons: {
+            update_mac_app:
+                "Update Genos for Mac, then try again. This needs macOS 14.4 or later; on an older Mac, sign in with your email and password in the app.",
+            update_phone_app:
+                "Update Genos on your iPhone, then try again. This needs iOS 17.4 or later; on an older iPhone, sign in with your email and password in the app.",
             app_request_invalid: "This link is incomplete or too old.",
             over: "This request was already answered, or it waited too long.",
             invalid_state: "This request is too old, or it was started in another browser.",
@@ -656,6 +669,21 @@ export const admin = {
         updateStatus: "Update Status",
         setStatusPlaceholder: "Set your status…",
         statusPresetsLabel: "Status presets",
+        // The ready-made statuses, without their emoji. In Japanese as in the phone app.
+        presets: {
+            zone: "In the Zone",
+            afk: "AFK",
+            coffee: "Coffee Break",
+            lunch: "Enjoying Lunch",
+            holiday: "On Holiday",
+            commuting: "Commuting",
+            sick: "Off Sick",
+            traveling: "Traveling",
+            office: "WFO",
+            home: "WFH",
+            away: "OOO",
+            quiet: "Do Not Disturb",
+        },
         cancel: "CANCEL",
         reset: "RESET",
         set: "SET",

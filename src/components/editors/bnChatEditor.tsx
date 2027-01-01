@@ -13,6 +13,7 @@ import { useInsertSelectedEmoji } from "./utils/useInsertSelectedEmoji";
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { appDraftKey, sendWithAppDraft } from "../../features/chat/appDrafts/appDraftStore";
 import { AppDraftStrip } from "../../features/chat/appDrafts/AppDraftStrip";
+import { useMeetLink } from "../../features/chat/hooks/useMeetLink";
 import { sendChatMessage } from "../../features/chat/services/sendChatMessage";
 import { FilterLine } from "../../features/safety/filterLine/FilterLine";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
@@ -179,6 +180,24 @@ export const BnChatEditor = (props: BnChatEditorProps) => {
     };
     useInsertSelectedEmoji(selectedEmoji, insertEmoji);
 
+    // "/" > Google Meet link (MIP-3975). Not in a project chat, nor in the chat with yourself.
+    const { createMeetLink, meetToast } = useMeetLink();
+    const offersMeet = chat.chatType !== 3 && chat.dmPartnerUser?.userId !== myself.userId;
+    const makingMeetRef = useRef(new Set<string>());
+    const [makingMeet, setMakingMeet] = useState<ReadonlySet<string>>(new Set());
+    const meetKey = String(chat.chatId);
+    const insertMeetLink = async () => {
+        if (makingMeetRef.current.has(meetKey)) return;
+        const place = composer.holdPlace();
+        makingMeetRef.current.add(meetKey);
+        setMakingMeet(new Set(makingMeetRef.current));
+        const link = await createMeetLink();
+        makingMeetRef.current.delete(meetKey);
+        setMakingMeet(new Set(makingMeetRef.current));
+        // The space keeps what is typed next out of the link.
+        if (link) place([{ type: "link", href: link, content: link }, " "]);
+    };
+
     return (
         <Box>
             <FileSizeRejectionSnackbar
@@ -226,6 +245,13 @@ export const BnChatEditor = (props: BnChatEditorProps) => {
                 sx={{ position: "relative" }}
             >
                 <FileUploadStatusBadge count={composer.editorUploadCount} />
+                {makingMeet.has(meetKey) && (
+                    <FileUploadStatusBadge
+                        count={1}
+                        label={t.chat.headers.quickMeetGenerating}
+                        placement="bottom-left"
+                    />
+                )}
                 <FileUploadOverlay
                     detail={composer.overlay.detail}
                     label={t.common.ui.fileUpload.uploadingDroppedFiles}
@@ -282,17 +308,22 @@ export const BnChatEditor = (props: BnChatEditorProps) => {
 
                     <GenosSuggestionMenus
                         editor={editor}
-                        slash={{ preset: "chat", setShowGifPicker }}
                         getMentionSources={() => ({
                             teamMemberProfiles: teamMemberProfilesRef.current,
                             teamMembers: teamMembersRef.current,
                             myselfUserId: myself.userId,
                             mentionGroups: mentionGroupsRef.current,
                         })}
+                        slash={{
+                            preset: "chat",
+                            setShowGifPicker,
+                            onMeetLink: offersMeet ? () => void insertMeetLink() : undefined,
+                        }}
                     />
                 </BlockNoteView>
             </Box>
             <FilterLine place={composer.linePlace} />
+            {meetToast}
         </Box>
     );
 };

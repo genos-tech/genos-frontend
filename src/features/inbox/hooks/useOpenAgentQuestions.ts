@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useOptionalAccessToken } from "../../../context/authState";
 import { emitTaskTouched } from "../../tasks/services/taskEvents";
+import { inWebPart } from "../../webPart/webPart";
 import { announceQuestionsChanged, onQuestionsChanged } from "../agentQuestionsEvent";
 import {
     answerAgentQuestion,
@@ -22,8 +23,8 @@ export type QuestionCard = { question: AgentQuestion; outcome?: QuestionOutcome 
 /**
  * The agent questions for the Requests tab (MIP-3286): what to draw, and the one-tap answer.
  *
- * Reads on mount, whenever the inbox itself refreshed (`refreshKey`: the card clears with the
- * rest of the inbox), when the tab comes back to the front, and every minute while it is
+ * Reads on mount, whenever something new reached the inbox (`refreshKey`, which must keep its
+ * value while nothing did: a new value is another request), when the tab comes back to the front, and every minute while it is
  * visible. A failed read keeps what is shown, and a slow read can not bring back a question a
  * newer one already dropped.
  *
@@ -47,7 +48,8 @@ export const useOpenAgentQuestions = (teamId: string, refreshKey: unknown) => {
     const latest = useRef(0);
 
     const refresh = useCallback(async () => {
-        if (!teamId) return;
+        // A screen of the phone app has no inbox, nor its badge (MIP-3743).
+        if (!teamId || inWebPart()) return;
         const ticket = ++latest.current;
         const next = await loadAgentQuestions(accessToken, teamId);
         if (next === null || ticket !== latest.current) return;

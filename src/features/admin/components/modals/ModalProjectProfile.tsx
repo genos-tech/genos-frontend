@@ -53,7 +53,8 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { addMembersToProjectWithNotice } from "../../../../services/addMembersWithNotice";
 import { channelService } from "../../../../services/channel/channelService";
 import { loadProjectProfile } from "../../../../services/loadProjectProfile";
-import { g } from "../../../../theme/tokens";
+import { noRoomError } from "../../../../services/uploadRoomText";
+import { g, rem } from "../../../../theme/tokens";
 import { ProjectProfileProps, UserProps } from "../../../../types/admin";
 import { ChannelKind } from "../../../../types/channel";
 import { AllChatProps } from "../../../../types/chat";
@@ -67,6 +68,7 @@ import { resolveLegacyChatId } from "../../../chat/utils/channelIdResolvers";
 import { useCloseOnLeaveForChat } from "../../services/leaveForChat";
 import { leaveProject } from "../../services/leaveProject";
 import { loadOpenWork, removeMember } from "../../services/removeMember";
+import { renameProblem } from "../../services/renameProblem";
 import { setProjectMemberRole } from "../../services/setProjectMemberRole";
 import { updateProjectProfile } from "../../services/updateProjectProfile";
 import { ModalManageProjectLabels } from "../projectLabels/ModalManageProjectLabels";
@@ -251,7 +253,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
         return true;
     };
 
-    // Inline rename + transfer-ownership flow (owner-only). Rename goes
+    // Inline rename (owner and editors) + transfer-ownership (owner only). Rename goes
     // over the v3 socket rail (see handleNameSave) so every member's
     // sidebar syncs live; owner transfer still PUTs through
     // `updateProjectProfile`. Local profile state is updated on success
@@ -277,8 +279,8 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
         setNameSaving(true);
         setNameError(null);
         // Rename over the v3 socket rail (mirrors ModalGMProfile). A PM
-        // title patch DELEGATES to the project rename server-side (owner
-        // + collision rules unchanged), and the sockets proxy broadcasts
+        // title patch DELEGATES to the project rename server-side (same
+        // rules: owner or editor, a free name), and the sockets proxy broadcasts
         // `channel.updated` to the PM channel room — so every member's
         // sidebar picks up the new name live. The previous REST
         // PUT /project/ path updated the DB but broadcast nothing: other
@@ -291,7 +293,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
             ok = true;
         } catch (e) {
             console.error("[ModalProjectProfile] rename failed:", e);
-            setNameError(t.common.profileEdit.renameError);
+            setNameError(renameProblem(e, t.common.profileEdit));
         }
         setNameSaving(false);
         if (ok) {
@@ -495,7 +497,10 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
             const uploadProfileImageData = await uploadProfileImageResponse.json();
 
             if (!uploadProfileImageResponse.ok) {
-                throw new Error(t.admin.projectProfile.uploadFailed);
+                throw (
+                    noRoomError(uploadProfileImageData) ??
+                    new Error(t.admin.projectProfile.uploadFailed)
+                );
             }
             // The PUT returns the updated ProjectMaster row.
             // `profile_image_file_name` is the FE-canonical media path with
@@ -790,7 +795,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                     sx={{
                                                         userSelect: "text",
                                                         color: g.text.primary,
-                                                        fontSize: "18px",
+                                                        fontSize: rem(18),
                                                     }}
                                                 >
                                                     {projectProfile?.projectName ??
@@ -879,7 +884,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                     fontWeight={600}
                                                     sx={{
                                                         userSelect: "text",
-                                                        fontSize: "20px",
+                                                        fontSize: rem(20),
                                                         color: g.text.primary,
                                                         whiteSpace: "nowrap",
                                                     }}
@@ -1043,7 +1048,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                                 }
                                                                 sx={{
                                                                     borderRadius: g.radius.md,
-                                                                    fontSize: "12px",
+                                                                    fontSize: rem(12),
                                                                     fontWeight: 600,
                                                                     flexShrink: 0,
                                                                 }}
@@ -1071,7 +1076,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                                 }
                                                                 sx={{
                                                                     borderRadius: g.radius.md,
-                                                                    fontSize: "12px",
+                                                                    fontSize: rem(12),
                                                                     fontWeight: 600,
                                                                     flexShrink: 0,
                                                                 }}

@@ -1,3 +1,5 @@
+import { isPictureType } from "./drawableImage";
+
 /**
  * The pixel size of a message image, known BEFORE it loads, so its row is
  * drawn at its final height and the list does not move (MIP-3198).
@@ -101,7 +103,7 @@ export const rememberDrawnImage = (url: unknown, img: HTMLImageElement): void =>
  * means the row is sized when the image loads, as before.
  */
 export const readImageFileSize = async (file: File): Promise<ImageSize | undefined> => {
-    if (!file.type.startsWith("image/") || typeof createImageBitmap !== "function") return;
+    if (!isPictureType(file.type) || typeof createImageBitmap !== "function") return;
     try {
         const bitmap = await createImageBitmap(file);
         const size = toSize(bitmap.width, bitmap.height);

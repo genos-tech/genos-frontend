@@ -17,11 +17,13 @@ import {
     articleMeta,
     BLOG_META,
     CHANGELOG_META,
+    COMMUNITY_RULES_META,
     COMPARE_META,
     CONTACT_META,
     COOKIES_META,
     DEVELOPERS_META,
     DOCS_META,
+    DOWNLOAD_META,
     INTEGRATIONS_META,
     LEGAL_META,
     MIGRATE_META,
@@ -106,6 +108,7 @@ const TOGGLE_META: Record<string, Record<SeoLang, Meta>> = {
     "/plans": PLANS_META,
     "/features-guide": FEATURES_META,
     "/demo-guide": DEMO_META,
+    "/download": DOWNLOAD_META,
     "/contact": CONTACT_META,
     "/support": SUPPORT_META,
     "/migrate": MIGRATE_META,
@@ -128,6 +131,7 @@ const SINGLE_META: Record<string, Meta> = {
     "/cookies": COOKIES_META,
     "/legal": LEGAL_META,
     "/terms": TERMS_META,
+    "/community-rules": COMMUNITY_RULES_META,
 };
 
 /** The head spec of a public page, or undefined when the page has no meta of its own. */

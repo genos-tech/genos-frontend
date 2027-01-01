@@ -10,6 +10,8 @@ import type { NotificationCategory } from "./categories";
 
 export const SERVER_PUSH_CATEGORY: Record<NotificationCategory, string | null> = {
     chats: "chats",
+    huddle_ring: "huddle_ring",
+    huddle_start: "huddle_start",
     thread_replies: "thread_replies",
     mention_chat: "mention_chat",
     mention_thread: "mention_chat",
@@ -21,6 +23,7 @@ export const SERVER_PUSH_CATEGORY: Record<NotificationCategory, string | null> =
     task_comments: "task_comments",
     comments: "comments",
     task_closed: "task_closed",
+    reactions: "reactions",
     inbox: "inbox",
     agent_run_done: "agent_run_done",
     message_reminder: "message_reminder",

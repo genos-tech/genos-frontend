@@ -33,3 +33,4 @@ export function preferredLocale(search: string, acceptLanguage: string | undefin
 export const APP_ROUTES: string[];
 export const APP_PREFIXES: string[];
 export function isKnownRoute(pathname: string, manifestPages: Map<string, Buffer>): boolean;
+export declare const DESKTOP_FILES: string[];

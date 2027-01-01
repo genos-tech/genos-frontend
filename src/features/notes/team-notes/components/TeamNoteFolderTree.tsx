@@ -12,17 +12,18 @@ import LocalOfferRoundedIcon from "@mui/icons-material/LocalOfferRounded";
 import LockRoundedIcon from "@mui/icons-material/LockRounded";
 import NoteAddRoundedIcon from "@mui/icons-material/NoteAddRounded";
 import PublicRoundedIcon from "@mui/icons-material/PublicRounded";
-import { Box, Chip, List, ListItem, Typography } from "@mui/joy";
+import { Box, Chip, List, Typography } from "@mui/joy";
 
 import { ExternalChip } from "../../../../components/ui/misc/ExternalChip";
 import { MoreMenu, MoreMenuItem } from "../../../../components/ui/MoreMenu";
 import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { navNestedListSx } from "../../../../components/ui/nav/navStyles";
 import { fmt, useTranslation } from "../../../../i18n";
-import { g } from "../../../../theme/tokens";
+import { g, rem } from "../../../../theme/tokens";
 import { MyNoteMetaTreeNode, TeamNoteFolderTreeNode } from "../../../../types/notes";
 import { FolderFavoriteStar } from "../../common/components/FolderFavoriteStar";
 import { highlightedFolderSx } from "../../common/components/folderFavoriteStarHelpers";
+import { NoteListItem } from "../../common/components/NoteListItem";
 import { NoteSidebarRowNM } from "../../common/components/noteSidebarSlices";
 import { folderFavoriteMenuItem } from "../../common/utils/folderFavoriteMenuItem";
 import { NOTE_ROLE_VIEWER } from "../../common/utils/noteRoles";
@@ -194,7 +195,7 @@ function TeamNoteFolderTreeComponent(props: TeamNoteFolderTreeProps) {
 
     return (
         <Box role="none">
-            <ListItem component="li" sx={{ p: 0 }} nested>
+            <NoteListItem sx={{ p: 0 }} nested>
                 {/* Passive markers, in the row's end: whose folder, its tags,
                    and its visibility.
                    Keep the "..." trigger visible while its portal menu is open. */}
@@ -261,7 +262,11 @@ function TeamNoteFolderTreeComponent(props: TeamNoteFolderTreeProps) {
                             {folder.tags.length > 2 && (
                                 <Typography
                                     level="body-xs"
-                                    sx={{ color: g.text.tertiary, flexShrink: 0, fontSize: 10 }}
+                                    sx={{
+                                        color: g.text.tertiary,
+                                        flexShrink: 0,
+                                        fontSize: rem(10),
+                                    }}
                                 >
                                     +{folder.tags.length - 2}
                                 </Typography>
@@ -335,7 +340,7 @@ function TeamNoteFolderTreeComponent(props: TeamNoteFolderTreeProps) {
                         )}
                     </List>
                 )}
-            </ListItem>
+            </NoteListItem>
         </Box>
     );
 }

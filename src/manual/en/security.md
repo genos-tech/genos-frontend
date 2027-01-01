@@ -10,8 +10,13 @@ Open the person's profile, then … beside **Send DM** > **Block…**. If you do
 
 - You get no direct messages, calls, mentions or notifications from them.
 - What they say in a shared chat, or in a comment, is folded into one line. Choose **Show** to read it, **Hide** to fold it again. Their reactions don't show.
+- In your direct chat with them, the text box gives way to **You blocked …** and an **Unblock** button, so nothing is sent by mistake. The messages already there stay.
 - They aren't told, and you still share projects and group chats.
 - To take it back, choose **Unblock** in the same menu, or in Settings > **Security** > **Blocked people**, which lists everyone you blocked.
+
+## Allowed words
+
+The word filter stops a short list of the worst words. The team's owner and editors can allow one for their team: Settings > **Security** > **Allowed words**, type the word or phrase and choose **Allow**. Choose the × on a word to take it back. Members don't see this list. If you don't see it as an owner or editor, the filter is not turned on in your Genos yet.
 
 ## Passkeys
 

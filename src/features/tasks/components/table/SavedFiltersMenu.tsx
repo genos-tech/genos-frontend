@@ -41,6 +41,7 @@ import { useTokenSession } from "../../../../hooks/common/useTokenSession";
 import { useUndoableAction, useUndoHidden } from "../../../../hooks/common/useUndoableAction";
 import { fmt, useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
+import { rem } from "../../../../theme/tokens";
 import {
     createProjectSavedFilter,
     deleteProjectSavedFilter,
@@ -444,7 +445,7 @@ export const SavedFiltersMenu = ({
                                 />
                                 <Typography
                                     sx={{
-                                        fontSize: "13px",
+                                        fontSize: rem(13),
                                         fontWeight: isApplied ? 700 : 500,
                                         color: isApplied ? accent : styles.textColor,
                                         overflow: "hidden",
@@ -546,7 +547,7 @@ export const SavedFiltersMenu = ({
                         onClick={openSaveDialog}
                     >
                         <SaveAsRoundedIcon sx={{ fontSize: 15, color: accent }} />
-                        <Typography sx={{ fontSize: "13px", fontWeight: 600, color: accent }}>
+                        <Typography sx={{ fontSize: rem(13), fontWeight: 600, color: accent }}>
                             {ts.saveCurrent}
                         </Typography>
                     </FilterMenuItem>

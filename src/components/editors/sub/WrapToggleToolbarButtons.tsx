@@ -31,6 +31,8 @@ export const WrapToggleToolbarButtons = (props: WrapToggleToolbarButtonsProps) =
         <>
             <Components.FormattingToolbar.Button
                 isSelected={unwrapAll}
+                // The name stays: `aria-pressed` says whether it is on. Only the tooltip changes.
+                label={t.common.editor.unwrapAll}
                 mainTooltip={unwrapAll ? t.common.editor.wrapAll : t.common.editor.unwrapAll}
                 onClick={() => setUnwrapAll(!unwrapAll)}
             >
@@ -38,6 +40,7 @@ export const WrapToggleToolbarButtons = (props: WrapToggleToolbarButtonsProps) =
             </Components.FormattingToolbar.Button>
             <Components.FormattingToolbar.Button
                 isSelected={unwrapCode}
+                label={t.common.editor.unwrapCode}
                 mainTooltip={unwrapCode ? t.common.editor.wrapCode : t.common.editor.unwrapCode}
                 onClick={() => setUnwrapCode(!unwrapCode)}
             >

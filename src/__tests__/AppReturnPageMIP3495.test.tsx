@@ -24,10 +24,10 @@ const answer = (body: unknown, status = 200) => new Response(JSON.stringify(body
 const fetchMock = vi.fn();
 const assign = vi.fn();
 
-const renderAt = (search = "") =>
+const renderAt = (search = "", path = "/oauth/app") =>
     render(
         <CssVarsProvider>
-            <MemoryRouter initialEntries={[`/oauth/app${search}`]}>
+            <MemoryRouter initialEntries={[`${path}${search}`]}>
                 <AppReturnPage />
             </MemoryRouter>
         </CssVarsProvider>
@@ -165,5 +165,50 @@ describe("AppReturnPage", () => {
         expect(localStorage.getItem("userId")).toBe("someone-else");
         expect(localStorage.getItem("isSigningIn")).toBe("yes");
         expect(fetchMock.mock.calls.every(([url]) => /\/oauth\/app\//.test(url))).toBe(true);
+    });
+
+    it("opens the Mac app's return over https, and no other https address", () => {
+        expect(isAppAddress("https://genosai.dev/oauth/app/return?code=c&state=s")).toBe(true);
+        for (const url of [
+            "https://genosai.dev/oauth/app/return",
+            "https://genosai.dev/oauth/app/return/x?code=c",
+            "https://genosai.dev/oauth/app?code=c",
+            "https://genosai.dev.evil.example/oauth/app/return?code=c",
+            "https://evil.example/https://genosai.dev/oauth/app/return?code=c",
+            "http://genosai.dev/oauth/app/return?code=c",
+        ]) {
+            expect(isAppAddress(url), url).toBe(false);
+        }
+    });
+
+    it("a return address loaded by a browser sends nothing and drops the code", async () => {
+        const replace = vi.spyOn(window.history, "replaceState");
+        const { container } = renderAt("?code=the-code&state=s", "/oauth/app/return");
+        expect(
+            await screen.findByRole("heading", { name: "Go back to Genos" })
+        ).toBeInTheDocument();
+        expect(replace).toHaveBeenCalledWith(null, "", "/oauth/app/return");
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(assign).not.toHaveBeenCalled();
+        expect(container.innerHTML).not.toContain("the-code");
+        replace.mockRestore();
+    });
+
+    it("Continue sends the phone app its https return (MIP-4112)", async () => {
+        const back = "https://genosai.dev/oauth/app/return?code=the-code&state=s";
+        fetchMock.mockResolvedValueOnce(answer({ ...REQUEST, app: "phone" }));
+        fetchMock.mockResolvedValueOnce(answer({ url: back }));
+        renderAt();
+        await press("Continue");
+        await waitFor(() => expect(assign).toHaveBeenCalledWith(back));
+    });
+
+    it.each([
+        ["update_mac_app", /Update Genos for Mac/],
+        ["update_phone_app", /Update Genos on your iPhone/],
+    ])("tells an older app to update: %s", async (reason, text) => {
+        renderAt(`?error=${reason}`);
+        expect(await screen.findByRole("alert")).toHaveTextContent(text);
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 });

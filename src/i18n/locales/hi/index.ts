@@ -395,6 +395,7 @@ export const hi: DeepPartial<FullMessages> = {
             cancel: "रद्द करना",
             nameEmpty: "नाम खाली नहीं हो सकता.",
             renameError: "नाम परिवर्तित नहीं किया जा सका. कृपया पुन: प्रयास करें।",
+            projectNameTaken: "इस टीम का कोई दूसरा प्रोजेक्ट पहले से यही नाम इस्तेमाल कर रहा है।",
             transferOwner: "स्थानांतरण स्वामित्व",
             transferTitle: "स्थानांतरण स्वामित्व?",
             transferTeamDescription:
@@ -537,6 +538,8 @@ export const hi: DeepPartial<FullMessages> = {
             emoji: "इमोजी",
             attachFile: "छवि या फ़ाइल संलग्न करें",
             gif: "GIF",
+            meetSlashTitle: "Google Meet लिंक",
+            meetSlashDescription: "लिंक बनाकर संदेश में डालें",
             gifSlashDescription: "GIPHY खोजें और एक GIF डालें",
             gifSlashGroup: "मिडिया",
             gifSearchPlaceholder: "GIF खोजें…",
@@ -545,6 +548,8 @@ export const hi: DeepPartial<FullMessages> = {
             gifLoadMore: "और लोड करें",
             gifLoading: "लोड हो रहा है...",
             gifAttribution: "GIPHY द्वारा संचालित",
+            descriptionBoxName: "विवरण",
+            commentBoxName: "टिप्पणी",
             emojiTypingHint: ":+टाइपिंग",
             askGenosSelection: "चुने गए टेक्स्ट के बारे में Genos से पूछें",
             emojiGroup: "इमोजी",
@@ -654,6 +659,12 @@ export const hi: DeepPartial<FullMessages> = {
             requestFailed: "अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।",
             // TODO(copy): MIP-1693 — draft wording for a native reader.
             archived: "यह संग्रहित है और केवल-पढ़ने योग्य है। बदलाव के लिए इसका संग्रह हटाएँ।",
+            uploadStorageFull:
+                "यह फ़ाइल नहीं जोड़ी गई: यह आपके फ़ाइल स्टोरेज में नहीं आ सकती। जिन फ़ाइलों की ज़रूरत नहीं है उन्हें हटाएँ, फिर इसे दोबारा जोड़ें।",
+            uploadStorageDeleted:
+                "आपने पिछले 30 दिनों में बहुत सी फ़ाइलें हटाई हैं और वे अब भी जगह ले रही हैं। कुछ दिनों बाद फिर से कोशिश करें।",
+            uploadsPaused:
+                "यह फ़ाइल नहीं जोड़ी गई: Genos अभी नई फ़ाइलें नहीं ले सकता। पहले से सहेजा गया सब कुछ सुरक्षित है। इसे बाद में दोबारा जोड़ें।",
             limitReachedInApp: "आप अपनी टीम के प्लान की एक सीमा तक पहुँच गए हैं।",
             notInPlanInApp: "यह आपकी टीम के प्लान में शामिल नहीं है।",
             limitReached:
@@ -782,6 +793,7 @@ export const hi: DeepPartial<FullMessages> = {
             removed: "पासकी हटाई गई",
             limitReached: "आपके पास 20 पासकी हैं, जो अधिकतम सीमा है। पहले एक हटाएँ।",
             unsupported: "यह ब्राउज़र पासकी नहीं बना सकता। Safari, Chrome या Edge आज़माएँ।",
+            unsupportedMacApp: "Mac ऐप पासकी नहीं बना सकता। अपने ब्राउज़र में पासकी जोड़ें।",
             confirmDescription:
                 "आपकी सुरक्षा के लिए, पासकी जोड़ने या हटाने से पहले अपना पासवर्ड डालें। कुछ मिनट तक दोबारा नहीं पूछा जाएगा।",
             signInAgain:
@@ -904,6 +916,7 @@ export const hi: DeepPartial<FullMessages> = {
             tasks: "टास्क",
             spotlight: "Genos",
             notifications: "सूचनाएँ",
+            huddles: "हडल",
             mentionGroups: "मेंशन समूह",
             customEmoji: "कस्टम इमोजी",
             shortcuts: "शॉर्टकट",
@@ -1330,6 +1343,25 @@ export const hi: DeepPartial<FullMessages> = {
                 thingUrl: "वेबहुक URL",
             },
         },
+        // Before a person's data first goes to an AI, on the phone app's pages (MIP-3489).
+        // DRAFT wording until the owner and the lawyer approve it; it changes together with
+        // AI_CONSENT_VERSION.
+        legal: {
+            privacy: "गोपनीयता नीति",
+            terms: "सेवा की शर्तें",
+        },
+        aiConsent: {
+            title: "Genos में AI की अनुमति दें?",
+            body: "जवाब देने के लिए Genos आपका सवाल और वर्कस्पेस के ज़रूरी हिस्से (संदेश, टास्क, नोट, कैलेंडर इवेंट) Google (Gemini) को भेजता है। वेब खोज के शब्द Tavily को भेजे जाते हैं।",
+            allow: "अनुमति दें",
+            notNow: "अभी नहीं",
+            privacy: "गोपनीयता नीति",
+            failed: "आपका चुनाव सेव नहीं हुआ। फिर कोशिश करें।",
+            outdated: "AI की अनुमति देने के लिए Genos अपडेट करें।",
+            setting: "Genos में AI",
+            settingHelp:
+                "Genos से पूछना, सारांश और AI रिपोर्ट ज़रूरी वर्कस्पेस सामग्री Google (Gemini) को, और वेब खोज के शब्द Tavily को भेजते हैं। इसे बंद करने पर आपकी निर्धारित रिपोर्ट में भी AI बंद हो जाता है।",
+        },
         account: {
             exportHeading: "अपना डेटा एक्सपोर्ट करें",
             exportDescription:
@@ -1444,6 +1476,7 @@ export const hi: DeepPartial<FullMessages> = {
             webSearches: "वेब खोजें",
             tasksCreated: "बनाए गए कार्य",
             notesCreated: "बनाए गए नोट",
+            fileStorage: "फ़ाइल स्टोरेज",
             htmlStorage: "HTML स्टोरेज",
             htmlStorageLeft: "{limit} में से {remaining} बाकी · {used} इस्तेमाल",
             messageHistory: "संदेश इतिहास",
@@ -1576,11 +1609,19 @@ export const hi: DeepPartial<FullMessages> = {
             matrixRowSchedules: "शेड्यूल की गई रिपोर्ट",
             matrixHintPerTeam: "प्रति टीम",
             matrixHintPerPerson: "प्रति व्यक्ति",
+            matrixRowRepeats: "एक साथ दोहराए जाने वाले टास्क",
+            matrixHintPerProject: "प्रति प्रोजेक्ट",
             matrixCustom: "कस्टम",
             matrixRowHistory: "संदेश इतिहास",
             matrixRowTasks: "प्रति माह कार्य",
             matrixRowNotes: "प्रति माह नोट्स",
+            matrixRowHuddleStart: "हडल शुरू करना",
+            matrixRowHuddleMinutes: "हर महीने हडल मिनट",
+            matrixHintHuddleMinutes:
+                "आपके शुरू किए हडल में सभी लोगों का कुल समय। जुड़ना हर प्लान में संभव है",
+            matrixHintHuddleJoin: "जुड़ना हर प्लान में संभव है",
             matrixRowUpload: "फ़ाइल अपलोड आकार",
+            matrixRowFileStorage: "कुल फ़ाइल स्टोरेज",
             matrixRowHtmlPages: "HTML पेज",
             matrixRowHtmlSize: "HTML पेज का आकार",
             matrixRowHtmlStorage: "HTML पेज स्टोरेज",
@@ -1705,13 +1746,15 @@ export const hi: DeepPartial<FullMessages> = {
             createFirst: "अपना पहला शेड्यूल बनाएँ",
             suggestedHeading: "आपके लिए सुझाव",
             suggestedHint:
-                "दो सामान्य शेड्यूल। एक जोड़ें और उसे बदलना, रोकना या हटाना आपके हाथ में है।",
+                "सामान्य शेड्यूल। एक जोड़ें और उसे बदलना, रोकना या हटाना आपके हाथ में है।",
             suggestAdd: "जोड़ें",
             suggestAddFailed: "वह शेड्यूल जोड़ा नहीं जा सका। फिर कोशिश करें।",
             suggestMorningName: "सुबह की योजना",
             suggestMorningBlurb: "आज क्या करना है",
             suggestEveningName: "शाम का सार",
             suggestEveningBlurb: "आज आपने क्या किया",
+            suggestTidyName: "सफ़ाई जाँच",
+            suggestTidyBlurb: "आपके प्रोजेक्ट में क्या ठीक करना है",
             suggestDaily: "हर दिन {time} बजे",
             ruleDaily: "हर दिन {time} बजे",
             ruleWeekdays: "सोमवार से शुक्रवार, {time} बजे",
@@ -1744,6 +1787,8 @@ export const hi: DeepPartial<FullMessages> = {
             newSchedule: "नया शेड्यूल",
             limitReached:
                 "आप {limit} शेड्यूल की सीमा तक पहुँच चुके हैं। नया जोड़ने के लिए एक हटाएँ।",
+            skillLimitReached:
+                "आप स्किल चलाने वाले {limit} शेड्यूल की सीमा तक पहुँच चुके हैं। नया जोड़ने के लिए एक हटाएँ।",
             saveFailed: "यह बदलाव सहेजा नहीं जा सका। फिर कोशिश करें।",
             deleteFailed: "यह शेड्यूल हटाया नहीं जा सका। फिर कोशिश करें।",
             runFailed: "यह शेड्यूल चलाया नहीं जा सका। फिर कोशिश करें।",
@@ -1814,6 +1859,11 @@ export const hi: DeepPartial<FullMessages> = {
                     title: "प्रोजेक्ट अपडेट",
                     description:
                         "किसी एक प्रोजेक्ट में हाल में क्या आगे बढ़ा, क्या पिछड़ा और क्या रुका है: पिछले कुछ दिनों में पूरे और आगे बढ़ाए गए टास्क, जो देर से हो गए या जिनकी नियत तारीख आगे खिसकी, और अटके हुए टास्क।",
+                },
+                tidy_check: {
+                    title: "सफ़ाई जाँच",
+                    description:
+                        "एक प्रोजेक्ट में या आपके सभी प्रोजेक्ट में क्या ठीक किया जा सकता है: एक ही काम जैसे दिखने वाले टास्क, स्थिति जो अब सही नहीं, असंभव तारीखें, शांत पड़े टास्क और बिना जगह के टास्क। तय नियम, कोई AI नहीं। कुछ ठीक करने को हो तभी भेजी जाती है।",
                 },
                 milestone_updates: {
                     title: "माइलस्टोन अपडेट",
@@ -1975,8 +2025,10 @@ export const hi: DeepPartial<FullMessages> = {
             kindMine: "मेरी प्रगति",
             periodWeek: "पिछला सप्ताह",
             periodMonth: "पिछला महीना",
-            periodQuarter: "पिछली तिमाही",
+            periodQuarter: "पिछले 3 महीने",
             periodYear: "पिछला साल",
+            periodThisQuarter: "यह तिमाही",
+            periodLastQuarter: "पिछली तिमाही",
             paramSkillInput: "इसे क्या दें",
             paramSkillInputHint:
                 "वैकल्पिक। स्किल के नाम के बाद आप जो शब्द लिखते, जैसे कोई प्रोजेक्ट या कोई सप्ताह।",
@@ -2877,6 +2929,16 @@ export const hi: DeepPartial<FullMessages> = {
                     open: "दिन के इवेंट या इवेंट खोलें; खाली दिन पर नया इवेंट बनता है",
                 },
             },
+            huddle: {
+                title: "हडल",
+                description:
+                    "जब आप हडल में हों, तब कॉल विंडो, ऊपर की पट्टी और मिनी विंडो में सक्रिय।",
+                rows: {
+                    talk: "म्यूट रहते हुए बोलने के लिए दबाए रखें (कॉल विंडो और मिनी विंडो)",
+                    microphone: "माइक्रोफ़ोन म्यूट या अनम्यूट करें",
+                    camera: "कैमरा चालू या बंद करें",
+                },
+            },
             editing: {
                 title: "लिखते समय",
                 description: "संदेश लिखते समय या नया टास्क फ़ॉर्म भरते समय सक्रिय।",
@@ -3377,6 +3439,8 @@ export const hi: DeepPartial<FullMessages> = {
             addMembersMenu: "मेंबर जोड़ें",
             manageTagsMenu: "टैग",
             openInSplitView: "स्प्लिट व्यू में खोलें",
+            markUnread: "अनरीड चिह्नित करें",
+            markUnreadFailed: "इस चैट को अनरीड चिह्नित नहीं किया जा सका। फिर से कोशिश करें।",
             threadChip: "थ्रेड",
         },
         gmTags: {
@@ -3449,7 +3513,7 @@ export const hi: DeepPartial<FullMessages> = {
             start: "हडल शुरू करें",
             join: "जुड़ें",
             joinAria: "हडल से जुड़ें, इसमें {count, plural, one {# व्यक्ति} other {# लोग}} हैं",
-            inThis: "आप इस हडल में हैं",
+            openCall: "कॉल विंडो खोलें",
             full: "यह हडल भर गया है ({count, plural, one {# व्यक्ति} other {# लोग}})",
             live: "हडल चल रहा है, इसमें {count, plural, one {# व्यक्ति} other {# लोग}} हैं",
             reload: "Genos अपडेट हो गया है। हडल खोलने के लिए पेज फिर से लोड करें।",
@@ -3466,6 +3530,10 @@ export const hi: DeepPartial<FullMessages> = {
             thread: "थ्रेड",
             openTask: "टास्क खोलें",
             threadTaskMenuItem: "थ्रेड टास्क",
+            threadTasks: "{count, plural, one {# टास्क} other {# टास्क}}",
+            threadTasksClosed: "{count} बंद",
+            threadTasksAria: "इस थ्रेड से बने टास्क",
+            threadTasksCreate: "टास्क बनाएँ",
             threadNoteMenuItem: "थ्रेड नोट",
             copyThreadLink: "थ्रेड लिंक कॉपी करें",
             threadTaskBadge: "टास्क",
@@ -3673,6 +3741,7 @@ export const hi: DeepPartial<FullMessages> = {
                 addMembers: "मेंबर जोड़ें",
             },
             gmProfile: {
+                title: "ग्रुप मेसेज प्रोफ़ाइल - {name}",
                 editProfileImageTooltip: "प्रोफाइल इमेज एडिट करें",
                 searchMembersPlaceholder: "मेंबर खोजें…",
                 yes: "हाँ",
@@ -3835,12 +3904,12 @@ export const hi: DeepPartial<FullMessages> = {
             createTaskFailed: "टास्क नहीं बनाया जा सका",
             bodyEditorUnavailable:
                 "टास्क नहीं बनाया जा सका — विवरण एडिटर का लोकल स्टोरेज खो गया और उसमें आपका नवीनतम टेक्स्ट शायद न हो। कृपया फिर से कोशिश करें।",
-            threadAlreadyHasTask:
-                "इस थ्रेड में पहले से एक टास्क है — एक थ्रेड केवल एक टास्क से जुड़ सकता है।",
             taskLimitReached:
                 "आपने अपनी योजना की {limit} मासिक कार्य-सीमा में से {used} का उपयोग कर लिया है। और कार्य बनाने के लिए प्लान अपग्रेड करें।",
             deleteEmptyTaskFailed: "खाली टास्क नहीं हटाया जा सका",
             attachmentUploadFailed: "अटैचमेंट अपलोड नहीं हो सका",
+            milestoneFilesNotAdded:
+                "माइलस्टोन बन गया, पर ये फ़ाइलें नहीं जुड़ीं: {files}। इन्हें उसके अटैचमेंट में जोड़ें।",
             sendInboxMessageFailed: "इनबॉक्स मेसेज नहीं भेजा जा सका",
             updateTagFailed: "टैग अपडेट नहीं हो सका",
             deleteTagFailed: "टैग नहीं हटाया जा सका",
@@ -3909,6 +3978,14 @@ export const hi: DeepPartial<FullMessages> = {
             moveToSprintPrefix: "यहाँ ले जाएँ: ",
             sprintFallback: "स्प्रिंट",
             noSprint: "कोई स्प्रिंट नहीं",
+        },
+        exportCsv: {
+            menuItem: "टास्क CSV में एक्सपोर्ट करें",
+            preparing: "CSV फ़ाइल तैयार हो रही है…",
+            done: "CSV फ़ाइल डाउनलोड हो गई",
+            failed: "एक्सपोर्ट नहीं हो पाया। फिर कोशिश करें।",
+            rateLimited: "बहुत ज़्यादा एक्सपोर्ट हो गए। एक घंटे बाद फिर कोशिश करें।",
+            forbidden: "आप इस प्रोजेक्ट के टास्क एक्सपोर्ट नहीं कर सकते।",
         },
         // TODO(copy): MIP-1835 draft wording for a native reader (task import from CSV).
         importCsv: {
@@ -4355,6 +4432,8 @@ export const hi: DeepPartial<FullMessages> = {
             createLabel: "बनाएँ:",
             kindTask: "टास्क",
             kindMilestone: "माइलस्टोन",
+            alreadyOnThread: "इस थ्रेड में पहले से मौजूद",
+            similar: { looksLike: "इससे मिलता-जुलता", open: "खोलें" },
             selectFiles: "फ़ाइलें चुनें",
             discardTaskTitle: "इस ड्राफ़्ट को छोड़ें?",
             discardTaskBody:
@@ -4386,6 +4465,7 @@ export const hi: DeepPartial<FullMessages> = {
                 isDefault: "प्रोजेक्ट डिफ़ॉल्ट",
             },
             templatePrefix: "टेम्पलेट: ",
+            templatePickerName: "टेम्पलेट",
             sprintFallback: "कोई स्प्रिंट नहीं",
             missingRequired: "आवश्यक: {fields}",
         },
@@ -4430,6 +4510,52 @@ export const hi: DeepPartial<FullMessages> = {
             statusColumnLabel:
                 "{name} · {category} · {count, plural, one {# कार्य} other {# कार्य}}",
             statusOffTooltip: "बंद है। इन कार्यों को किसी दूसरी स्थिति में ले जाएँ।",
+        },
+        repeat: {
+            button: "दोहराएँ",
+            title: "यह टास्क दोहराएँ",
+            howOften: "कितनी बार",
+            daily: "रोज़",
+            weekdays: "कार्यदिवस",
+            weekly: "साप्ताहिक",
+            monthly: "मासिक",
+            onTheseDays: "इन दिनों पर",
+            onDay: "तारीख",
+            createIt: "कब बनाएँ",
+            onThatDay: "उसी दिन",
+            daysBefore: "{count} दिन पहले",
+            next: "अगला: {date}",
+            nextThen: "फिर {dates}",
+            listComma: ", ",
+            pickADay: "कम से कम एक दिन चुनें",
+            pickAMonthDay: "1 से 31 के बीच की तारीख चुनें",
+            pause: "रोकें",
+            resume: "फिर शुरू करें",
+            stop: "बंद करें",
+            stopQuestion: "दोहराना बंद करें? इसके टास्क बने रहेंगे।",
+            paused: "रुका हुआ",
+            pausedNoNext: "रुके रहने पर अगला टास्क नहीं बनेगा",
+            pausedDetail: "फिर शुरू करने पर अगली तारीख से चलेगा",
+            pausedTooManyOpen: "रुका हुआ: इसके 10 टास्क खुले हैं। कुछ पूरे करें, फिर शुरू करें।",
+            pausedNoTasks: "रुका हुआ: इसके सभी टास्क हटा दिए गए या कहीं और ले जाए गए।",
+            pausedPlan: "रुका हुआ: आपके प्लान में दोहराए जाने वाले टास्क शामिल नहीं हैं।",
+            pausedNoOwner: "रुका हुआ: इसे सेट करने वाला व्यक्ति प्रोजेक्ट छोड़ चुका है।",
+            planNotice: "आपके प्लान में दोहराए जाने वाले टास्क शामिल नहीं हैं।",
+            planNoticeKept:
+                "आपके प्लान में दोहराए जाने वाले टास्क शामिल नहीं हैं। यह सेटिंग बनी रहेगी और प्लान में शामिल होने पर फिर चलेगी।",
+            seePlans: "प्लान देखें",
+            earlierOpen: "पहले के {count} अब भी खुले",
+            ruleWeekdays: "हर कार्यदिवस",
+            ruleWeekly: "हर सप्ताह: {days}",
+            ruleMonthly: "हर महीने की {day} तारीख",
+            markPaused: "{rule} (रुका हुआ)",
+            errorNotOnProject: "यह सिर्फ़ इस प्रोजेक्ट के लोग कर सकते हैं।",
+            errorTooManyRepeats:
+                "इस प्रोजेक्ट में पहले से 20 सक्रिय दोहराव हैं। पहले किसी एक को रोकें या बंद करें।",
+            errorArchived: "यह प्रोजेक्ट आर्काइव किया हुआ है।",
+            errorGone: "यह टास्क अब नहीं दोहराया जाता।",
+            errorNoAccess: "आप यह टास्क नहीं बदल सकते।",
+            errorFailed: "यह नहीं हो पाया। फिर कोशिश करें।",
         },
         subTasks: {
             loadFailed: "सब टास्क लोड नहीं हो सके",
@@ -5666,6 +5792,9 @@ export const hi: DeepPartial<FullMessages> = {
                     error: "आज लोड नहीं हो सका।",
                     retry: "फिर कोशिश करें",
                     unavailable: "इस सर्वर पर आज अभी उपलब्ध नहीं है।",
+                    updating: "अपडेट हो रहा है",
+                    stale: "अपडेट नहीं हो सका। यह {time} लोड हुआ था।",
+                    nextError: "नवीनतम सूची लोड नहीं हो सकी।",
                 },
             },
             tabMilestones: "माइलस्टोन",
@@ -7149,16 +7278,68 @@ export const hi: DeepPartial<FullMessages> = {
     },
     huddle: {
         region: "{chat} में हडल",
+        panel: "चैट, लोग और साझा आइटम",
+        withNew: "{name}, कुछ नया है",
+        chat: {
+            tab: "चैट",
+            messages: "संदेश",
+            message: "{chat} को संदेश भेजें…",
+            send: "भेजें",
+            sendFailed: "संदेश नहीं भेजा गया। फिर से कोशिश करें।",
+            noMessages: "अभी कोई संदेश नहीं है।",
+            loading: "संदेश लोड हो रहे हैं…",
+            loadFailed: "संदेश लोड नहीं हो सके।",
+            retry: "फिर से कोशिश करें",
+            blocked: "आपके ब्लॉक किए गए व्यक्ति का संदेश",
+            files: "{count, plural, one {# फ़ाइल} other {# फ़ाइलें}}",
+            projectChat: "प्रोजेक्ट चैट में बातचीत हर टास्क के थ्रेड में होती है।",
+            newer: "नए संदेश",
+        },
+        together: {
+            tab: "साथ में",
+            put: "कॉल पर रखें",
+            pickTitle: "कॉल पर कोई टास्क या नोट रखें",
+            search: "टास्क और नोट खोजें",
+            noMatches: "कुछ नहीं मिला।",
+            searchFailed: "खोज नहीं हो सकी। फिर से कोशिश करें।",
+            empty: "कॉल पर अभी कुछ नहीं है। यहाँ कोई टास्क या नोट रखें, कॉल में मौजूद हर व्यक्ति उसे खोल सकेगा।",
+            task: "टास्क",
+            note: "नोट",
+            taskBy: "टास्क · {name} ने कॉल पर रखा",
+            noteBy: "नोट · {name} ने कॉल पर रखा",
+            taskByYou: "टास्क · आपने कॉल पर रखा",
+            noteByYou: "नोट · आपने कॉल पर रखा",
+            open: "खोलें",
+            openNamed: "{title} खोलें",
+            remove: "कॉल से हटाएँ",
+            cannotTask: "आप यह टास्क नहीं खोल सकते।",
+            cannotNote: "आप यह नोट नहीं खोल सकते।",
+            loading: "लोड हो रहा है…",
+            loadFailed: "लोड नहीं हो सका।",
+            retry: "फिर से कोशिश करें",
+            changeFailed: "यह नहीं हो सका। फिर से कोशिश करें।",
+            untitled: "बिना शीर्षक",
+        },
         controls: {
             mute: "म्यूट करें",
             unmute: "अनम्यूट करें",
             cameraOn: "कैमरा चालू करें",
             cameraOff: "कैमरा बंद करें",
+            blurOn: "मेरा बैकग्राउंड धुंधला करें",
+            blurOff: "बैकग्राउंड धुंधला करना बंद करें",
             share: "स्क्रीन शेयर करें",
             stopShare: "शेयर करना बंद करें",
-            openFull: "पूरा व्यू खोलें",
-            closeFull: "Genos पर वापस जाएँ",
+            openCall: "कॉल विंडो खोलें",
+            minimize: "छोटा करें",
             leave: "छोड़ें",
+            openMini: "मिनी विंडो खोलें",
+            more: "और",
+        },
+        /** The word under a button of the call window. */
+        captions: {
+            camera: "कैमरा",
+            share: "शेयर",
+            stopShare: "रोकें",
         },
         people: {
             you: "आप",
@@ -7169,7 +7350,100 @@ export const hi: DeepPartial<FullMessages> = {
             youShare: "आप अपनी स्क्रीन शेयर कर रहे हैं",
             inHuddle: "इस हडल में {count, plural, one {# व्यक्ति} other {# लोग}}",
         },
+        ring: {
+            region: "हडल कॉल",
+            isCalling: "आपको कॉल कर रहे हैं",
+            isCallingInto: "आपको {chat} में बुला रहे हैं",
+            calling: "{name} आपको कॉल कर रहे हैं",
+            missed: "छूटा हुआ हडल",
+            missedFrom: "{name} का हडल छूट गया",
+            join: "शामिल हों",
+            notNow: "अभी नहीं",
+            callBack: "वापस कॉल करें",
+            close: "बंद करें",
+            started: "{name} ने हडल शुरू किया",
+        },
+        invite: {
+            title: "लोग",
+            inCall: "कॉल में",
+            notHere: "अभी नहीं आए",
+            ring: "रिंग करें",
+            ringName: "{name} को रिंग करें",
+            ringing: "रिंग हो रही है…",
+            everyoneHere: "इस चैट के सभी लोग यहाँ हैं।",
+            loadFailed: "सूची लोड नहीं हो सकी।",
+            tryAgain: "फिर से कोशिश करें",
+            ringFailed: "रिंग नहीं हो सकी। फिर से कोशिश करें।",
+            tooMany: "बहुत ज़्यादा रिंग। एक मिनट रुकें।",
+            close: "बंद करें",
+        },
+        settings: {
+            joining: "शामिल होते समय",
+            joinMicrophone: "माइक्रोफ़ोन चालू करके शामिल हों",
+            joinCamera: "कैमरा चालू करके शामिल हों",
+            preview: "शामिल होने से पहले जाँचें",
+            previewHelp:
+                "जुड़ते समय अपनी तस्वीर और डिवाइस वाली विंडो दिखाएँ। हडल शुरू करते समय यह हमेशा दिखती है।",
+            noiseRemoval: "पीछे का शोर हटाएँ",
+            background: "बैकग्राउंड",
+            backgrounds: {
+                none: "कोई प्रभाव नहीं",
+                blur: "धुंधला बैकग्राउंड",
+                shelves: "किताबों की अलमारी",
+                window: "खिड़की",
+                hills: "शाम की पहाड़ियाँ",
+                shapes: "हल्के रंग",
+            },
+            backgroundHelp:
+                "इसी कंप्यूटर पर होता है: कोई तस्वीर किसी दूसरी सेवा को नहीं जाती। तुरंत लागू होता है।",
+            backgroundCannot: "यह ब्राउज़र आपका बैकग्राउंड नहीं बदल सकता।",
+            devices: "माइक्रोफ़ोन, कैमरा और स्पीकर",
+            devicesHelp: "इसी कंप्यूटर पर सहेजे जाते हैं। बदलाव अगले हडल से लागू होता है।",
+            videoQuality: "वीडियो क्वालिटी",
+            videoQualityHelp: "आपका कैमरा क्या भेजता है। ऊँची क्वालिटी में ज़्यादा डेटा लगता है।",
+            qualities: {
+                low: "कम क्वालिटी (360p)",
+                standard: "सामान्य क्वालिटी (720p)",
+                high: "ऊँची क्वालिटी (1080p)",
+            },
+            speakerHelp: "कॉल में इस्तेमाल होता है। घंटी कंप्यूटर के डिफ़ॉल्ट स्पीकर पर बजती है।",
+            microphone: "माइक्रोफ़ोन",
+            camera: "कैमरा",
+            speaker: "स्पीकर",
+            systemDefault: "कंप्यूटर का डिफ़ॉल्ट",
+            defaultNamed: "{name} (डिफ़ॉल्ट)",
+            testMicrophone: "माइक्रोफ़ोन जाँचें",
+            testCamera: "कैमरा जाँचें",
+            testSpeaker: "जाँच की ध्वनि चलाएँ",
+            stopTest: "रोकें",
+            playing: "चल रही है…",
+            micLevel: "माइक्रोफ़ोन का स्तर",
+            speakerByBrowser: "यह ब्राउज़र स्पीकर खुद चुनता है।",
+            ringing: "घंटी और सूचनाएँ",
+            notificationsOff: "आपकी सूचना सेटिंग ने इन्हें बंद कर रखा है।",
+            ring: "सीधे संदेश में कोई कॉल करे तो घंटी बजाएँ",
+            ringHelp: "बंद होने पर भी कॉल Genos में दिखती है, बिना आवाज़ और सूचना के।",
+            ringSound: "घंटी की ध्वनि",
+            sounds: { chime: "झंकार", bell: "घंटा", pulse: "पल्स" },
+            listen: "सुनें",
+            groupNotice: "समूह या चैनल में हडल शुरू होने पर बताएँ",
+            captions: "लाइव कैप्शन",
+            captionsHelp: "जो कहा जा रहा है उसे साथ-साथ पढ़ें। सशुल्क प्लान की सुविधा।",
+            coming: "जल्द आ रहा है",
+        },
+        preview: {
+            startTitle: "हडल शुरू करें",
+            joinTitle: "हडल में शामिल हों",
+            start: "शुरू करें",
+            join: "शामिल हों",
+            cancel: "रद्द करें",
+            cameraOff: "आपका कैमरा बंद है",
+            micOff: "आपका माइक्रोफ़ोन बंद है",
+        },
         messages: {
+            ringing: "{name} को घंटी जा रही है…",
+            noAnswer: "{name} ने अभी जवाब नहीं दिया",
+            miniFailed: "मिनी विंडो नहीं खुली।",
             connecting: "कनेक्ट हो रहा है…",
             alone: "यहाँ सिर्फ़ आप हैं। {minutes} मिनट में खत्म होगा",
             stay: "बने रहें",
@@ -7186,6 +7460,8 @@ export const hi: DeepPartial<FullMessages> = {
             close: "संदेश बंद करें",
         },
         problems: {
+            backgroundFailed:
+                'बैकग्राउंड शुरू नहीं हुआ, इसलिए आपकी तस्वीर नहीं दिख रही। कैमरा इस्तेमाल करने के लिए "कोई प्रभाव नहीं" चुनें।',
             microphone: {
                 blocked: "Genos आपका माइक्रोफ़ोन इस्तेमाल नहीं कर पा रहा है",
                 missing: "कोई माइक्रोफ़ोन नहीं मिला",
@@ -7226,8 +7502,12 @@ export const hi: DeepPartial<FullMessages> = {
                 allow: "माइक्रोफ़ोन और कैमरा चालू करें।",
             },
             desktop: {
-                open: "Genos के डेस्कटॉप ऐप में अभी माइक्रोफ़ोन या कैमरा नहीं है।",
-                allow: "अपने ब्राउज़र में Genos खोलें और वहाँ से जुड़ें।",
+                open: "अपने कंप्यूटर की निजता सेटिंग में माइक्रोफ़ोन और कैमरा खोलें।",
+                allow: "Genos को चालू करें, फिर दोबारा कोशिश करें। सूची में नहीं है? Genos ऐप अपडेट करें।",
+            },
+            desktopAsks: {
+                open: 'Genos ऐप में "Settings" खोलें और "Microphone and camera" को "Allow" पर रखें।',
+                allow: "फिर दोबारा कोशिश करें। अब भी ब्लॉक है? अपने कंप्यूटर की निजता सेटिंग में माइक्रोफ़ोन और कैमरा जाँचें।",
             },
             system: "अब भी रुका हुआ है? आपका कंप्यूटर या फ़ोन अपनी निजता सेटिंग में ब्राउज़र को रोक सकता है।",
         },
@@ -7238,6 +7518,12 @@ export const hi: DeepPartial<FullMessages> = {
                 "आपको हडल से बाहर कर दिया गया। अगर आप अब भी चैट में हैं, तो फिर से जुड़ सकते हैं।",
             alone: "हडल खत्म हो गया: आप 10 मिनट से अकेले थे।",
         },
+        plan: {
+            needsPlanTitle: "हडल शुरू करने के लिए Core प्लान या उससे ऊपर चाहिए",
+            needsPlanBody:
+                "आपका अपना प्लान या आपकी टीम का प्लान, दोनों चलेंगे। दूसरों के शुरू किए हडल में आप किसी भी प्लान पर जुड़ सकते हैं।",
+            seePlans: "प्लान देखें",
+        },
         refused: {
             huddle_full: "यह हडल भर गया है।",
             huddles_unavailable: "हडल अभी काम नहीं कर रहे हैं। एक मिनट में फिर कोशिश करें।",
@@ -7245,6 +7531,10 @@ export const hi: DeepPartial<FullMessages> = {
                 "आपकी टीम के इस महीने के हडल मिनट खत्म हो गए हैं। नए मिनट 1 तारीख को मिलेंगे।",
             huddle_total_minutes_used:
                 "इस महीने के हडल मिनट खत्म हो गए हैं। नए मिनट 1 तारीख को मिलेंगे।",
+            huddle_my_minutes_used:
+                "आपके इस महीने के हडल मिनट खत्म हो गए हैं। नए मिनट 1 तारीख (UTC) को मिलेंगे।",
+            huddle_starter_minutes_used:
+                "यह हडल शुरू करने वाले व्यक्ति के इस महीने के मिनट खत्म हो गए हैं। नए मिनट 1 तारीख (UTC) को मिलेंगे।",
             huddle_not_in_plan: "आपकी टीम के प्लान में हडल शामिल नहीं हैं।",
             huddle_ended: "यह हडल अभी खत्म हुआ है। नया शुरू करने के लिए हेडसेट पर क्लिक करें।",
             huddle_demo: "डेमो में हडल उपलब्ध नहीं हैं।",
@@ -7254,6 +7544,19 @@ export const hi: DeepPartial<FullMessages> = {
             too_many_tries: "बहुत ज़्यादा कोशिशें हुईं। एक मिनट रुकें, फिर कोशिश करें।",
             unreachable: "Genos से संपर्क नहीं हो पा रहा है। अपना कनेक्शन जाँचें, फिर कोशिश करें।",
             failed: "हडल नहीं खुला। फिर कोशिश करें।",
+        },
+        live: {
+            chooseMicrophone: "माइक्रोफ़ोन और स्पीकर चुनें",
+            chooseCamera: "कैमरा चुनें",
+            speakerFailed: "स्पीकर नहीं बदला।",
+            holdSpace: "बोलने के लिए Space दबाए रखें",
+            muted: "आप म्यूट हैं",
+            mutedHold: "आप म्यूट हैं। बोलने के लिए Space दबाए रखें",
+            react: "प्रतिक्रिया दें",
+            raiseHand: "हाथ उठाएँ",
+            lowerHand: "हाथ नीचे करें",
+            handUp: "{name}, हाथ उठाया हुआ है",
+            raised: "{name} ने हाथ उठाया",
         },
     },
     inbox: {
@@ -7308,6 +7611,7 @@ export const hi: DeepPartial<FullMessages> = {
             todoReminder: "टू-डू रिमाइंडर",
             genosReport: "Genos रिपोर्ट",
             trialNotice: "मुफ़्त ट्रायल",
+            taskRepeat: "दोहराया जाने वाला टास्क",
             reportResult: "आपकी रिपोर्ट",
             contentDeleted: "हटाई गई सामग्री",
         },
@@ -7345,6 +7649,24 @@ export const hi: DeepPartial<FullMessages> = {
             answerGone: "वह कार्य अब नहीं है।",
             answerFailed: "सहेजा नहीं जा सका। फिर कोशिश करें।",
             answerUndoFailed: "पूर्ववत नहीं हो सका। फिर कोशिश करें।",
+            statTidySame: "एक ही काम",
+            statTidyStatus: "स्थिति",
+            statTidyDates: "तारीखें",
+            statTidyQuiet: "शांत",
+            statTidyNoPlace: "बिना जगह",
+            tidyPair: "{task} और {other}",
+            tidySameWork: "शायद एक ही काम",
+            tidyNotSame: "एक ही नहीं",
+            tidyNotSameNamed: "एक ही नहीं: {task} और {other}",
+            tidyNotSameTip: "Genos इन दोनों को फिर साथ नहीं दिखाएगा। कोई भी टास्क नहीं बदलता।",
+            tidyNotSameDone: "नोट कर लिया। Genos इन दोनों को फिर साथ नहीं दिखाएगा।",
+            tidyUndoNamed: "{task} और {other} के लिए “एक ही नहीं” पूर्ववत करें",
+            tidyDeeper: "और गहराई से देखें (AI क्रेडिट लगते हैं)",
+            tidyDeeperCost: "लगभग {from} से {to} AI क्रेडिट",
+            tidyDeeperBody:
+                "Genos टास्क पढ़कर और सुधार सुझाता है। वह लिखे हुए सवाल के साथ खुलता है: भेजने तक कुछ खर्च नहीं होता, और आपकी हाँ के बिना कुछ नहीं बदलता।",
+            tidyDeeperOpen: "Genos खोलें",
+            tidyDeeperCancel: "अभी नहीं",
         },
         aiUsage: {
             used: "उपयोग किए गए AI क्रेडिट: {credits}",
@@ -7386,6 +7708,17 @@ export const hi: DeepPartial<FullMessages> = {
         todoReminder: {
             headline: "इस टू-डू का रिमाइंडर",
             openTodo: "टू-डू खोलें",
+        },
+        taskRepeat: {
+            pausedTitle: "दोहराया जाने वाला एक टास्क रोक दिया गया",
+            noAssigneeTitle: "दोहराए जाने वाले एक टास्क का कोई असाइनी नहीं है",
+            tooManyOpen:
+                "“{title}” के 10 टास्क खुले हैं, इसलिए नया टास्क नहीं बनाया गया। कुछ पूरे करें, फिर शुरू करें।",
+            noTasks:
+                "“{title}” के सभी टास्क हटा दिए गए या कहीं और ले जाए गए, इसलिए कॉपी करने के लिए कुछ नहीं है।",
+            plan: "आपके प्लान में दोहराए जाने वाले टास्क शामिल नहीं हैं। “{title}” बना रहेगा और प्लान में शामिल होने पर फिर चलेगा।",
+            noAssignee:
+                "“{title}” का असाइनी जा चुका है। जब तक आप किसी को नहीं चुनते, नए टास्क बिना असाइनी के रहेंगे।",
         },
         taskReminder: {
             headline: "इस टास्क का रिमाइंडर",
@@ -7547,10 +7880,10 @@ export const hi: DeepPartial<FullMessages> = {
                 "अपने कैलेंडर ईवेंट यहाँ देखने और प्रबंधित करने के लिए Google कनेक्ट करें।",
             connectButton: "Google कनेक्ट करें",
             grantPrompt:
-                "कैलेंडर की अनुमति अभी नहीं मिली है। यहाँ ईवेंट देखने और प्रबंधित करने के लिए अनुमति दें। Quick Meet, टास्क ऑटो-सिंक और कैलेंडर टैब—तीनों को यह अनुमति चाहिए।",
+                "कैलेंडर की अनुमति अभी नहीं मिली है। यहाँ ईवेंट देखने और प्रबंधित करने के लिए अनुमति दें। Google Meet लिंक, टास्क ऑटो-सिंक और कैलेंडर टैब—तीनों को यह अनुमति चाहिए।",
             grantButton: "कैलेंडर की अनुमति दें",
             reconnectPrompt:
-                "आपका Google Calendar कनेक्शन समाप्त हो गया है - संग्रहीत प्राधिकरण रद्द कर दिया गया था या समय समाप्त हो गया था। क्विक मीट, टास्क ऑटो-सिंक और कैलेंडर टैब को पुनर्स्थापित करने के लिए पुनः कनेक्ट करें।",
+                "आपका Google Calendar कनेक्शन समाप्त हो गया है - संग्रहीत प्राधिकरण रद्द कर दिया गया था या समय समाप्त हो गया था। Google Meet लिंक, टास्क ऑटो-सिंक और कैलेंडर टैब को पुनर्स्थापित करने के लिए पुनः कनेक्ट करें।",
             upcoming: "आने वाले ईवेंट",
             newEvent: "नया ईवेंट",
             empty: 'अगले 30 दिनों में कोई ईवेंट नहीं। बनाने के लिए "नया ईवेंट" पर क्लिक करें।',
@@ -7709,6 +8042,24 @@ export const hi: DeepPartial<FullMessages> = {
                 "जवाब लिखने से पहले ही Genos अपनी लंबाई की सीमा तक पहुँच गया। किसी छोटे हिस्से के बारे में पूछें।",
             conversationTooLong:
                 "यह बातचीत इतनी लंबी हो गई है कि Genos इसमें जवाब नहीं दे सकता। नई बातचीत शुरू करें या किसी छोटे हिस्से के बारे में पूछें।",
+            declined:
+                "Genos ने इस सवाल का जवाब देने से मना कर दिया। इसे दूसरे शब्दों में लिखें या कुछ अधिक सटीक पूछें।",
+            requestTooLarge:
+                "इस सवाल पर काम इतना बढ़ गया कि Genos इसे पूरा नहीं कर सका। कुछ अधिक सटीक पूछें।",
+            creditsRanOut:
+                "आपके AI क्रेडिट खत्म हो गए, इसलिए Genos बीच में ही रुक गया। आपके क्रेडिट अगले महीने की शुरुआत में रीसेट होंगे। अभी जारी रखने के लिए क्रेडिट खरीदें या अपना प्लान अपग्रेड करें।",
+            writeTooLong:
+                "यह एक बार में लिखने के लिए बहुत लंबा था, इसलिए कुछ भी प्रस्तावित नहीं किया गया। इसे छोटे हिस्सों में माँगें (जैसे एक बार में कुछ टास्क या एक सेक्शन), या छोटा संस्करण माँगें।",
+            cutOffNotice:
+                "यह जवाब लंबाई की सीमा तक पहुँचकर बीच में कट गया। Genos से आगे लिखने को कहें। अगर आपने कुछ लिखने को कहा था, तो उसे छोटे हिस्सों में माँगें।",
+            stoppedNotice:
+                "यह जवाब बीच में ही रोक दिया गया, इसलिए यह अधूरा हो सकता है। कारण: {check}। अपना सवाल दूसरे शब्दों में पूछें या Genos से आगे लिखने को कहें।",
+            checkSafety: "सुरक्षा जाँच",
+            checkRepeatedText: "मौजूदा पाठ दोहराने की जाँच",
+            checkBlockedTerms: "प्रतिबंधित शब्दों की जाँच",
+            checkContentPolicy: "सामग्री नीति",
+            checkPersonalData: "निजी डेटा की जाँच",
+            checkContentFilter: "सामग्री फ़िल्टर",
         },
         dropped: {
             message:
@@ -8064,6 +8415,7 @@ export const hi: DeepPartial<FullMessages> = {
     services: {
         agent: {
             notSignedIn: "साइन इन नहीं हैं।",
+            aiNotAllowed: "AI को कुछ नहीं भेजा गया। जवाब पाने के लिए AI की अनुमति दें।",
             streamNoBody: "स्ट्रीमिंग रिस्पॉन्स में कोई बॉडी नहीं है।",
             streamEndedUnexpectedly:
                 "जवाब स्ट्रीम अप्रत्याशित रूप से समाप्त हो गई। कृपया फिर से कोशिश करें।",
@@ -8081,8 +8433,25 @@ export const hi: DeepPartial<FullMessages> = {
             outOfCredits: "आपके सभी AI क्रेडिट खत्म हो गए हैं, इसलिए Genos अभी जवाब नहीं दे सकता।",
             outOfCreditsBuy: "क्रेडिट खरीदें",
             outOfCreditsUpgrade: "प्लान अपग्रेड करें",
+            costPaused:
+                "इस महीने आपके खाते के लिए AI सहायता अस्थायी रूप से रोक दी गई है। और चाहिए तो सहायता टीम से संपर्क करें।",
+            temporarilyUnavailable:
+                "AI सहायता अस्थायी रूप से उपलब्ध नहीं है। थोड़ी देर में फिर कोशिश करें।",
             monthlyLimit:
                 "Genos AI अपनी मासिक सीमा तक पहुँच गया है, इसलिए अभी यह नहीं कर सकता। यह अगले महीने की शुरुआत में फिर चालू होगा। खोज और बाकी सब काम करता रहेगा।",
+            dailyAskLimit:
+                "आज के सभी {limit} AI सवाल इस्तेमाल हो चुके हैं। जारी रखने के लिए अपना प्लान अपग्रेड करें।",
+            dailyModelLimit:
+                "आज के लिए {model} के सभी {limit} सवाल इस्तेमाल हो चुके हैं। जारी रखने के लिए दूसरा मॉडल चुनें या अपना प्लान अपग्रेड करें।",
+            dailyEffortLimit:
+                "आज के लिए “{effort}” प्रयास स्तर के सभी {limit} सवाल इस्तेमाल हो चुके हैं। जारी रखने के लिए कम प्रयास स्तर चुनें या अपना प्लान अपग्रेड करें।",
+            effortLow: "कम",
+            effortMedium: "मध्यम",
+            effortHigh: "उच्च",
+            demoDailyLimit:
+                "डेमो का AI आज की सीमा पर पहुँच गया है। Genos AI का इस्तेमाल जारी रखने के लिए मुफ़्त खाता बनाएँ।",
+            unusualDailyUse:
+                "आज आपने असामान्य रूप से ज़्यादा AI अनुरोध किए हैं। कल फिर कोशिश करें, या ऊँची सीमा चाहिए तो सहायता टीम से संपर्क करें।",
             taskSessionLoadFailed: "इस टास्क के बारे में आपकी पिछली बातचीत लोड नहीं हो सकी।",
         },
         pwaInstall: {
@@ -8148,9 +8517,12 @@ export const hi: DeepPartial<FullMessages> = {
                 until: "{time} तक",
             },
             categories: {
+                huddleRing: "हडल कॉल",
+                huddleStart: "ग्रुप और चैनल के हडल",
                 chats: "चैट",
                 threadReplies: "थ्रेड के जवाब",
                 mentions: "मेंशन",
+                reactions: "रिएक्शन",
                 taskComments: "टास्क टिप्पणी",
                 comments: "टिप्पणियाँ",
                 inbox: "इनबॉक्स",
@@ -8216,8 +8588,8 @@ export const hi: DeepPartial<FullMessages> = {
                 undo: "वापस करें",
                 openLinks: "Genos के लिंक ऐप में खोलें",
                 openLinksHelp: "दूसरे प्रोग्राम में क्लिक किए गए लिंक, जब ऐप चल रहा हो।",
-                asked: "Genos ऐप से इसे खोलने को कहा गया है",
-                openHere: "यहीं खोलें",
+                asked: "Genos ऐप में खुल रहा है",
+                openHere: "ब्राउज़र इस्तेमाल करें",
                 openInApp: "ऐप में खोलें",
                 notRunning: "Genos ऐप नहीं चल रहा है",
                 titleInApp: "इस कंप्यूटर पर आपका ब्राउज़र",
@@ -8268,10 +8640,14 @@ export const hi: DeepPartial<FullMessages> = {
                     note: "टिप्पणी",
                 },
                 categoryDescriptions: {
+                    huddleRing: "जब कोई आपके साथ डायरेक्ट मैसेज में हडल शुरू करे तो घंटी बजे।",
+                    huddleStart: "ग्रुप या चैनल में हडल शुरू होने पर एक शांत सूचना।",
                     chats: "डायरेक्ट मेसेज, ग्रुप चैट और प्रोजेक्ट चैट मेसेज।",
                     threadReplies:
                         "किसी भी मेसेज के नीचे पोस्ट किए गए जवाब जिन्हें आप देख सकते हैं।",
                     mentions: "जब कोई आपको @-मेंशन करे।",
+                    reactions:
+                        "जब कोई आपके संदेश पर रिएक्शन दे। चालू हो या बंद, यह आपकी गतिविधि में भी दिखता है।",
                     taskComments: "जिन टास्क में आप शामिल हैं उन पर नए टिप्पणी।",
                     comments:
                         "आपके स्वामित्व वाले या जिन तक आपकी पहुँच है, ऐसे टास्क विवरण और नोट्स पर नई टिप्पणियाँ।",
@@ -8341,10 +8717,12 @@ export const hi: DeepPartial<FullMessages> = {
                 threadReplyTitle: "{senderName} ने {parentLabel} में जवाब दिया",
                 mentionTitle: "{senderName} ने आपको {subjectLabel} में मेंशन किया",
                 mentionTitleByBot: "{subjectLabel} में आपका मेंशन हुआ",
+                ownAiApp: "आपका एआई ऐप",
+                reactionTitle: "{senderName} ने {emoji} रिएक्शन दिया",
                 taskCommentTitle: "{senderName} ने एक टास्क पर टिप्पणी किया",
                 commentTitle: "{senderName} ने टिप्पणी की",
                 taskClosedTitle: "{senderName} ने एक टास्क बंद किया",
-                taskClosedTitleNoActor: "एक टास्क बंद हो गया",
+                taskClosedTitleNoActor: "Genos ने एक टास्क बंद किया",
                 activityProjectLabel: "प्रोजेक्ट • {projectName}",
                 inboxFallback: "नया इनबॉक्स आइटम",
                 inboxTitleNewActivity: "नई गतिविधि",
@@ -8491,6 +8869,7 @@ export const hi: DeepPartial<FullMessages> = {
                 orDivider: "या",
                 continueWithGoogle: "Google के साथ जारी रखें",
                 continueWithGithub: "GitHub के साथ जारी रखें",
+                continueWithApple: "Apple से जारी रखें",
                 demoButton: "डेमो यूज़र के साथ आज़माएँ",
                 demoLoading: "डेमो सेट किया जा रहा है…",
                 demoHint: "साइनअप की ज़रूरत नहीं — एप्लिकेशन तुरंत एक्सप्लोर करें।",
@@ -8558,6 +8937,8 @@ export const hi: DeepPartial<FullMessages> = {
                     required:
                         "खाता बनाने के लिए सेवा की शर्तों और गोपनीयता नीति से सहमत होना ज़रूरी है.",
                     opensInNewTab: "(नए टैब में खुलता है)",
+                    rulesLine: "हमारे {rules} बताते हैं कि यहाँ किन चीज़ों की अनुमति नहीं है।",
+                    rules: "सामुदायिक नियम",
                 },
             },
             forgotPassword: {
@@ -8635,6 +9016,8 @@ export const hi: DeepPartial<FullMessages> = {
                     invalid_state:
                         "OAuth राज्य टोकन अमान्य या समाप्त हो गया था। कृपया साइन-इन प्रवाह फिर से शुरू करें।",
                     provider_error: "OAuth प्रदाता ने एक त्रुटि लौटाई. कृपया पुन: प्रयास करें।",
+                    no_account:
+                        "कोई भी Genos खाता इस Apple खाते से साइन इन नहीं करता। जिस तरीके से आपने खाता बनाया था उसी से साइन इन करें, या ईमेल, Google या GitHub से साइन अप करें।",
                     account_inactive:
                         "यह खाता निलंबित है, इसलिए साइन इन नहीं हो सकता। अपनी टीम के व्यवस्थापक से पूछें।",
                     not_authenticated:
@@ -8669,6 +9052,7 @@ export const hi: DeepPartial<FullMessages> = {
                     email: "अपने ईमेल और पासवर्ड",
                     google: "Google",
                     github: "GitHub",
+                    apple: "Apple",
                     fallback: "जिस विधि से आपने मूल रूप से साइन अप किया था",
                 },
                 useAnotherMethod:
@@ -8701,11 +9085,18 @@ export const hi: DeepPartial<FullMessages> = {
             openAgain: "ऐप खोलें",
             cancelledTitle: "रद्द किया गया",
             cancelledBody: "ऐप को कुछ नहीं भेजा गया। आप यह टैब बंद कर सकते हैं।",
+            strayTitle: "Genos पर वापस जाएँ",
+            strayBody:
+                "साइन इन ऐप करता है, यह पेज नहीं। अगर ऐप में साइन इन नहीं हुआ, तो ऐप से फिर शुरू करें। आप यह टैब बंद कर सकते हैं।",
             failedTitle: "यह पूरा नहीं हुआ",
             failedBody: "ऐप पर वापस जाएँ और फिर से शुरू करें। आप यह टैब बंद कर सकते हैं।",
             tryAgain: "Genos से संपर्क नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
             retry: "फिर कोशिश करें",
             reasons: {
+                update_mac_app:
+                    "Mac के लिए Genos अपडेट करें, फिर कोशिश करें। इसके लिए macOS 14.4 या उसके बाद का संस्करण चाहिए; पुराने Mac पर ऐप में अपने ईमेल और पासवर्ड से साइन इन करें।",
+                update_phone_app:
+                    "अपने iPhone पर Genos अपडेट करें, फिर कोशिश करें। इसके लिए iOS 17.4 या उसके बाद का संस्करण चाहिए; पुराने iPhone पर ऐप में अपने ईमेल और पासवर्ड से साइन इन करें।",
                 app_request_invalid: "यह लिंक अधूरा है या बहुत पुराना है।",
                 over: "इस अनुरोध का जवाब दिया जा चुका है, या इसका समय समाप्त हो गया।",
                 invalid_state:
@@ -8996,6 +9387,20 @@ export const hi: DeepPartial<FullMessages> = {
             updateStatus: "स्थिति अपडेट करें",
             setStatusPlaceholder: "अपनी स्थिति सेट करें…",
             statusPresetsLabel: "स्थिति प्रीसेट",
+            presets: {
+                zone: "पूरे ध्यान से काम में",
+                afk: "थोड़ी देर के लिए बाहर",
+                coffee: "कॉफ़ी ब्रेक",
+                lunch: "लंच ब्रेक",
+                holiday: "छुट्टी पर",
+                commuting: "रास्ते में",
+                sick: "बीमारी की छुट्टी पर",
+                traveling: "यात्रा पर",
+                office: "ऑफ़िस से काम",
+                home: "घर से काम",
+                away: "ऑफ़िस से बाहर",
+                quiet: "परेशान न करें",
+            },
             cancel: "रद्द करें",
             reset: "रीसेट",
             set: "सेट",
@@ -10038,6 +10443,7 @@ export const hi: DeepPartial<FullMessages> = {
             reportComment: "टिप्पणी की रिपोर्ट करें…",
             reportNote: "नोट की रिपोर्ट करें…",
             reportPerson: "इस व्यक्ति की रिपोर्ट करें…",
+            reportAnswer: "इस जवाब की रिपोर्ट करें…",
             block: "ब्लॉक करें…",
         },
         report: {
@@ -10045,6 +10451,7 @@ export const hi: DeepPartial<FullMessages> = {
             titleComment: "टिप्पणी की रिपोर्ट करें",
             titleNote: "नोट की रिपोर्ट करें",
             titlePerson: "इस व्यक्ति की रिपोर्ट करें",
+            titleAnswer: "इस जवाब की रिपोर्ट करें",
             reasonLabel: "कारण",
             reasons: {
                 harassment: "उत्पीड़न या धौंस",
@@ -10054,6 +10461,7 @@ export const hi: DeepPartial<FullMessages> = {
                 private_info: "निजी जानकारी",
                 other: "कुछ और",
             },
+            rules: "सामुदायिक नियम",
             noteLabel: "विवरण (वैकल्पिक)",
             notePlaceholder: "उन्हें क्या पता होना चाहिए?",
             sendTo: "किसे भेजें",
@@ -10063,6 +10471,10 @@ export const hi: DeepPartial<FullMessages> = {
             whoSees: "उन्हें आपका नाम और इसकी एक प्रति दिखेगी।",
             whoSeesPerson:
                 "उन्हें आपका नाम और इसकी एक प्रति दिखेगी। {name} को सूचना नहीं दी जाती।",
+            answerSupportOnly:
+                "आपकी टीम इसे नहीं देखती। Genos सपोर्ट को आपका नाम और जवाब की एक प्रति दिखती है।",
+            includeQuestion: "सवाल भी भेजें",
+            includeQuestionHint: "इसे चालू न करने पर केवल जवाब भेजा जाता है।",
             alsoBlock: "{name} को ब्लॉक भी करें",
             alsoBlockHint: "उनकी ओर से कोई सीधा संदेश, कॉल या सूचना नहीं।",
             send: "रिपोर्ट भेजें",
@@ -10087,6 +10499,7 @@ export const hi: DeepPartial<FullMessages> = {
             failed: "ब्लॉक नहीं हो सका। फिर से कोशिश करें।",
             limit: "आप जितने लोगों को ब्लॉक कर सकते हैं, वह सीमा पूरी हो गई है। सेटिंग्स → सुरक्षा में किसी को अनब्लॉक करें।",
             unblock: "अनब्लॉक करें",
+            youBlocked: "आपने {name} को ब्लॉक किया है।",
             listTitle: "ब्लॉक किए गए लोग",
             since: "{date} से",
             none: "आपने किसी को ब्लॉक नहीं किया है।",
@@ -10102,6 +10515,7 @@ export const hi: DeepPartial<FullMessages> = {
                 answer: "{name} ने Genos के एक जवाब की रिपोर्ट की",
             },
             somebody: "किसी",
+            question: "सवाल",
             loading: "रिपोर्ट",
             answerBy: "{when} तक जवाब दें",
             supportToo: "Genos सपोर्ट भी इसे देखता है",
@@ -10139,6 +10553,20 @@ export const hi: DeepPartial<FullMessages> = {
             cropped:
                 "क्रॉप की हुई फ़ोटो जिसे प्रोसेस नहीं किया जा सकता (पहले इसे JPEG में सेव करें)",
             quoted: "“{found}”",
+            taskCard: "टास्क बन गया, लेकिन उसका कार्ड थ्रेड में पोस्ट नहीं हुआ: {reason}",
+            milestoneCard: "माइलस्टोन बन गया, लेकिन उसका कार्ड थ्रेड में पोस्ट नहीं हुआ: {reason}",
+        },
+        words: {
+            title: "अनुमत शब्द",
+            hint: "इस टीम में शब्द फ़िल्टर इन्हें नहीं रोकता।",
+            input: "शब्द या वाक्यांश",
+            add: "अनुमति दें",
+            remove: "{word} हटाएँ",
+            none: "अभी कोई अनुमत शब्द नहीं है।",
+            loadFailed: "अनुमत शब्द लोड नहीं हुए।",
+            addFailed: "शब्द नहीं जुड़ा। फिर से कोशिश करें।",
+            removeFailed: "“{word}” अब भी अनुमत है। फिर से कोशिश करें।",
+            full: "सूची भर गई है। पहले कोई शब्द हटाएँ।",
         },
         fold: {
             messageOne: "{name} का 1 संदेश",

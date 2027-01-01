@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import { keepCaretInSight } from "./keepCaretInSight";
 import { tellWhenDrawn } from "./tellWhenDrawn";
 import { openInApp, showAsWebPart, tellApp, webPartView } from "./webPart";
 import { surfaceOf } from "./webPartAddress";
@@ -27,6 +28,8 @@ export default function WebPartGuard() {
     useLayoutEffect(() => showAsWebPart(webPartView()), []);
 
     useEffect(() => tellWhenDrawn(), []);
+
+    useEffect(() => keepCaretInSight(), []);
 
     useLayoutEffect(() => {
         const address = pathname + search + hash;

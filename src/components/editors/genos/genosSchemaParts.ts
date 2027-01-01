@@ -5,6 +5,7 @@ import {
     defaultInlineContentSpecs,
 } from "@blocknote/core";
 
+import { fileCardBlockSpecs } from "../blocks/fileCardBlocks";
 import { resolveCodeLanguage } from "../codeBlockLanguage";
 import { genosExtraBlockSpecs, genosExtraInlineContentSpecs } from "../genosBlockSpecs";
 import { createCodeCopyButton, getCodeCopyStrings } from "../sub/codeBlockCopyButton";
@@ -114,6 +115,7 @@ export const genosBaseBlockSpecs = () => {
     const { audio, video, ...remaining } = defaultBlockSpecs;
     return {
         ...remaining,
+        ...fileCardBlockSpecs(),
         ...genosExtraBlockSpecs,
         // BlockNote 0.49 moved the code-block options out of `useCreateBlockNote` and into the
         // schema: the syntax-highlighted `codeBlock` replaces the default plain-text one.

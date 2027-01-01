@@ -8,8 +8,11 @@ import { judgeBudget } from "../../scripts/bundleGuard";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 describe("the critical-path budget (MIP-2716)", () => {
-    it("passes at the budget", () => {
-        expect(judgeBudget(760, true).level).toBe("ok");
+    it("passes at the budget, and warns once less than 10 kB of room is left (MIP-4007)", () => {
+        expect(judgeBudget(750, true).level).toBe("ok");
+        expect(judgeBudget(750.1, true).level).toBe("warn");
+        expect(judgeBudget(760, true).level).toBe("warn");
+        expect(judgeBudget(755.5, true).message).toContain("only 4.5 kB of room left");
     });
 
     it("fails a build over budget when enforced, and only warns otherwise", () => {

@@ -60,6 +60,10 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
         count: 1,
         why: "Escape closes a huddle's full view (MIP-3532): the focus can fall back to the page when a control goes away, so the view's own onKeyDown would miss it; not a shortcut anyone looks up, and the listener exists only while the view is open",
     },
+    "features/huddle/callKeys.ts": {
+        count: 2,
+        why: "the keys of a running huddle (MIP-3963): hold Space to talk has its own state (keydown + keyup), and the two Alt+Shift chords of the same listener are named in their buttons' tooltips. They exist only during a call",
+    },
     "features/huddle/lineBesideDialogs.ts": {
         count: 2,
         why: "not shortcuts: Tab and Escape between an open dialog and the call line (MIP-3556). One only notes which way Tab goes; the other sits on the line's own box, outside the dialog's React tree. They exist only during a call",
@@ -79,6 +83,10 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
     "hooks/common/urlLinkModalEvents.ts": {
         count: 1,
         why: "not a shortcut: the next press or key after the link modal closed ends a pending focus return on the task graph (MIP-3180); it reads no key and prevents nothing, and removes itself at once",
+    },
+    "features/tasks/hooks/taskCommentHooks.ts": {
+        count: 1,
+        why: "not a shortcut: a scroll key pressed before the page has moved to a linked comment calls the move off (MIP-4148); it prevents nothing, and is gone once the move is made or called off",
     },
     "lp/kit/LpShell.tsx": { count: 1, why: "Escape on the marketing site, a separate surface" },
 };

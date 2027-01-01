@@ -44,6 +44,7 @@ vi.mock("../components/editors/genos/genosSchema", async (original) => ({
 }));
 vi.mock("@blocknote/react", async (original) => ({
     ...(await original<typeof import("@blocknote/react")>()),
+    FormattingToolbarController: () => null,
     SuggestionMenuController: () => null,
 }));
 vi.mock("../components/editors/HashMention", async (original) => ({

@@ -74,7 +74,8 @@ const page = (rows: React.ReactNode) =>
         </NoteUnreadProvider>
     );
 
-const rowOf = (title: string) => screen.getByText(title).closest("li") as HTMLElement;
+const rowOf = (title: string) =>
+    screen.getByText(title).closest('[role="listitem"]') as HTMLElement;
 const names = (row: HTMLElement) =>
     Array.from(row.querySelectorAll("[data-note-tag]")).map((n) => n.textContent);
 const more = (row: HTMLElement) => row.querySelector("[data-note-tag-more]")?.textContent ?? null;

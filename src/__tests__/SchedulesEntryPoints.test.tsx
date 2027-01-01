@@ -117,14 +117,16 @@ const spotlight = {
 const renderGenos = () =>
     render(
         <CssVarsProvider>
-            <GenosHome
-                accessToken="tok"
-                spotlight={spotlight}
-                teamId="team-7"
-                onOpenSettings={vi.fn()}
-                onPreview={vi.fn()}
-                onSelect={vi.fn()}
-            />
+            <MemoryRouter>
+                <GenosHome
+                    accessToken="tok"
+                    spotlight={spotlight}
+                    teamId="team-7"
+                    onOpenSettings={vi.fn()}
+                    onPreview={vi.fn()}
+                    onSelect={vi.fn()}
+                />
+            </MemoryRouter>
         </CssVarsProvider>
     );
 
@@ -238,14 +240,16 @@ describe("Genos page schedules entry (MIP-1218)", () => {
     it("does not open an empty dialog while the team is unknown", async () => {
         render(
             <CssVarsProvider>
-                <GenosHome
-                    accessToken="tok"
-                    spotlight={spotlight}
-                    teamId={null}
-                    onOpenSettings={vi.fn()}
-                    onPreview={vi.fn()}
-                    onSelect={vi.fn()}
-                />
+                <MemoryRouter>
+                    <GenosHome
+                        accessToken="tok"
+                        spotlight={spotlight}
+                        teamId={null}
+                        onOpenSettings={vi.fn()}
+                        onPreview={vi.fn()}
+                        onSelect={vi.fn()}
+                    />
+                </MemoryRouter>
             </CssVarsProvider>
         );
         await userEvent.click(screen.getByRole("button", { name: NAME }));

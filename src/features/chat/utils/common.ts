@@ -4,6 +4,7 @@
 // activity worker does. See the note in `src/utils/dateUtils.ts`.
 import { getMessages } from "../../../i18n/getMessages";
 import { PreviewMediaKind } from "../../../types/chat";
+import { isUndrawableImage } from "../../../utils/drawableImage";
 
 // `t.chat.sidebar` key per media kind — shared so the chat list and the
 // activity feed label a text-less row identically.
@@ -58,8 +59,11 @@ export function derivePreviewMediaKind(content: any): PreviewMediaKind | null {
     if (!Array.isArray(content)) return null;
     for (const block of content) {
         if (!block || typeof block !== "object") continue;
-        const kind = MEDIA_BLOCK_KINDS[block.type as string];
+        let kind = MEDIA_BLOCK_KINDS[block.type as string];
         if (!kind) continue;
+        if (kind === "image" && isUndrawableImage(block.props?.url, block.props?.name)) {
+            kind = "file";
+        }
         return kind === "image" && isGifUrl(block.props?.url) ? "gif" : kind;
     }
     return null;
@@ -70,13 +74,13 @@ export function getFirstLine(first_line: unknown): string {
     const block = first_line as { type?: string; props?: { name?: string }; content?: unknown };
     const blockType = block.type;
 
-    if (blockType === "image") {
+    if (blockType === "image" && !isUndrawableImage("", block.props?.name)) {
         const name = block.props?.name;
         const label = getMessages().chat.sidebar.previewImage;
         return name ? `${label}: ${name}` : label;
     }
 
-    if (blockType === "file") {
+    if (blockType === "file" || blockType === "image") {
         const name = block.props?.name;
         const label = getMessages().chat.sidebar.previewFile;
         return name ? `${label}: ${name}` : label;

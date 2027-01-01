@@ -3,10 +3,11 @@
  * phone layout, for a project chat only, and nowhere else.
  */
 import { CssVarsProvider } from "@mui/joy/styles";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { MainChatPaneHeader } from "../features/chat/components/headers/MainChatPaneHeader";
+import { en } from "../i18n/locales/en";
 import type { ChatProps } from "../types/chat";
 
 const mobile = vi.hoisted(() => ({ value: false }));
@@ -91,5 +92,25 @@ describe.each([
             ).toBeNull();
             cleanup();
         }
+    });
+});
+
+describe("the Google Meet link (MIP-3975)", () => {
+    const meet = en.chat.headers.quickMeetTooltip;
+
+    it("has no button in the desktop header of any chat", () => {
+        mobile.value = false;
+        for (const kind of [1, 2, 3, 4]) {
+            renderHeader(kind);
+            expect(screen.queryByRole("button", { name: meet }), `type ${kind}`).toBeNull();
+            cleanup();
+        }
+    });
+
+    it('stays in the phone header\'s "…" menu', () => {
+        mobile.value = true;
+        renderHeader(1);
+        fireEvent.click(screen.getByRole("button", { name: en.common.ui.moreMenu.ariaLabel }));
+        expect(screen.getByRole("menuitem", { name: meet })).toBeTruthy();
     });
 });

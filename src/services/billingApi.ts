@@ -163,6 +163,8 @@ export interface PlanLimits {
     note_create_monthly: number | null;
     message_retention_days: number | null;
     upload_max_mb: number | null;
+    /** All of one person's uploads together (MIP-4075). Absent on an older server. */
+    upload_total_mb?: number | null;
     /**
      * The plan's monthly AI credits. PRESENT ONLY when the server
      * enforces credits — its presence is the render switch, the same
@@ -188,6 +190,10 @@ export interface PlanLimits {
     agent_memory?: AgentMemoryLevel;
     agent_history_retention_days?: number | null;
     integrations?: IntegrationName[];
+    /** Starting a huddle is Core and up; joining is on every plan. Absent where huddles are off. */
+    huddle_start_enabled?: boolean;
+    /** Minutes a month in the huddles this person starts, counted for everybody in them. 0 = starts none. */
+    huddle_minutes_month?: number | null;
     /** MCP is a Core-and-up capability; absent on a server that predates it. */
     mcp_enabled?: boolean;
     /**
@@ -199,6 +205,8 @@ export interface PlanLimits {
      */
     webhooks_max?: number | null;
     schedules_max?: number | null;
+    /** Repeating tasks at a time in one project; 0 = not in the plan. Only while they are on. */
+    repeats_per_project_max?: number | null;
     mcp_calls_per_min?: number | null;
     mcp_calls_per_day?: number | null;
     mcp_max_api_keys?: number | null;

@@ -70,10 +70,12 @@ import { NoteRowTags } from "../../../../notes/tags/NoteTagsSummary";
 import { ModalCommentFocusContext } from "../../../context/modalCommentFocus";
 import { useAttachmentClientIds } from "../../../hooks/useAttachmentClientIds";
 import { useAttachmentPreviews } from "../../../hooks/useAttachmentPreviews";
+import { useUndrawnPictures } from "../../../hooks/useUndrawnPictures";
 import { deleteTaskAttachment } from "../../../services/deleteTaskAttachment";
 import { taskCommentKey } from "../../../services/deleteTaskComment";
 import { parseActivityRows } from "../../../utils/activityDeepLink";
 import { AttachmentPicture } from "./sub/AttachmentPicture";
+import { AttachmentSize } from "./sub/AttachmentSize";
 import { TaskActivityFeed } from "./sub/TaskActivityFeed";
 import { TaskCommentEditorBlock } from "./sub/TaskCommentEditorBlock";
 import { TaskCommentList } from "./sub/TaskCommentList";
@@ -246,6 +248,17 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
         return Number.isFinite(parsed) ? parsed : undefined;
     }, [location.pathname, currentTaskId, modalFocus]);
 
+    // Kept here, above the tab panels: the comment list is unmounted with its tab (MIP-4148).
+    const revealedCommentRef = useRef<string | undefined>(undefined);
+
+    // A link to a comment followed while another tab is open shows the comments (MIP-4148). Only
+    // when the linked comment changes: a later tab click must not be undone. A preview window has
+    // tabs of its own that start on the comments.
+    useEffect(() => {
+        if (focusedCommentId !== undefined && !modalFocus) setTabIndex(0);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [focusedCommentId, currentTaskId]);
+
     // A link with `?activity=<id>,<id>` (the Agent Activity tab's "See both changes", MIP-2834)
     // opens this task on its Activity tab, the last one.
     const activityLink = parseActivityRows(location.search).join(",");
@@ -347,13 +360,22 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
         onAttachmentDeleted(attachmentId);
     };
 
+    const { undrawn, onPictureError } = useUndrawnPictures();
     const imageItems = useMemo(
-        () => attachments.filter((a) => previews.get(a.attachment_id)?.kind === "image"),
-        [attachments, previews]
+        () =>
+            attachments.filter((a) => {
+                const preview = previews.get(a.attachment_id);
+                return preview?.kind === "image" && !undrawn.has(preview.url);
+            }),
+        [attachments, previews, undrawn]
     );
     const fileItems = useMemo(
-        () => attachments.filter((a) => previews.get(a.attachment_id)?.kind === "file"),
-        [attachments, previews]
+        () =>
+            attachments.filter((a) => {
+                const preview = previews.get(a.attachment_id);
+                return preview && (preview.kind === "file" || undrawn.has(preview.url));
+            }),
+        [attachments, previews, undrawn]
     );
 
     // State for image preview modal
@@ -657,6 +679,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                 hostZIndex={hostZIndex}
                                 inModal={modalFocus !== null}
                                 myself={myself}
+                                revealedRef={revealedCommentRef}
                                 setEditTargetComment={setEditTargetComment}
                                 setIsInEdit={setIsInEdit}
                                 setMyself={setMyself}
@@ -1093,6 +1116,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                         >
                                             {name}
                                         </Typography>
+                                        <AttachmentSize file={item.file} url={preview.url} />
                                         {isImportableTextFile(name) && taskContent.project && (
                                             // Beside the tile, not on it: clicking
                                             // the tile still downloads.
@@ -1177,7 +1201,10 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                             sx={{ display: "block" }}
                                             onClick={() => handleImageClick(preview.url)}
                                         >
-                                            <AttachmentPicture url={preview.url} />
+                                            <AttachmentPicture
+                                                url={preview.url}
+                                                onError={() => onPictureError(preview.url, name)}
+                                            />
                                         </PlainButton>
                                         <UploadingTileBadge open={isUploading} />
                                     </Box>

@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 import type { ReportItem } from "./safetyApi";
 
 /** The kind of thing, as the person sees it: it picks the words. */
-export type ReportSubject = "message" | "comment" | "note" | "person";
+export type ReportSubject = "message" | "comment" | "note" | "person" | "answer";
 
 export type ReportTarget = {
     subject: ReportSubject;

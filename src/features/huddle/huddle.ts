@@ -7,13 +7,15 @@ import type { ComponentType } from "react";
 import { toast } from "../../components/ui/feedback/toastStore";
 import { getMessages } from "../../i18n";
 import { callState, patchCall, setCallState } from "./callStore";
+import { refreshLiveHuddles } from "./liveHuddles";
+import { isStoppedByPlan, sayPlanNeeded } from "./needsPlan";
 
 type Controller = typeof import("./callController");
 
 let controller: Controller | null = null;
 let screens: ComponentType | null = null;
 
-/** The line and the full view, once a call has fetched them. A call never runs without them. */
+/** The call's windows, once a call has fetched them. A call never runs without them. */
 export const callScreens = (): ComponentType | null => screens;
 
 const load = async (): Promise<Controller> => {
@@ -23,15 +25,21 @@ const load = async (): Promise<Controller> => {
     return loaded;
 };
 
-/** Starts the chat's huddle or joins the one that runs. In it already: opens the full view. */
+/** Starts the chat's huddle or joins the one that runs. In it already: opens the call window. */
 export const joinHuddle = async (channelId: string, chatName: string): Promise<void> => {
     const { call, joining } = callState();
     if (joining === channelId) return;
     if (call?.channelId === channelId && call.phase !== "moved") {
-        patchCall({ fullView: true });
+        patchCall({ window: "call" });
         return;
     }
     setCallState({ joining: channelId, full: null });
+    if (isStoppedByPlan(channelId)) {
+        // My plan, or who is in the huddle, may have changed since the list was read.
+        await refreshLiveHuddles();
+        if (callState().joining !== channelId) return;
+        if (isStoppedByPlan(channelId)) return sayPlanNeeded();
+    }
     let ready: Controller;
     try {
         ready = await load();
@@ -47,6 +55,7 @@ export const joinHuddle = async (channelId: string, chatName: string): Promise<v
 
 /** Ends the call here, if one runs. */
 export const leaveHuddle = (): void => {
+    if (callState().preview) setCallState({ preview: null });
     if (callState().call || callState().joining) controller?.leave();
     if (callState().joining) setCallState({ joining: null });
 };

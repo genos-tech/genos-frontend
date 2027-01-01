@@ -36,23 +36,23 @@ import type { ActivityMessageProps } from "../../../types/chat";
 export const V3_ACTIVITIES_READ_EVENT = "v3:activities:read";
 
 /**
- * Flip the given activity ids to `isRead: true` in IDB and notify the
- * sidebar. No-ops on an empty id list (older backends omit the field) and
- * on ids not present in the local store (another team's rows, or entries
+ * Flip the given activity ids to `isRead` in IDB and notify the sidebar.
+ * `false` is a "Done" taken back on another device (MIP-3926). No-ops on an
+ * empty id list (older backends omit the field) and on ids not present in the local store (another team's rows, or entries
  * that aged out of the 30-day window). Failures are non-fatal — the next
  * `loadActivityHistory` reconciles from the server, which is already the
  * source of truth for `is_read`.
  */
-export async function handleV3ActivitiesRead(activityIds: string[]): Promise<void> {
+export async function handleV3ActivitiesRead(activityIds: string[], isRead = true): Promise<void> {
     if (!activityIds || activityIds.length === 0) return;
     try {
         const service = new ActivityService();
         const all = await service.getAllActivityMessages();
-        const clearing = new Set(activityIds);
+        const named = new Set(activityIds);
         const affected: ActivityMessageProps[] = [];
         for (const row of all) {
-            if (clearing.has(row.activityId) && row.isRead === false) {
-                affected.push({ ...row, isRead: true });
+            if (named.has(row.activityId) && row.isRead === !isRead) {
+                affected.push({ ...row, isRead });
             }
         }
         if (affected.length > 0) {

@@ -25,4 +25,13 @@ describe("browserKind: which steps allow the microphone", () => {
         vi.stubGlobal("genosDesktop", {});
         expect(browserKind(`${MAC} Chrome/143.0 Safari/537.36`, 0)).toBe("desktop");
     });
+
+    it.each(["Windows NT 10.0; Win64; x64", "X11; Linux x86_64"])(
+        "the desktop app asks by itself on %s",
+        (system) => {
+            vi.stubGlobal("genosDesktop", {});
+            const agent = `Mozilla/5.0 (${system}) Chrome/143.0 Safari/537.36`;
+            expect(browserKind(agent, 0)).toBe("desktopAsks");
+        }
+    );
 });

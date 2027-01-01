@@ -9,7 +9,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { markProjectArchived, resetArchiveStateForTests } from "../features/archive/archiveState";
 import { ProjectReadOnlyGate } from "../features/archive/ProjectReadOnly";
 import { useProjectReadOnly } from "../features/archive/useProjectReadOnly";
-import { attachArchivedToast } from "../services/api";
+import { attachRefusalToasts } from "../services/api";
 import { ChannelService } from "../services/channel/channelService";
 import { subscribeRequestErrors, type RequestErrorKind } from "../services/requestErrorNotifier";
 import type { ProjectProps } from "../types/tasks";
@@ -95,7 +95,7 @@ const kinds = async (send: () => Promise<unknown>) => {
 
 describe("v3 409 archived", () => {
     it("shows the archived toast on an attached instance, and only for code=archived", async () => {
-        const api = attachArchivedToast(axios.create());
+        const api = attachRefusalToasts(axios.create());
         refuse(api, 409, { code: "archived" });
         expect(await kinds(() => api.post("/x"))).toEqual(["archived"]);
         refuse(api, 409, { error: "other" });

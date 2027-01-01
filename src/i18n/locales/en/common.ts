@@ -405,6 +405,7 @@ export const common = {
         cancel: "Cancel",
         nameEmpty: "Name cannot be empty.",
         renameError: "Couldn't rename. Please try again.",
+        projectNameTaken: "Another project in this team already uses that name.",
         transferOwner: "Transfer ownership",
         transferTitle: "Transfer ownership?",
         transferTeamDescription:
@@ -565,6 +566,8 @@ export const common = {
         emoji: "Emoji",
         attachFile: "Attach image or file",
         gif: "GIF",
+        meetSlashTitle: "Google Meet link",
+        meetSlashDescription: "Make a link and put it in the message",
         gifSlashDescription: "Search GIPHY and insert a GIF",
         gifSlashGroup: "Media",
         gifSearchPlaceholder: "Search GIFs…",
@@ -574,6 +577,9 @@ export const common = {
         gifLoading: "Loading…",
         gifAttribution: "Powered by GIPHY",
         emojiTypingHint: ":+typing",
+        // The names a screen reader says for the boxes a person types into (MIP-4136).
+        descriptionBoxName: "Description",
+        commentBoxName: "Comment",
         askGenosSelection: "Ask Genos about the selected text",
         emojiGroup: "Emoji",
         teamEmojiGroup: "Team Emoji",

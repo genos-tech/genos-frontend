@@ -71,13 +71,27 @@ export const detectBootStart = (perf: Pick<Performance, "getEntriesByType"> = pe
     }
 };
 
-/** The entry script's content hash identifies the build without any config. */
+/** FNV-1a: a short, synchronous fingerprint; nothing depends on it being hard to forge. */
+const fingerprint = (text: string): string => {
+    let hash = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) {
+        hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0;
+    }
+    return hash.toString(16).padStart(8, "0");
+};
+
+/**
+ * The entry script's content hash identifies the build without any config, together with the
+ * import map's: a change outside the entry leaves the entry's name and changes the map.
+ */
 export const detectBuildId = (doc: Document = document): string => {
     const src = doc.querySelector<HTMLScriptElement>(
         'script[type="module"][src*="/assets/"]'
     )?.src;
     const m = src ? /\/assets\/index-([A-Za-z0-9_-]+)\.js/.exec(src) : null;
-    return (m?.[1] ?? "").slice(0, 40);
+    const map = doc.querySelector('script[type="importmap"]')?.textContent;
+    const id = m && map ? `${m[1]}.${fingerprint(map)}` : (m?.[1] ?? "");
+    return id.slice(0, 40);
 };
 
 export const buildPayload = (samples: PerfSample[], ctx: PerfContext) => ({ samples, ctx });

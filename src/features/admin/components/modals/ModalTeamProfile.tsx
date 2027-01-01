@@ -41,7 +41,8 @@ import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../../../i18n";
-import { g } from "../../../../theme/tokens";
+import { noRoomError } from "../../../../services/uploadRoomText";
+import { g, rem } from "../../../../theme/tokens";
 import { TeamProfileProps, UserProps } from "../../../../types/admin";
 import { buildAvatarSrc } from "../../../../utils/avatarSrc";
 import { extractYYYYMMDD } from "../../../../utils/dateUtils";
@@ -317,7 +318,10 @@ export const ModalTeamProfile = (props: ModalTeamProfileProps) => {
             const uploadProfileImageData = await uploadProfileImageResponse.json();
 
             if (!uploadProfileImageResponse.ok) {
-                throw new Error(t.admin.teamProfile.uploadFailed);
+                throw (
+                    noRoomError(uploadProfileImageData) ??
+                    new Error(t.admin.teamProfile.uploadFailed)
+                );
             } else {
                 localStorage.setItem(
                     "teamImgPath",
@@ -550,7 +554,7 @@ export const ModalTeamProfile = (props: ModalTeamProfileProps) => {
                                                             sx={{
                                                                 userSelect: "text",
                                                                 color: g.text.primary,
-                                                                fontSize: "18px",
+                                                                fontSize: rem(18),
                                                             }}
                                                         >
                                                             {teamProfile.teamName}
@@ -625,7 +629,7 @@ export const ModalTeamProfile = (props: ModalTeamProfileProps) => {
                                                     minWidth: 0,
                                                     userSelect: "text",
                                                     color: g.text.secondary,
-                                                    fontSize: "13px",
+                                                    fontSize: rem(13),
                                                     fontFamily: "monospace",
                                                 }}
                                             >
@@ -685,7 +689,7 @@ export const ModalTeamProfile = (props: ModalTeamProfileProps) => {
                                                     fontWeight={600}
                                                     sx={{
                                                         userSelect: "text",
-                                                        fontSize: "20px",
+                                                        fontSize: rem(20),
                                                         color: g.text.primary,
                                                         whiteSpace: "nowrap",
                                                     }}

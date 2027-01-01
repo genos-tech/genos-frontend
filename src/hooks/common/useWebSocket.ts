@@ -159,11 +159,13 @@ export const useWebSocket = (
     // `myself.teamId`: `useAppInitialization` advances it only once the
     // team-switch IndexedDB wipe has finished, and the socket is one of
     // the consumers that must not run ahead of that.
+    const latest = useRef<Socket | null>(null);
     useEffect(() => {
         const token = tokenRef.current;
         if (!token || !myself.userId) return;
 
         const _socket = createSocket(token);
+        latest.current = _socket;
         noteSocketToken(_socket, token);
         retryRefusedConnect(_socket);
         setSocketInstance((prev) => {
@@ -174,6 +176,17 @@ export const useWebSocket = (
             return _socket;
         });
     }, [hasToken, myself.userId, currentTeamId, socketGeneration]);
+
+    // The workspace goes away and the page stays: in the phone app's kept view, at every new
+    // screen (MIP-3847). Its connection would stay open, one more each time.
+    useEffect(
+        () => () => {
+            if (!latest.current) return;
+            stopConnectRetry(latest.current);
+            latest.current.disconnect();
+        },
+        []
+    );
 
     // Poll socket.connected status instead of relying on event listeners,
     // because cleanupWebSocketHandlers removes all listeners for shared events.

@@ -4,6 +4,7 @@ import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { g } from "../../../../theme/tokens";
+import { NOTE_ROW } from "../context/noteItemContext";
 
 interface Props {
     /** Finished (Closed or Rejected) milestone folders: the number the row shows. */
@@ -34,6 +35,7 @@ export function ClosedMilestonesToggle({
     return (
         <AppTooltip title={action}>
             <NavItem
+                {...NOTE_ROW}
                 aria-label={`${label}: ${action}`}
                 aria-pressed={shown}
                 count={count}

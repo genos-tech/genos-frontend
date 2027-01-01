@@ -71,6 +71,8 @@ export const useChatListItem = ({ chat, myself, isPinnedChat }: UseChatListItemP
     };
 
     const onClickHandler = ({ useCM, useTM }: ChatListItemLive) => {
+        // Also when the chat is already the open one, which no pane would notice.
+        void channelService.clearUnread(v3ChannelId);
         // Mobile is a single-pane stack where the URL — not
         // `currentMainChat` — decides which pane is on screen (see
         // `MobileChatHome`), so opening a chat has to move the URL.
@@ -148,6 +150,7 @@ export const useChatListItem = ({ chat, myself, isPinnedChat }: UseChatListItemP
     };
 
     const splitOpenHandler = ({ useCM, useTM }: ChatListItemLive) => {
+        void channelService.clearUnread(v3ChannelId);
         if (
             `${useCM.currentMainChat?.chatType}-${useCM.currentMainChat?.chatId}-${useCM.currentMainChat?.chatName}` !==
             `${chat.chatType}-${chat.chatId}-${chat.chatName}`

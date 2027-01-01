@@ -55,7 +55,14 @@ export const NoteOpenFailure = ({ useNM, onMobileBack, socket = null }: NoteOpen
                     </IconButton>
                 </Box>
             )}
-            <Box sx={{ flex: 1, minHeight: 0 }}>
+            <Box
+                // For the phone app's view (`tellWhenDrawn.ts`).
+                data-load-failed={(!failure.retrying && failure.reason === "failed") || undefined}
+                sx={{ flex: 1, minHeight: 0 }}
+                data-note-refused={
+                    (!failure.retrying && failure.reason === "not_found") || undefined
+                }
+            >
                 {failure.retrying ? (
                     <Box
                         sx={{

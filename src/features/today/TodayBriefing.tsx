@@ -11,10 +11,12 @@ import OutboxRoundedIcon from "@mui/icons-material/OutboxRounded";
 import PersonAddAlt1RoundedIcon from "@mui/icons-material/PersonAddAlt1Rounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
-import { Box, IconButton, Typography } from "@mui/joy";
+import { Box, Button, IconButton, Typography } from "@mui/joy";
 
+import { visuallyHidden } from "../../components/ui/a11y/visuallyHidden";
 import { AppTooltip } from "../../components/ui/AppTooltip";
 import { EmptyState } from "../../components/ui/feedback/EmptyState";
+import { SkeletonRows } from "../../components/ui/feedback/Skeleton";
 import { useHashMentionData } from "../../context/HashMentionDataContext";
 import { fmt, useTranslation } from "../../i18n";
 import { withTasks } from "../../i18n/sections/tasks";
@@ -41,6 +43,15 @@ import { TodaySkeleton } from "./TodaySkeleton";
 import { TodaySummary } from "./TodaySummary";
 import { TodayTaskRow } from "./TodayTaskRow";
 import { BriefingTodayView } from "./useBriefingToday";
+
+/** "Look at these first" while it is on its way: as many rows as it has at most, at their height. */
+const WAITING_ROWS = 3;
+const WAITING_ROWS_SX = {
+    listStyle: "none",
+    "& [data-skeleton] > *": { minHeight: ROW_MIN_HEIGHT, borderBottom: "1px solid transparent" },
+    "& [data-skeleton] > *:not(:last-child)": { borderBottomColor: g.border.subtle },
+    "& [data-skeleton] > *:last-child": { borderBottom: 0 },
+} as const;
 
 type Props = {
     /** Page only: "Mark done" / "Move to tomorrow" on the member's own rows (MIP-1992). */
@@ -219,9 +230,11 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
                         : a.sinceFirst}
                 </Typography>
             </Box>
-            <AppTooltip title={a.refresh}>
+            <AppTooltip title={view.updating ? a.states.updating : a.refresh}>
                 <IconButton
                     aria-label={a.refresh}
+                    // Also the sign that a newer answer is on its way (MIP-3884).
+                    loading={view.updating}
                     size="sm"
                     sx={{ minWidth: 44, minHeight: 44 }}
                     variant="plain"
@@ -230,6 +243,9 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
                     <RefreshRoundedIcon />
                 </IconButton>
             </AppTooltip>
+            <Box aria-live="polite" data-testid="today-updating-words" sx={visuallyHidden}>
+                {view.updating ? a.states.updating : ""}
+            </Box>
         </Box>
     );
 
@@ -238,7 +254,7 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
         body = <TodaySkeleton label={a.states.loading} />;
     } else if (view.status === "unavailable") {
         body = <EmptyState size="sm" title={a.states.unavailable} />;
-    } else if (view.status === "error" || !view.data) {
+    } else if (!view.data) {
         body = (
             <EmptyState
                 action={{ label: a.states.retry, onClick: view.refresh }}
@@ -255,7 +271,9 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
         const taskRow = (
             task: BriefingTask,
             context?: ReactNode,
-            actions: false | "leaves" | "stays" = false
+            actions: false | "leaves" | "stays" = false,
+            // The answer the row is from: a list kept while the new one loads has its own.
+            from: BriefingToday["window"] = d.window
         ) => (
             <TodayTaskRow
                 key={task.taskId}
@@ -265,13 +283,13 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
                 href={taskHref(task)}
                 keepsOnTomorrow={actions === "stays"}
                 projectAvatarSrc={task.projectId != null ? avatars.get(task.projectId) : undefined}
-                source={d.window}
+                source={from}
                 task={withProjectName(task, projects)}
                 onAction={actions && onAction ? (act) => onAction(task, act) : undefined}
                 onOpen={open}
                 onStatus={
                     actions && onStatus
-                        ? (next, statusName) => onStatus(task, next, statusName, d.window)
+                        ? (next, statusName) => onStatus(task, next, statusName, from)
                         : undefined
                 }
             />
@@ -317,18 +335,57 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
                 </TodaySection>
             );
         }
-        if (d.suggestedNext.length > 0) {
+        // Asked for after the rest (MIP-3854): its card holds the place while it is on its way.
+        const nextFailed = view.suggestedFailed === true;
+        const nextWaiting =
+            d.suggestedNextLater === true && !nextFailed && view.status !== "error";
+        if (d.suggestedNext.length > 0 || nextWaiting || nextFailed) {
             sections.push(
                 <TodaySection
                     key="next"
-                    count={d.suggestedNext.length}
+                    count={d.suggestedNext.length > 0 ? d.suggestedNext.length : undefined}
                     hue="accent"
                     icon={AutoAwesomeRoundedIcon}
                     title={a.sections.next}
                 >
+                    {nextWaiting ? (
+                        <Box component="li" sx={WAITING_ROWS_SX}>
+                            <SkeletonRows count={WAITING_ROWS} twoLines />
+                        </Box>
+                    ) : null}
                     {d.suggestedNext.map((task) =>
-                        taskRow(task, reasonLine(task, a, locale), "stays")
+                        taskRow(
+                            task,
+                            reasonLine(task, a, locale),
+                            "stays",
+                            d.suggestedSource ?? d.window
+                        )
                     )}
+                    {nextFailed ? (
+                        <Box component="li" sx={{ listStyle: "none", px: 1.25, py: 0.75 }}>
+                            <Box
+                                role="alert"
+                                sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    flexWrap: "wrap",
+                                    gap: 1,
+                                }}
+                            >
+                                <Typography level="body-sm" sx={{ color: g.danger.text }}>
+                                    {a.states.nextError}
+                                </Typography>
+                                <Button
+                                    size="sm"
+                                    sx={{ minHeight: 44 }}
+                                    variant="outlined"
+                                    onClick={view.refresh}
+                                >
+                                    {a.states.retry}
+                                </Button>
+                            </Box>
+                        </Box>
+                    ) : null}
                 </TodaySection>
             );
         }
@@ -453,6 +510,31 @@ export const TodayBriefing = ({ view, onAction, onStatus, extra }: Props) => {
         const quiet = total(d) === 0;
         body = (
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+                {view.status === "error" ? (
+                    <Box
+                        role="alert"
+                        sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1 }}
+                    >
+                        <Typography level="body-sm" sx={{ color: g.danger.text }}>
+                            {view.loadedAt
+                                ? fmt(a.states.stale, {
+                                      time: formatAgentWhen(
+                                          new Date(view.loadedAt).toISOString(),
+                                          locale
+                                      ),
+                                  })
+                                : a.states.error}
+                        </Typography>
+                        <Button
+                            size="sm"
+                            sx={{ minHeight: 44 }}
+                            variant="outlined"
+                            onClick={view.refresh}
+                        >
+                            {a.states.retry}
+                        </Button>
+                    </Box>
+                ) : null}
                 <TodaySummary anchors={anchors} copy={a} data={d} />
                 {extra}
                 {quiet ? (

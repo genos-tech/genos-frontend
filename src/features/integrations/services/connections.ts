@@ -50,7 +50,7 @@ export interface GithubAppBlock {
 }
 
 export interface ConnectionsResponse {
-    primary_auth_provider: "email" | "google" | "github";
+    primary_auth_provider: "email" | "google" | "github" | "apple";
     connections: Connection[];
     github_app?: GithubAppBlock;
 }

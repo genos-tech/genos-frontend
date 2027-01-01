@@ -74,9 +74,12 @@ export const APP_ROUTES = [
     "/oauth/success",
     "/oauth/consent",
     "/oauth/app",
+    "/oauth/app/return",
     "/verify-email",
     "/accept-invite",
     "/jointeam",
+    // Where the phone app's web view waits (MIP-3847). With a 404 the app throws the view away.
+    "/app/idle",
 ];
 /** `/app/workspace`: what a screen of the phone app opens (MIP-3500). Its web view shows no page with an error status. */
 export const APP_PREFIXES = ["/workspace", "/app/workspace"];
@@ -94,6 +97,22 @@ export const isKnownRoute = (pathname, manifestPages) => {
 };
 
 const COMPRESSIBLE = /^(text\/|application\/(json|xml|manifest\+json|rss\+xml)|image\/svg)/;
+
+/**
+ * The Mac app's files (MIP-3503): the download page links `/desktop/<name>`, and a released app
+ * reads its update feed there. Each is sent on to the latest published release, so where the files
+ * are kept can change without a new page or a new app. Only these names.
+ */
+export const DESKTOP_FILES = [
+    "Genos-mac-arm64.dmg",
+    "Genos-mac-x64.dmg",
+    "updates-mac-arm64.json",
+    "updates-mac-x64.json",
+];
+const DESKTOP_RELEASE = "https://github.com/genos-tech/genos-desktop/releases/latest/download";
+
+/** Which links open the phone app. Apple wants JSON, and the file has no extension. */
+const APP_LINKS_FILE = "/.well-known/apple-app-site-association";
 
 /** Header rules from serve.json. Only the two patterns the build writes are understood; anything else fails loudly. */
 const loadHeaderRules = (dist) => {
@@ -370,11 +389,23 @@ export const createSpaServer = (distDir, { log = console.log } = {}) => {
         }
         const decoded = decodeURIComponent(url.pathname);
         if (key === "/_seo" || key.startsWith("/_seo/")) return notFound(req, res);
+        if (key.startsWith("/desktop/")) {
+            const name = DESKTOP_FILES.find((file) => url.pathname === `/desktop/${file}`);
+            if (!name) return notFound(req, res);
+            // Not kept by the browser: "latest" moves with each release.
+            return send(req, res, 302, Buffer.from(""), "text/plain; charset=utf-8", {
+                Location: `${DESKTOP_RELEASE}/${name}`,
+                "Cache-Control": "no-store",
+            });
+        }
 
         // A real file in dist (never a directory, never outside it).
         const abs = resolve(join(dist, decoded));
         if (abs.startsWith(dist + sep) && existsSync(abs) && statSync(abs).isFile()) {
-            const type = TYPES[extname(abs).toLowerCase()] ?? "application/octet-stream";
+            const type =
+                decoded === APP_LINKS_FILE
+                    ? TYPES[".json"]
+                    : (TYPES[extname(abs).toLowerCase()] ?? "application/octet-stream");
             const packed = `${abs}.br`;
             const brotli =
                 /\bbr\b/.test(String(req.headers["accept-encoding"] ?? "")) && existsSync(packed);

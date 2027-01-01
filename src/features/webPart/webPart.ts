@@ -21,11 +21,22 @@ declare global {
 }
 
 export type ToApp =
-    /** The page shows what it was opened for. */
-    | { type: "ready" }
+    /**
+     * The page shows what it was opened for. With `listening` the page can be sent on to another
+     * address (`KeptPage`), with `failed` its code did not arrive: the app builds its view anew.
+     */
+    | { type: "ready"; listening?: true; failed?: true }
     | { type: "need-token" }
     /** What the screen was opened for is on it. */
     | { type: "drawn" }
+    /** A note page: does the phone keep a copy of the note (`storedNote.ts`)? */
+    | { type: "copy-wanted" }
+    /** That copy is on the screen, over the note page that loads. */
+    | { type: "copy-shown" }
+    /** What the page was opened for could not be fetched. */
+    | { type: "load-failed" }
+    /** The person wrote in the page. */
+    | { type: "edited" }
     /** Something this part does not show itself: the app decides where it opens. */
     | { type: "open-link"; url: string }
     /** Done here: the app goes back. */
@@ -35,11 +46,17 @@ export type ToApp =
     /** What the app's top bar holds for this page (`appBar.ts`). */
     | BarMessage
     /** A Genos address for the phone's clipboard. */
-    | { type: "copy-link"; url: string };
+    | { type: "copy-link"; url: string }
+    /** A view choice for the app to keep; null: it was taken away (`viewChoices.ts`). */
+    | { type: "view-choice"; key: string; value: string | null }
+    /** The code files this view has, for the app to keep (`keptCode.ts`). */
+    | { type: "code-list"; paths: string[] };
 
 /** The event on `window` that brings the app's answers. */
 export const FROM_APP_EVENT = "genos-native";
 export const WEB_PART_PREFIX = "/app";
+/** Where a view that the app keeps waits between screens: nothing of anybody is shown there. */
+export const WEB_PART_IDLE = `${WEB_PART_PREFIX}/idle`;
 /** Kept for the life of the web view, so a page that starts again still knows where it is. */
 export const WEB_PART_MARK = "genos-web-part";
 /** Kept beside it when the app's own bar holds the page's title and actions. */
@@ -98,23 +115,56 @@ export const webPartView = (): WebPartView => {
 /** The phone app sells nothing: no price, plan or credit button is drawn inside it. */
 export const canBuyHere = (): boolean => !inWebPart();
 
-export const tellApp = (message: ToApp): void => bridge()?.postMessage(JSON.stringify(message));
+/**
+ * The app may keep one web view and send it from page to page (MIP-3847). It numbers each page it
+ * asks for, and every message says which one it is from, so that a late word of the page before is
+ * not taken for the new one. No number: the page has a view of its own.
+ */
+const VISIT_MARK = "genos-web-part-visit";
+
+export const keptVisit = (): number | null => {
+    try {
+        const mark = sessionStorage.getItem(VISIT_MARK);
+        return mark === null ? null : Number(mark);
+    } catch {
+        return null;
+    }
+};
+
+export const startVisit = (visit: number): void =>
+    sessionStorage.setItem(VISIT_MARK, String(visit));
+
+export const tellApp = (message: ToApp): void => {
+    const visit = keptVisit();
+    const post = () =>
+        bridge()?.postMessage(
+            JSON.stringify(visit === null ? message : { ...message, visit: visit })
+        );
+    // The app takes its cover off a kept view at this word, so the page has to be painted first:
+    // until then the view still shows the page before. Two frames: one to paint, one to be sure.
+    if (visit !== null && message.type === "ready" && !message.listening) {
+        requestAnimationFrame(() => requestAnimationFrame(post));
+    } else post();
+};
 
 /** Where a file came from that the page shows from its own memory. */
 const sources = new Map<string, string>();
 
 /** Remembers it, so that the app can be handed an address it can fetch itself. */
 export const cameFrom = (shown: string, source: string): string => {
-    if (shown.startsWith("blob:")) sources.set(shown, source);
+    if (/^(blob|data):/.test(shown) && shown !== source) sources.set(shown, source);
     return shown;
 };
+
+/** The real address of a file, given the one the page shows it from. */
+export const sourceOf = (shown: string): string => sources.get(shown) ?? shown;
 
 /** Hands an address to the app, which opens its own screen for it or the phone's browser. */
 export const openInApp = (address: string | URL): void => {
     try {
         tellApp({
             type: "open-link",
-            url: new URL(sources.get(String(address)) ?? address, window.location.href).href,
+            url: new URL(sourceOf(String(address)), window.location.href).href,
         });
     } catch {
         // Not an address: there is nothing to open.

@@ -11,32 +11,47 @@ import { startAnalyticsOutsideMarketing } from "./components/analyticsRouteGateH
 import { PageNotFound } from "./components/layout/pageNotFound";
 import { PublicPageLoadFailed } from "./components/ui/feedback/ScreenLoadFailed";
 import { AuthGuard, GuestGuard } from "./features/admin/authGuard";
-import { AcceptInviteHandler } from "./features/admin/components/AcceptInviteHandler";
-import { AppReturnPage } from "./features/admin/components/AppReturnPage";
+import {
+    AcceptInviteHandler,
+    AppReturnPage,
+    JoinTeam,
+    OAuthConsentPage,
+    OAuthSuccessHandler,
+    preloadAuthScreen,
+    preloadJoinTeamLater,
+    ResetPasswordForm,
+    VerifyEmailHandler,
+} from "./features/admin/authScreens";
 import { AuthShell } from "./features/admin/components/AuthShell";
-import { JoinTeam } from "./features/admin/components/joinTeamFrom";
-import { OAuthConsentPage } from "./features/admin/components/OAuthConsentPage";
-import { OAuthSuccessHandler } from "./features/admin/components/OAuthSuccessHandler";
-import { ResetPasswordForm } from "./features/admin/components/ResetPasswordForm";
 import { SignInForm } from "./features/admin/components/SignInForm";
 import { SignUpForm } from "./features/admin/components/SignUpForm";
-import { VerifyEmailHandler } from "./features/admin/components/VerifyEmailHandler";
 import { RootGate } from "./features/admin/RootGate";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
+import { KeptPage } from "./features/webPart/KeptPage";
 import { preloadWebPartScreen } from "./features/webPart/preloadScreen";
 import { hasApp, WEB_PART_PREFIX } from "./features/webPart/webPart";
 import { installBootstrapAdapter } from "./services/bootstrap/bootstrapAdapter";
+import { OpenInAppGate } from "./services/notifications/OpenInAppGate";
+import { noteTeamOfLoad } from "./services/notifications/openInTeam";
 import { noteArrival, watchOwnLinks } from "./services/notifications/openLinksInApp";
 import { registerServiceWorkerOnBoot } from "./services/notifications/pushSubscription";
+import { startStoredCodeCleanup } from "./services/notifications/storedCode";
 import { startLongTaskObserver } from "./services/perfObserver";
 import { startLabellingExternalLinks } from "./utils/labelExternalLinks";
-import { lazyScreen } from "./utils/preloadableLazy";
+import { lazyScreen, screenWhenLoaded } from "./utils/preloadableLazy";
 
 import { App } from "./App";
 import { AuthLayout } from "./AuthLayout";
-import { applyDocumentLocale, bootI18n, resolveInitialLocale } from "./i18n";
+import {
+    applyDocumentLocale,
+    bootI18n,
+    loadLocale,
+    resolveInitialLocale,
+    resolveOwnLocale,
+} from "./i18n";
 import { LangPathRoutes } from "./lp/LangPathRoutes";
 import type { SegmentKey } from "./lp/segments";
+import { DESKTOP_DOWNLOAD_ON } from "./lp/seo/desktopDownload";
 import { PRERENDER_ATTR } from "./lp/seo/injectHead";
 
 // The public marketing pages are code-split away from the app entry.
@@ -56,6 +71,7 @@ installBootstrapAdapter();
 // A link of another program may belong in the Mac app (MIP-3779). Read before the router changes
 // the address.
 noteArrival();
+noteTeamOfLoad();
 watchOwnLinks();
 
 const GenosBlogArticlePage = lazyScreen(
@@ -65,6 +81,7 @@ const GenosBlogArticlePage = lazyScreen(
 const GenosBlogPage = lazyScreen(() => import("./lp/BlogPage"), PublicPageLoadFailed);
 const GenosDocsPage = lazyScreen(() => import("./lp/DocsPage"), PublicPageLoadFailed);
 const GenosDemoPage = lazyScreen(() => import("./lp/DemoPage"), PublicPageLoadFailed);
+const GenosDownloadPage = lazyScreen(() => import("./lp/DownloadPage"), PublicPageLoadFailed);
 const GenosMigratePage = lazyScreen(() => import("./lp/MigratePage"), PublicPageLoadFailed);
 const GenosIntegrationsPage = lazyScreen(
     () => import("./lp/IntegrationsPage"),
@@ -79,6 +96,10 @@ const GenosLegalPage = lazyScreen(() => import("./lp/LegalPage"), PublicPageLoad
 const GenosPlansPage = lazyScreen(() => import("./lp/PlansPage"), PublicPageLoadFailed);
 const GenosQuickStartPage = lazyScreen(() => import("./lp/QuickStartPage"), PublicPageLoadFailed);
 const GenosPrivacyPage = lazyScreen(() => import("./lp/PrivacyPage"), PublicPageLoadFailed);
+const GenosCommunityRulesPage = lazyScreen(
+    () => import("./lp/CommunityRulesPage"),
+    PublicPageLoadFailed
+);
 const GenosTermsPage = lazyScreen(() => import("./lp/TermsPage"), PublicPageLoadFailed);
 const GenosSubprocessorsPage = lazyScreen(
     () => import("./lp/SubprocessorsPage"),
@@ -97,8 +118,9 @@ const GenosAccessibilityPage = lazyScreen(
 const GenosChangelogPage = lazyScreen(() => import("./lp/ChangelogPage"), PublicPageLoadFailed);
 
 // A screen of the Genos phone app opens its web part here (MIP-3500). No such address in a browser.
-const WebPartEntry = lazyScreen(
-    () => import("./features/webPart/WebPartEntry"),
+// Not `lazy()`: behind a fallback the token is asked for about 300 ms later (MIP-3743).
+const WebPartEntry = screenWhenLoaded(
+    () => import("./features/webPart/WebPartEntry").then((module) => module.default),
     PublicPageLoadFailed
 );
 
@@ -115,6 +137,7 @@ startAnalyticsOutsideMarketing(window.location.pathname);
 // and on iOS, no worker means the page can't become a push-capable
 // installed PWA at all.
 registerServiceWorkerOnBoot();
+startStoredCodeCleanup();
 
 if (hasApp()) preloadWebPartScreen(window.location.pathname);
 
@@ -151,6 +174,8 @@ const publicSegmentPage = (segment: SegmentKey) => (
 const tree = (
     <Router>
         <AnalyticsRouteGate />
+        {/* The phone app sends its one web view from page to page (MIP-3847). */}
+        {hasApp() && <KeptPage />}
         <LangPathRoutes>
             {/* Public company / marketing page. Fully isolated from the auth
                 stack: no AuthProvider, no guards, no redirects. */}
@@ -181,6 +206,11 @@ const tree = (
                 the public billing/plans endpoint (no auth stack, no guards). */}
             <Route element={publicPage(GenosPlansPage)} path="/plans" />
 
+            {/* The Mac app (MIP-3503). Only when its switch is on: off, the address is unknown. */}
+            {DESKTOP_DOWNLOAD_ON && (
+                <Route element={publicPage(GenosDownloadPage)} path="/download" />
+            )}
+
             {/* English marketing / engineering blog. Snapshots live under
                 src/lp/blog/; sync from genos-docs/marketing via blog:sync.
                 Japanese platform drafts are intentionally not published here. */}
@@ -203,6 +233,8 @@ const tree = (
 
             {/* 利用規約 — the public Terms of Service (interim v1, MIP-1843). */}
             <Route element={publicPage(GenosTermsPage)} path="/terms" />
+            {/* The community rules: part of the terms, in plain words (MIP-3634). */}
+            <Route element={publicPage(GenosCommunityRulesPage)} path="/community-rules" />
 
             {/* Contact form (MIP-1261): mailed to support, not stored. ?topic=enterprise is the Enterprise variant. */}
             <Route element={publicPage(GenosContactPage)} path="/contact" />
@@ -231,9 +263,7 @@ const tree = (
             {/* One manual topic (MIP-2331), rendered from src/manual/manual.<lang>.json. */}
             <Route element={publicPage(GenosDocsPage)} path="/docs/:topic" />
 
-            {hasApp() && (
-                <Route element={publicPage(WebPartEntry)} path={`${WEB_PART_PREFIX}/*`} />
-            )}
+            {hasApp() && <Route element={<WebPartEntry />} path={`${WEB_PART_PREFIX}/*`} />}
 
             {/* All routes that need authentication context. */}
             <Route element={<AuthLayout />}>
@@ -275,6 +305,7 @@ const tree = (
                         ask before it returns to the app (MIP-3495). No guard: it neither
                         needs nor changes the session of this browser. */}
                     <Route element={<AppReturnPage />} path="/oauth/app" />
+                    <Route element={<AppReturnPage />} path="/oauth/app/return" />
 
                     {/* Email verification — outside guards because the user
                         is not signed in yet. After verifying they're sent
@@ -298,7 +329,16 @@ const tree = (
                 {/* Workspace is outside AuthShell — App.tsx renders its own
                     providers and full-screen layout. */}
                 <Route element={<AuthGuard />}>
-                    <Route element={<App />} path="/workspace/*" />
+                    {/* A linked browser may hand the address to the Mac app first; the
+                        workspace is then not loaded (MIP-3779). */}
+                    <Route
+                        path="/workspace/*"
+                        element={
+                            <OpenInAppGate>
+                                <App />
+                            </OpenInAppGate>
+                        }
+                    />
                 </Route>
 
                 {/* Catch-all 404. Lives inside the auth layout because
@@ -333,6 +373,7 @@ const mount = () => {
     // renders one (MIP-737). Started once, with the tree, and never stopped: it
     // lives as long as the page.
     startLabellingExternalLinks();
+    preloadJoinTeamLater(window.location.pathname);
 };
 
 // Gate the mount on the initial locale's catalog.
@@ -367,10 +408,18 @@ const initialLocale = resolveInitialLocale();
 // attributes match, rather than inheriting whatever the last locale set.
 applyDocumentLocale(initialLocale);
 
+// On a Japanese address of a public page the locale is not the person's own (MIP-4080). Their
+// catalog is fetched too, without waiting, so the app they may go on to opens in it.
+const ownLocale = resolveOwnLocale();
+if (ownLocale !== initialLocale) void loadLocale(ownLocale);
+
+// An address that opens on one of the screens in `authScreens` waits for that screen's code too,
+// behind the boot splash, so it still draws in one step.
+const firstScreen = preloadAuthScreen(window.location.pathname);
+
 if (initialLocale === "en") {
-    mount();
+    if (firstScreen) void firstScreen.then(mount);
+    else mount();
 } else {
-    void bootI18n(initialLocale)
-        .catch(() => {})
-        .then(mount);
+    void Promise.all([bootI18n(initialLocale).catch(() => {}), firstScreen]).then(mount);
 }

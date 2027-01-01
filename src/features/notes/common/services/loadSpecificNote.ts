@@ -7,19 +7,22 @@ export const loadSpecificNote = async (
     myself: UserProps,
     noteType: number,
     noteId: number,
-    accessToken: string | null
+    accessToken: string | null,
+    /** For a caller that says itself what could not be read. */
+    options?: { quiet?: boolean }
 ) => {
     try {
         const api = authApi(accessToken);
         if (api) {
             const query: string = `team_id=${myself.teamId}&user_id=${myself.userId}&note_id=${noteId}`;
             let res: AxiosResponse | undefined;
+            const config = options?.quiet ? { suppressErrorToast: true } : undefined;
             if (noteType === 1) {
-                res = await api.get(`/note/personal/single/?${query}`);
+                res = await api.get(`/note/personal/single/?${query}`, config);
             } else if (noteType === 2) {
-                res = await api.get(`/note/task/single/?${query}`);
+                res = await api.get(`/note/task/single/?${query}`, config);
             } else if (noteType === 3) {
-                res = await api.get(`/note/chat/single/?${query}`);
+                res = await api.get(`/note/chat/single/?${query}`, config);
             }
             // Unknown noteType: same TypeError the untyped `res.data` threw.
             if (!res) throw new TypeError("Unknown note type");

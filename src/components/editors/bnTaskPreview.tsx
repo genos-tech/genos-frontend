@@ -53,11 +53,12 @@ import { insertEmojiValue } from "./customEmojiHelpers";
 import { GenosSuggestionMenus } from "./genos/GenosSuggestionMenus";
 import { GenosDocumentToolbar } from "./genos/GenosToolbars";
 import { useGenosCollabEditor } from "./genos/useGenosEditor";
-import { EDITOR_BODY_SYNC_DEBOUNCE_MS } from "./sub/bodySync";
+import { editorBodySyncDelayMs } from "./sub/bodySync";
 import { CommentsWithMentions, type CommentedDocument } from "./sub/CommentEditorWithMentions";
 import { CustomDragHandleMenu } from "./sub/CustomDragHandleMenu";
 import { isFromElsewhere, seedingEditors } from "./sub/remoteChange";
 import { useCommentMentionEmitter } from "./sub/useCommentMentionEmitter";
+import { useEditorName } from "./sub/useEditorName";
 import { wrapViews } from "./sub/useNoteViewInAppBar";
 import { WrapToggleButtons } from "./sub/WrapToggleButtons";
 
@@ -344,7 +345,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
         } else {
             startTransition(commit);
         }
-    }, EDITOR_BODY_SYNC_DEBOUNCE_MS);
+    }, editorBodySyncDelayMs());
 
     // A body that arrives and is not touched fires no change.
     useEffect(() => {
@@ -361,6 +362,7 @@ export const BnTaskPreview = (props: BnTaskPreviewProps) => {
     }, [flushRef, flushBodySync]);
 
     useInsertSelectedEmoji(selectedEmoji, insertEmoji);
+    useEditorName(editor, t.common.editor.descriptionBoxName);
 
     // State for modal
     const [opened, setOpened] = useState(false);

@@ -6,8 +6,10 @@ import { withTasks } from "../../../i18n/sections/tasks";
 import { ANALYTICS_EVENTS } from "../../../services/analytics";
 import { channelService } from "../../../services/channel/channelService";
 import { trackProductEvent } from "../../../services/productEvents";
+import { uploadRoomText } from "../../../services/uploadRoomText";
 import { UserProps } from "../../../types/admin";
 import { TaskProps } from "../../../types/tasks";
+import { reportCardRefused } from "../../safety/filterLine/cardRefused";
 import { filterLineText } from "../../safety/filterLine/filterLineText";
 import { refusalFrom } from "../../safety/filterLine/textRefusal";
 import { ASSIGNEE_NOT_ON_DESTINATION } from "../utils/moveRefusal";
@@ -32,10 +34,11 @@ type uploadTaskProps = {
  *  settles on the realtime socket's ack, and while the socket is down it
  *  stays queued (flushed on reconnect) and never resolves. The task is
  *  already saved by the PUT, so finishing the create must not wait on it.
- *  Failures are logged, never thrown. */
+ *  Failures are logged, never thrown; a card the filter refuses is also said to the person. */
 const postCardWithoutWaiting = (sent: Promise<unknown>, errorLabel: string): void => {
     sent.catch((e) => {
         console.error(errorLabel, e);
+        reportCardRefused(e, "task");
     });
 };
 
@@ -47,6 +50,8 @@ export type UploadNewTaskResult = { ok: true; taskId: number } | { ok: false };
 
 // Rows of this page already counted as a created task (MIP-3333).
 const countedTasks = new Set<unknown>();
+/** The task each staged file already went up to, so a retry does not send it again (MIP-4075). */
+const sentTo = new WeakMap<object, unknown>();
 
 /**
  * Finalize the create form's scaffold row into a real task: PUT the user's
@@ -59,10 +64,9 @@ const countedTasks = new Set<unknown>();
  * retry is just the Create button again — the PUT targets the same
  * `task_id`, so it rewrites that one row rather than creating a second.
  *
- * Retrying PAST a successful PUT (i.e. an attachment failed) does re-run
- * the attachment uploads, so an already-uploaded file can duplicate. That's the accepted
- * cost of not silently discarding the user's staged files; the alternative
- * — closing the form on a partial failure — loses them outright.
+ * Retrying PAST a successful PUT (i.e. an attachment failed) goes on with the
+ * attachments that are not up yet: closing the form on a partial failure
+ * would lose the staged files.
  */
 export const uploadNewTask = async (props: uploadTaskProps): Promise<UploadNewTaskResult> => {
     const {
@@ -178,9 +182,6 @@ export const uploadNewTask = async (props: uploadTaskProps): Promise<UploadNewTa
                     taskCreateResponse.status,
                     taskCreateData
                 );
-                // Server-side one-task-per-thread guard: this thread got a
-                // task since the menu was rendered (another member, another
-                // session). Tell the user why instead of the generic line.
                 // A project switch in the create form is a move of the scaffold
                 // row: if its assignee is not on the destination the server
                 // changed nothing and names why. The form stays open, so the
@@ -192,11 +193,7 @@ export const uploadNewTask = async (props: uploadTaskProps): Promise<UploadNewTa
                 ) {
                     return fail(taskCreateData.error);
                 }
-                return fail(
-                    taskCreateData?.code === "thread_already_has_task"
-                        ? errMsgs.threadAlreadyHasTask
-                        : errMsgs.createTaskFailed
-                );
+                return fail(errMsgs.createTaskFailed);
             } else {
                 // A retry after a failed attachment writes the same row again: one task.
                 if (!countedTasks.has(taskContent.id)) {
@@ -254,6 +251,7 @@ export const uploadNewTask = async (props: uploadTaskProps): Promise<UploadNewTa
                 }
 
                 for (const attachment of taskContent.attachments) {
+                    if (sentTo.get(attachment.file) === taskCreateData.task.task_id) continue;
                     const formData = new FormData();
                     formData.append("task", taskCreateData.task.task_id);
                     formData.append("attachment_id", "-1");
@@ -290,6 +288,8 @@ export const uploadNewTask = async (props: uploadTaskProps): Promise<UploadNewTa
                                 })
                             );
                         }
+                        const noRoom = uploadRoomText(uploadAttachmentData);
+                        if (noRoom) return fail(noRoom);
                         console.error(
                             "[uploadNewTask] attachment upload failed:",
                             uploadAttachmentResponse.status,
@@ -312,6 +312,7 @@ export const uploadNewTask = async (props: uploadTaskProps): Promise<UploadNewTa
                             uploadAttachmentData.message || errMsgs.attachmentUploadFailed
                         );
                     }
+                    sentTo.set(attachment.file, taskCreateData.task.task_id);
                 }
 
                 setCurrentPreviewTaskId(taskCreateData.task.task_id);

@@ -42,7 +42,11 @@ import "@blocknote/mantine/style.css";
 
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { BlockNoteView } from "@blocknote/mantine";
-import { DefaultReactSuggestionItem, SuggestionMenuController } from "@blocknote/react";
+import {
+    DefaultReactSuggestionItem,
+    FormattingToolbarController,
+    SuggestionMenuController,
+} from "@blocknote/react";
 
 import { useBlockNoteDictionary } from "../../../components/editors/blockNoteI18n";
 import {
@@ -50,12 +54,14 @@ import {
     useChatComposer,
 } from "../../../components/editors/composer/useChatComposer";
 import { createGenosSchema } from "../../../components/editors/genos/genosSchema";
+import { GenosSelectionToolbar } from "../../../components/editors/genos/GenosSelectionToolbar";
 import { HashSuggestionMenuController } from "../../../components/editors/HashMention";
 import { opensOutsideAWord } from "../../../components/editors/opensOutsideAWord";
 import { hasSendableContent } from "../../../components/editors/utils/messageBlocks";
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { useTranslation } from "../../../i18n";
 import { channelService, ChannelServiceError } from "../../../services/channel/channelService";
+import { rem } from "../../../theme/tokens";
 import type { Message } from "../../../types/channel";
 import { draftClearings, removeDraft, writeDraft } from "../../../utils/editorDraftStorage";
 import { filterAndRankSuggestionItems } from "../../../utils/suggestionRanking";
@@ -308,7 +314,7 @@ function ComposerBox({
                         style={{
                             alignSelf: "flex-end",
                             marginBottom: 4,
-                            fontSize: 16,
+                            fontSize: rem(16),
                             padding: "4px 8px",
                         }}
                         onClick={() => fileInputRef.current?.click()}
@@ -331,11 +337,12 @@ function ComposerBox({
                         editable={!waiting}
                         editor={editor}
                         emojiPicker={false}
-                        formattingToolbar={true}
+                        formattingToolbar={false}
                         sideMenu={false}
                         slashMenu={false}
                         onChange={composer.viewProps.onChange}
                     >
+                        <FormattingToolbarController formattingToolbar={GenosSelectionToolbar} />
                         {/* BlockNote's own "/" items, on a controller that takes `shouldOpen`. */}
                         <SuggestionMenuController
                             shouldOpen={opensSlashMenu}

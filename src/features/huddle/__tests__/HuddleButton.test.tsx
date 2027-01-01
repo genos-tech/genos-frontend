@@ -1,5 +1,5 @@
 import { CssVarsProvider } from "@mui/joy/styles";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NoteModalHostZIndexProvider } from "../../../components/modals/noteModalHostZIndex";
@@ -14,6 +14,15 @@ import { HuddleListMarker } from "../HuddleListMarker";
 import { refreshLiveHuddles, resetLiveHuddles, setHuddleSession } from "../liveHuddles";
 import type { Call, LiveHuddle } from "../types";
 
+const listed = (huddles: LiveHuddle[]) => ({
+    huddles,
+    missed: [],
+    dismissed: [],
+    quiet: [],
+    rings: [],
+    canStart: true,
+});
+
 vi.mock("../huddleApi", () => ({ fetchLiveHuddles: vi.fn() }));
 vi.mock("../huddle", () => ({ joinHuddle: vi.fn() }));
 vi.mock("../../admin/services/getMyProfile", () => ({ getMyProfile: vi.fn() }));
@@ -26,7 +35,7 @@ const live = (count: number, maxParticipants = 25): LiveHuddle => ({
 });
 
 const server = async (huddles: LiveHuddle[] | "off", isDemo = false) => {
-    vi.mocked(fetchLiveHuddles).mockResolvedValue(huddles);
+    vi.mocked(fetchLiveHuddles).mockResolvedValue(huddles === "off" ? "off" : listed(huddles));
     vi.mocked(getMyProfile).mockResolvedValue({ isDemo } as never);
     setHuddleSession({ accessToken: "t", userId: "me" });
     await refreshLiveHuddles();
@@ -133,10 +142,23 @@ describe("the headset", () => {
         await server([live(2)]);
         setCallState({ call: { channelId: "c1", phase: "connected" } as Call });
         const { unmount } = show();
-        expect(buttons()).toEqual(["You are in this huddle"]);
+        expect(buttons()).toEqual(["Open call window"]);
         unmount();
         setCallState({ call: { channelId: "c1", phase: "moved" } as Call });
         show();
         expect(buttons()).toEqual(["Join huddle, 2 people in it"]);
+    });
+});
+
+describe("when the window closes without a call", () => {
+    it.each([
+        ["starting", [], "Start huddle"],
+        ["joining", [live(2)], "Join huddle, 2 people in it"],
+    ] as const)("%s: focus is back on the button", async (_name, huddles, label) => {
+        await server([...huddles]);
+        show();
+        act(() => setCallState({ preview: { channelId: "c1", chatName: "general" } }));
+        act(() => setCallState({ preview: null }));
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: label }));
     });
 });

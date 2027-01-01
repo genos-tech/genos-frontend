@@ -123,3 +123,17 @@ describe("the departments box on the create-team form", () => {
         expect(createButton().hasAttribute("disabled")).toBe(false);
     });
 });
+
+describe("the team page's way back in a right-to-left language", () => {
+    it("points the sign-out arrow the other way", async () => {
+        document.documentElement.dir = "rtl";
+        try {
+            await mount();
+
+            const arrow = screen.getByTestId("ArrowBackRoundedIcon");
+            expect(getComputedStyle(arrow).transform).toBe("scaleX(-1)");
+        } finally {
+            document.documentElement.dir = "";
+        }
+    });
+});

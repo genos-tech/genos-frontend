@@ -47,6 +47,7 @@ import { reminderSweepDelayMs } from "../features/chat/utils/reminderSweep";
 import { completedTodoMentionCutoff } from "../features/chat/utils/todoMentionWindow";
 import { occursOn } from "../features/chat/utils/todoSchedule";
 import { requestInboxResync } from "../features/inbox/inboxResyncEvent";
+import { useAskWhen } from "../features/webPart/askWhen";
 import { accessTokenSessionKey } from "../services/accessTokenExpiry";
 import { UserProps } from "../types/admin";
 import {
@@ -233,8 +234,10 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
     // ChatHome, which only mounts post-auth) the first render can run
     // with an empty `myself` — an unguarded fetch then hits
     // /todo/groups/?team_id= and 500s on the server's UUID validation.
+    // In a screen of the phone app, at the first tap or key (MIP-3743).
+    const wanted = useAskWhen("todos");
     useEffect(() => {
-        if (!sessionKey || !myself.userId || !myself.teamId) return;
+        if (!wanted || !sessionKey || !myself.userId || !myself.teamId) return;
         let cancelled = false;
         // Another person's or team's window says nothing about this one.
         setWindowInfo(null);
@@ -287,7 +290,7 @@ export const useTodoGroups = (myself: UserProps, accessToken: string | null) => 
             cancelled = true;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [myself.userId, myself.teamId, sessionKey]);
+    }, [myself.userId, myself.teamId, sessionKey, wanted]);
 
     // A to-do deleted with Undo (MIP-1300) leaves the screen at once, but the
     // server still has it until the window ends. So the hide sits HERE, at the

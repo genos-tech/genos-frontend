@@ -28,13 +28,14 @@ export const MEDIA_SLASH_KEYS: ReadonlySet<string> = new Set(["image", "video", 
 export const genosSlashItems = (
     preset: SlashPreset,
     editor: AnyEditor,
-    setShowGifPicker: (value: boolean) => void
+    setShowGifPicker: (value: boolean) => void,
+    onMeetLink?: () => void
 ): DefaultReactSuggestionItem[] => {
     const defaults = getDefaultReactSlashMenuItems(editor);
     const noMedia = () =>
         defaults.filter((item) => !MEDIA_SLASH_KEYS.has((item as { key?: string }).key ?? ""));
     if (preset === "message") return noMedia();
     if (preset === "todo") return withGenosBlockSlashItems(editor, noMedia());
-    const withGif = withGifSlashItem(defaults, setShowGifPicker);
+    const withGif = withGifSlashItem(defaults, setShowGifPicker, onMeetLink);
     return preset === "document" ? withGenosBlockSlashItems(editor, withGif) : withGif;
 };

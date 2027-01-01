@@ -22,6 +22,7 @@
 import { CssVarsProvider } from "@mui/joy/styles";
 import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EMPTY_ASK_STATE } from "../features/agentQA/types";
@@ -305,7 +306,9 @@ describe("Genos page sidebar: a failed load is an error with a retry, not an emp
     const renderPage = (teamId?: string) =>
         render(
             <CssVarsProvider>
-                <Page teamId={teamId} />
+                <MemoryRouter>
+                    <Page teamId={teamId} />
+                </MemoryRouter>
             </CssVarsProvider>
         );
 

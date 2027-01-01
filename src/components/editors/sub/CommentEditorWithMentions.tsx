@@ -8,7 +8,6 @@ import {
     FloatingThreadController,
     FormattingToolbar,
     FormattingToolbarController,
-    getFormattingToolbarItems,
     SuggestionMenuController,
     useBlockNoteContext,
     useExtension,
@@ -25,6 +24,7 @@ import { useFoldedPeople } from "../../../features/safety/fold/useFoldedPeople";
 import { useReportMenuItems } from "../../../features/safety/useReportMenuItem";
 import { UserProps } from "../../../types/admin";
 import { filterAndRankSuggestionItems } from "../../../utils/suggestionRanking";
+import { genosToolbarItems } from "../genos/genosToolbarItems";
 import { HashSuggestionMenuController } from "../HashMention";
 import { MentionMenuItems, MentionSuggestionMenu } from "../Mention";
 import { opensOutsideAWord } from "../opensOutsideAWord";
@@ -58,7 +58,7 @@ const CommentMentionDataContext = createContext<CommentMentionData | null>(null)
 // flat, paragraph-only comment). Identical to mantine's internal `xe`.
 const commentFormattingToolbar = () => (
     <FormattingToolbar blockTypeSelectItems={[]}>
-        {getFormattingToolbarItems([]).filter(
+        {genosToolbarItems([]).filter(
             (item) => item.key !== "nestBlockButton" && item.key !== "unnestBlockButton"
         )}
     </FormattingToolbar>

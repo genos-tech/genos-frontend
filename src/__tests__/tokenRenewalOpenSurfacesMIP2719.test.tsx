@@ -109,7 +109,7 @@ describe("an open surface is not loaded again by a token renewal (MIP-2719)", ()
     });
 
     it("agents today", () => {
-        const view = renderHook(() => useAgentsToday(auth.accessToken, "t1"));
+        const view = renderHook(() => useAgentsToday(auth.accessToken, "t1", "u"));
         expectReloadOnlyForAnotherAccount(loads.loadAgentsToday, () => view.rerender());
     });
 

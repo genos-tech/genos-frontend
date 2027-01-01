@@ -378,6 +378,8 @@ export const ModalCreateTaskFromTodo = (props: ModalCreateTaskFromTodoProps) => 
                     <FormLabel>{tc.milestoneLabel}</FormLabel>
                     <SprintMilestonePicker
                         disabled={isSubmitting || projectId == null}
+                        // The label above, "(optional)" and all: the picker's own would replace it.
+                        field={{ label: tc.milestoneLabel }}
                         milestoneId={milestoneId}
                         projectId={projectId ?? undefined}
                         showMilestone={true}

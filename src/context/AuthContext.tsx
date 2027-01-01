@@ -6,6 +6,7 @@ import { NoteService } from "../db/services/note.service";
 import { TaskService } from "../db/services/task.service";
 import { DatabaseUtils } from "../db/utils/database";
 import { stopKeepingUnsavedBodiesHere } from "../features/tasks/services/unsavedTaskBody";
+import { forgetToday } from "../features/today/todayMemory";
 import { setProjectStatusesToken } from "../hooks/tasks/useProjectStatuses";
 import {
     accessTokenExpiryMs,
@@ -101,6 +102,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         clearPrivateProfile();
         clearAllEditorDrafts();
         analytics.reset();
+        forgetToday();
         setAccessToken(null);
 
         // The same leftovers the normal sign-out clears (Spotlight session,
@@ -189,6 +191,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 window.location.pathname === "/reset-password" ||
                 window.location.pathname === "/oauth/success" ||
                 window.location.pathname === "/oauth/app" ||
+                window.location.pathname === "/oauth/app/return" ||
                 window.location.pathname === "/accept-invite" ||
                 window.location.pathname === "/home"
             ) {

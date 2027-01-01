@@ -23,10 +23,10 @@ import {
     Stack,
     Typography,
 } from "@mui/joy";
-import { useColorScheme } from "@mui/joy/styles";
 import { Handle, Position } from "@xyflow/react";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
+import { datePickerSx } from "../../../../components/ui/datePickerSx";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { invisibleHitAreaSx } from "../../../../components/ui/touchTargets";
 import { useTranslation } from "../../../../i18n";
@@ -180,7 +180,7 @@ export const NodeBadge = ({ children }: { children: ReactNode }) => (
             display: "inline-flex",
             alignItems: "center",
             boxSizing: "border-box",
-            height: 20,
+            height: "1.25rem",
             px: 0.625,
             flexShrink: 0,
             borderRadius: g.radius.xs,
@@ -271,17 +271,9 @@ export const NodeDateEditor = ({
     onSave: (patch: { startDate: string | null; dueDate: string | null }) => void;
 }) => {
     const { t } = useTranslation(withTasks);
-    const { mode } = useColorScheme();
-    const isDark = mode === "dark";
     const [draftStart, setDraftStart] = useState<string>(startDate ?? "");
     const [draftDue, setDraftDue] = useState<string>(dueDate ?? "");
     const labelSx = { color: g.text.tertiary, fontWeight: 600 } as const;
-    const pickerSx = {
-        "& input::-webkit-calendar-picker-indicator": {
-            filter: isDark ? "invert()" : "none",
-            cursor: "pointer",
-        },
-    } as const;
     return (
         // Empty inputs flow through as `null`, so a date is cleared by blanking
         // the field.
@@ -318,7 +310,7 @@ export const NodeDateEditor = ({
                 <FormControl size="sm">
                     <FormLabel sx={labelSx}>{t.tasks.fields.startDate}</FormLabel>
                     <Input
-                        sx={pickerSx}
+                        sx={datePickerSx}
                         type="date"
                         value={draftStart}
                         onChange={(e) => setDraftStart(e.target.value)}
@@ -327,7 +319,7 @@ export const NodeDateEditor = ({
                 <FormControl size="sm">
                     <FormLabel sx={labelSx}>{t.tasks.fields.dueDate}</FormLabel>
                     <Input
-                        sx={pickerSx}
+                        sx={datePickerSx}
                         type="date"
                         value={draftDue}
                         onChange={(e) => setDraftDue(e.target.value)}
