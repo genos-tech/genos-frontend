@@ -7580,6 +7580,8 @@ export const zh: DeepPartial<FullMessages> = {
             sprintFallback: "冲刺",
             addAssignees: "添加负责人",
             addCollaborators: "添加协作者",
+            assigneesProjectOnly: "只能指派给项目成员。请先将此人添加到项目中。",
+            assigneesNotLoaded: "无法加载项目成员。请关闭列表后重新打开。",
             collaboratorsProjectOnly: "没有可添加的人。协作者必须是此项目的成员。",
             tasksSuffix: " 个任务",
         },

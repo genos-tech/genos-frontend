@@ -4302,6 +4302,10 @@ export const es: DeepPartial<FullMessages> = {
             addAssignees: "Añadir asignados",
             tasksSuffix: " tareas",
             addCollaborators: "Agregar colaboradores",
+            assigneesProjectOnly:
+                "Solo se puede asignar a miembros del proyecto. Añade primero a la persona al proyecto.",
+            assigneesNotLoaded:
+                "No se pudieron cargar los miembros del proyecto. Cierra la lista y ábrela de nuevo.",
             collaboratorsProjectOnly:
                 "No hay nadie a quien agregar. Los colaboradores deben ser miembros de este proyecto.",
         },

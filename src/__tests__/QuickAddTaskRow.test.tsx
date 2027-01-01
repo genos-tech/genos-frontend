@@ -10,6 +10,11 @@ import { TaskTableProps } from "../types/tasks";
 
 // The avatar needs the app's AvatarContextProvider; the row under test only lists names.
 vi.mock("../components/ui/avatars/UserAvatar", () => ({ UserAvatar: () => null }));
+// The assignee list is the project's members (MIP-4177): signed in, and on project 42.
+vi.mock("../context/authState", () => ({ useOptionalAccessToken: () => "t" }));
+vi.mock("../features/tasks/services/loadProjectMemberIds", () => ({
+    loadProjectMemberIds: vi.fn().mockResolvedValue(["user1"]),
+}));
 
 const myself: UserProps = {
     teamId: "team1",

@@ -20,10 +20,10 @@ import {
 } from "../../utils/taskFieldRules";
 import { effortLevels, priorities } from "../../utils/taskMeta";
 import {
+    AssigneeAutocomplete,
     CellDateInput,
     CellTextInput,
     ChipSelect,
-    MemberAutocomplete,
     TagAutocomplete,
 } from "./cellEditors";
 import { depthRowLeftBorder } from "./depthTone";
@@ -300,12 +300,14 @@ export const QuickAddTaskRow = (props: QuickAddTaskRowProps) => {
                 const currentAssignee =
                     teamMembers.find((member) => member.userId === assigneeId) || null;
                 return (
-                    <MemberAutocomplete
+                    <AssigneeAutocomplete
                         ariaLabel={t.tasks.table.columns.assignee}
                         disabled={isSubmitting}
                         members={teamMembers}
                         placeholder={t.tasks.table.searchMembersPlaceholder}
+                        projectId={parentTask.projectId}
                         value={currentAssignee}
+                        viewerUserId={creatorUserId}
                         onChange={(member) => setAssigneeId(member?.userId ?? null)}
                     />
                 );

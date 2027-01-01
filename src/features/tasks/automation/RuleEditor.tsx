@@ -2,7 +2,7 @@
  * The rule as one sentence block: When / If / Then, each value a picker. The rail's dot says
  * whether its clause is complete.
  */
-import { ReactNode, useEffect, useId, useState } from "react";
+import { ReactNode, useId, useState } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import {
@@ -20,7 +20,6 @@ import {
 
 import { MenuRow, MenuSurface } from "../../../components/ui/MoreMenu";
 import { useAuth } from "../../../context/authState";
-import { useProjectMemberIds } from "../../../hooks/tasks/useProjectMemberIds";
 import { useProjectStatuses } from "../../../hooks/tasks/useProjectStatuses";
 import { fmt } from "../../../i18n";
 import { focusRing, g, type } from "../../../theme/tokens";
@@ -264,12 +263,6 @@ export const RuleEditor = ({
     const target = lookups.projects.find((p) => p.projectId === targetId);
     const targetStatuses = useProjectStatuses(targetId).statuses;
 
-    // A private project's tasks can only be given to its own people.
-    const memberIds = useProjectMemberIds(target?.isPrivate ? targetId : null, accessToken, {
-        userId: lookups.myself.userId,
-    });
-    const refreshMembers = memberIds.refresh;
-    useEffect(() => refreshMembers(), [refreshMembers]);
     const picker = (part: string, label: string, slotId: string = part) => ({
         label,
         slotId,
@@ -502,8 +495,8 @@ export const RuleEditor = ({
         if (kind === "assignee") {
             return (
                 <MemberSlot
+                    assigneeScope={{ accessToken, projectId: targetId }}
                     field={field}
-                    memberIds={memberIds.ids}
                     value={draft.assigneeId}
                     onChange={(assigneeId) => patch({ assigneeId })}
                 />

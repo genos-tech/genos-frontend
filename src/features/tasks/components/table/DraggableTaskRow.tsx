@@ -59,6 +59,7 @@ import { WeightChip } from "../meta/WeightChip";
 import { ProjectTagChip } from "../ProjectTagChip";
 import { TableStatusSelect } from "../statuses/TableStatusSelect";
 import {
+    AssigneeAutocomplete,
     CellButton,
     CellDateInput,
     CellTextInput,
@@ -235,6 +236,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
         index,
         columns,
         mode,
+        myself,
         teamMembers,
         onRowUpdate,
         onDeleteTask,
@@ -963,13 +965,15 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                         (member) => member.userId === task.assigneeId
                     );
                     return (
-                        <MemberAutocomplete
+                        <AssigneeAutocomplete
                             ariaLabel={t.tasks.table.columns.assignee}
                             clearOnBlur={false}
                             members={teamMembers}
                             minWidth={180}
                             placeholder={t.tasks.table.searchMembersPlaceholder}
+                            projectId={task.projectId}
                             value={currentAssignee || null}
+                            viewerUserId={myself.userId}
                             autoFocus
                             blurOnSelect
                             open

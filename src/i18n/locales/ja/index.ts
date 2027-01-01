@@ -7898,6 +7898,10 @@ export const ja: DeepPartial<FullMessages> = {
             sprintFallback: "スプリント",
             addAssignees: "担当者を追加",
             addCollaborators: "コラボレーターを追加する",
+            assigneesProjectOnly:
+                "担当者にできるのはプロジェクトのメンバーだけです。先にプロジェクトに追加してください。",
+            assigneesNotLoaded:
+                "プロジェクトのメンバーを読み込めませんでした。一覧を閉じて、もう一度開いてください。",
             collaboratorsProjectOnly:
                 "追加できる人がいません。コラボレーターはこのプロジェクトのメンバーである必要があります。",
             tasksSuffix: " 件のタスク",

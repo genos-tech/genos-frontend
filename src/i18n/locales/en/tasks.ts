@@ -428,6 +428,10 @@ export const tasks = {
         sprintFallback: "Sprint",
         addAssignees: "Add assignees",
         addCollaborators: "Add collaborators",
+        assigneesProjectOnly:
+            "Only project members can be assigned. Add the person to the project first.",
+        assigneesNotLoaded:
+            "The project's members could not be loaded. Close the list and open it again.",
         collaboratorsProjectOnly: "No one to add. Collaborators must be members of this project.",
         tasksSuffix: " tasks",
     },

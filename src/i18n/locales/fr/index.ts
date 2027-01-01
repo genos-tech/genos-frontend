@@ -8055,6 +8055,10 @@ export const fr: DeepPartial<FullMessages> = {
             sprintFallback: "Sprint",
             addAssignees: "Ajouter des assignés",
             addCollaborators: "Ajouter des collaborateurs",
+            assigneesProjectOnly:
+                "Seuls les membres du projet peuvent être assignés. Ajoutez d’abord la personne au projet.",
+            assigneesNotLoaded:
+                "Impossible de charger les membres du projet. Fermez la liste et rouvrez-la.",
             collaboratorsProjectOnly:
                 "Personne à ajouter. Les collaborateurs doivent être membres de ce projet.",
             tasksSuffix: " tâches",

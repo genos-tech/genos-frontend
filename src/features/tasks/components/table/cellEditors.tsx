@@ -10,7 +10,14 @@
 // Like for like: same props the rows already passed, same keyboard contract
 // (Escape cancels, Enter commits, blur commits), same look at a glance.
 
-import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import {
+    useEffect,
+    useRef,
+    type ComponentProps,
+    type KeyboardEvent,
+    type MouseEvent,
+    type ReactNode,
+} from "react";
 import {
     Autocomplete,
     AutocompleteOption,
@@ -31,6 +38,10 @@ import { alpha } from "@mui/system";
 import { UserAvatar } from "../../../../components/ui/avatars/UserAvatar";
 import { datePickerSx } from "../../../../components/ui/datePickerSx";
 import { Spinner } from "../../../../components/ui/feedback/Skeleton";
+import { useOptionalAccessToken } from "../../../../context/authState";
+import { useAssigneeOptions } from "../../../../hooks/tasks/useAssigneeOptions";
+import { useTranslation } from "../../../../i18n";
+import { withTasks } from "../../../../i18n/sections/tasks";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { EffortLabel } from "../meta/EffortLabel";
@@ -511,7 +522,15 @@ export const MemberAutocomplete = ({
     clearOnBlur,
     minWidth,
     ariaLabel,
+    loading,
+    loadingText,
+    noOptionsText,
+    onOpen,
 }: {
+    loading?: boolean;
+    loadingText?: string;
+    noOptionsText?: string;
+    onOpen?: () => void;
     members: UserProps[];
     value: UserProps | null;
     onChange: (member: UserProps | null) => void;
@@ -532,6 +551,9 @@ export const MemberAutocomplete = ({
         disabled={disabled}
         getOptionLabel={(option) => option.userName}
         isOptionEqualToValue={(option, selected) => option.userId === selected?.userId}
+        loading={loading}
+        loadingText={loadingText}
+        noOptionsText={noOptionsText}
         options={members}
         placeholder={placeholder}
         size="sm"
@@ -567,8 +589,48 @@ export const MemberAutocomplete = ({
         )}
         onChange={(_, next) => onChange(next)}
         onClose={(_, reason) => onClose?.(reason)}
+        onOpen={onOpen}
     />
 );
+
+// ── AssigneeAutocomplete: pick one of the project's members ───────────────────
+
+/** `MemberAutocomplete` for an assignee cell (MIP-4177): the row's project's
+ *  members, and the person already in the cell. */
+export const AssigneeAutocomplete = ({
+    members,
+    value,
+    projectId,
+    viewerUserId,
+    ...rest
+}: Omit<
+    ComponentProps<typeof MemberAutocomplete>,
+    "loading" | "loadingText" | "noOptionsText" | "onOpen"
+> & { projectId: number | null | undefined; viewerUserId: string | undefined }) => {
+    const { t } = useTranslation(withTasks);
+    const accessToken = useOptionalAccessToken();
+    const { options, loading, refresh, known } = useAssigneeOptions({
+        scope: { projectId, accessToken },
+        teamMembers: members,
+        current: value,
+        viewer: { userId: viewerUserId },
+    });
+    // A cell editor mounts already open, which `onOpen` never reports.
+    useEffect(() => refresh(), [refresh]);
+    return (
+        <MemberAutocomplete
+            {...rest}
+            loading={loading}
+            loadingText={t.common.feedback.loading}
+            members={options}
+            value={value}
+            noOptionsText={
+                known ? t.tasks.picker.assigneesProjectOnly : t.tasks.picker.assigneesNotLoaded
+            }
+            onOpen={refresh}
+        />
+    );
+};
 
 // ── TagAutocomplete: pick several tags / options ──────────────────────────────
 

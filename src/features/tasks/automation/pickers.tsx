@@ -7,6 +7,7 @@ import { Box } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 
 import { UserAvatar } from "../../../components/ui/avatars/UserAvatar";
+import type { AssigneeScope } from "../../../hooks/tasks/useAssigneeOptions";
 import type { ProjectCustomFieldDef, TagListProps, TaskProps } from "../../../types/tasks";
 import { ACProjectTags } from "../components/autocompletes/ACProjectTags";
 import { ACTaskPriority } from "../components/autocompletes/ACTaskPriority";
@@ -147,14 +148,14 @@ export const PrioritySlot = ({
 );
 
 export const MemberSlot = ({
-    memberIds,
+    assigneeScope,
     value,
     onChange,
     placeholder,
     field,
 }: {
-    /** Who may be picked; everybody on the team without it. */
-    memberIds?: string[] | null;
+    /** Set where the rule ASSIGNS somebody: only that project's people. */
+    assigneeScope?: AssigneeScope;
     value: string;
     onChange: (userId: string) => void;
     placeholder?: string;
@@ -177,6 +178,7 @@ export const MemberSlot = ({
                 userId={picked?.userId}
             />
             <ACTeamUsers
+                assigneeScope={assigneeScope}
                 field={field}
                 initialUser={picked}
                 isOpenTeamMembersList={open}
@@ -186,12 +188,7 @@ export const MemberSlot = ({
                 setTaskContent={(next) => onChange(next.assignee?.userId ?? "")}
                 setUser={noop}
                 taskContent={standIn({ id: field.slotId, assignee: picked })}
-                useTEM={{
-                    teamMembers: memberIds
-                        ? members.filter((m) => memberIds.includes(m.userId))
-                        : members,
-                    teamMemberProfiles: profiles,
-                }}
+                useTEM={{ teamMembers: members, teamMemberProfiles: profiles }}
                 isAssignee
             />
         </Slot>

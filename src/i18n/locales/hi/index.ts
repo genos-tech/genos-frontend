@@ -4262,6 +4262,9 @@ export const hi: DeepPartial<FullMessages> = {
             sprintFallback: "स्प्रिंट",
             addAssignees: "असाइनी जोड़ें",
             addCollaborators: "सहयोगी जोड़ें",
+            assigneesProjectOnly:
+                "केवल प्रोजेक्ट के सदस्यों को असाइन किया जा सकता है। पहले व्यक्ति को प्रोजेक्ट में जोड़ें।",
+            assigneesNotLoaded: "प्रोजेक्ट के सदस्य लोड नहीं हो सके। सूची बंद करके फिर से खोलें।",
             collaboratorsProjectOnly:
                 "जोड़ने के लिए कोई नहीं है। सहयोगी इस प्रोजेक्ट के सदस्य होने चाहिए।",
             tasksSuffix: " टास्क",

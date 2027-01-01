@@ -19,6 +19,9 @@ vi.mock("../components/ui/avatars/UserAvatar", () => ({
 }));
 vi.mock("../components/ui/avatars/avatarWithStatus", () => ({ AvatarWithStatus: () => null }));
 vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "t" }) }));
+vi.mock("../features/tasks/services/loadProjectMemberIds", () => ({
+    loadProjectMemberIds: vi.fn().mockResolvedValue(["me", "bo"]),
+}));
 vi.mock("../features/tasks/services/projectStatuses", () => ({
     loadProjectStatuses: vi.fn().mockResolvedValue({ statuses: [], canManage: true }),
 }));
@@ -289,10 +292,10 @@ describe("the rule builder's pickers", { timeout: 30_000 }, () => {
         expect(api.dryRunRule).not.toHaveBeenCalled();
     });
 
-    it("says an empty list in the builder's words", async () => {
+    it("says who an assignee list is limited to (MIP-4177)", async () => {
         await openEditor(projects);
         fireEvent.focus(slot("assignee"));
         fireEvent.change(slot("assignee"), { target: { value: "zzzz" } });
-        expect(await screen.findByText(words.noOptions)).toBeTruthy();
+        expect(await screen.findByText(en.tasks.picker.assigneesProjectOnly)).toBeTruthy();
     });
 });
