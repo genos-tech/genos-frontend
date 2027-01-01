@@ -10,6 +10,7 @@ import { trackCtaClicked, trackMarketingPageview } from "../../services/marketin
 import { armDemoLink } from "../../utils/demoIntent";
 import { useLpLang, type Lang } from "../lpLang";
 import { DESKTOP_DOWNLOAD_ON } from "../seo/desktopDownload";
+import { IOS_APP_URL } from "../seo/iosApp";
 import { ConsentBanner } from "./ConsentBanner";
 import { APP_URL, CONTACT_EMAIL, DEMO_URL, LINKEDIN_URL, SIGNUP_URL, X_URL } from "./links";
 import { useLpMode } from "./lpTheme";
@@ -46,6 +47,7 @@ const SHELL = {
             demo: "デモの見方",
             plans: "料金",
             download: "Mac版アプリ",
+            iphone: "iPhone版アプリ",
             developers: "MCP・開発者",
             integrations: "連携",
             compare: "Slack・Notion・Jira と並べて",
@@ -103,6 +105,7 @@ const SHELL = {
             demo: "Demo guide",
             plans: "Pricing",
             download: "Mac app",
+            iphone: "iPhone app",
             developers: "MCP & developers",
             integrations: "Integrations",
             compare: "Next to Slack, Notion, Jira",
@@ -435,6 +438,13 @@ export function LpShell({
                                 {DESKTOP_DOWNLOAD_ON && (
                                     <li>
                                         <Link to="/download">{t.links.download}</Link>
+                                    </li>
+                                )}
+                                {IOS_APP_URL && (
+                                    <li>
+                                        <a data-cta="footer_app_store" href={IOS_APP_URL}>
+                                            {t.links.iphone}
+                                        </a>
                                     </li>
                                 )}
                                 <li>

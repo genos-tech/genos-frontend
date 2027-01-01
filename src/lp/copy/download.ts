@@ -20,6 +20,8 @@ export interface DownloadCopy {
     appleSilicon: string;
     intel: string;
     requirement: string;
+    /** The link to the iPhone app, shown only once it is public (`seo/iosApp.ts`). */
+    iphone: string;
     whichTitle: string;
     which: string;
     installTitle: string;
@@ -40,6 +42,7 @@ export const DOWNLOAD_COPY: Record<Lang, DownloadCopy> = {
         appleSilicon: "Download for Apple silicon",
         intel: "Download for Intel",
         requirement: "Needs macOS 13 Ventura or later.",
+        iphone: "Genos for iPhone is on the App Store",
         whichTitle: "Which Mac do I have?",
         which: "Open the Apple menu and choose About This Mac. “Chip: Apple …” is Apple silicon. “Processor: … Intel …” is Intel.",
         installTitle: "Install",
@@ -66,6 +69,7 @@ export const DOWNLOAD_COPY: Record<Lang, DownloadCopy> = {
         appleSilicon: "Appleシリコン版をダウンロード",
         intel: "Intel版をダウンロード",
         requirement: "macOS 13 Ventura 以降が必要です。",
+        iphone: "iPhone版はApp Storeにあります",
         whichTitle: "自分のMacはどちら？",
         which: "Appleメニューの「このMacについて」を開きます。「チップ：Apple …」ならAppleシリコン版、「プロセッサ：… Intel …」ならIntel版です。",
         installTitle: "インストール",

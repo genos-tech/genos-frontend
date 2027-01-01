@@ -8,6 +8,7 @@ import { blurAssets } from "./scripts/blurAssets";
 import { buildFiles } from "./scripts/buildFiles";
 import { bundleGuard } from "./scripts/bundleGuard";
 import { importMapGuard } from "./scripts/importMapGuard";
+import { iosSmartBanner } from "./scripts/iosSmartBanner";
 import { lpSeo } from "./scripts/lpSeo";
 import { resourceHints } from "./scripts/resourceHints";
 
@@ -157,6 +158,7 @@ export default defineConfig({
         resourceHints(),
         blurAssets(),
         buildFiles(),
+        iosSmartBanner(),
         lpSeo(),
     ],
     server: {

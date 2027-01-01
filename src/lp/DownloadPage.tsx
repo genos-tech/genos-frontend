@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { DOWNLOAD_COPY } from "./copy/download";
 import { LpShell } from "./kit/LpShell";
 import type { Lang } from "./lpLang";
+import { IOS_APP_URL } from "./seo/iosApp";
 import { DOWNLOAD_META } from "./seo/pageMeta";
 import { useDocumentMeta } from "./useDocumentMeta";
 
@@ -44,6 +45,13 @@ function DownloadBody({ lang }: { lang: Lang }) {
                         </a>
                     </div>
                     <p className="lp-small">{c.requirement}</p>
+                    {IOS_APP_URL && (
+                        <p className="lp-small">
+                            <a data-cta="download_app_store" href={IOS_APP_URL}>
+                                {c.iphone}
+                            </a>
+                        </p>
+                    )}
                 </div>
             </header>
 
