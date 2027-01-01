@@ -180,6 +180,11 @@ describe("the pages about many tasks", () => {
             "/workspace/tasks/project/1",
         ],
         ["/app/workspace/tasks/project/1?team=t", "project", "/workspace/tasks/project/1"],
+        [
+            "/app/workspace/tasks/project/1?view=setup&team=t",
+            "setup",
+            "/workspace/tasks/project/1",
+        ],
         ["/app/workspace/tasks?view=today&team=t", "dashboard", "/workspace/tasks?view=today"],
         ["/app/workspace/tasks/project/1/task/2", "screen", "/workspace/tasks/project/1/task/2"],
         ["/app/workspace/settings?lang=ja", "screen", "/workspace/settings"],

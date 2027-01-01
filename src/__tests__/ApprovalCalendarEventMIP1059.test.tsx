@@ -9,7 +9,7 @@
 
 import { CssVarsProvider } from "@mui/joy/styles";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getApprovalRenderer } from "../features/agentQA/approval/approvalRenderers";
 import { ApprovalCard } from "../features/agentQA/ApprovalCard";
@@ -67,7 +67,16 @@ const CURRENT = {
     add_meet: false,
 };
 
-afterEach(cleanup);
+// A card names the year of a date in another year, so the day stands still. Only the day: the
+// timers run as always.
+beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-20T03:00:00Z"));
+});
+afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+});
 
 describe("the flag gate", () => {
     it("has a structured card for each tool only when the facts are there", () => {

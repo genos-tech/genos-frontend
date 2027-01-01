@@ -35,6 +35,7 @@ export type WebPartAddress = {
  * `/app/workspace/notes/my/12?team=<id>&lang=ja` → the note 12 in that team.
  * `/app/workspace/tasks/project/1/task/2?team=<id>&view=description` → its description alone.
  * `/app/workspace/tasks/project/1?team=<id>&view=board` → the project's board.
+ * `/app/workspace/tasks/project/1?team=<id>&view=setup` → its tags, statuses and fields.
  * `/app/workspace/tasks?team=<id>&view=today` → that tab of the dashboard.
  */
 export const readWebPartAddress = (
@@ -48,7 +49,7 @@ export const readWebPartAddress = (
     const query = new URLSearchParams(search);
     const team = query.get("team");
     const wanted = query.get("view");
-    const own = wanted === "description" || wanted === "board";
+    const own = wanted === "description" || wanted === "board" || wanted === "setup";
     const view: WebPartView = own ? wanted : viewOf(page);
     // Any other `view` is the page's own: a tab of the dashboard.
     const appBar = query.get("bar") === "1";
