@@ -22,6 +22,7 @@ import { HuddleButton } from "../../../huddle/HuddleButton";
 import { useMarkAllChatActivityRead } from "../../hooks/useMarkAllChatActivityRead";
 import { chatDisplayName } from "../../utils/chatDisplayName";
 import { HeaderUserName } from "./HeaderUserName";
+import { useInFlight } from "../../../../services/pending/inFlightStore";
 
 // Theme-aware styling - Indigo/Blue theme for chat
 const ChatPaneHeaderStyles = {
@@ -121,6 +122,7 @@ export const SubChatPaneHeader = (props: SubChatPaneHeaderProps) => {
           )
         : "";
     const { markAllAsRead } = useMarkAllChatActivityRead({ myself, useCM });
+    const markingRead = useInFlight("mark-read:");
 
     // PUNCH LIST (v3 chatId migration): `subChat.chatId` is `string`
     // post-flip; `ActivityMessageProps.chatId` and the `markAllAsRead`
@@ -185,6 +187,7 @@ export const SubChatPaneHeader = (props: SubChatPaneHeaderProps) => {
                             aria-label={t.chat.headers.markAllReadAria}
                             size="sm"
                             variant="plain"
+                            loading={markingRead}
                             onClick={() => markAllAsRead(subChat.chatType, subChatIdLegacy!)}
                         >
                             <DoneAllRoundedIcon sx={{ fontSize: 18, color: styles.accentColor }} />
