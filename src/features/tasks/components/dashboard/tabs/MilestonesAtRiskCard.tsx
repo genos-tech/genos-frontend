@@ -9,6 +9,7 @@ import {
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { g, type } from "../../../../../theme/tokens";
+import { inBarOrder } from "../../../../chat/taskCards/barStatuses";
 import { isFinishedStatus } from "../../../meta/taskStatuses";
 import { STATUS_TONE, StatusName } from "../../../meta/taskTone";
 import type { Milestone } from "../../../sprint-milestone/types";
@@ -129,20 +130,22 @@ export const MilestonesAtRiskCard = ({
                                     closed: nf.number(summary.closed),
                                     total: nf.number(summary.total),
                                 })}
-                                segments={summary.entries.map((e) => ({
-                                    key: e.status,
-                                    label: statusText(
-                                        e.status,
-                                        statusLabels,
-                                        d.milestoneProgress.otherStatus
-                                    ),
-                                    value: e.count,
-                                    display: nf.number(e.count),
-                                    tone:
-                                        e.status === "Other"
-                                            ? "muted"
-                                            : (STATUS_TONE[e.status as StatusName] ?? "muted"),
-                                }))}
+                                segments={inBarOrder(summary.entries, (e) => e.status).map(
+                                    (e) => ({
+                                        key: e.status,
+                                        label: statusText(
+                                            e.status,
+                                            statusLabels,
+                                            d.milestoneProgress.otherStatus
+                                        ),
+                                        value: e.count,
+                                        display: nf.number(e.count),
+                                        tone:
+                                            e.status === "Other"
+                                                ? "muted"
+                                                : (STATUS_TONE[e.status as StatusName] ?? "muted"),
+                                    })
+                                )}
                             />
                         )}
                     </Box>
