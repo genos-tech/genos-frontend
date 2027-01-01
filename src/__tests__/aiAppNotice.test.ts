@@ -459,6 +459,15 @@ describe("notification", () => {
         expect(on.notify(intent)).toBe("toast");
     });
 
+    // MIP-4170: the notice carries its first task only; muting that one must not hide the rest.
+    it("names a task to silence only when it is about one thing", () => {
+        const taskOf = (count: number) =>
+            buildActivityIntent(rowOf(meta({ count })), myself, useTEM, useCM)!.source?.taskId;
+        expect(taskOf(1)).toBe(7);
+        expect(taskOf(2)).toBeUndefined();
+        expect(taskOf(12)).toBeUndefined();
+    });
+
     it("a bulk change (10+ items) toasts by default whatever its action", () => {
         const bulk = buildActivityIntent(
             rowOf(meta({ count: 12, bulk: true })),
