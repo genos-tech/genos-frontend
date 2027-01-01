@@ -2622,7 +2622,7 @@ export const ar: DeepPartial<FullMessages> = {
                 claudeCodeAutoUpdate:
                     "بعد تثبيت الإضافة، فعّل التحديث التلقائي مرة واحدة: \u2066/plugin → Marketplaces → genos → auto-update\u2069. إذا لم تجده، فحدّث Claude Code أولًا.",
                 claudeCodeCommandLabel: "أوامر محادثة Claude Code",
-                claudeCodeCommandAria: "نسخ أمرَي الإضافة",
+                claudeCodeThen: "اضغط Enter، ثم الصق الأمر الثاني:",
                 claudeCodeAloneLabel:
                     "بدون الإضافة؟ شغّل هذا الأمر الواحد في الطرفية بدلًا من ذلك، ثم شغّل \u2066/mcp\u2069. يربط Genos من دون المهارات.",
                 // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
@@ -10704,7 +10704,6 @@ export const ar: DeepPartial<FullMessages> = {
         codeSignInTitle: "2. سجّل الدخول",
         codeSignInNote: "اختر Genos ثم اضغط «سماح» في المتصفح. يبقى الحذف متوقفًا.",
         codeSetupTitle: "3. دعه يتعلّم القواعد، ثم ابدأ جلسة جديدة",
-        copyPluginAria: "نسخ أمرَي الإضافة",
         copySignInAria: "نسخ أمر تسجيل الدخول",
         copySetupAria: "نسخ أمر الإعداد",
         waitingConnect: "في انتظار Claude.",

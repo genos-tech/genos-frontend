@@ -84,11 +84,14 @@ function Inline({ text }: { text: string }): ReactNode {
 function CopyText({
     text,
     label,
+    name,
     c,
     plain = false,
 }: {
     text: string;
     label?: string;
+    /** What the Copy button is named after, when the label above it does not say it. */
+    name?: string;
     c: QuickStartCopy["copy"];
     /** A sentence rather than a command. */
     plain?: boolean;
@@ -117,7 +120,7 @@ function CopyText({
                     {text}
                 </pre>
                 <button
-                    aria-label={`${c.copy}: ${label ?? text}`}
+                    aria-label={`${c.copy}: ${name ?? label ?? text}`}
                     className="lp-btn lp-btn--secondary lp-btn--sm"
                     type="button"
                     onClick={onCopy}
@@ -255,7 +258,22 @@ function Show({
 }) {
     switch (item.kind) {
         case "commands":
-            return <CopyText c={c.copy} label={c.copy.commands} text={PLUGIN_COMMANDS} />;
+            return (
+                <>
+                    <CopyText
+                        c={c.copy}
+                        label={c.copy.commands}
+                        name={PLUGIN_COMMANDS[0]}
+                        text={PLUGIN_COMMANDS[0]}
+                    />
+                    <CopyText
+                        c={c.copy}
+                        label={c.copy.then}
+                        name={PLUGIN_COMMANDS[1]}
+                        text={PLUGIN_COMMANDS[1]}
+                    />
+                </>
+            );
         case "command":
             return <CopyText c={c.copy} text={item.text} />;
         case "address":

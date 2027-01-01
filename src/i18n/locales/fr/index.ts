@@ -5516,7 +5516,7 @@ export const fr: DeepPartial<FullMessages> = {
                 claudeCodeAutoUpdate:
                     "Après avoir installé le plugin, activez une fois la mise à jour automatique : /plugin → Marketplaces → genos → auto-update. Si vous ne la voyez pas, mettez d'abord Claude Code à jour.",
                 claudeCodeCommandLabel: "Commandes pour le chat de Claude Code",
-                claudeCodeCommandAria: "Copier les deux commandes du plugin",
+                claudeCodeThen: "Appuyez sur Entrée, puis collez la deuxième commande :",
                 claudeCodeAloneLabel:
                     "Sans plugin ? Exécutez plutôt cette commande dans votre terminal, puis /mcp. Elle connecte Genos sans les compétences.",
                 // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
@@ -11045,7 +11045,6 @@ export const fr: DeepPartial<FullMessages> = {
         codeSignInNote:
             "Choisissez Genos, puis appuyez sur Autoriser dans le navigateur. La suppression reste désactivée.",
         codeSetupTitle: "3. Laissez-le apprendre les règles, puis ouvrez une nouvelle session",
-        copyPluginAria: "Copier les deux commandes du plugin",
         copySignInAria: "Copier la commande de connexion",
         copySetupAria: "Copier la commande de configuration",
         waitingConnect: "En attente de Claude.",

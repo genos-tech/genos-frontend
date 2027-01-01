@@ -37,7 +37,6 @@ export const firstSteps = {
     codeSignInTitle: "2. Sign in",
     codeSignInNote: "Choose Genos, then press Allow in the browser. Deleting stays off.",
     codeSetupTitle: "3. Let it learn the rules, then start a new session",
-    copyPluginAria: "Copy the two plugin commands",
     copySignInAria: "Copy the sign-in command",
     copySetupAria: "Copy the setup command",
     waitingConnect: "Waiting for Claude.",

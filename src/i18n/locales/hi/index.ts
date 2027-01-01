@@ -1082,7 +1082,7 @@ export const hi: DeepPartial<FullMessages> = {
                 claudeCodeAutoUpdate:
                     "प्लगइन इंस्टॉल करने के बाद ऑटो-अपडेट एक बार चालू करें: /plugin → Marketplaces → genos → auto-update। अगर यह न दिखे, तो पहले Claude Code को अपडेट करें।",
                 claudeCodeCommandLabel: "Claude Code की चैट के लिए कमांड",
-                claudeCodeCommandAria: "दोनों प्लगइन कमांड कॉपी करें",
+                claudeCodeThen: "Enter दबाएँ, फिर दूसरी कमांड पेस्ट करें:",
                 claudeCodeAloneLabel:
                     "प्लगइन नहीं चाहिए? इसके बजाय यह एक कमांड टर्मिनल में चलाएँ, फिर /mcp चलाएँ। यह स्किल के बिना Genos को कनेक्ट करती है।",
                 // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
@@ -10817,7 +10817,6 @@ export const hi: DeepPartial<FullMessages> = {
         codeSignInTitle: "2. साइन इन करें",
         codeSignInNote: "Genos चुनें, फिर ब्राउज़र में अनुमति दें दबाएँ। हटाना बंद रहता है।",
         codeSetupTitle: "3. उसे नियम सीखने दें, फिर नया सेशन शुरू करें",
-        copyPluginAria: "प्लगइन की दोनों कमांड कॉपी करें",
         copySignInAria: "साइन-इन कमांड कॉपी करें",
         copySetupAria: "सेटअप कमांड कॉपी करें",
         waitingConnect: "Claude का इंतज़ार है।",
