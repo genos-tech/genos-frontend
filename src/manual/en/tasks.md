@@ -72,6 +72,29 @@ A project can have **automation rules**: when something happens to one of its ta
 
 **Guards.** A rule never moves a task to another team, or to a project that somebody could read who cannot read this one, so a private project's tasks never move to a public one. A sub-task does not move without its parent. A task that rules have acted on several times within an hour is left alone for a while. A rule whose owner can no longer run it is turned off. A milestone with more than 200 tasks under it is not moved by a rule, and its Activity says so. Rules apply to one milestone at most twice within an hour.
 
+## Keeping a project tidy
+
+When AI apps write many of the tasks, duplicates and loose ends pile up. Genos finds them by fixed rules, with no AI and no credits, and nothing changes until you press something.
+
+**Tidy check** is a report (Core and above). Add it in Settings → Genos → Schedules: the suggested **Tidy check** needs one tap and runs every Monday at 09:00, or make your own schedule for one project or all of yours. It is sent only when there is something to tidy. It shows the five most useful fixes first, then the rest, and looks for:
+
+- **The same work twice:** two tasks, or two milestones, that read like one job. One of them may have been closed in the last 30 days.
+- **A status that is no longer true:** still open under a finished parent or milestone, Blocked with nothing open blocking it, Open while it waits for another task, or still open 7 days after every sub-task was finished.
+- **Impossible dates:** due before it starts, after its milestone, or before a task it waits for.
+- **Quiet work:** in progress with nothing happening for 14 days, or open or waiting for 30 days.
+- **No place:** no parent task and no milestone, in a project that usually gives its tasks one.
+
+What you can do in the web app (the iPhone app shows the lines without these buttons):
+
+- Where a line has a button, press it to set the status it names or to put the task under a parent or milestone. **Undo** takes it back. Genos asks first when the task is someone else's, and does nothing if the task changed after the report was made.
+- For the same work twice, press **Review**, then **Mark as the same**. The task you keep gets the other's open sub-tasks, blockers and pull requests, both get a comment with a link, and the other is rejected. It is not a merge. When something would be left behind, the two are only linked.
+- Press **Not the same** and Genos will not pair those two again. **On it** and **Not important** work as in other reports.
+- **Look deeper (uses AI credits)**, under the report, opens Genos with the question filled in. No credits are used until you send it, and nothing changes until you approve.
+
+**How this project is managed** is a card at the top of Task Stats → **Project**, on every plan, for members of the project. It counts the last 7 days: new tasks (made by AI apps or by people), closed tasks, new tasks that have a parent or milestone, and the things to tidy now. Press a number to see its list; the list of things to tidy has the same buttons. **What AI changed** opens Agent Activity. "By AI" means a connected AI app or an API key; Genos's own assistant counts as the person who asked.
+
+**A hint while you type.** When the project already has a task or milestone that is very likely the same work as the title of your new task, a line **Looks like** appears under it with **Open it**. You can still create your task.
+
 ## GitHub and Google Calendar
 
 - Connect GitHub in Settings → Integrations. When your Genos has the GitHub App turned on:
