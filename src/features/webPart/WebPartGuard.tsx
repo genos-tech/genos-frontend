@@ -21,7 +21,7 @@ export default function WebPartGuard() {
     const home = useRef(surfaceOf(pathname));
     const lastAddress = useRef(pathname + search + hash);
     const project = useRef(
-        ["board", "project"].includes(webPartView()) ? projectOf(pathname) : undefined
+        ["board", "setup", "project"].includes(webPartView()) ? projectOf(pathname) : undefined
     );
     const touched = useRef(false);
 

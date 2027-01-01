@@ -89,10 +89,17 @@ export const inAppWebMode = (pathname: string = window.location.pathname): boole
 
 /**
  * What the page shows of itself: the whole screen, only a task's or milestone's description, a
- * project's board, a project's page, or the dashboard. A task on one of the last three opens in the
- * app's own screen.
+ * project's board, what only the web sets up of a project, a project's page, or the dashboard. A
+ * task on one of the last three opens in the app's own screen.
  */
-export const WEB_PART_VIEWS = ["screen", "description", "board", "project", "dashboard"] as const;
+export const WEB_PART_VIEWS = [
+    "screen",
+    "description",
+    "board",
+    "setup",
+    "project",
+    "dashboard",
+] as const;
 export type WebPartView = (typeof WEB_PART_VIEWS)[number];
 
 /** `App.css` hides the rest of the page by this attribute (`[data-web-part]`). */

@@ -20,6 +20,7 @@ import { TaskDashboard } from "./components/dashboard/TaskDashboard";
 import { TaskSearchBar } from "./components/header/TaskSearchBar";
 import { ModalCustomizeTaskFields } from "./components/modals/ModalCustomizeTaskFields";
 import { ModalImportTasksCsv } from "./components/modals/ModalImportTasksCsv";
+import { ProjectSetupList } from "./components/ProjectSetupList";
 import { TaskSidebar } from "./components/sidebar/TaskSidebarMain";
 import { ModalProjectStatuses } from "./components/statuses/ModalProjectStatuses";
 import { useIsOutsideProject } from "./hooks/useIsOutsideProject";
@@ -136,9 +137,12 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
     const showBoard = webPart === "board" && hasProject;
     // The description alone: the task opens over an empty screen, not over its project's list.
     const alone = webPart === "description";
-    const showDashboard = !alone && useTM.isTaskDashboardVisible === true && !showBoard;
-    const showList = !alone && !showDashboard && !showBoard && hasProject;
-    const showSidebar = !alone && !showDashboard && !showBoard && !showList;
+    // What the phone app has no screen of its own for: its "..." entry of a project opens this.
+    const showSetup = webPart === "setup" && hasProject;
+    const showDashboard =
+        !alone && !showSetup && useTM.isTaskDashboardVisible === true && !showBoard;
+    const showList = !alone && !showSetup && !showDashboard && !showBoard && hasProject;
+    const showSidebar = !alone && !showSetup && !showDashboard && !showBoard && !showList;
 
     const openSearchedTask = useOpenSearchedTask(usePM, useTM);
     const tasksInApp = webPart !== null && webPart !== "screen" && webPart !== "description";
@@ -302,7 +306,11 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
     // In the phone app there is one bar, the app's: what this header holds is in it (MIP-3842).
     const appBar = hasAppBar();
     const headerShown =
-        (hasProject || showDashboard) && !alone && !showBoard && webPart !== "dashboard";
+        (hasProject || showDashboard) &&
+        !alone &&
+        !showSetup &&
+        !showBoard &&
+        webPart !== "dashboard";
     const canCreateHere = hasProject && !archived && !outside;
     const projectViews: BarAction[] = [
         {
@@ -400,27 +408,29 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
     useAppBar(
         10,
         // Only the project's own screen: a description alone has its own actions.
-        appBar && headerShown && webPart === "project"
-            ? {
-                  title: showDashboard && !hasProject ? t.tasks.mobile.home : projectName,
-                  buttons: canCreateHere
-                      ? [
-                            {
-                                id: "create",
-                                label: t.tasks.mobile.createTask,
-                                icon: "add",
-                                onPress: handleCreateTaskClick,
-                            },
-                        ]
-                      : [],
-                  menu: [
-                      hasProject ? projectViews : [],
-                      projectLooks,
-                      projectSetup,
-                      projectKeeping,
-                  ].filter((section) => section.length > 0),
-              }
-            : null
+        appBar && showSetup
+            ? { title: projectName }
+            : appBar && headerShown && webPart === "project"
+              ? {
+                    title: showDashboard && !hasProject ? t.tasks.mobile.home : projectName,
+                    buttons: canCreateHere
+                        ? [
+                              {
+                                  id: "create",
+                                  label: t.tasks.mobile.createTask,
+                                  icon: "add",
+                                  onPress: handleCreateTaskClick,
+                              },
+                          ]
+                        : [],
+                    menu: [
+                        hasProject ? projectViews : [],
+                        projectLooks,
+                        projectSetup,
+                        projectKeeping,
+                    ].filter((section) => section.length > 0),
+                }
+              : null
     );
 
     return (
@@ -737,6 +747,14 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                             useTM={useTM}
                         />
                     </Box>
+                )}
+                {showSetup && (
+                    <ProjectSetupList
+                        actions={[
+                            ...projectLooks.filter(({ id }) => id === "graph"),
+                            ...projectSetup,
+                        ]}
+                    />
                 )}
                 {showDashboard && (
                     <Box sx={{ height: "100%", width: "100%", overflow: "auto" }}>
