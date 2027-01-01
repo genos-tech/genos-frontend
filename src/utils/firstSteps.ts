@@ -43,3 +43,10 @@ export const firstStepsPath = ({ step, use, work }: FirstStepsPlace): string => 
     if (work !== "code") params.set("work", work);
     return `${FIRST_STEPS_PATH}?${params.toString()}`;
 };
+
+/** Set once the pages are skipped or finished in this tab: "back" must not bring them up again. */
+const LEFT_KEY = "genos-first-steps-left";
+
+export const markFirstStepsLeft = (): void => sessionStorage.setItem(LEFT_KEY, "1");
+export const forgetFirstStepsLeft = (): void => sessionStorage.removeItem(LEFT_KEY);
+export const firstStepsWereLeft = (): boolean => sessionStorage.getItem(LEFT_KEY) === "1";

@@ -272,7 +272,8 @@ export const DoneStep = ({
     headingRef,
     record,
     href,
-}: HeadingProps & { record: FirstRecord; href: string }) => {
+    onLeave,
+}: HeadingProps & { record: FirstRecord; href: string; onLeave: () => void }) => {
     const { t, locale } = useTranslation(withFirstSteps, withTasks);
     const s = t.firstSteps;
     const name = record.app ? APP_NAMES[record.app] : null;
@@ -355,7 +356,13 @@ export const DoneStep = ({
             </Card>
             <Actions>
                 {/* A real link; it replaces this page, so "back" does not reopen it. */}
-                <Button component={RouterLink} sx={{ minHeight: g.control.lg }} to={href} replace>
+                <Button
+                    component={RouterLink}
+                    sx={{ minHeight: g.control.lg }}
+                    to={href}
+                    replace
+                    onClick={onLeave}
+                >
                     {s.open}
                 </Button>
             </Actions>

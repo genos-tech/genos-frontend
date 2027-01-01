@@ -4,13 +4,14 @@
  */
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { FirstRecord, FirstStepsState } from "../features/firstSteps/firstStepsApi";
 import FirstStepsPage from "../features/firstSteps/FirstStepsPage";
 import { recordHref } from "../features/firstSteps/recordHref";
 import {
+    DONE_POLLS_MS,
     HELP_AFTER_MS,
     POLL_MS,
     SLOW_AFTER_MS,
@@ -91,6 +92,7 @@ afterEach(() => {
     vi.useRealTimers();
     setVisibility("visible");
     localStorage.clear();
+    sessionStorage.clear();
 });
 
 describe("the address", () => {
@@ -300,6 +302,42 @@ describe("the steps", () => {
         open(`/first-steps?step=${step}`);
         await user.click(await screen.findByRole("button", { name: s.skip }));
         expect(address()).toBe("/workspace");
+    });
+
+    it("back after Skip does not reopen the pages; the link does", async () => {
+        const user = userEvent.setup();
+        let go!: ReturnType<typeof useNavigate>;
+        const Nav = () => {
+            go = useNavigate();
+            return null;
+        };
+        render(
+            <MemoryRouter initialEntries={["/first-steps?step=where"]}>
+                <Routes>
+                    <Route element={<FirstStepsPage />} path="/first-steps" />
+                    <Route element={null} path="*" />
+                </Routes>
+                <Where />
+                <Nav />
+            </MemoryRouter>
+        );
+        await user.click(await screen.findByRole("button", { name: new RegExp(s.whereApp) }));
+        await user.click(await screen.findByRole("button", { name: s.skip }));
+        expect(address()).toBe("/workspace");
+        await act(async () => void go(-1));
+        await waitFor(() => expect(address()).toBe("/workspace"));
+        await act(async () => void go("/first-steps"));
+        await heading(s.whereTitle);
+    });
+
+    it("keeps asking on the last step while there is no answer at all", async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: false });
+        fetchFirstSteps.mockResolvedValue(null);
+        open("/first-steps?step=done");
+        await act(() => vi.advanceTimersByTimeAsync(DONE_POLLS_MS * 2));
+        fetchFirstSteps.mockResolvedValue({ ...CONNECTED, record: RECORD });
+        await act(() => vi.advanceTimersByTimeAsync(SLOW_POLL_MS));
+        expect(screen.getByText("Plan the trip")).toBeTruthy();
     });
 
     it("without Claude: the demo asks first, or write the first task", async () => {

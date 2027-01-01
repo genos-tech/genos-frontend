@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Box, CssBaseline, Typography } from "@mui/joy";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 
 import { visuallyHidden } from "../../components/ui/a11y/visuallyHidden";
 import { LoadingDots } from "../../components/ui/misc/LoadingIndicator";
@@ -27,6 +27,9 @@ import {
     FirstStep,
     firstStepsPath,
     FirstStepsPlace,
+    firstStepsWereLeft,
+    forgetFirstStepsLeft,
+    markFirstStepsLeft,
     readFirstStepsPlace,
 } from "../../utils/firstSteps";
 import { canBuyHere } from "../webPart/webPart";
@@ -64,9 +67,17 @@ const FirstSteps = ({ teamId }: { teamId: string }) => {
         [navigate, use, work]
     );
     /** Skipping or finishing ends it: "back" does not bring it up again. */
-    const leave = useCallback((to: string) => navigate(to, { replace: true }), [navigate]);
+    const leave = useCallback(
+        (to: string) => {
+            markFirstStepsLeft();
+            navigate(to, { replace: true });
+        },
+        [navigate]
+    );
 
-    const settled = useAfter(step === "done" ? "done" : null, DONE_POLLS_MS);
+    // The two minutes start once there is a record to show: with no answer yet, keep asking.
+    const [recordSeen, setRecordSeen] = useState(false);
+    const settled = useAfter(step === "done" && recordSeen ? "done" : null, DONE_POLLS_MS);
     const polls = step === "connect" || step === "job" || (step === "done" && !settled);
     const { state, asked } = useFirstStepsState(
         getToken,
@@ -77,6 +88,9 @@ const FirstSteps = ({ teamId }: { teamId: string }) => {
     );
     const record = state?.record ?? null;
     const connected = state?.connected ?? false;
+    useEffect(() => {
+        if (record) setRecordSeen(true);
+    }, [record]);
 
     useEffect(() => {
         if (!asked) return;
@@ -286,6 +300,7 @@ const FirstSteps = ({ teamId }: { teamId: string }) => {
                             headingRef={focusHeading}
                             href={recordHref(record)}
                             record={record}
+                            onLeave={markFirstStepsLeft}
                         />
                     )}
                     {step === "look" && (
@@ -304,6 +319,16 @@ const FirstSteps = ({ teamId }: { teamId: string }) => {
 
 export const FirstStepsPage = () => {
     const teamId = localStorage.getItem("teamId");
+    const { step } = readFirstStepsPlace(useLocation().search);
+    const cameBack = useNavigationType() === "POP";
+    // The bare address is a link asking for the pages: whatever was left before starts again.
+    useEffect(() => {
+        if (step === null) forgetFirstStepsLeft();
+    }, [step]);
+    // "Back" (or a reload of an old address) after Skip or "Open it".
+    if (step !== null && cameBack && firstStepsWereLeft()) {
+        return <Navigate replace to="/workspace" />;
+    }
     // No workspace yet: the team page makes one (and comes back here).
     if (!teamId) return <Navigate to="/jointeam" replace />;
     return (
