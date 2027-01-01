@@ -1,6 +1,7 @@
+import { rememberPeople } from "../../../components/ui/avatars/userDirectory";
 import { authApi } from "../../../services/api";
 import { v3ApiBaseURL } from "../../../services/v3Api";
-import type { Channel } from "../../../types/channel";
+import type { Channel, ChannelMember } from "../../../types/channel";
 import type { AllChatProps } from "../../../types/chat";
 
 /** What a message about a chat needs of it. */
@@ -15,19 +16,21 @@ const kept = new Map<string, { at: number; chat: Promise<TeamChat | null> }>();
 
 /**
  * One chat of a team that is not open: the page lists only the open team's (MIP-4154). null: it
- * could not be read. Nothing is stored on the device.
+ * could not be read. Nothing is stored on the device. Its members' names are remembered: the open
+ * team's list does not have them.
  */
 export const readTeamChat = (accessToken: string, channelId: string): Promise<TeamChat | null> => {
     const known = kept.get(channelId);
     if (known && Date.now() - known.at < KEEP_MS) return known.chat;
     const read = async (): Promise<TeamChat | null> => {
         try {
-            const res = await authApi(accessToken)?.get<{ channel: Channel }>(
-                `${v3ApiBaseURL()}/api/v3/channels/${channelId}/`,
-                { suppressErrorToast: true }
-            );
+            const res = await authApi(accessToken)?.get<{
+                channel: Channel;
+                members?: ChannelMember[];
+            }>(`${v3ApiBaseURL()}/api/v3/channels/${channelId}/`, { suppressErrorToast: true });
             const channel = res?.data?.channel;
             if (!channel) return null;
+            rememberPeople((res?.data?.members ?? []).flatMap((m) => (m.user ? [m.user] : [])));
             return {
                 chatId: channel.id,
                 chatType: channel.kind,
