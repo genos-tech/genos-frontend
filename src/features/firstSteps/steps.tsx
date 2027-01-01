@@ -285,13 +285,13 @@ export const DoneStep = ({
                         {record.display_id}
                     </Typography>
                 )}
+                {/* `bdi`: the record's own direction, on the page's side of the card. */}
                 <Typography
                     component="h2"
-                    dir="auto"
                     level="title-md"
                     sx={{ mb: 0.75, overflowWrap: "anywhere" }}
                 >
-                    {record.title}
+                    <bdi>{record.title}</bdi>
                 </Typography>
                 {record.steps.length > 0 && (
                     <Box component="ul" sx={{ m: 0, p: 0 }}>
@@ -310,11 +310,10 @@ export const DoneStep = ({
                             >
                                 <StepDot done={step.done} />
                                 <Typography
-                                    dir="auto"
                                     level="body-md"
                                     sx={{ minWidth: 0, overflowWrap: "anywhere" }}
                                 >
-                                    {step.title}
+                                    <bdi>{step.title}</bdi>
                                 </Typography>
                                 <Box component="span" sx={visuallyHidden}>
                                     {step.done ? s.stepDone : s.stepOpen}
@@ -325,11 +324,10 @@ export const DoneStep = ({
                 )}
                 {record.preview && (
                     <Typography
-                        dir="auto"
                         level="body-sm"
                         sx={{ color: g.text.secondary, overflowWrap: "anywhere" }}
                     >
-                        {record.preview}
+                        <bdi>{record.preview}</bdi>
                     </Typography>
                 )}
                 {counts && (
