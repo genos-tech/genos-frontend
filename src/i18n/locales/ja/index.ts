@@ -5416,7 +5416,7 @@ export const ja: DeepPartial<FullMessages> = {
                     "キーは、スクリプト、CI、ブラウザのないエージェントをつなぐためのものです。Genos のすべてのツールと、Genos サーバーが用意する 3 つのコマンドが使えますが、/genos: スキルは付きません。Claude Code でスキルを使うには、代わりにプラグインでサインインしてください。両方を接続しないでください。",
                 keyVsPluginLink: "キーかサインインか: どちらを使うか",
                 blurb: "キーを使用して、独自のスクリプトやツールから Genos API を呼び出します。キーはユーザーとして機能するため、ユーザーが表示できるものだけを見ることができます。",
-                namePlaceholder: "この鍵は何のためにあるのでしょうか？例えばCIボット",
+                namePlaceholder: "何がこのキーを使いますか？例：Cursor、CIボット",
                 scopeRead: "Read",
                 scopeWrite: "Read & write",
                 create: "キーの作成",
@@ -8827,7 +8827,12 @@ export const ja: DeepPartial<FullMessages> = {
                 apiKeyHint: "API キーから行われた操作です。Genos 上で入力されたものではありません",
                 apiKeyHintNamed:
                     "あなたの API キー「{name}」から行われた操作です。Genos 上で入力されたものではありません",
-                apps: { claude: "Claude", chatgpt: "ChatGPT" },
+                apps: {
+                    claude: "Claude",
+                    chatgpt: "ChatGPT",
+                    cursor: "Cursor",
+                    windsurf: "Windsurf",
+                },
                 viaApp: "{app} 経由",
                 // TODO(copy): MIP-3284 draft wording for a native reader.
                 presence: {

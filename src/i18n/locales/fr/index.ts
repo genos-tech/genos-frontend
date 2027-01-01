@@ -5522,7 +5522,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "Une clé connecte des scripts, la CI et des agents sans navigateur. Elle donne tous les outils Genos et les 3 commandes proposées par le serveur Genos, mais pas les compétences /genos: : pour les avoir dans Claude Code, connectez-vous plutôt avec le plugin. Ne connectez pas les deux.",
                 keyVsPluginLink: "Clé ou connexion : laquelle choisir",
                 blurb: "Utilisez une touche pour appeler le Genos API à partir de vos propres scripts et outils. Une clé agit comme vous, elle ne peut donc voir que ce que vous pouvez voir.",
-                namePlaceholder: "A quoi sert cette clé ? par ex. Bot CI",
+                namePlaceholder: "Qu'est-ce qui utilise cette clé ? ex. Cursor, bot CI",
                 scopeRead: "Lire",
                 scopeWrite: "Lire et écrire",
                 create: "Créer une clé",
@@ -9079,7 +9079,12 @@ export const fr: DeepPartial<FullMessages> = {
                     "Fait depuis votre app connectée « {name} » (MCP), pas saisi dans Genos",
                 apiKeyHint: "Fait avec une clé API, pas saisi dans Genos",
                 apiKeyHintNamed: "Fait avec votre clé API « {name} », pas saisi dans Genos",
-                apps: { claude: "Claude", chatgpt: "ChatGPT" },
+                apps: {
+                    claude: "Claude",
+                    chatgpt: "ChatGPT",
+                    cursor: "Cursor",
+                    windsurf: "Windsurf",
+                },
                 viaApp: "via {app}",
                 // TODO(copy): MIP-3284 draft wording for a native reader.
                 presence: {
