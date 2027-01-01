@@ -684,6 +684,13 @@ body.lp-body {
     gap: 6px;
 }
 
+/* In the clip's caption band, a fifth of its height. */
+.lp-clip__tools[data-below] {
+    top: auto;
+    right: 4px;
+    bottom: 4px;
+}
+
 .lp-clip__tools button {
     display: grid;
     place-items: center;

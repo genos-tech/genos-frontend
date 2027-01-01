@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 
 import { HOME_COPY, type HomeCopy, type PillarKey } from "./copy/home";
 import { Clip } from "./kit/Clip";
-import { HERO_FILM, type ClipName } from "./kit/clips";
+import { HERO_FILM, ONE_JOB_FILM, type ClipName } from "./kit/clips";
 import { DEMO_URL, SIGNUP_URL } from "./kit/links";
 import { LpShell } from "./kit/LpShell";
 import { Shot, type ShotVariants } from "./kit/Shot";
@@ -17,9 +17,10 @@ import { useOfferLine } from "./useOfferLine";
 /**
  * /home, rebuilt for MIP-1232; one message since MIP-4208: "Your work organizes itself".
  *
- * Hero (with the film of MIP-3218), how it works in three steps, the three pillars with a picture
- * each, "Don't leave your work in AI's memory alone", the same record with a team (MIP-1738), one
- * line to the Features page, the FAQ, who it is made for, and the closing buttons. The main button
+ * Hero (with the main film of MIP-4202), how it works in three steps, one job followed in a film
+ * of its own, the three pillars with a picture each, "Don't leave your work in AI's memory alone",
+ * the same record with a team (MIP-1738), one line to the Features page, the FAQ, who it is made
+ * for, and the closing buttons. The main button
  * goes to sign-up; the first steps after it open by themselves (MIP-4187).
  *
  * Every picture is a real screenshot of the demo workspace (`kit/Shot`) or a short film of the
@@ -78,8 +79,8 @@ function Hero({
                     </div>
                 </div>
 
-                {/* The film (MIP-3218): its first 16 s loop here without sound, and the whole film,
-                    with music, opens on a click. The still is the first paint. */}
+                {/* The main film (MIP-4202): a short loop plays here without sound, and the whole
+                    film, with music, opens on a click. The still is the first paint. */}
                 <div className="lp-hero__panel">
                     <Clip
                         film={HERO_FILM}
@@ -125,6 +126,21 @@ function HowItWorks({ t }: { t: HomeCopy }) {
     );
 }
 
+/** Half the content width, and all of it once the row stacks. */
+const HALF = "(max-width: 980px) 100vw, 640px";
+
+/** The film "One job, from start to finish": its start loops here, the button plays all of it. */
+function OneJob({ t, lang }: { t: HomeCopy; lang: Lang }) {
+    return (
+        <section className="lp-section" id="one-job" style={{ paddingTop: 0 }}>
+            <div className="lp-container lp-split">
+                <h2 className="lp-h2">{t.oneJob.title}</h2>
+                <Clip film={ONE_JOB_FILM} lang={lang} name="one-job" sizes={HALF} toolsBelow />
+            </div>
+        </section>
+    );
+}
+
 /** The picture beside each pillar. The second is the Inbox's "Agent work" tab. */
 const PILLAR_PICTURE: Record<
     PillarKey,
@@ -141,9 +157,6 @@ const PILLAR_PICTURE: Record<
     },
     why: { clip: "next-session" },
 };
-
-/** Half the content width, and all of it once the row stacks. */
-const HALF = "(max-width: 980px) 100vw, 640px";
 
 function Pillars({ t, lang }: { t: HomeCopy; lang: Lang }) {
     return (
@@ -347,6 +360,7 @@ function HomeBody({ lang, appHref }: { lang: Lang; appHref: (u: string) => strin
         <>
             <Hero appHref={appHref} lang={lang} offer={offer} t={t} />
             <HowItWorks t={t} />
+            <OneJob lang={lang} t={t} />
             <Pillars lang={lang} t={t} />
             <AgentRecord t={t} />
             <WithTeam lang={lang} t={t} />
