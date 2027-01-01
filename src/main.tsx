@@ -75,6 +75,12 @@ noteArrival();
 noteTeamOfLoad();
 watchOwnLinks();
 
+// The first steps of a new person (MIP-4187): a full page of its own, fetched when opened.
+const FirstStepsPage = lazyScreen(
+    () => import("./features/firstSteps/FirstStepsPage"),
+    PublicPageLoadFailed
+);
+
 const GenosBlogArticlePage = lazyScreen(
     () => import("./lp/BlogArticlePage"),
     PublicPageLoadFailed
@@ -336,6 +342,16 @@ const tree = (
                 <Route element={<AuthGuard />}>
                     {/* Leaving and deleting, for who is in no team too (MIP-4165). */}
                     <Route element={<AccountPage />} path={ACCOUNT_PAGE} />
+                    {/* The first steps of a new person (MIP-4187), with their own chrome.
+                        Signed in only: not one of the `publicPage` ones. */}
+                    <Route
+                        path="/first-steps"
+                        element={
+                            <Suspense fallback={null}>
+                                <FirstStepsPage />
+                            </Suspense>
+                        }
+                    />
                     {/* A linked browser may hand the address to the Mac app first; the
                         workspace is then not loaded (MIP-3779). */}
                     <Route

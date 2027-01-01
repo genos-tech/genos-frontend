@@ -42,3 +42,14 @@ export const takeDemoIntent = (): boolean => {
     window.history.replaceState(window.history.state, "", url);
     return true;
 };
+
+/** The press of a button inside the app (MIP-4187): the sign-in address that starts the demo.
+ *  Call it after signing out, then go there. */
+export const armDemoSignInPath = (): string => {
+    try {
+        sessionStorage.setItem(KEY, String(Date.now()));
+    } catch {
+        return "/signin"; // Storage blocked: the sign-in page and its demo button.
+    }
+    return `/signin?${PARAM}=1`;
+};
