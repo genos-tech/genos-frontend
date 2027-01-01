@@ -6,9 +6,9 @@ import { Box, IconButton, Input } from "@mui/joy";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { useTranslation } from "../../../../i18n";
+import { useInFlight } from "../../../../services/pending/inFlightStore";
 import { useShortcut } from "../../../../shortcuts";
 import { focusRing, g } from "../../../../theme/tokens";
-import { useInFlight } from "../../../../services/pending/inFlightStore";
 
 /**
  * The notes sidebar's filter field and its "New note" button (MIP-1431).

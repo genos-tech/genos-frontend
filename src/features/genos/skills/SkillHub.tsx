@@ -20,6 +20,7 @@ import { useAuth } from "../../../context/authState";
 import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
+import { beginPending } from "../../../services/pending/pendingStore";
 import { relativeTimeLabel } from "../../spotlight/SpotlightContent";
 import { ProjectTagChip } from "../../tasks/components/ProjectTagChip";
 import {
@@ -33,7 +34,6 @@ import {
     type HubTag,
     type SkillRow,
 } from "./skillsApi";
-import { beginPending } from "../../../services/pending/pendingStore";
 
 /** How long the search waits for the next keystroke before it asks the server. */
 export const HUB_SEARCH_DEBOUNCE_MS = 300;

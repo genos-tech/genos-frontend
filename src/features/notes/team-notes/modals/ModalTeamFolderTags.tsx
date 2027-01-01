@@ -12,6 +12,8 @@ import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { ConfirmDialog } from "../../../../components/ui/modal/ConfirmDialog";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../../../context/authState";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
+import { useBusyKeys } from "../../../../hooks/common/useBusyKeys";
 import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { fmt, useTranslation } from "../../../../i18n";
 import { UserProps } from "../../../../types/admin";
@@ -27,8 +29,6 @@ import {
     updateNoteFolderTag,
 } from "../services/teamNoteFolderTags";
 import { DEFAULT_COLOR, DEFAULT_TEXT_COLOR, folderTagChipSx } from "./modalTeamFolderTagsHelpers";
-import { useBusyAction } from "../../../../hooks/common/useBusyAction";
-import { useBusyKeys } from "../../../../hooks/common/useBusyKeys";
 
 type Props = {
     open: boolean;
@@ -303,7 +303,10 @@ export const ModalTeamFolderTags = (props: Props) => {
                                     variant="plain"
                                     loading={tagCalls.isBusy(tag.tagId)}
                                     onClick={() => {
-                                        if (isEditing) void tagCalls.run(tag.tagId, () => commitRename(tag.tagId));
+                                        if (isEditing)
+                                            void tagCalls.run(tag.tagId, () =>
+                                                commitRename(tag.tagId)
+                                            );
                                         else {
                                             setEditName(tag.name);
                                             setEditingTagId(tag.tagId);

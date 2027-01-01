@@ -58,10 +58,10 @@ import { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../hooks/common/useUIStateManagement";
 import { UseTodoGroupsState } from "../../hooks/useTodoGroups";
 import { fmt, useTranslation } from "../../i18n";
+import { trackPending } from "../../services/pending/pendingStore";
 import { UserProps } from "../../types/admin";
 import { TodoGroupProps } from "../../types/chat";
 import { getLocalCurrentDate, getLocalTomorrowDate } from "../../utils/dateUtils";
-import { trackPending } from "../../services/pending/pendingStore";
 
 type ToDoPaneProps = {
     useCM: ChatManagementState;

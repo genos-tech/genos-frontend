@@ -48,6 +48,7 @@ import { useUndoHidden } from "../../../../hooks/common/useUndoableAction";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../../../i18n";
+import { trackPending } from "../../../../services/pending/pendingStore";
 import { useColorTheme } from "../../../../theme/colorThemeState";
 import { purplePalette } from "../../../../theme/purplePalette";
 import { g } from "../../../../theme/tokens";
@@ -109,7 +110,6 @@ import {
     nameEdges,
 } from "./taskFlowCanvasHelpers";
 import { TaskNodeCard } from "./TaskNodeCard";
-import { trackPending } from "../../../../services/pending/pendingStore";
 
 type Props = {
     myself: UserProps;

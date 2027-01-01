@@ -8,6 +8,7 @@ import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { EmptyState } from "../../../components/ui/feedback/EmptyState";
 import { InlineTitleEdit } from "../../../components/ui/fields/InlineTitleEdit";
 import { ModalFrame } from "../../../components/ui/modal/ModalFrame";
+import { useBusyKeys } from "../../../hooks/common/useBusyKeys";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import { g } from "../../../theme/tokens";
@@ -17,7 +18,6 @@ import { ProjectTagChip } from "../../tasks/components/ProjectTagChip";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
 import { SKILL_LIMITS, type SkillTag } from "./skillsApi";
 import { normalizeTag, tagProblem } from "./skillText";
-import { useBusyKeys } from "../../../hooks/common/useBusyKeys";
 
 /** A name this dialog may send: the skill tag rules, and one the member doesn't have yet. The
  *  server checks both again (the rules are shared with the SKILL.md file and the directory). */

@@ -10,6 +10,8 @@ import { useNoteModalHostZIndex } from "../../../components/modals/noteModalHost
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { ModalFrame } from "../../../components/ui/modal/ModalFrame";
+import { useBusyAction } from "../../../hooks/common/useBusyAction";
+import { useBusyKeys } from "../../../hooks/common/useBusyKeys";
 import { useLatestRef } from "../../../hooks/common/useLatestRef";
 import { fmt, useTranslation } from "../../../i18n";
 import { UserProps } from "../../../types/admin";
@@ -23,8 +25,6 @@ import {
 import { noteTagChipSx } from "./noteTagChipSx";
 import { MAX_NOTE_TAG_NAME, MAX_TAGS_PER_NOTE } from "./noteTagLimits";
 import { useNoteTags } from "./noteTagsStore";
-import { useBusyAction } from "../../../hooks/common/useBusyAction";
-import { useBusyKeys } from "../../../hooks/common/useBusyKeys";
 
 type Props = {
     open: boolean;
@@ -320,7 +320,10 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                                         variant="plain"
                                         loading={tagCalls.isBusy(tag.tagId)}
                                         onClick={() => {
-                                            if (isEditing) void tagCalls.run(tag.tagId, () => commitRename(tag));
+                                            if (isEditing)
+                                                void tagCalls.run(tag.tagId, () =>
+                                                    commitRename(tag)
+                                                );
                                             else {
                                                 setEditName(tag.name);
                                                 setEditingTagId(tag.tagId);

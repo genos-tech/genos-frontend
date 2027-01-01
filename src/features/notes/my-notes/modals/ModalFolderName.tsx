@@ -3,9 +3,9 @@ import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import { Button, Input } from "@mui/joy";
 
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
-import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 
 type ModalFolderNameProps = {
     open: boolean;

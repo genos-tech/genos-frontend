@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Socket } from "socket.io-client";
 
 import { useAuth } from "../../../context/authState";
+import { useBusyAction } from "../../../hooks/common/useBusyAction";
 import { useTranslation } from "../../../i18n";
 import { withInbox } from "../../../i18n/sections/inbox";
 import type { InboxItemProps } from "../../../types/common";
@@ -19,7 +20,6 @@ import {
     TEAM_CONNECTION,
     type InboxItemConfig,
 } from "./inboxItemConfig";
-import { useBusyAction } from "../../../hooks/common/useBusyAction";
 
 export type InboxResponse = {
     /** The request's status: the stored answer, else what this card just sent. */

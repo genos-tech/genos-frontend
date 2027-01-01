@@ -1,5 +1,5 @@
-import { trackOnce } from "../services/pending/inFlightStore";
 import { inWebPart, openInApp } from "../features/webPart/webPart";
+import { trackOnce } from "../services/pending/inFlightStore";
 import { decodeTextBytes } from "./decodeText";
 import { mediaRequestInit, resolveProtectedMediaUrl } from "./mediaAuth";
 import { dataUrlToBlob } from "./pageTypes";
@@ -54,10 +54,7 @@ export const resolveInsecureFileUrl = (url: string): Promise<string> =>
  * Downloads a file from a URL using blob to ensure proper local download
  * instead of opening in a new tab
  */
-const saveFile = (
-    rawUrl: string,
-    nameFor: (type: string) => string | undefined
-): Promise<void> =>
+const saveFile = (rawUrl: string, nameFor: (type: string) => string | undefined): Promise<void> =>
     // Keyed by the address as the caller holds it, which is what its button asks about.
     trackOnce(`download:${rawUrl}`, () => fetchAndSave(upgradeInsecureUrl(rawUrl), nameFor));
 

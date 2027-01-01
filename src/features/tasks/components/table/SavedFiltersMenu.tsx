@@ -568,7 +568,8 @@ export const SavedFiltersMenu = ({
                             {ts.cancel}
                         </Button>
                         <Button
-                            disabled={isSubmitting || trimmedDraft.length === 0}
+                            loading={isSubmitting}
+                            disabled={trimmedDraft.length === 0}
                             size="sm"
                             variant="solid"
                             onClick={() =>

@@ -3,10 +3,10 @@ import StarRoundedIcon from "@mui/icons-material/StarRounded";
 import { IconButton } from "@mui/joy";
 
 import { NAV_KEEP_CLASS } from "../../../../components/ui/nav/navStyles";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { NoteSidebarRowNM } from "./noteSidebarSlices";
-import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 
 /**
  * A note row's favorite star (MIP-1430): a lit star stays visible, an unlit one appears with

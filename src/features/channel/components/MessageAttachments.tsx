@@ -154,7 +154,10 @@ function AttachmentChip({ messageId, attachment, onImportAsNote }: AttachmentChi
                     >
                         <span aria-hidden="true">
                             {downloading ? (
-                                <CircularProgress size="sm" sx={{ "--CircularProgress-size": "14px" }} />
+                                <CircularProgress
+                                    size="sm"
+                                    sx={{ "--CircularProgress-size": "14px" }}
+                                />
                             ) : isImage ? (
                                 "🖼️"
                             ) : (

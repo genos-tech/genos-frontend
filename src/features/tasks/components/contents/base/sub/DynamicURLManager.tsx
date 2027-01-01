@@ -11,13 +11,13 @@ import { AppTooltip } from "../../../../../../components/ui/AppTooltip";
 import { Clickable } from "../../../../../../components/ui/Clickable";
 import { Toast } from "../../../../../../components/ui/feedback/Toast";
 import { useOptionalAccessToken } from "../../../../../../context/authState";
+import { useBusyAction } from "../../../../../../hooks/common/useBusyAction";
 import { useTranslation } from "../../../../../../i18n";
 import { withTasks } from "../../../../../../i18n/sections/tasks";
 import { TaskProps } from "../../../../../../types/tasks";
 import { isWebUrl, safeWebHref } from "../../../../../../utils/safeHref";
 import { getPageTitle } from "../../../../utils/getPageTitle";
 import { brandColor, resolveLinkBrand } from "../../../../utils/linkBrandIcons";
-import { useBusyAction } from "../../../../../../hooks/common/useBusyAction";
 
 type LinkItem = {
     id: string;
@@ -217,7 +217,10 @@ export const DynamicURLManager = (props: DynamicURLManagerProps) => {
                         value={newTitle}
                         onChange={(e) => setNewTitle(e.target.value)}
                     />
-                    <Button color="primary" size="sm" variant="outlined"
+                    <Button
+                        color="primary"
+                        size="sm"
+                        variant="outlined"
                         loading={adding.busy}
                         onClick={() => void adding.run(handleAddLink)}
                     >

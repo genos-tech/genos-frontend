@@ -480,7 +480,7 @@ export const MentionGroupEditor = ({
                                     <CheckRoundedIcon
                                         sx={{ fontSize: 18, color: "primary.500" }}
                                     />
-    {memberCalls.isBusy(u.userId) && (
+                                    {memberCalls.isBusy(u.userId) && (
                                         <CircularProgress size="sm" sx={{ ml: "auto" }} />
                                     )}
                                 </ListItemButton>

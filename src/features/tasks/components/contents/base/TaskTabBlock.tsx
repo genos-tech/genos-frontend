@@ -32,10 +32,12 @@ import { AppTooltip } from "../../../../../components/ui/AppTooltip";
 import { FileSizeRejectionSnackbar } from "../../../../../components/ui/feedback/FileSizeRejectionSnackbar";
 import { UploadingTileBadge } from "../../../../../components/ui/feedback/FileUploadProgress";
 import { useFileSizeGuard } from "../../../../../components/ui/feedback/useFileSizeGuard";
+import { DownloadingIcon } from "../../../../../components/ui/misc/DownloadingIcon";
 import { PlainButton } from "../../../../../components/ui/PlainButton";
 import { useAuth } from "../../../../../context/authState";
 import { ChatManagementState } from "../../../../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../../../../hooks/common/UrlLinkModalContext";
+import { useBusyKeys } from "../../../../../hooks/common/useBusyKeys";
 import { TeamManagementState } from "../../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../../hooks/common/useUIStateManagement";
 import { useUndoHidden } from "../../../../../hooks/common/useUndoableAction";
@@ -43,6 +45,7 @@ import { NoteManagementState } from "../../../../../hooks/notes/useNoteManagemen
 import { TaskManagementState } from "../../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
+import { useInFlight } from "../../../../../services/pending/inFlightStore";
 import { trackPending } from "../../../../../services/pending/pendingStore";
 import { UserProps } from "../../../../../types/admin";
 import { MessageProps, ThreadMessageProps } from "../../../../../types/chat";
@@ -53,9 +56,7 @@ import {
     TaskCommentProps,
     TaskProps,
 } from "../../../../../types/tasks";
-import { DownloadingIcon } from "../../../../../components/ui/misc/DownloadingIcon";
 import { downloadFile } from "../../../../../utils/downloadUtils";
-import { useBusyKeys } from "../../../../../hooks/common/useBusyKeys";
 import { taskNotePath } from "../../../../../utils/note";
 import { AttachmentActionsMenu } from "../../../../notes/common/components/AttachmentActionsMenu";
 import { HtmlNoteChipFor } from "../../../../notes/common/components/HtmlNoteChip";
@@ -83,7 +84,6 @@ import { TaskActivityFeed } from "./sub/TaskActivityFeed";
 import { TaskCommentEditorBlock } from "./sub/TaskCommentEditorBlock";
 import { TaskCommentList } from "./sub/TaskCommentList";
 import { TaskProgressFeed } from "./sub/TaskProgressFeed";
-import { useInFlight } from "../../../../../services/pending/inFlightStore";
 
 const NO_ATTACHMENTS: AttachmentFileProps[] = [];
 

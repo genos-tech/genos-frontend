@@ -36,6 +36,7 @@ import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { MenuRow, MenuSurface, MoreMenu } from "../../../components/ui/MoreMenu";
 import { PlainButton } from "../../../components/ui/PlainButton";
 import { useAuth } from "../../../context/authState";
+import { useBusyKeys } from "../../../hooks/common/useBusyKeys";
 import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
@@ -65,7 +66,6 @@ import {
 import type { SkillsHost } from "./skillsHost";
 import { templateBody } from "./skillText";
 import { SkillUpdateDiffDialog } from "./SkillUpdateDiffDialog";
-import { useBusyKeys } from "../../../hooks/common/useBusyKeys";
 
 type Props = {
     teamId: string;
@@ -444,7 +444,9 @@ export const SkillsPage = ({ teamId, host, initialTab }: Props) => {
                             onOpen={() => setView({ kind: "edit", id: skill.id })}
                             onReport={() => setReporting(skill)}
                             onToggleHidden={() => void toggleHidden(skill)}
-                            onUninstall={() => void skillCalls.run(skill.id, () => uninstall(skill))}
+                            onUninstall={() =>
+                                void skillCalls.run(skill.id, () => uninstall(skill))
+                            }
                             onUpdate={() => setUpdating(skill)}
                             onDelete={() => {
                                 setDeleteError(null);

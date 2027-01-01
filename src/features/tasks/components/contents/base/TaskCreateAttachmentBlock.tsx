@@ -13,12 +13,12 @@ import {
     UploadingTileBadge,
 } from "../../../../../components/ui/feedback/FileUploadProgress";
 import { useFileSizeGuard } from "../../../../../components/ui/feedback/useFileSizeGuard";
+import { DownloadingIcon } from "../../../../../components/ui/misc/DownloadingIcon";
 import { PlainButton } from "../../../../../components/ui/PlainButton";
 import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { AttachmentFileProps, TaskProps } from "../../../../../types/tasks";
 import { getLocalCurrentTimestamp } from "../../../../../utils/dateUtils";
-import { DownloadingIcon } from "../../../../../components/ui/misc/DownloadingIcon";
 import { downloadFile } from "../../../../../utils/downloadUtils";
 import { useAttachmentClientIds } from "../../../hooks/useAttachmentClientIds";
 import { useAttachmentPreviews } from "../../../hooks/useAttachmentPreviews";

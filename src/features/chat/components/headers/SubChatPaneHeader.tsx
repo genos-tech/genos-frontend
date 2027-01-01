@@ -15,6 +15,7 @@ import { TeamManagementState } from "../../../../hooks/common/useTeamManagement"
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
+import { useInFlight } from "../../../../services/pending/inFlightStore";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { refuseCreateTaskInArchivedChat } from "../../../archive/createTaskGuard";
@@ -22,7 +23,6 @@ import { HuddleButton } from "../../../huddle/HuddleButton";
 import { useMarkAllChatActivityRead } from "../../hooks/useMarkAllChatActivityRead";
 import { chatDisplayName } from "../../utils/chatDisplayName";
 import { HeaderUserName } from "./HeaderUserName";
-import { useInFlight } from "../../../../services/pending/inFlightStore";
 
 // Theme-aware styling - Indigo/Blue theme for chat
 const ChatPaneHeaderStyles = {

@@ -39,6 +39,7 @@ import {
     MuteMenuItem,
     MuteToggleButton,
 } from "../../../../services/notifications/MuteToggleButton";
+import { useInFlight } from "../../../../services/pending/inFlightStore";
 import { shortcutText, useShortcutsVersion } from "../../../../shortcuts";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
@@ -52,7 +53,6 @@ import { chatDisplayName } from "../../utils/chatDisplayName";
 import { ModalAddMembers } from "../modals/ModalAddMembers";
 import { ModalShareMeetLink } from "../modals/ModalShareMeetLink";
 import { HeaderUserName } from "./HeaderUserName";
-import { useInFlight } from "../../../../services/pending/inFlightStore";
 
 type MainChatPaneHeaderProps = {
     chat: ChatProps;

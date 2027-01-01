@@ -29,13 +29,13 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { datePickerSx } from "../../../../components/ui/datePickerSx";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { invisibleHitAreaSx } from "../../../../components/ui/touchTargets";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
 import { DEPENDENCY_COLOR, HANDLE } from "../types";
 import type { ScheduleHealthTone } from "../utils/scheduleStatus";
 import { HEALTH_COLOR } from "./nodeTone";
-import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 
 // --- handles -----------------------------------------------------------------
 
@@ -224,31 +224,31 @@ export const NodeIconButton = ({
 }) => {
     const call = useBusyAction();
     return (
-    <IconButton
-        aria-label={label}
-        size="sm"
-        variant="plain"
-        sx={{
-            "--IconButton-size": `${size}px`,
-            // Drawn small, a 44px tap on a touch screen (MIP-1319): invisible, centred.
-            ...invisibleHitAreaSx("&"),
-            color: g.text.tertiary,
-            "--Icon-color": g.text.tertiary,
-            borderRadius: g.radius.sm,
-            "&:hover": {
-                background: g.hover,
-                color: g.text.primary,
-                "--Icon-color": g.text.primary,
-            },
-        }}
-        loading={call.busy}
-        onClick={() => {
-            const result = onClick();
-            if (result instanceof Promise) void call.run(() => result);
-        }}
-    >
-        {children}
-    </IconButton>
+        <IconButton
+            aria-label={label}
+            size="sm"
+            variant="plain"
+            sx={{
+                "--IconButton-size": `${size}px`,
+                // Drawn small, a 44px tap on a touch screen (MIP-1319): invisible, centred.
+                ...invisibleHitAreaSx("&"),
+                color: g.text.tertiary,
+                "--Icon-color": g.text.tertiary,
+                borderRadius: g.radius.sm,
+                "&:hover": {
+                    background: g.hover,
+                    color: g.text.primary,
+                    "--Icon-color": g.text.primary,
+                },
+            }}
+            loading={call.busy}
+            onClick={() => {
+                const result = onClick();
+                if (result instanceof Promise) void call.run(() => result);
+            }}
+        >
+            {children}
+        </IconButton>
     );
 };
 

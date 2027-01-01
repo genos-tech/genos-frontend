@@ -6,12 +6,12 @@ import { Box, Button, List, ListItem, ListItemButton, Typography } from "@mui/jo
 
 import { useNoteModalHostZIndex } from "../../../../components/modals/noteModalHostZIndex";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { useTranslation } from "../../../../i18n";
 import { compareText } from "../../../../i18n/collate";
 import { g } from "../../../../theme/tokens";
 import { MyNoteFolderProps } from "../../../../types/notes";
 import { collectDescendantFolderIds } from "../../../../utils/note";
-import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 
 type ModalMoveToFolderProps = {
     open: boolean;

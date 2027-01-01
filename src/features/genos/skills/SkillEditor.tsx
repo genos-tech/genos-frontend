@@ -13,6 +13,7 @@ import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
 import { toast } from "../../../components/ui/feedback/toastStore";
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../context/authState";
+import { useBusyAction } from "../../../hooks/common/useBusyAction";
 import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
@@ -53,7 +54,6 @@ import {
 import { SkillSharesField } from "./SkillSharesField";
 import type { SkillsHost } from "./skillsHost";
 import { slugify } from "./skillText";
-import { useBusyAction } from "../../../hooks/common/useBusyAction";
 
 type Props = {
     skillId: string;

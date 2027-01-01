@@ -37,6 +37,7 @@ import { UIStateManagementState } from "../../../../hooks/common/useUIStateManag
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { fmt, useTranslation } from "../../../../i18n";
 import { useNotificationsContext } from "../../../../services/notifications/notificationsContextState";
+import { useInFlight } from "../../../../services/pending/inFlightStore";
 import { shortcutText, useShortcutsVersion } from "../../../../shortcuts";
 import { g, rem } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
@@ -65,7 +66,6 @@ import { ModalNoteHistory } from "./ModalNoteHistory";
 import { ModalNoteSharing } from "./ModalNoteSharing";
 import { NoteEditedTime } from "./NoteEditedTime";
 import { NoteFocusButton } from "./NoteFocusButton";
-import { useInFlight } from "../../../../services/pending/inFlightStore";
 
 /** The phone app's symbol for each item of the "…" menu. Reporting and blocking share one. */
 const BAR_ICONS: Record<string, BarIcon> = {

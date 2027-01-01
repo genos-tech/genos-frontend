@@ -9,6 +9,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { InlineTitleEdit } from "../../../../components/ui/fields/InlineTitleEdit";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
+import { useBusyKeys } from "../../../../hooks/common/useBusyKeys";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { TodoCategoryProps } from "../../../../types/chat";
@@ -17,7 +18,6 @@ import { ColorPickerMenu } from "../../../tasks/components/contents/base/sub/Tag
 import { ProjectTagChip } from "../../../tasks/components/ProjectTagChip";
 import { useTodoDialogLayer } from "./todoHostLayerHooks";
 import { todoTagColor } from "./todoTagColor";
-import { useBusyKeys } from "../../../../hooks/common/useBusyKeys";
 
 // Matches `ToDoCategory.name` (max_length=64) on the server.
 const MAX_NAME_LENGTH = 64;

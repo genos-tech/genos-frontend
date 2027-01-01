@@ -14,11 +14,11 @@ import { useTheme } from "@mui/joy/styles";
 
 import { useNoteModalHostZIndex } from "../../../../components/modals/noteModalHostZIndex";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { fmt, useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { NoteFolderVisibility } from "../../../../types/notes";
 import { useTeamConnections } from "../../../admin/components/team/useTeamConnections";
-import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 
 export type TeamFolderNameMode = "create-root" | "create-child" | "rename";
 

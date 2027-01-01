@@ -55,6 +55,7 @@ import { ContextCrumb, NoteBreadcrumbs } from "../../common/components/NoteBread
 import { NoteEditedTime } from "../../common/components/NoteEditedTime";
 import { NoteFocusButton } from "../../common/components/NoteFocusButton";
 import { useNoteEditedAt } from "../../common/hooks/useNoteEditedAt";
+import { exportNoteMarkdown } from "../../common/services/exportNoteMarkdown";
 import {
     enterChatNoteFocus,
     enterTaskNoteFocus,
@@ -66,7 +67,6 @@ import {
 import { getMyNoteRoleId, NOTE_ROLE_OWNER } from "../../common/utils/noteRoles";
 import { requestSidebarReveal, useCanRevealInSidebar } from "../../common/utils/sidebarReveal";
 import { ACChatChildNotes } from "./autocompletes/ACChatChildNotes";
-import { exportNoteMarkdown } from "../../common/services/exportNoteMarkdown";
 
 /** Backend note type for the notes this header owns. Part of the identity of
  *  a note mute: personal/task/chat notes number their rows independently, so
