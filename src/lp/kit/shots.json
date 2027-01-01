@@ -119,5 +119,29 @@
         "height": 420,
         "x": 0,
         "y": 38
+    },
+    "agent-work": {
+        "width": 893,
+        "height": 630,
+        "x": 67,
+        "y": 0
+    },
+    "agent-work-dark": {
+        "width": 893,
+        "height": 630,
+        "x": 67,
+        "y": 0
+    },
+    "agent-work-phone": {
+        "width": 390,
+        "height": 640,
+        "x": 0,
+        "y": 0
+    },
+    "agent-work-phone-dark": {
+        "width": 390,
+        "height": 640,
+        "x": 0,
+        "y": 0
     }
 }

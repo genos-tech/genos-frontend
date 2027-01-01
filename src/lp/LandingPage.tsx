@@ -125,16 +125,20 @@ function HowItWorks({ t }: { t: HomeCopy }) {
     );
 }
 
-/**
- * The picture beside each pillar. The second is the task list until the Inbox's "Agent work" tab
- * (MIP-4201) is live: then give `status` that tab's clip or screenshot here, and nothing else.
- */
+/** The picture beside each pillar. The second is the Inbox's "Agent work" tab. */
 const PILLAR_PICTURE: Record<
     PillarKey,
     { clip: ClipName } | { shot: ShotName; variants?: ShotVariants }
 > = {
     less: { clip: "claude-records" },
-    status: { shot: "tasks", variants: { dark: "tasks-dark" } },
+    status: {
+        shot: "agent-work",
+        variants: {
+            dark: "agent-work-dark",
+            narrow: "agent-work-phone",
+            narrowDark: "agent-work-phone-dark",
+        },
+    },
     why: { clip: "next-session" },
 };
 

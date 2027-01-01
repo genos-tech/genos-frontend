@@ -10,6 +10,12 @@
  * (1x) and `<name>@2x.webp`. Real or test accounts are never used, so no real
  * names, emails or messages can end up on the public site.
  *
+ * The `agent-work` scenes write a few tasks and one question through the api's own MCP endpoint, so
+ * the api needs `AGENT_QUESTIONS=true` and `MCP_OAUTH_ENABLED=true`. The app rightly asks for a
+ * password before it connects an AI app and a demo visitor has none, so the connection (what a
+ * sign-in from Claude Code would leave) is made in the local api's Django shell; say how to reach
+ * yours with `--api-shell` if it is not the dev compose stack's `genos-api` container.
+ *
  * Needs a running stack whose api seeds the demo (local only: it POSTs a demo
  * sign-in, which writes rows; never aim it at production), ideally on a database with no
  * leftover demo teams (the team's name gets a number once the pool of six is used up), plus:
@@ -33,12 +39,15 @@ const opt = (name, fallback) => {
 };
 const BASE = opt("base", "http://localhost:3000");
 const LANGS = opt("lang", "ja,en").split(",");
+// The command that runs Python in the local api; the code is added as its last argument.
+const API_SHELL = opt("api-shell", "docker exec genos-api python manage.py shell -c").split(" ");
 const ONLY = opt("only", "") ? new Set(opt("only", "").split(",")) : null;
 // `--out <dir>` writes somewhere else, so a try-out never overwrites the pictures on the site.
 const OUT = opt("out", new URL("../public/lp/shots/", import.meta.url).pathname);
 
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
+const NARROW_DESKTOP = { width: 960, height: 720 };
 
 const findChrome = () => {
     if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
@@ -85,6 +94,20 @@ const UI = {
         recordTask: "Book the demo room",
         milestone: "March launch",
         activityTab: "Activity",
+        // What the "Agent work" scene has the person's AI app write, so its tab has something to show.
+        work: {
+            ask: {
+                title: "Pick the day to announce",
+                text: "Announce on Tuesday or Thursday?",
+                options: ["Tuesday", "Thursday"],
+                recommendation: "Thursday: Tuesday is the day of the conference.",
+            },
+            active: [
+                ["Write the announcement", "First draft is ready. Checking the dates now."],
+                ["Build the sign-up page", "The form works. Next: the confirmation email."],
+            ],
+            finished: ["Answer the common questions", "Twelve answers written and checked."],
+        },
     },
     ja: {
         demo: /デモ/,
@@ -108,6 +131,19 @@ const UI = {
         recordTask: "デモ用の会議室を予約する",
         milestone: "3月のローンチ",
         activityTab: "アクティビティ",
+        work: {
+            ask: {
+                title: "告知する曜日を決める",
+                text: "告知は火曜日と木曜日のどちらにしますか？",
+                options: ["火曜日", "木曜日"],
+                recommendation: "木曜日です。火曜日はカンファレンスと重なります。",
+            },
+            active: [
+                ["告知文を書く", "下書きができました。日付を確認しています。"],
+                ["申し込みページを作る", "フォームは動きます。次は確認メールです。"],
+            ],
+            finished: ["よくある質問に答える", "回答を12件書いて確認しました。"],
+        },
     },
 };
 
@@ -184,6 +220,110 @@ async function seedReport(session) {
         headers,
     });
 }
+
+/** Connects Claude Code for the demo visitor and gives back its access token. Local api only. */
+function connectClaudeCode(session) {
+    const python = [
+        "import secrets",
+        "from django.utils import timezone",
+        "from oauth2_provider.models import AccessToken, Application",
+        "from origin.models.common.mcp_connection_models import McpConnection",
+        "from origin.services import mcp_oauth",
+        `user, team = ${JSON.stringify(session.user_id)}, ${JSON.stringify(session.team_id)}`,
+        "app = Application.objects.create(client_id=secrets.token_urlsafe(24), name='Claude Code', client_type=Application.CLIENT_PUBLIC, authorization_grant_type=Application.GRANT_AUTHORIZATION_CODE, redirect_uris='http://localhost:8765/callback')",
+        "McpConnection.objects.create(user_id=user, application=app, default_team_id=team, team_ids=[team], scope='write')",
+        "raw = secrets.token_urlsafe(32)",
+        "AccessToken.objects.create(user_id=user, application=app, token=raw, scope='mcp:read mcp:write', resource=[mcp_oauth.resource_for(None)], expires=timezone.now() + timezone.timedelta(hours=1))",
+        "print('TOKEN=' + raw)",
+    ].join("\n");
+    const [command, ...rest] = API_SHELL;
+    const made = execFileSync(command, [...rest, python]).toString();
+    const token = /TOKEN=(\S+)/.exec(made)?.[1];
+    if (!token) throw new Error(`No token from the api's shell: ${made}`);
+    return token;
+}
+
+/**
+ * What the person's AI app did today, written through the api's own MCP tools. The Inbox's "Agent
+ * work" tab shows only this kind of record.
+ */
+async function seedAgentWork(session, lang) {
+    const token = connectClaudeCode(session);
+    let id = 0;
+    const call = async (name, args) => {
+        const url = `${API.replace(/\/api\/v2$/, "")}/api/public/v1/mcp?team_id=${session.team_id}`;
+        const res = await fetch(url, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+                Accept: "application/json, text/event-stream",
+            },
+            body: JSON.stringify({
+                jsonrpc: "2.0",
+                id: ++id,
+                method: "tools/call",
+                params: { name, arguments: args },
+            }),
+        });
+        const out = JSON.parse((await res.text()).replace(/^data: /, ""));
+        const blocks = (out.result?.content ?? []).map((block) => block.text ?? "");
+        if (out.error || out.result?.isError) {
+            throw new Error(`${name}: ${blocks.join(" ") || JSON.stringify(out)}`);
+        }
+        // Beside the answer there may be a plain-words notice: the answer is the JSON block.
+        for (const block of blocks) {
+            const start = block.indexOf("{");
+            try {
+                if (start >= 0) return JSON.parse(block.slice(start));
+            } catch {
+                // Not this one.
+            }
+        }
+        throw new Error(`${name}: no JSON in ${blocks.join(" ").slice(0, 400)}`);
+    };
+    const { work, launch } = UI[lang];
+    const listed = await call("list_projects", {});
+    const project = (listed.projects ?? listed).find((p) => (p.project_name ?? p.name) === launch);
+    if (!project)
+        throw new Error(`No "${launch}" project: ${JSON.stringify(listed).slice(0, 400)}`);
+    const create = async (title) =>
+        (
+            await call("create_task", {
+                project_id: project.project_id ?? project.id,
+                title,
+                assignee_id: session.user_id,
+            })
+        ).task_id;
+
+    const [finishedTitle, finishedNote] = work.finished;
+    const done = await create(finishedTitle);
+    await call("update_task", { task_id: done, status: "Closed" });
+    // The row shows the newest update: a comment, which is in the visitor's language.
+    await call("add_comment", { task_id: done, body_text: finishedNote });
+    for (const [title, note] of work.active) {
+        const task = await create(title);
+        await call("update_task", { task_id: task, status: "WIP" });
+        await call("add_comment", { task_id: task, body_text: note });
+    }
+    const { title, ...question } = work.ask;
+    const asked = await create(title);
+    await call("add_comment", { task_id: asked, body_text: question.text, question });
+}
+
+/** The "Agent work" tab with today's record. Reached by clicks, so the sign-in survives. */
+const agentWork = async (page, lang, session) => {
+    await seedAgentWork(session, lang);
+    await page.keyboard.press("Escape");
+    await page.getByText(UI[lang].inbox, { exact: true }).last().click();
+    await settle(page, 2500);
+    await page.getByRole("tab").first().click();
+    await settle(page, 2000);
+    // The open questions behind "Needs you" are read again when the tab comes back to the front.
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await settle(page, 5000);
+    await page.addStyleTag({ content: HIDE });
+};
 
 /** The task table, staged once per session (the chevron clicks toggle, so they must not repeat). */
 let tasksStaged = false;
@@ -482,6 +622,10 @@ const SCENES = {
     "tasks-dark": async (page, lang) => SCENES.tasks(page, lang),
     "record-dark": async (page, lang) => SCENES.record(page, lang),
     "record-phone-dark": async (page, lang) => SCENES["record-phone"](page, lang),
+    "agent-work": agentWork,
+    "agent-work-dark": agentWork,
+    "agent-work-phone": agentWork,
+    "agent-work-phone-dark": agentWork,
     // Phone: no rail, so go by URL; the table becomes a list.
     "phone-tasks": async (page) => {
         await page.goto(`${BASE}/workspace/tasks`, { waitUntil: "load" });
@@ -611,6 +755,12 @@ const PLAN = [
     { viewport: DESKTOP, dark: true, scenes: ["tasks-dark", "record-dark"] },
     { viewport: PHONE, dark: false, scenes: ["phone-tasks", "phone-chat", "record-phone"] },
     { viewport: PHONE, dark: true, scenes: ["record-phone-dark"] },
+    // A narrower window than the others: the picture is drawn at half the page's width, so its
+    // text has to start out larger to be read there. One visitor each: the scene writes tasks.
+    { viewport: NARROW_DESKTOP, dark: false, scenes: ["agent-work"] },
+    { viewport: NARROW_DESKTOP, dark: true, scenes: ["agent-work-dark"] },
+    { viewport: PHONE, dark: false, scenes: ["agent-work-phone"] },
+    { viewport: PHONE, dark: true, scenes: ["agent-work-phone-dark"] },
 ];
 
 const browser = await chromium.launch({ executablePath: findChrome() });
