@@ -74,7 +74,7 @@ export const bodyOf = (next: QuickStatus): TaskPatchPayload =>
           };
 
 /** Everything that holds the task is told to read it again. */
-const announce = (taskId: number, projectId: number) => {
+export const announceTaskChange = (taskId: number, projectId: number) => {
     void invalidateCachedFullTask(taskId);
     forgetInFlightTask(taskId);
     emitTaskTouched(taskId, "update");
@@ -144,7 +144,7 @@ export const useChangeStatus = () => {
                 }
                 accepted.set(taskId, next);
                 show(next, false, true);
-                announce(taskId, projectId);
+                announceTaskChange(taskId, projectId);
             };
             const write = () => {
                 const run = (queue.get(taskId) ?? Promise.resolve()).then(send, send);

@@ -34,8 +34,10 @@ import { StatusLabel } from "../../tasks/components/meta/StatusLabel";
 import { isFinishedStatus } from "../../tasks/meta/taskStatuses";
 import { toneCss, type Tone } from "../../tasks/meta/taskTone";
 import { QuickStatusChip } from "../../tasks/quickStatus/QuickStatusChip";
+import { FixRow } from "../tidy/FixRow";
 import { LookDeeper } from "../tidy/LookDeeper";
 import { SameWorkRow } from "../tidy/SameWorkRow";
+import { useMarkedId } from "../tidy/useMarkedId";
 import { isInternalReportLink } from "../utils/genosReport";
 import type {
     GenosReportV2,
@@ -435,6 +437,19 @@ const TaskRow = ({
     return row;
 };
 
+/** A task's line, with the button that fixes it when a tidy report has one (MIP-4100). Two tasks
+ *  that are the same work have their own (`PairRow`). */
+const TaskLine = (props: Parameters<typeof TaskRow>[0]) => {
+    const { item, answerer } = props;
+    if (!answerer || !item.fix || item.fix.code === "same" || item.taskId === null)
+        return <TaskRow {...props} />;
+    return (
+        <FixRow item={item} userId={answerer.userId}>
+            {(shown) => <TaskRow {...props} item={shown} />}
+        </FixRow>
+    );
+};
+
 /** A line about two tasks that are likely the same work (a tidy report, MIP-4097): both as rows,
  *  each with its own link and status. The sentence the line carries for a reader without this
  *  (`detail`: "Looks like the same work as ...") would only repeat the second row. */
@@ -453,7 +468,10 @@ const PairRow = ({
     onOpen: Open;
     todayIso: string;
 }) => {
-    const first: ReportItemV2 = { ...item, detail: "", canAnswer: false };
+    const markedId = useMarkedId(userId, item);
+    const asRead = (row: ReportItemV2): ReportItemV2 =>
+        row.taskId === markedId ? { ...row, status: "Rejected", customStatusId: null } : row;
+    const first: ReportItemV2 = { ...item, detail: "", canAnswer: false, fix: null };
     const second: ReportItemV2 = {
         ...first,
         ...other,
@@ -467,20 +485,22 @@ const PairRow = ({
     const nameOf = (row: ReportItemV2) => [row.displayId, row.title].filter(Boolean).join(" ");
     return (
         <SameWorkRow
+            fix={item.fix?.code === "same" ? item.fix : null}
             name={nameOf(first)}
             otherId={other.taskId}
             otherName={nameOf(second)}
+            projectId={item.project?.id ?? 0}
             taskId={item.taskId!}
             userId={userId}
         >
             <TaskRow
-                item={first}
+                item={asRead(first)}
                 reserveAnswers={reserveAnswers}
                 todayIso={todayIso}
                 onOpen={onOpen}
             />
             <TaskRow
-                item={second}
+                item={asRead(second)}
                 reserveAnswers={reserveAnswers}
                 todayIso={todayIso}
                 onOpen={onOpen}
@@ -843,7 +863,7 @@ const Section = ({
                                                 onOpen={onOpen}
                                             />
                                         ) : isTaskLine(item) ? (
-                                            <TaskRow
+                                            <TaskLine
                                                 answerer={answerer}
                                                 item={item}
                                                 reserveAnswers={reserveAnswers}

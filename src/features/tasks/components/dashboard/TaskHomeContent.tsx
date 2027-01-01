@@ -8,6 +8,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { DataState } from "../../../../components/ui/feedback/DataState";
 import { SkeletonRows } from "../../../../components/ui/feedback/Skeleton";
 import { PageHeader } from "../../../../components/ui/page/PageHeader";
+import { useTidyReportOn } from "../../../inbox/tidy/tidyReportSwitch";
 import { hasAppBar, useAppBar } from "../../../webPart/appBar";
 import { LazyTaskDiagram } from "../../diagram/components/LazyTaskDiagram";
 import { useIsOutsideProject } from "../../hooks/useIsOutsideProject";
@@ -16,6 +17,7 @@ import { SprintManagerDialog } from "../../sprint-milestone/components/SprintMan
 import { ProjectMilestoneGraphButton } from "../header/ProjectMilestoneGraphButton";
 import { AgentActivityTab } from "./agentActivity/AgentActivityTab";
 import { CustomDashboardsTab } from "./customDashboards/CustomDashboardsTab";
+import { ManagedCard } from "./ManagedCard";
 import { MilestoneProgressTab } from "./milestoneProgress/MilestoneProgressTab";
 import { PeopleTab } from "./tabs/PeopleTab";
 import { ProjectTab } from "./tabs/ProjectTab";
@@ -112,6 +114,7 @@ export const TaskHomeContent = (props: TaskHomeContentProps) => {
     // A person outside the project creates nothing in it, sets up no sprint and has no milestone
     // graph (MIP-3620).
     const outside = useIsOutsideProject(usePM.currentProject?.projectId, usePM.teamProjects);
+    const tidyOn = useTidyReportOn();
     // In the phone app the title is in the app's bar (MIP-3842). The header's buttons are not
     // drawn on a phone, so nothing else goes with it. A project's own name comes first.
     const titleInAppBar = hasAppBar();
@@ -418,6 +421,18 @@ export const TaskHomeContent = (props: TaskHomeContentProps) => {
                                     topByWeightRows={topByWeightRows}
                                     topWeightSort={topWeightSort}
                                     useTM={useTM}
+                                    top={
+                                        tidyOn &&
+                                        !outside &&
+                                        usePM.currentProject?.projectId != null ? (
+                                            <ManagedCard
+                                                key={usePM.currentProject.projectId}
+                                                projectId={Number(usePM.currentProject.projectId)}
+                                                teamId={myself.teamId}
+                                                userId={myself.userId}
+                                            />
+                                        ) : undefined
+                                    }
                                 />
                             )}
                         </>
