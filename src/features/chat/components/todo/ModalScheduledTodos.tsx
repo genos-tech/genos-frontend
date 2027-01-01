@@ -292,7 +292,6 @@ export const ModalScheduledTodos = (props: ModalScheduledTodosProps) => {
                         <Button
                             loading={isSubmitting}
                             disabled={title.trim() === ""}
-                            loading={isSubmitting}
                             startDecorator={editing ? <EditRoundedIcon /> : <RepeatRoundedIcon />}
                             sx={{ flex: 1 }}
                             onClick={() => void submit()}

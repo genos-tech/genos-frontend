@@ -133,8 +133,7 @@ export const SkillEditorsField = ({ skill, myId, teamMembers, onChange }: Props)
                         task preview's people fields and the sharing dialogs use (MIP-2209). */}
                     <PersonPicker
                         ariaLabel={m.editorsAdd}
-                        loading={busy}
-                        disabled={choices.length === 0}
+                        disabled={busy || choices.length === 0}
                         myUserId={myId}
                         options={choices}
                         placeholder={choices.length === 0 ? m.editorsEveryone : m.editorsChoose}
