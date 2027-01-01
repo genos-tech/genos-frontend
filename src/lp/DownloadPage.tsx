@@ -47,7 +47,11 @@ function DownloadBody({ lang }: { lang: Lang }) {
                     <p className="lp-small">{c.requirement}</p>
                     {IOS_APP_URL && (
                         <p className="lp-small">
-                            <a data-cta="download_app_store" href={IOS_APP_URL}>
+                            <a
+                                className="lp-link"
+                                data-cta="download_app_store"
+                                href={IOS_APP_URL}
+                            >
                                 {c.iphone}
                             </a>
                         </p>
