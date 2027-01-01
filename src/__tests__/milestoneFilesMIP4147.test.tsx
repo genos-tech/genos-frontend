@@ -195,6 +195,7 @@ beforeEach(() => {
     );
 });
 afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
 });
@@ -211,6 +212,10 @@ describe("files staged for a new milestone (MIP-4147)", () => {
     });
 
     it("Cancel waits, and a draft saved while they go up is cleared after", async () => {
+        // The form's own delayed save (500 ms) must not run on the real clock: here the form stays
+        // mounted after it closes, so on a busy machine that timer wrote the draft back after the
+        // last clear (MIP-4227). The delayed save under test is the call made by hand below.
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
         let answer: (r: Response) => void = () => {};
         const held = new Promise<Response>((resolve) => (answer = resolve));
         vi.mocked(fetch).mockImplementation(async (url) =>
@@ -221,6 +226,8 @@ describe("files staged for a new milestone (MIP-4147)", () => {
         saveDraft.mockClear();
         saveDraft({ taskTitle: "Launch" }); // the delayed save, during the upload
         await act(async () => answer(new Response("{}", { status: 500 })));
+        // The milestone opens in the same step as the last clear of the draft.
+        await vi.waitFor(() => expect(openMilestone).toHaveBeenCalled());
         await settle();
         expect(saveDraft).toHaveBeenLastCalledWith(null);
     });
