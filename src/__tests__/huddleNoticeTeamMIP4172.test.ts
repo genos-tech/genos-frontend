@@ -56,7 +56,7 @@ afterEach(() => {
 describe("a huddle's notification of another team", () => {
     it("asks for that team, and joins once the app is in it", async () => {
         tap("join", `${window.location.origin}${CHAT}?team=other`);
-        expect(asked).toEqual([{ teamId: "other", path: CHAT }]);
+        expect(asked).toEqual([{ teamId: "other", path: CHAT, inPlace: true }]);
         expect(requestAppNavigate).not.toHaveBeenCalled();
         expect(askToJoin).not.toHaveBeenCalled();
 

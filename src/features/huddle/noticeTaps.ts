@@ -53,7 +53,11 @@ const onTap = ({ action, channelId, huddleId, url }: Tap) => {
         teamId = page?.teamId ?? null;
         const path = page?.path ?? pathname + search;
         // Another team's: `useOpenInTeam` changes the team without loading the page again.
-        if (!page || isHere(page.teamId, channelId) || !offerTeamPage(page)) {
+        if (
+            !page ||
+            isHere(page.teamId, channelId) ||
+            !offerTeamPage({ ...page, inPlace: true })
+        ) {
             requestAppNavigate(path);
         }
     }
