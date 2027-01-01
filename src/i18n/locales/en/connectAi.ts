@@ -19,6 +19,9 @@ export const connectAi = {
     intro: "No API key needed. Pick your app and follow its steps: you connect once, then you are done.",
     // The public quick start page, in a new tab.
     quickStartLink: "Quick start guide, with pictures",
+    // The first steps (MIP-4187), offered until Claude has written a first record.
+    startHere: "Connect Claude",
+    startJob: "Give Claude a real job",
     // The connection check.
     statusNone: "Not connected yet. Pick your app below.",
     statusConnected: "Connected",

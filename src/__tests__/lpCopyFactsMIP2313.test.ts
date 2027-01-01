@@ -4,12 +4,17 @@
  */
 import { describe, expect, it } from "vitest";
 
+import { FEATURES_MORE_COPY } from "../lp/copy/featuresMore";
 import { HOME_COPY } from "../lp/copy/home";
 import { projects } from "../lp/segments/projects";
 import { teams } from "../lp/segments/teams";
 
 const text = (v: unknown) => JSON.stringify(v);
-const HOME = { en: text(HOME_COPY.en), ja: text(HOME_COPY.ja) };
+// What /home says, with the blocks it moved to the Features page in MIP-4208.
+const HOME = {
+    en: text([HOME_COPY.en, FEATURES_MORE_COPY.en]),
+    ja: text([HOME_COPY.ja, FEATURES_MORE_COPY.ja]),
+};
 const PROJECTS = text(projects);
 const TEAMS = text(teams);
 
@@ -32,11 +37,10 @@ describe("home feature lines", () => {
         expect(HOME.ja).toContain("ブランチ名にタスクIDを含む");
     });
 
-    it("the Japanese mark line covers created and updated, like the English", () => {
-        // MIP-2311: the mark line names external apps and where it shows.
-        expect(HOME.ja).toContain(
-            "作成・更新には、タスクの履歴・コメント・ノートの履歴で印が付きます"
-        );
+    // Since MIP-4208 the line says what was written, which covers a change as well as a new item.
+    it("the mark line does not speak of created items only, in either language", () => {
+        expect(HOME.en).toContain("You see what came from Claude.");
+        expect(HOME.ja).toContain("Claudeが書いたものには印がつきます");
         expect(HOME.ja).not.toContain("AIが作成したものに印");
     });
 });

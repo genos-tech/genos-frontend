@@ -35,7 +35,10 @@ export const intentDestination = (intent: NotificationIntent): IntentDestination
     if (path) return { kind: "path", path };
 
     const src = intent.source;
-    if (intent.category === "inbox" || !src) return { kind: "path", path: "/workspace/inbox" };
+    // Activities by name: the bare Inbox address may open on "Agent work" (MIP-4201).
+    if (intent.category === "inbox" || !src) {
+        return { kind: "path", path: "/workspace/inbox/activities" };
+    }
 
     // Note surfaces first: a task-note mention carries a task and a project too, and a chat-note
     // one its parent chat, and both must open the NOTE.

@@ -128,7 +128,7 @@ describe("card: a question with no options", () => {
         expect(screen.queryByLabelText("Your answer")).toBeNull();
     });
 
-    it("shows Answered: <text> afterwards", () => {
+    it("shows Saved: <text> afterwards", () => {
         view(
             <AgentQuestionCard
                 outcome={{ kind: "saved", answer: "fine" }}
@@ -136,7 +136,7 @@ describe("card: a question with no options", () => {
                 onAnswer={vi.fn()}
             />
         );
-        expect(screen.getByTestId("agent-question-answer").textContent).toBe("Answered: fine");
+        expect(screen.getByTestId("agent-question-answer").textContent).toBe("Saved: fine");
         expect(screen.queryByLabelText("Your answer")).toBeNull();
     });
 
@@ -164,7 +164,7 @@ describe("answered line", () => {
         view(<AnsweredQuestionLine question={mapAnswered(answeredTerminal)!} />);
         const line = screen.getByTestId("agent-question-answered-line");
         expect(line.textContent).toContain("Round-trip test A");
-        expect(line.textContent).toContain("Answered: ok, answered from the terminal");
+        expect(line.textContent).toContain("Saved: ok, answered from the terminal");
         expect(line.textContent).toContain("Claude Code terminal");
         expect(line.querySelector("time")?.textContent).toMatch(/Dec 18/);
         expect(

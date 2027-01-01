@@ -313,7 +313,7 @@ describe("reminders open their subject in place", () => {
         notifyReminderDue(m, item(undefined));
         expect(dest((m as unknown as { seen: NotificationIntent[] }).seen[0])).toEqual({
             kind: "path",
-            path: "/workspace/inbox",
+            path: "/workspace/inbox/activities",
         });
     });
 });

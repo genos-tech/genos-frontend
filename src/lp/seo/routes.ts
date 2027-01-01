@@ -134,4 +134,5 @@ export const ROBOTS_DISALLOW: readonly string[] = [
     "/verify-email",
     "/accept-invite",
     "/jointeam",
+    "/first-steps",
 ];

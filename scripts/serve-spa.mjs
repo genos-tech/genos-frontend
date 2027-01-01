@@ -78,6 +78,8 @@ export const APP_ROUTES = [
     "/verify-email",
     "/accept-invite",
     "/jointeam",
+    // The first steps of a new person (MIP-4187).
+    "/first-steps",
     // Where the phone app's web view waits (MIP-3847). With a 404 the app throws the view away.
     "/app/idle",
 ];

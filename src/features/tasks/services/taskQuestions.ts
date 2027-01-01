@@ -14,6 +14,11 @@ import axios from "axios";
 
 import { authApi } from "../../../services/api";
 import { createRequestCache } from "../../../services/requestCache";
+import {
+    mapPickedUp,
+    type PickedUp,
+    type WirePickedUp,
+} from "../../inbox/services/agentQuestions";
 
 export type TaskQuestionState = "open" | "answered" | "closed_with_task";
 
@@ -30,7 +35,14 @@ export type TaskQuestion = {
     /** Only the decider of an open question, who may post on the task. */
     canAnswer: boolean;
     /** Once answered, wherever (this comment, the Inbox, a terminal, a chat, another app). */
-    answer: { text: string; by: string | null; where: string | null; at: string } | null;
+    answer: {
+        text: string;
+        by: string | null;
+        where: string | null;
+        at: string;
+        /** When an AI app of the asker was given the answer (MIP-4196). */
+        pickedUp?: PickedUp | null;
+    } | null;
     /** When the task closed, for a question that closed with it. */
     closedAt: string | null;
 };
@@ -50,6 +62,7 @@ type WireQuestion = {
         by?: string | null;
         where?: string | null;
         at?: string | null;
+        picked_up?: WirePickedUp;
     } | null;
     closed_at?: string | null;
 };
@@ -84,6 +97,7 @@ export const mapTaskQuestion = (w: WireQuestion): TaskQuestion | null => {
                       by: a.by ?? null,
                       where: a.where?.trim() || null,
                       at: a.at ?? "",
+                      pickedUp: mapPickedUp(a.picked_up),
                   }
                 : null,
         closedAt: w.closed_at ?? null,

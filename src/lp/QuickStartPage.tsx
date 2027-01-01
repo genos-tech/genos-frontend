@@ -10,6 +10,7 @@ import {
 import { Check, Copy } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
+import { fetchPublicBillingPlans } from "../services/billingApi";
 import { PLUGIN_COMMANDS } from "../utils/mcpConnect";
 import {
     QUICK_START_COPY,
@@ -30,6 +31,7 @@ import shotSizes from "./quickstart/shotSizes.json";
 import { QUICK_START_META } from "./seo/pageMeta";
 import { SUPPORT_MCP_ADDRESS } from "./supportLabels";
 import { useDocumentMeta } from "./useDocumentMeta";
+import { useOfferLine } from "./useOfferLine";
 
 /**
  * `/docs/quick-start`: Genos with Claude, from the install to the first piece of work (MIP-2692).
@@ -453,6 +455,19 @@ function QuickStartBody({ lang }: { lang: Lang }) {
     const c = QUICK_START_COPY[lang];
     const { hash } = useLocation();
     useDocumentMeta({ ...QUICK_START_META[lang], lang });
+    const offer = useOfferLine(lang);
+
+    // The first month is promised only while the server offers it, as on /plans.
+    const [freeMonth, setFreeMonth] = useState(false);
+    useEffect(() => {
+        let cancelled = false;
+        void fetchPublicBillingPlans().then((plans) => {
+            if (!cancelled) setFreeMonth(plans?.first_month_offer === true);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     // The page is a lazy chunk, so the browser looked for its #section before it was there.
     useEffect(() => {
@@ -477,7 +492,10 @@ function QuickStartBody({ lang }: { lang: Lang }) {
                     <p className="lp-lead">{c.lead}</p>
                     <p className="lp-small">
                         <Inline text={c.plan} />
+                        {freeMonth && <> {c.freeMonth}</>}
                     </p>
+                    {/* Named only while the server says the offer is on (MIP-4208). */}
+                    {offer && <p className="lp-small">{offer}</p>}
                 </div>
             </header>
 

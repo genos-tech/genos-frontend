@@ -15,11 +15,21 @@ import {
     settleQuestions,
     type TaskQuestion,
 } from "../services/taskQuestions";
+import { parseServerTime } from "../utils/relativeAge";
 
 /** How often an open task looks again while a question on it waits and the page is visible. An
  *  answer given in the Inbox, a terminal or a chat closes the question; this is how the comment
  *  notices when no comment announced it. The Inbox's own read uses the same beat. */
 export const TASK_QUESTIONS_REFRESH_MS = 60_000;
+/** How long after an answer the list keeps looking for "Picked up by …" (MIP-4196). */
+export const PICK_UP_WATCH_MS = 15 * 60_000;
+
+/** Something here may change by itself: an open question, or a fresh answer no app has yet. */
+const maySettle = (q: TaskQuestion) => {
+    if (q.state === "open") return true;
+    if (q.state !== "answered" || !q.answer || q.answer.pickedUp) return false;
+    return Date.now() - (parseServerTime(q.answer.at) ?? 0) < PICK_UP_WATCH_MS;
+};
 
 const NO_OUTCOMES: Record<number, QuestionOutcome> = {};
 
@@ -70,13 +80,13 @@ export const useTaskQuestions = (
         void refresh();
     }, [refresh, refreshKey]);
 
-    const waiting = useLatestRef(questions.some((q) => q.state === "open"));
+    const shown = useLatestRef(questions);
     useEffect(() => {
         const comeBack = () => {
             if (document.visibilityState === "visible") void refresh();
         };
         const beat = () => {
-            if (waiting.current) comeBack();
+            if (shown.current.some(maySettle)) comeBack();
         };
         const timer = window.setInterval(beat, TASK_QUESTIONS_REFRESH_MS);
         document.addEventListener("visibilitychange", comeBack);
@@ -84,7 +94,7 @@ export const useTaskQuestions = (
             window.clearInterval(timer);
             document.removeEventListener("visibilitychange", comeBack);
         };
-    }, [refresh, waiting]);
+    }, [refresh, shown]);
 
     // The Inbox answered one of ours, or a comment landed on this task (an "Answer" comment is how
     // an answer given in a terminal or a chat usually shows up here).

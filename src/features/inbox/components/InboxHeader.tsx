@@ -35,6 +35,8 @@ export const InboxHeader = ({
     // "Mark all as read" only ever touches the Activities half, so it is offered there and
     // nowhere else: on Requests it would read as clearing the requests.
     const onActivities = location.pathname.includes("/activities");
+    // "Agent work" has nothing to mark read or to filter.
+    const onAgentWork = location.pathname.includes("/inbox/agents");
 
     return (
         <PageHeader
@@ -44,11 +46,13 @@ export const InboxHeader = ({
             title={t.inbox.header.title}
             actions={
                 <Stack alignItems="center" direction="row" spacing={0.5}>
-                    <UnreadFilterChip
-                        active={unreadOnly}
-                        data-testid="inbox-unread-filter"
-                        onToggle={onToggleUnreadOnly}
-                    />
+                    {!onAgentWork && (
+                        <UnreadFilterChip
+                            active={unreadOnly}
+                            data-testid="inbox-unread-filter"
+                            onToggle={onToggleUnreadOnly}
+                        />
+                    )}
                     {onActivities && (
                         <InboxMarkAllReadButton
                             items={activityItems}

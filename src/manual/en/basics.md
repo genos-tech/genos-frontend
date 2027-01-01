@@ -27,14 +27,15 @@ You can hide Inbox, Chats, Tasks, Notes and To-Do in Settings → General → Si
 
 ## The Inbox
 
-The Inbox has two tabs:
+The Inbox has up to three tabs:
 
+- **Agent work**: what your own AI apps are doing in this team. **Needs you** holds the questions they asked you. **Active now** holds tasks they changed in the last 30 minutes. **Finished today** holds tasks they reported done today. **Planned** holds tasks they wrote that are ready or due and not started. **Not confirmed** holds your tasks in progress with no sign from an AI app for more than 30 minutes. Press a number at the top to jump to its section, and press a task to see its latest updates. Nobody else's AI apps show here. The Inbox opens on this tab once you have connected an AI app.
 - **Activities**: things that happened. These include mentions, replies, reactions and task updates. Reminders you set also land here when they come due, as do reports from your Genos Assist Schedules and the free-trial notice.
 - **Requests**: things someone is waiting on you to decide. These include requests to join your team, project or group chat, and requests for access to your note. Team ownership claims, connection requests from other teams and items another team shared with yours land here too.
 
 Use **Mark all as read** on Activities, and **Sync inbox** to fetch items that arrived while the page was open.
 
-Turn on **Unread** in the Inbox header to see only what you haven't read, on either tab. It is off until you turn it on. A request counts as unread while it waits for your answer. An item you read while the filter is on stays in the list until you switch to the other tab, leave the Inbox or reload the page.
+Turn on **Unread** in the Inbox header to see only what you haven't read, on Activities or Requests. It is off until you turn it on. A request counts as unread while it waits for your answer. An item you read while the filter is on stays in the list until you switch to another tab, leave the Inbox or reload the page.
 
 ## Works everywhere
 

@@ -184,6 +184,11 @@ export function LpShell({
     const { mode, toggleMode, style } = useLpMode();
     const [menuOpen, setMenuOpen] = useState(false);
     const t = SHELL[lang];
+    // The home page leads to sign-up (MIP-4208); every other page keeps the demo button.
+    const main =
+        active === "home"
+            ? { name: "signup", label: t.links.signup, href: SIGNUP_URL }
+            : { name: "try_demo", label: t.tryDemo, href: DEMO_URL };
     const year = new Date().getFullYear();
 
     // Consent and the funnel (MIP-1778). Nothing below sends anything until the visitor has
@@ -334,10 +339,10 @@ export function LpShell({
                         </a>
                         <a
                             className="lp-btn lp-btn--primary lp-btn--sm lp-only-wide"
-                            data-cta="nav_try_demo"
-                            href={appHref(DEMO_URL)}
+                            data-cta={`nav_${main.name}`}
+                            href={appHref(main.href)}
                         >
-                            {t.tryDemo}
+                            {main.label}
                         </a>
                         <button
                             aria-controls="lp-menu"
@@ -382,10 +387,10 @@ export function LpShell({
                         <div className="lp-actions" style={{ marginTop: 12 }}>
                             <a
                                 className="lp-btn lp-btn--primary"
-                                data-cta="menu_try_demo"
-                                href={appHref(DEMO_URL)}
+                                data-cta={`menu_${main.name}`}
+                                href={appHref(main.href)}
                             >
-                                {t.tryDemo}
+                                {main.label}
                             </a>
                             <a
                                 className="lp-btn lp-btn--secondary"
