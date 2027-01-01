@@ -9,6 +9,7 @@ import { Box, Button, IconButton, Sheet } from "@mui/joy";
 import { createPortal } from "react-dom";
 
 import { useResolvedUserName } from "../../components/ui/avatars/AvatarContext";
+import { resolveDisplayName } from "../../components/ui/avatars/avatarContextHelpers";
 import { fmt, useTranslation } from "../../i18n";
 import { withHuddle } from "../../i18n/sections/huddle";
 import { channelService } from "../../services/channel/channelService";
@@ -59,10 +60,10 @@ const Started = ({ ring }: { ring: Ring }) => {
     const name = useResolvedUserName(ring.callerId, words.people.someone);
     useEffect(() => {
         const { channelId } = ring;
-        const intent = (chatName: string) => ({
+        const intent = (chatName: string, who = name) => ({
             id: `huddle:${ring.huddleId}`,
             category: "huddle_start" as const,
-            title: fmt(words.ring.started, { name }),
+            title: fmt(words.ring.started, { name: who }),
             body: chatName,
             source: { chatType: ring.channelKind, chatId: channelId },
             senderId: ring.callerId,
@@ -70,8 +71,16 @@ const Started = ({ ring }: { ring: Ring }) => {
         if (channelService.getSnapshot().channels.has(channelId)) {
             manager?.notify(intent(chatTitle(channelId)));
         } else {
-            // A chat of another team: the message names it and the team, and opens there.
-            const detail: OtherTeamChatNews = { channelId, intent };
+            // A chat of another team: the message names it and the team, and opens there. Who
+            // started it may be in that team only, so the name is looked up after the chat's read.
+            const detail: OtherTeamChatNews = {
+                channelId,
+                intent: (chatName) =>
+                    intent(
+                        chatName,
+                        resolveDisplayName(ring.callerId, name, undefined, undefined)
+                    ),
+            };
             window.dispatchEvent(new CustomEvent(OTHER_TEAM_CHAT_NEWS_EVENT, { detail }));
         }
         closeRing(ring.huddleId);
