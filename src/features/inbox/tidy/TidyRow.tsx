@@ -486,8 +486,16 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
                             color: g.text.primary,
                             minWidth: 0,
                             overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
+                            // Narrow: two lines, or the title is too short to answer about.
+                            display: "-webkit-box",
+                            WebkitBoxOrient: "vertical",
+                            WebkitLineClamp: 2,
+                            overflowWrap: "anywhere",
+                            "@container tidy (min-width: 560px)": {
+                                display: "block",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                            },
                         }}
                     >
                         {item.title || item.text}
