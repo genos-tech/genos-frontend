@@ -2203,6 +2203,11 @@ export const ja: DeepPartial<FullMessages> = {
     },
     common: {
         skipToContent: "本文へスキップ",
+        // The button that hides the list beside Chats, Tasks and Notes, and brings it back.
+        listPane: {
+            hide: "一覧を隠す",
+            show: "一覧を表示",
+        },
         searchField: {
             clear: "検索をクリア",
         },

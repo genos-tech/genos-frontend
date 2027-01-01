@@ -8,6 +8,11 @@ import type { DeepPartial, FullMessages } from "../../types";
 export const ar: DeepPartial<FullMessages> = {
     common: {
         skipToContent: "تخطي إلى المحتوى",
+        // The button that hides the list beside Chats, Tasks and Notes, and brings it back.
+        listPane: {
+            hide: "إخفاء القائمة",
+            show: "إظهار القائمة",
+        },
         searchField: {
             clear: "مسح البحث",
         },

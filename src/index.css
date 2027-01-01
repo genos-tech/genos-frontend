@@ -387,3 +387,11 @@
     height: 8px;
     background-color: grey;
 }
+
+/* A hidden list (MIP-240): its panel has no width, and the divider beside it goes too. */
+.gp-list-hidden {
+    visibility: hidden;
+}
+.gp-list-hidden + .gp-pane-handle {
+    display: none;
+}
