@@ -40,6 +40,7 @@ import { purplePalette } from "../../../theme/purplePalette";
 import { g, rem } from "../../../theme/tokens";
 import { CreateTeamResponse, FindTeamResponse, Team } from "../../../types/admin";
 import { clearSignedOutSession } from "../../../utils/clearSignedOutSession";
+import { FIRST_STEPS_PATH } from "../../../utils/firstSteps";
 import { takeWorkspaceReturn } from "../../../utils/pendingReturn";
 import { sleepMilliSeconds } from "../../../utils/sleep";
 import { createTeam } from "../services/createTeam";
@@ -303,8 +304,8 @@ export const JoinTeam = () => {
         }
     };
 
-    // The first workspace of a person with no team (MIP-3427): made without a form, then opened,
-    // with the connect panel offered once through the Settings link every other surface uses.
+    // The first workspace of a person with no team (MIP-3427): made without a form, then the
+    // first steps open, once (MIP-4187). A link followed before sign-in wins over them.
     // Anything but a made workspace leaves the team page as it always was, with the reason.
     const startWorkspace = async (token: string | null) => {
         const name = firstWorkspaceName(
@@ -317,7 +318,7 @@ export const JoinTeam = () => {
             const leaving = await moveToTeam(
                 result.team.teamId,
                 result.team.teamName,
-                "/workspace?settings=developer"
+                FIRST_STEPS_PATH
             );
             if (leaving) return;
             // Made, but the move failed: show it in the list, never a form that makes a second.

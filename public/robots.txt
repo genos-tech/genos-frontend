@@ -12,5 +12,6 @@ Disallow: /oauth/
 Disallow: /verify-email
 Disallow: /accept-invite
 Disallow: /jointeam
+Disallow: /first-steps
 
 Sitemap: https://genosai.dev/sitemap.xml

@@ -74,3 +74,7 @@ export const PLUGIN_COMMANDS = [
     "/plugin marketplace add genos-tech/genos-claude-plugin",
     "/plugin install genos@genos",
 ].join("\n");
+/** Typed in a Claude Code chat after the plugin: sign in to Genos. */
+export const CLAUDE_CODE_SIGN_IN_COMMAND = "/mcp";
+/** Typed in a Claude Code chat after signing in: saves the Genos rules (after a yes). */
+export const CLAUDE_CODE_SETUP_COMMAND = "/genos:setup";

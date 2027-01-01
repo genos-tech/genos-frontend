@@ -21,8 +21,9 @@ import {
 } from "@mui/joy";
 
 import { useAuth } from "../../context/authState";
+import { fetchFirstSteps, FirstStepsState } from "../../features/firstSteps/firstStepsApi";
 import { formatRelativeAge } from "../../features/tasks/utils/relativeAge";
-import { canBuyHere } from "../../features/webPart/webPart";
+import { canBuyHere, inWebPart } from "../../features/webPart/webPart";
 import { useCopyText } from "../../hooks/common/useCopyText";
 import { useTokenSession } from "../../hooks/common/useTokenSession";
 import { fmt, getDocumentDirection, useTranslation } from "../../i18n";
@@ -30,6 +31,7 @@ import { withSettings } from "../../i18n/sections/settings";
 import { withTasks } from "../../i18n/sections/tasks";
 import { fetchAgentFeatures } from "../../services/agentApi";
 import { g } from "../../theme/tokens";
+import { FIRST_STEPS_PATH } from "../../utils/firstSteps";
 import {
     CLAUDE_DIRECTORY_URL,
     CLAUDE_PLUGIN_DIRECTORY_URL,
@@ -277,6 +279,21 @@ export const ConnectAppPanel = ({
         };
     }, [getToken, sessionKey]);
 
+    // The first steps (MIP-4187) are offered until this person has a first record here, so the
+    // panel asks once. No answer, no link. Shown folded too: a connected panel starts folded.
+    const [firstSteps, setFirstSteps] = useState<FirstStepsState | null>(null);
+    useEffect(() => {
+        const teamId = localStorage.getItem("teamId");
+        if (!teamId || inWebPart()) return;
+        let cancelled = false;
+        void fetchFirstSteps(getToken(), teamId).then((answer) => {
+            if (!cancelled) setFirstSteps(answer);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [getToken, sessionKey]);
+
     const connected = listKnown && connectionCount > 0;
     const when = lastActivityAt
         ? formatRelativeAge(lastActivityAt, t.tasks.activity, Date.now(), locale)
@@ -327,6 +344,13 @@ export const ConnectAppPanel = ({
                     </Chip>
                 )}
             </Button>
+            {firstSteps && !firstSteps.record ? (
+                <Typography level="title-sm" sx={{ px: 1.25, pb: open ? 1 : 1.25 }}>
+                    <Link href={FIRST_STEPS_PATH}>
+                        {firstSteps.connected ? ai.startJob : ai.startHere}
+                    </Link>
+                </Typography>
+            ) : null}
             {connected && quietDays ? (
                 <Box sx={{ px: 1.25, pb: open ? 1 : 1.25 }}>
                     <AgentQuietNotice days={quietDays} onCheck={openSetup} />
