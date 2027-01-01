@@ -86,6 +86,8 @@ export const AgentWorkRow = ({ row, Icon, tone, signals }: Props) => {
                     minWidth: 0,
                     textAlign: "start",
                     borderRadius: g.radius.sm,
+                    cursor: "pointer",
+                    "&:hover": { bgcolor: g.hover },
                     "&:focus-visible": focusRing,
                 }}
                 onClick={() => setOpen((value) => !value)}
@@ -93,7 +95,6 @@ export const AgentWorkRow = ({ row, Icon, tone, signals }: Props) => {
                 <Box component="span" sx={{ display: "block", flex: 1, minWidth: 0 }}>
                     <Box
                         component="span"
-                        dir="auto"
                         sx={{
                             ...type("body-md"),
                             color: g.text.primary,
@@ -104,7 +105,7 @@ export const AgentWorkRow = ({ row, Icon, tone, signals }: Props) => {
                             overflowWrap: "anywhere",
                         }}
                     >
-                        {row.title}
+                        <bdi>{row.title}</bdi>
                     </Box>
                     <Box
                         component="span"
@@ -119,19 +120,23 @@ export const AgentWorkRow = ({ row, Icon, tone, signals }: Props) => {
                     >
                         {meta.map((part, index) => (
                             <Box component="span" key={index}>
-                                {index > 0 && (
-                                    <Box aria-hidden component="span" sx={{ marginInlineEnd: 1 }}>
+                                {/* `bdi`: a name keeps its own direction, the row keeps the page's. */}
+                                <bdi>{part}</bdi>
+                                {index < meta.length - 1 && (
+                                    <Box
+                                        aria-hidden
+                                        component="span"
+                                        sx={{ marginInlineStart: 1 }}
+                                    >
                                         ·
                                     </Box>
                                 )}
-                                {part}
                             </Box>
                         ))}
                     </Box>
                     {!open && newest && (
                         <Box
                             component="span"
-                            dir="auto"
                             sx={{
                                 ...type("body-sm"),
                                 display: "block",
@@ -142,7 +147,7 @@ export const AgentWorkRow = ({ row, Icon, tone, signals }: Props) => {
                                 textOverflow: "ellipsis",
                             }}
                         >
-                            {updateText(newest)}
+                            <bdi>{updateText(newest)}</bdi>
                         </Box>
                     )}
                 </Box>
@@ -172,14 +177,13 @@ export const AgentWorkRow = ({ row, Icon, tone, signals }: Props) => {
                                             .join(" · ")}
                                     </Typography>
                                     <Typography
-                                        dir="auto"
                                         level="body-sm"
                                         sx={{
                                             color: g.text.secondary,
                                             overflowWrap: "anywhere",
                                         }}
                                     >
-                                        {updateText(update)}
+                                        <bdi>{updateText(update)}</bdi>
                                     </Typography>
                                 </Box>
                             ))}
