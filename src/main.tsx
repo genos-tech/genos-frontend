@@ -30,6 +30,7 @@ import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags
 import { KeptPage } from "./features/webPart/KeptPage";
 import { preloadWebPartScreen } from "./features/webPart/preloadScreen";
 import { hasApp, WEB_PART_PREFIX } from "./features/webPart/webPart";
+import { ACCOUNT_PAGE } from "./features/webPart/webPartAddress";
 import { installBootstrapAdapter } from "./services/bootstrap/bootstrapAdapter";
 import { OpenInAppGate } from "./services/notifications/OpenInAppGate";
 import { noteTeamOfLoad } from "./services/notifications/openInTeam";
@@ -98,6 +99,10 @@ const GenosQuickStartPage = lazyScreen(() => import("./lp/QuickStartPage"), Publ
 const GenosPrivacyPage = lazyScreen(() => import("./lp/PrivacyPage"), PublicPageLoadFailed);
 const GenosCommunityRulesPage = lazyScreen(
     () => import("./lp/CommunityRulesPage"),
+    PublicPageLoadFailed
+);
+const AccountPage = screenWhenLoaded(
+    () => import("./features/webPart/AccountPage").then((module) => module.default),
     PublicPageLoadFailed
 );
 const GenosTermsPage = lazyScreen(() => import("./lp/TermsPage"), PublicPageLoadFailed);
@@ -329,6 +334,8 @@ const tree = (
                 {/* Workspace is outside AuthShell — App.tsx renders its own
                     providers and full-screen layout. */}
                 <Route element={<AuthGuard />}>
+                    {/* Leaving and deleting, for who is in no team too (MIP-4165). */}
+                    <Route element={<AccountPage />} path={ACCOUNT_PAGE} />
                     {/* A linked browser may hand the address to the Mac app first; the
                         workspace is then not loaded (MIP-3779). */}
                     <Route

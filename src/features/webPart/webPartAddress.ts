@@ -1,7 +1,15 @@
 import { WEB_PART_PREFIX, type WebPartView } from "./webPart";
 
+/** Leaving and deleting for the person themselves, which needs no team (`AccountPage`). */
+export const ACCOUNT_PAGE = "/workspace/account";
+
 /** The parts of the workspace a screen of the phone app may open. */
-const SURFACES = ["/workspace/notes", "/workspace/tasks", "/workspace/settings"] as const;
+const SURFACES = [
+    "/workspace/notes",
+    "/workspace/tasks",
+    "/workspace/settings",
+    ACCOUNT_PAGE,
+] as const;
 
 /** Which of them an address belongs to; null for any other page. */
 export const surfaceOf = (pathname: string): string | null =>

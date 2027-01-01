@@ -369,6 +369,29 @@ describe("the entry", () => {
         expect(said.at(-1)).toEqual({ type: "ready" });
     });
 
+    it("opens the account's own page for who is in no team", async () => {
+        apiGet.mockImplementation(async (url: string) => ({
+            data: url.startsWith("/user/me/") ? me : [],
+        }));
+        startApp(jwt(30));
+        open("/app/workspace/account?lang=ja");
+        expect((await screen.findByTestId("here")).textContent).toBe("/workspace/account");
+        expect(localStorage.getItem("userId")).toBe("u1");
+        expect(localStorage.getItem("teamId")).toBeNull();
+        expect(inWebPart()).toBe(true);
+    });
+
+    it("opens nothing else for who is in no team", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        apiGet.mockImplementation(async (url: string) => ({
+            data: url.startsWith("/user/me/") ? me : [],
+        }));
+        startApp(jwt(30));
+        open("/app/workspace/settings?tab=account");
+        expect(await screen.findByRole("button")).toBeTruthy();
+        expect(localStorage.getItem("isSigningIn")).toBeNull();
+    });
+
     it.each([
         ["dark", true],
         ["light", false],
