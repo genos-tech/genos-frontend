@@ -546,7 +546,7 @@ const tabInCall = async (clientList) => {
 
 // A tap on a huddle's notification (MIP-3895): "Join", "Not now", or the card itself. The open app
 // acts on it without loading again, which would cut a running call. `noticeTaps.ts` is the other end.
-const onHuddleTap = async (action, huddle, url) => {
+const onHuddleTap = async (action, huddle, url, team) => {
     const message = {
         type: "huddle-notice",
         action: action || "open",
@@ -571,7 +571,7 @@ const onHuddleTap = async (action, huddle, url) => {
     // Left for the page this opens: it can read it, and no link can write it.
     if (action === "join") {
         const cache = await caches.open(HUDDLE_JOIN_CACHE);
-        const kept = JSON.stringify({ channelId: huddle.channelId, at: Date.now() });
+        const kept = JSON.stringify({ channelId: huddle.channelId, team, at: Date.now() });
         await cache.put(HUDDLE_JOIN_KEY, new Response(kept));
     }
     if (self.clients.openWindow) {
@@ -591,14 +591,14 @@ self.addEventListener("notificationclick", (event) => {
     // returns (`useAppBadge`).
     const rawUrl = (event.notification.data && event.notification.data.url) || "/";
     const target = new URL(rawUrl, self.location.origin);
-    const huddle = event.notification.data && event.notification.data.huddle;
-    if (huddle) {
-        event.waitUntil(onHuddleTap(event.action, huddle, target.href));
-        return;
-    }
     // The page changes to the team it is about (`openInTeam.ts`, MIP-4157).
     const team = event.notification.data && event.notification.data.team;
     if (team) target.searchParams.set("team", team);
+    const huddle = event.notification.data && event.notification.data.huddle;
+    if (huddle) {
+        event.waitUntil(onHuddleTap(event.action, huddle, target.href, team));
+        return;
+    }
     const targetUrl = target.href;
 
     event.waitUntil(
