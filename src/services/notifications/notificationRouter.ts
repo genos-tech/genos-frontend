@@ -422,7 +422,11 @@ export const buildActivityIntent = (
             id: `${category === "ai_apps" ? "ai_app" : category}:${activity.activityId}`,
             // The task it is about, so that a muted task stays silent. The server's push goes by the
             // same one (`_activity_targets`).
-            source: { surfaceType: AI_APP_SURFACE, taskId: first?.taskId ?? undefined },
+            source: {
+                surfaceType: AI_APP_SURFACE,
+                // A notice about several things is no one task's to silence (MIP-4170).
+                taskId: activity.aiApp.count > 1 ? undefined : (first?.taskId ?? undefined),
+            },
             // Where the change is (the created task, the edited note), as the Activity row opens
             // it. Without it a click had nothing to go on and fell through to the chat page.
             ...(inAppPath(activity.aiApp.url) ? { url: inAppPath(activity.aiApp.url)! } : {}),

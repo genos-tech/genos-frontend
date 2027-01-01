@@ -24,6 +24,7 @@ import {
 } from "../../services/mcpConnections";
 import { v3ApiBaseURL } from "../../services/v3Api";
 import { mcpCoreUrl } from "../../utils/mcpConnect";
+import { AiAppFacts } from "../ui/AiAppFacts";
 import { EmptyState } from "../ui/feedback/EmptyState";
 import { useRecentAuthPrompt } from "../ui/modal/RecentAuthDialog";
 import { ConnectAppPanel } from "./ConnectAppPanel";
@@ -152,6 +153,7 @@ export const ConnectedAppsSection = () => {
             <Typography level="body-sm" sx={{ opacity: 0.75 }}>
                 {a.blurb}
             </Typography>
+            <AiAppFacts />
 
             {loadFailed && (
                 <Alert color="danger" size="sm">

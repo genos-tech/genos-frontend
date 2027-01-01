@@ -174,7 +174,11 @@ describe("a Jira JSON file (MIP-1837)", () => {
         const file = new File(['{"issues":[]}'], "jira.json", { type: "application/json" });
         fireEvent.change(input, { target: { files: [file] } });
         await screen.findByText("Jira JSON export detected");
-        expect(api.previewTaskImport).toHaveBeenCalledWith("tok", { projectId: 7, file });
+        expect(api.previewTaskImport).toHaveBeenCalledWith("tok", {
+            projectId: 7,
+            file,
+            encoding: "auto",
+        });
         fireEvent.click(screen.getByRole("button", { name: "Next" }));
         await screen.findByTestId("import-summary");
         expect(screen.getByText("Comments")).toBeTruthy();
@@ -194,7 +198,11 @@ describe("the import dialog", () => {
         const onChanged = vi.fn();
         renderModal(onChanged);
         const file = await chooseFile();
-        expect(api.previewTaskImport).toHaveBeenCalledWith("tok", { projectId: 7, file });
+        expect(api.previewTaskImport).toHaveBeenCalledWith("tok", {
+            projectId: 7,
+            file,
+            encoding: "auto",
+        });
         expect(api.commitTaskImport).not.toHaveBeenCalled();
 
         fireEvent.click(screen.getByRole("button", { name: "Next" }));
@@ -220,6 +228,44 @@ describe("the import dialog", () => {
             mapping: PREVIEW.mapping,
         });
         expect(onChanged).toHaveBeenCalledTimes(1);
+    });
+
+    // MIP-4144: a file that is not UTF-8 waits for the person's choice.
+    it("asks for the encoding and the date order, and sends what was picked", async () => {
+        const question = { value: null, options: ["cp1252", "cp1250"], sample: ["Préparer"] };
+        api.previewTaskImport.mockImplementation((_token, options) =>
+            Promise.resolve({
+                ...PREVIEW,
+                encoding: {
+                    ...question,
+                    value: options.encoding === "auto" ? null : options.encoding,
+                },
+                date_order: { value: null },
+            })
+        );
+        renderModal();
+        await chooseFile();
+        expect(screen.getByTestId("import-encoding-sample").textContent).toBe("Préparer");
+        const next = screen.getByRole("button", { name: "Next" }) as HTMLButtonElement;
+        expect(next.disabled).toBe(true);
+
+        fireEvent.click(screen.getByRole("combobox", { name: "File encoding" }));
+        fireEvent.click(await screen.findByRole("option", { name: "Western European" }));
+        await waitFor(() => expect(next.disabled).toBe(false));
+        expect(api.previewTaskImport.mock.calls[1][1]).toMatchObject({ encoding: "cp1252" });
+
+        fireEvent.click(screen.getByRole("combobox", { name: "Date order" }));
+        fireEvent.click(
+            await screen.findByRole("option", { name: "Month first (04/03 is April 3)" })
+        );
+        fireEvent.click(next);
+        await screen.findByTestId("import-summary");
+        fireEvent.click(screen.getByRole("button", { name: "Import 1 tasks" }));
+        await screen.findByTestId("import-result");
+        expect(api.commitTaskImport.mock.calls[0][1]).toMatchObject({
+            encoding: "cp1252",
+            dateOrder: "mdy",
+        });
     });
 
     it("asks before undoing and reports what it removed", async () => {
