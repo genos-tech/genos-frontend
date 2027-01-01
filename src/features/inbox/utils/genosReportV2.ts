@@ -51,8 +51,16 @@ export type ReportOther = {
     link: string | null;
 };
 
-/** The one press that fixes a tidy report's line (MIP-4100). `seen` and `otherSeen` are what the
- *  server saw; they go back with the press, and a task that differs is not touched. */
+/** The lines whose two answers move one of two dates. */
+export const REPORT_DATE_CODES = [
+    "due_before_start",
+    "due_after_milestone",
+    "due_before_blocker",
+] as const;
+export type ReportDateCode = (typeof REPORT_DATE_CODES)[number];
+
+/** What the two answers of a tidy report's line need (MIP-4100). `seen` and `otherSeen` are what
+ *  the server saw; they go back with the press, and a task that differs is not touched. */
 export const REPORT_FIX_CODES = [
     "same",
     "under_finished",
@@ -60,19 +68,38 @@ export const REPORT_FIX_CODES = [
     "still_waits",
     "all_done",
     "quiet",
+    "still_needed",
     "no_place",
+    ...REPORT_DATE_CODES,
 ] as const;
+/** One of a line's two date answers: whose date moves, which one, and to when. */
+export type ReportMove = {
+    who: "task" | "start" | "due" | "other" | "milestone";
+    taskId: number;
+    displayId: string;
+    field: "due_date" | "start_date";
+    /** "" when the person picks the day. */
+    to: string;
+    /** The assignee, when that is not the reader. */
+    owner: string;
+};
 export type ReportFix = {
     code: (typeof REPORT_FIX_CODES)[number];
     seen: string;
     /** "same" only: the second task. */
     otherSeen: string;
-    /** The status the button sets. */
+    /** The status the first answer sets. */
     to: ReportStatus | null;
-    /** The place "no_place" offers. */
+    /** The place "no_place" offers; null when the person picks one. */
     parent: { taskId: number; displayId: string; title: string } | null;
     /** The assignee, when that is not the reader: named before anything changes. */
     owner: string;
+    /** Open sub-tasks under the task: closing or rejecting it makes them read as finished. */
+    below: number;
+    /** A milestone: it cannot be moved. */
+    milestone: boolean;
+    /** The two date answers; empty for any other line. */
+    moves: ReportMove[];
 };
 
 /** What "Look deeper" runs, and its estimated cost in thousandths of an AI credit. */
@@ -120,6 +147,8 @@ export type ReportSectionV2 = {
     key: string | null;
     emoji: string;
     items: ReportItemV2[];
+    /** How many lines there are when `items` lists only some (a tidy report's question). */
+    total: number | null;
 };
 
 export type GenosReportV2 = {
@@ -185,6 +214,16 @@ export const REPORT_EMOJI: Readonly<Record<string, string>> = {
     tidy_dates: "📅",
     tidy_quiet: "💤",
     tidy_no_place: "🧭",
+    tidy_q_under_finished: "🚦",
+    tidy_q_still_needed: "💤",
+    tidy_q_in_progress: "⏳",
+    tidy_q_nothing_blocks: "🔓",
+    tidy_q_still_waits: "🚧",
+    tidy_q_all_done: "🎉",
+    tidy_q_due_after_milestone: "📅",
+    tidy_q_dates: "🗓️",
+    tidy_q_same: "👯",
+    tidy_q_no_place: "🧭",
 };
 
 const own = (o: object, key: string): boolean => Object.prototype.hasOwnProperty.call(o, key);
@@ -273,6 +312,23 @@ const STAMP_PATTERN = /^[0-9a-f]{16}$/;
 const asStamp = (value: unknown): string =>
     typeof value === "string" && STAMP_PATTERN.test(value) ? value : "";
 
+const asMove = (value: unknown): ReportMove | null => {
+    const raw = record(value);
+    if (raw === null) return null;
+    const who = oneOf(["task", "start", "due", "other", "milestone"] as const, raw.who);
+    const field = oneOf(["due_date", "start_date"] as const, raw.field);
+    const taskId = asInt(raw.task_id, 1, Number.MAX_SAFE_INTEGER);
+    if (who === null || field === null || taskId === null) return null;
+    return {
+        who,
+        field,
+        taskId,
+        displayId: asText(raw.display_id, MAX_DISPLAY_ID),
+        to: asDate(raw.to) ?? "",
+        owner: asText(raw.owner, MAX_PROJECT_NAME),
+    };
+};
+
 /** A button is drawn only when everything it sends is whole. */
 const asFix = (value: unknown): ReportFix | null => {
     const raw = record(value);
@@ -288,9 +344,17 @@ const asFix = (value: unknown): ReportFix | null => {
         taskId !== null && displayId !== ""
             ? { taskId, displayId, title: asText(place?.title, MAX_TEXT) }
             : null;
+    const moves = (Array.isArray(raw.moves) ? raw.moves.slice(0, 2) : [])
+        .map(asMove)
+        .filter((move): move is ReportMove => move !== null);
     if (code === null || seen === "") return null;
-    if (code === "same" ? otherSeen === "" : code === "no_place" ? !parent : to === null)
-        return null;
+    const whole =
+        code === "same"
+            ? otherSeen !== ""
+            : (REPORT_DATE_CODES as readonly string[]).includes(code)
+              ? moves.length === 2
+              : code === "no_place" || to !== null;
+    if (!whole) return null;
     return {
         code,
         seen,
@@ -298,6 +362,9 @@ const asFix = (value: unknown): ReportFix | null => {
         to,
         parent,
         owner: asText(raw.owner, MAX_PROJECT_NAME),
+        below: asInt(raw.below, 1, MAX_COUNT) ?? 0,
+        milestone: raw.milestone === true,
+        moves,
     };
 };
 
@@ -399,6 +466,7 @@ export const parseGenosReportV2 = (itemBody: unknown): GenosReportV2 | null => {
             key,
             emoji: emojiFor(key, section.emoji),
             items,
+            total: asInt(section.total, 1, MAX_COUNT),
         });
     }
     return {

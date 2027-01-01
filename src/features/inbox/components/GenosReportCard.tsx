@@ -37,6 +37,7 @@ import { QuickStatusChip } from "../../tasks/quickStatus/QuickStatusChip";
 import { FixRow } from "../tidy/FixRow";
 import { LookDeeper } from "../tidy/LookDeeper";
 import { SameWorkRow } from "../tidy/SameWorkRow";
+import { isQuestion, TidyGroup } from "../tidy/TidyGroups";
 import { useMarkedId } from "../tidy/useMarkedId";
 import { isInternalReportLink } from "../utils/genosReport";
 import type {
@@ -1144,7 +1145,23 @@ export const GenosReportCard = memo(
                 ) : (
                     <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
                         {report.sections.map((section, index) =>
-                            isBare(section) ? (
+                            isQuestion(section) ? (
+                                <TidyGroup
+                                    key={section.key}
+                                    projectHeader={(project) => (
+                                        <ProjectHeader
+                                            avatar={avatars.get(project.id)}
+                                            project={project}
+                                        />
+                                    )}
+                                    section={section}
+                                    startOpen={index === 0}
+                                    teamId={answerer?.teamId}
+                                    todayIso={todayIso}
+                                    userId={answerer?.userId}
+                                    onOpen={onOpen}
+                                />
+                            ) : isBare(section) ? (
                                 <BareSection
                                     key={index}
                                     chatMarks={chatMarks}
