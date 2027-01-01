@@ -23,16 +23,16 @@ import { hi } from "../i18n/locales/hi";
 import { ja } from "../i18n/locales/ja";
 import { zh } from "../i18n/locales/zh";
 
-const server = vi.hoisted(() => ({ get: vi.fn(), openSettings: vi.fn() }));
+const server = vi.hoisted(() => ({ get: vi.fn(), navigate: vi.fn() }));
 
 vi.mock("../services/api", () => ({ authApi: () => ({ get: server.get }) }));
 vi.mock("../db/workers/channels", () => ({ inboxChannel: { request: vi.fn() } }));
 vi.mock("../context/authState", () => ({
     useAuth: () => ({ accessToken: "tok" }),
 }));
-vi.mock("../components/layout/settingsEvents", async (original) => ({
+vi.mock("../services/appNavigate", async (original) => ({
     ...(await original<object>()),
-    requestOpenSettings: server.openSettings,
+    requestAppNavigate: server.navigate,
 }));
 
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
@@ -317,7 +317,7 @@ describe("a person who has never connected an AI app", () => {
         answer = board({ connected: false, trial_ends_at: "2027-01-20T00:00:00+00:00" });
         open("/workspace/inbox/agents");
         await userEvent.click(await screen.findByRole("button", { name: "Connect Claude" }));
-        expect(server.openSettings).toHaveBeenCalledWith("developer");
+        expect(server.navigate).toHaveBeenCalledWith("/first-steps");
         expect(
             screen.getByText(/^Free until January \d+\. No card needed\.$/)
         ).toBeInTheDocument();

@@ -1,5 +1,5 @@
-import { requestOpenSettings } from "../../../components/layout/settingsEvents";
+import { requestAppNavigate } from "../../../services/appNavigate";
+import { FIRST_STEPS_PATH } from "../../../utils/firstSteps";
 
-/** Where "Connect Claude" leads: Settings, "Connect your AI". MIP-4187 will give a new person
- *  first steps of their own; this is the one place to change then. */
-export const openConnectSteps = () => requestOpenSettings("developer");
+/** Where "Connect Claude" leads: the first steps of a new person (MIP-4187). */
+export const openConnectSteps = () => requestAppNavigate(FIRST_STEPS_PATH);
