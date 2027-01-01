@@ -2232,14 +2232,16 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                     const { noteType, noteId } = deleteNoteModal;
                     // Buckets 4 and 8 are personal notes too, so they
                     // delete through the same action.
+                    let why: string = t.notes.deleteModal.failed;
+                    const hasSubNotes = () => (why = t.notes.deleteModal.childExistsError);
                     const deleted = isPersonalNoteBucket(noteType)
-                        ? useNM.deleteMyNoteById(noteId)
+                        ? useNM.deleteMyNoteById(noteId, hasSubNotes)
                         : noteType === 2
-                          ? useNM.deleteTaskNoteById(noteId)
-                          : useNM.deleteChatNoteById(noteId);
+                          ? useNM.deleteTaskNoteById(noteId, hasSubNotes)
+                          : useNM.deleteChatNoteById(noteId, hasSubNotes);
                     // The server did not delete it (the note is still listed): say so.
                     void deleted.then((ok) => {
-                        if (!ok) toast.error(t.notes.deleteModal.failed);
+                        if (!ok) toast.error(why);
                     });
                 }}
             />
