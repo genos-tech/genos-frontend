@@ -102,6 +102,42 @@ describe("inbox.report", () => {
                 "tidySameUnread",
                 "tidyMarked",
                 "tidyLinked",
+                "tidyCloseIt",
+                "tidyMoveIt",
+                "tidyWontDo",
+                "tidyKeepAs",
+                "tidyKeepOpen",
+                "tidyChoosePlace",
+                "tidyMoveTask",
+                "tidyMoveStart",
+                "tidyMoveDue",
+                "tidyMoveMilestone",
+                "tidyMoveOther",
+                "tidyPickTask",
+                "tidyPickDue",
+                "tidyPickMilestone",
+                "tidyPickOther",
+                "tidyCompare",
+                "tidyDifferent",
+                "tidyMovedNone",
+                "tidyDateDone",
+                "tidyDateStill",
+                "tidyKeptNote",
+                "tidyKeptOff",
+                "tidyAskStatus",
+                "tidyAskBelow",
+                "tidyAskDate",
+                "tidyPlacesMove",
+                "tidyPlacesChoose",
+                "tidyPlacesSearch",
+                "tidyPlacesNone",
+                "tidyPlacesMilestone",
+                "tidyPlacesEmpty",
+                "tidyPlacesMore",
+                "tidyPlacesFailed",
+                "tidyDateTitle",
+                "tidyDateField",
+                "tidyDateSave",
             ].sort()
         );
     });
@@ -123,6 +159,24 @@ describe("inbox.report", () => {
             }
             expect(block?.tidyDeeperCost).toContain("{from}");
             expect(block?.tidyDeeperCost).toContain("{to}");
+            // Each answer of a tidy line says the status, day or task it is about (MIP-4100).
+            for (const [key, slot] of [
+                ["tidyKeepAs", "{status}"],
+                ["tidyAskStatus", "{status}"],
+                ["tidyAskBelow", "{n}"],
+                ["tidyAskDate", "{date}"],
+                ["tidyMoveTask", "{date}"],
+                ["tidyMoveStart", "{date}"],
+                ["tidyMoveDue", "{date}"],
+                ["tidyMoveMilestone", "{date}"],
+                ["tidyMoveOther", "{date}"],
+                ["tidyMoveOther", "{task}"],
+                ["tidyPickOther", "{task}"],
+                ["tidyDateDone", "{date}"],
+                ["tidyDateStill", "{date}"],
+            ]) {
+                expect(block?.[key], `${locale}.${key}`).toContain(slot);
+            }
             // The answer buttons name the task they act on (MIP-1211).
             for (const key of [
                 "answersFor",
