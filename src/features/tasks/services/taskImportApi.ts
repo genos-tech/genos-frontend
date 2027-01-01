@@ -35,6 +35,7 @@ export interface ImportPreviewRow {
     status: string;
     priority: string | null;
     due_date: string | null;
+    start_date?: string | null;
     assignee_email: string;
     tags: string[];
     parent_row: number | null;
@@ -51,7 +52,21 @@ export interface ImportValueCount {
     mapped: string | null;
 }
 
+export type ImportDateOrder = "dmy" | "mdy";
+
+/** Asked only of a file that is not UTF-8 (MIP-4144). `value` null: the file does not settle it,
+ *  and nothing is imported until the person picks. */
+export interface ImportEncodingQuestion {
+    value: string | null;
+    options: string[];
+    /** Cells with letters outside ASCII, where a wrong choice shows. */
+    sample: string[];
+}
+
 export interface ImportPreview {
+    /** Null or absent: no choice to make (an older server says nothing). */
+    encoding?: ImportEncodingQuestion | null;
+    date_order?: { value: ImportDateOrder | null } | null;
     profile: ImportProfile;
     headers: string[];
     mapping: ImportMapping;
@@ -91,6 +106,9 @@ export interface ImportOptions {
     statusMap?: Record<string, string>;
     priorityMap?: Record<string, string>;
     createTags?: boolean;
+    /** "auto": show a file that does not settle it, for the person to choose. */
+    encoding?: string;
+    dateOrder?: ImportDateOrder;
 }
 
 /** What the server refused with: a code the dialog words, and the limit it names. */
@@ -131,6 +149,8 @@ const form = (o: ImportOptions): FormData => {
     if (o.statusMap) f.append("status_map", JSON.stringify(o.statusMap));
     if (o.priorityMap) f.append("priority_map", JSON.stringify(o.priorityMap));
     if (o.createTags) f.append("create_tags", "true");
+    if (o.encoding) f.append("encoding", o.encoding);
+    if (o.dateOrder) f.append("date_order", o.dateOrder);
     return f;
 };
 
