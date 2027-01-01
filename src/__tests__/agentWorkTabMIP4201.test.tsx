@@ -72,7 +72,7 @@ beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
     answer = board();
-    server.openSettings.mockReset();
+    server.navigate.mockReset();
     server.get.mockReset();
     server.get.mockImplementation((url: string) =>
         url === "/agent/board/" ? Promise.resolve({ data: answer }) : Promise.resolve({ data: {} })
