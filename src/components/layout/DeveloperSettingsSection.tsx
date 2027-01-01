@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
+import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
@@ -38,6 +39,7 @@ import {
     listScopeOptions,
     listTeamApiKeys,
     listWebhooks,
+    renameApiKey,
     resumeApiKey,
     revokeApiKey,
     revokeTeamApiKey,
@@ -119,6 +121,14 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
     // The paused key being re-enabled, and the one whose re-enable failed (MIP-2259).
     const [resumingKey, setResumingKey] = useState<string | null>(null);
     const [resumeFailed, setResumeFailed] = useState<string | null>(null);
+    // The key whose name is being edited, and the one whose pencil gets the focus back after.
+    const [rename, setRename] = useState<{
+        id: string;
+        name: string;
+        busy?: boolean;
+        failed?: boolean;
+    } | null>(null);
+    const [renameDone, setRenameDone] = useState<string | null>(null);
 
     const [pendingRemoval, setPendingRemoval] = useState<PendingRemoval | null>(null);
     const [hookUrl, setHookUrl] = useState("");
@@ -204,6 +214,32 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
         // Refetched either way: a key revoked elsewhere leaves the list.
         await refresh();
         setResumingKey(null);
+    };
+
+    const endRename = (id: string) => {
+        // Only this key's editor: a slow save must not close one opened since.
+        setRename((now) => (now?.id === id ? null : now));
+        setRenameDone(id);
+    };
+
+    const onRenameKey = async () => {
+        if (!rename || rename.busy) return;
+        const { id } = rename;
+        const name = rename.name.trim();
+        if (!name) return;
+        if (name === keys.find((k) => k.id === id)?.name) {
+            endRename(id);
+            return;
+        }
+        setRename({ id, name, busy: true });
+        if (!(await renameApiKey(getToken(), id, name))) {
+            setRename((now) => (now?.id === id ? { id, name, failed: true } : now));
+            return;
+        }
+        // Shown at once; the refetch brings the team list up to date.
+        setKeys((all) => all.map((k) => (k.id === id ? { ...k, name } : k)));
+        endRename(id);
+        void refresh();
     };
 
     const onCreateHook = async () => {
@@ -419,70 +455,162 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
                         sx={{ borderRadius: 8, p: 1.25, minWidth: 0 }}
                         variant="soft"
                     >
-                        <Stack
-                            alignItems="center"
-                            direction="row"
-                            spacing={1}
-                            sx={{ minWidth: 0 }}
-                        >
-                            <Box sx={{ minWidth: 0, flex: 1 }}>
-                                <Typography level="title-sm" noWrap>
-                                    {k.name}
-                                </Typography>
-                                <Typography
-                                    level="body-xs"
-                                    sx={{ opacity: 0.7, fontFamily: "monospace" }}
-                                    noWrap
+                        {rename?.id === k.id ? (
+                            <Box
+                                component="form"
+                                sx={{ display: "flex", flexWrap: "wrap", gap: 1, minWidth: 0 }}
+                                onKeyDown={(e: React.KeyboardEvent) => {
+                                    // Escape leaves the field, not the Settings dialog.
+                                    if (e.key !== "Escape") return;
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    endRename(k.id);
+                                }}
+                                onSubmit={(e: React.FormEvent) => {
+                                    e.preventDefault();
+                                    void onRenameKey();
+                                }}
+                            >
+                                <Input
+                                    size="sm"
+                                    sx={{ flex: "1 1 180px", minWidth: 0 }}
+                                    value={rename.name}
+                                    slotProps={{
+                                        input: {
+                                            "aria-label": fmt(d.keys.renameNamed, {
+                                                name: k.name,
+                                            }),
+                                            maxLength: 100,
+                                            autoComplete: "off",
+                                        },
+                                    }}
+                                    autoFocus
+                                    onChange={(e) => setRename({ id: k.id, name: e.target.value })}
+                                />
+                                <Button
+                                    disabled={!rename.name.trim()}
+                                    loading={rename.busy}
+                                    size="sm"
+                                    type="submit"
                                 >
-                                    {k.prefix}…
-                                </Typography>
-                                <Typography level="body-xs" sx={{ opacity: 0.7 }} noWrap>
-                                    {expiryLabel(k)}
-                                </Typography>
-                                {k.suspendedAt && (
-                                    <Button
-                                        aria-label={fmt(d.keys.reEnableNamed, { name: k.name })}
-                                        loading={resumingKey === k.id}
-                                        size="sm"
-                                        sx={{ mt: 0.75 }}
-                                        onClick={() => void onResumeKey(k.id)}
+                                    {d.keys.renameSave}
+                                </Button>
+                                <Button
+                                    color="neutral"
+                                    size="sm"
+                                    variant="plain"
+                                    onClick={() => endRename(k.id)}
+                                >
+                                    {d.keys.renameCancel}
+                                </Button>
+                                {rename.failed && (
+                                    <Typography
+                                        color="danger"
+                                        level="body-xs"
+                                        role="alert"
+                                        sx={{ width: "100%" }}
                                     >
-                                        {d.keys.reEnable}
-                                    </Button>
-                                )}
-                                {k.suspendedAt && resumeFailed === k.id && (
-                                    <Typography color="danger" level="body-xs" role="alert">
-                                        {d.keys.reEnableFailed}
+                                        {d.keys.renameFailed}
                                     </Typography>
                                 )}
                             </Box>
-                            {k.suspendedAt && (
-                                <Chip color="warning" size="sm" variant="soft">
-                                    {d.keys.paused}
-                                </Chip>
-                            )}
-                            {k.allowDestructive && (
-                                <Chip color="danger" size="sm" variant="soft">
-                                    {d.keys.destructiveChip}
-                                </Chip>
-                            )}
-                            <Chip size="sm" variant="soft">
-                                {k.scope === "write" ? d.keys.scopeWrite : d.keys.scopeRead}
-                            </Chip>
-                            <AppTooltip title={d.keys.revoke}>
-                                <IconButton
-                                    aria-label={fmt(d.teamKeys.revokeNamed, { name: k.name })}
-                                    color="danger"
-                                    size="sm"
-                                    variant="plain"
-                                    onClick={() =>
-                                        setPendingRemoval({ kind: "key", id: k.id, name: k.name })
-                                    }
+                        ) : (
+                            <Stack
+                                alignItems="center"
+                                direction="row"
+                                flexWrap="wrap"
+                                spacing={1}
+                                sx={{ minWidth: 0 }}
+                                useFlexGap
+                            >
+                                <Box sx={{ minWidth: 0, flex: "1 1 160px" }}>
+                                    <Typography level="title-sm" noWrap>
+                                        {k.name}
+                                    </Typography>
+                                    <Typography
+                                        level="body-xs"
+                                        sx={{ opacity: 0.7, fontFamily: "monospace" }}
+                                        noWrap
+                                    >
+                                        {k.prefix}…
+                                    </Typography>
+                                    <Typography level="body-xs" sx={{ opacity: 0.7 }} noWrap>
+                                        {expiryLabel(k)}
+                                    </Typography>
+                                    {k.suspendedAt && (
+                                        <Button
+                                            loading={resumingKey === k.id}
+                                            size="sm"
+                                            sx={{ mt: 0.75 }}
+                                            aria-label={fmt(d.keys.reEnableNamed, {
+                                                name: k.name,
+                                            })}
+                                            onClick={() => void onResumeKey(k.id)}
+                                        >
+                                            {d.keys.reEnable}
+                                        </Button>
+                                    )}
+                                    {k.suspendedAt && resumeFailed === k.id && (
+                                        <Typography color="danger" level="body-xs" role="alert">
+                                            {d.keys.reEnableFailed}
+                                        </Typography>
+                                    )}
+                                </Box>
+                                {/* Wraps under the name where there is no room beside it. */}
+                                <Stack
+                                    alignItems="center"
+                                    direction="row"
+                                    spacing={1}
+                                    sx={{ ml: "auto" }}
                                 >
-                                    <DeleteOutlineRoundedIcon sx={{ fontSize: 16 }} />
-                                </IconButton>
-                            </AppTooltip>
-                        </Stack>
+                                    {k.suspendedAt && (
+                                        <Chip color="warning" size="sm" variant="soft">
+                                            {d.keys.paused}
+                                        </Chip>
+                                    )}
+                                    {k.allowDestructive && (
+                                        <Chip color="danger" size="sm" variant="soft">
+                                            {d.keys.destructiveChip}
+                                        </Chip>
+                                    )}
+                                    <Chip size="sm" variant="soft">
+                                        {k.scope === "write"
+                                            ? d.keys.scopeWrite
+                                            : d.keys.scopeRead}
+                                    </Chip>
+                                    <AppTooltip title={d.keys.rename}>
+                                        <IconButton
+                                            aria-label={fmt(d.keys.renameNamed, { name: k.name })}
+                                            autoFocus={renameDone === k.id}
+                                            size="sm"
+                                            variant="plain"
+                                            onClick={() => setRename({ id: k.id, name: k.name })}
+                                        >
+                                            <EditRoundedIcon sx={{ fontSize: 16 }} />
+                                        </IconButton>
+                                    </AppTooltip>
+                                    <AppTooltip title={d.keys.revoke}>
+                                        <IconButton
+                                            color="danger"
+                                            size="sm"
+                                            variant="plain"
+                                            aria-label={fmt(d.teamKeys.revokeNamed, {
+                                                name: k.name,
+                                            })}
+                                            onClick={() =>
+                                                setPendingRemoval({
+                                                    kind: "key",
+                                                    id: k.id,
+                                                    name: k.name,
+                                                })
+                                            }
+                                        >
+                                            <DeleteOutlineRoundedIcon sx={{ fontSize: 16 }} />
+                                        </IconButton>
+                                    </AppTooltip>
+                                </Stack>
+                            </Stack>
+                        )}
                     </Sheet>
                 ))}
             </Stack>

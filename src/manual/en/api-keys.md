@@ -25,6 +25,7 @@ A key connects an AI agent that cannot sign in. It gives all Genos tools, the 3 
 5. For a Read & write key only, you can tick "Also allow actions that can't be undone or that change who has access". This covers deleting calendar events, milestones, sprints, notes and note folders, adding people to projects or approving their requests to join, sharing notes, and calendar events with guests from outside the team. It is off by default. Leave it off unless the key really needs it.
 6. Press "Create key". Genos asks for your password again ("Confirm it's you") and does not ask again for 10 minutes. Accounts that sign in only with Google or GitHub have no password and are not asked.
 
+- To rename a key, press the pencil on its row under API keys. Only the name changes: the key keeps working, and you do not have to replace it anywhere. Changes an app already made keep the name they were made under.
 - The key is shown once ("Copy your API key now"). Copy it straight into wherever it will live. You cannot read it again later. If you lose it, revoke it and make another.
 - Keys begin with `gnos_`, so you can spot one in a log. The list shows only the first characters.
 - Genos emails you when a key is created on your account. If it was not you, revoke the key.

@@ -188,6 +188,24 @@ export const revokeApiKey = async (accessToken: string | null, id: string): Prom
     }
 };
 
+/** Renames a key (MIP-4243); the key itself does not change. False on a refusal, and on a server
+ *  that cannot rename yet. */
+export const renameApiKey = async (
+    accessToken: string | null,
+    id: string,
+    name: string
+): Promise<boolean> => {
+    const api = authApi(accessToken);
+    if (!api) return false;
+    try {
+        // The row says what went wrong, where it was asked.
+        await api.patch(`/api-keys/${id}/`, { name }, { suppressErrorToast: true });
+        return true;
+    } catch {
+        return false;
+    }
+};
+
 export type ResumeApiKeyResult =
     | { status: "resumed" }
     // The server wants the password typed again first (MIP-2697); see `useRecentAuthPrompt`.
