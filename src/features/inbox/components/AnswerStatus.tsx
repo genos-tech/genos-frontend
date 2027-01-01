@@ -51,8 +51,9 @@ export const AnswerStatusMark = ({
  * The words of the status as one `<time>`: "Saved: Yes · by Ken · Genos · Dec 19, 10:15", or
  * "Closed with the task · Dec 19, 10:15". The date is the one fact the line cannot say in words,
  * so it is a `<time>` with the full time on hover. Once the asker's AI app has the answer it goes on
- * with "· Picked up by Claude 10:42", a second `<time>` (MIP-4196): "saved" says only that. Shared by the Inbox's quiet "Answered" lines
- * (MIP-3310) and the question under a task comment (MIP-3352).
+ * with "· Picked up by Claude 10:42", a second `<time>` (MIP-4196): "saved" says only that.
+ * Shared by the Inbox's quiet answered lines (MIP-3310) and the question under a task comment
+ * (MIP-3352).
  */
 export const AnswerStatusTime = ({
     facts,
@@ -91,11 +92,13 @@ export const AnswerStatusTime = ({
             ? fmt(t.inbox.agentQuestion.pickedUpBy, { app, time })
             : fmt(t.inbox.agentQuestion.pickedUpByApp, { time });
     }
+    // The caller's style goes on the outermost element only.
+    const own = { overflowWrap: "anywhere", minWidth: 0, ...sx } as const;
     const line = (
         <Box
             component="time"
             dateTime={ts === null ? undefined : new Date(ts).toISOString()}
-            sx={{ overflowWrap: "anywhere", minWidth: 0, ...sx }}
+            sx={pickedWords ? undefined : own}
             title={facts.at}
         >
             {/* Each part is its own bidi island: a name, a place or an answer typed in another
@@ -110,7 +113,7 @@ export const AnswerStatusTime = ({
     );
     if (pickedWords === "") return line;
     return (
-        <Box component="span" sx={{ overflowWrap: "anywhere", minWidth: 0, ...sx }}>
+        <Box component="span" sx={own}>
             {line}
             {" · "}
             <time dateTime={new Date(pickedTs!).toISOString()} title={picked!.at}>

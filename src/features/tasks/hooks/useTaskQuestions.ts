@@ -20,7 +20,6 @@ import { parseServerTime } from "../utils/relativeAge";
 /** How often an open task looks again while a question on it waits and the page is visible. An
  *  answer given in the Inbox, a terminal or a chat closes the question; this is how the comment
  *  notices when no comment announced it. The Inbox's own read uses the same beat. */
-
 export const TASK_QUESTIONS_REFRESH_MS = 60_000;
 /** How long after an answer the list keeps looking for "Picked up by …" (MIP-4196). */
 export const PICK_UP_WATCH_MS = 15 * 60_000;
