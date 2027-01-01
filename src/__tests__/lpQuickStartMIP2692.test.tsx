@@ -184,7 +184,7 @@ describe("/docs/quick-start and the free month", () => {
     };
     const head = (container: HTMLElement) =>
         container.querySelector(".lp-pagehead")!.textContent ?? "";
-    const LINE = "Claude connection free for 30 days, no card. Then $10 a month.";
+    const LINE = "Claude connection free for 30 days, no card. After that, Core is $10 a month.";
 
     it("names it under the plan line while the offer is on", async () => {
         const { container } = show(true);

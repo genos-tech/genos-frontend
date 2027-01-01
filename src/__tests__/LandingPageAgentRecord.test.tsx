@@ -298,7 +298,7 @@ describe("the free month and the price are the server's to give", () => {
             "en",
             "usd",
             1000,
-            "Claude connection free for 30 days, no card. Then $10 a month. ChatGPT is planned.",
+            "Claude connection free for 30 days, no card. After that, Core is $10 a month. ChatGPT is planned.",
         ],
         [
             "ja",

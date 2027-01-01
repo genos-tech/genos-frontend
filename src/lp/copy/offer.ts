@@ -11,7 +11,7 @@ export const OFFER_COPY: Record<
 > = {
     en: {
         free: "Claude connection free for 30 days, no card.",
-        then: (price) => `Then ${price} a month.`,
+        then: (price) => `After that, Core is ${price} a month.`,
         between: " ",
     },
     ja: {
