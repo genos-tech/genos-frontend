@@ -14,10 +14,7 @@ import type { ReportProject, ReportSectionV2 } from "../utils/genosReportV2";
 import { TidyRow } from "./TidyRow";
 
 /** How many lines an open group shows before "Show more". */
-export const QUESTION_ROWS = 3;
-
-export const isQuestion = (section: ReportSectionV2): boolean =>
-    section.key?.startsWith("tidy_q_") ?? false;
+const QUESTION_ROWS = 3;
 
 type Props = {
     section: ReportSectionV2;
@@ -148,8 +145,8 @@ export const TidyGroup = ({
                     <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none" }}>
                         {shown.map((item, i) => (
                             <Box
-                                component="li"
                                 key={`${item.taskId}-${item.fix?.seen ?? ""}`}
+                                component="li"
                                 sx={{
                                     borderTop: "1px solid",
                                     borderColor: g.border.subtle,

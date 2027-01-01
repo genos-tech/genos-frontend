@@ -70,6 +70,8 @@ const show = (...sections: unknown[]) =>
         <CssVarsProvider>
             <MemoryRouter>
                 <GenosReportBody
+                    teamId="t1"
+                    userId="u1"
                     itemBody={{
                         version: 2,
                         title: "Tidy check: Website relaunch",
@@ -77,8 +79,6 @@ const show = (...sections: unknown[]) =>
                         sections,
                         tidy: { total: 9 },
                     }}
-                    teamId="t1"
-                    userId="u1"
                 />
             </MemoryRouter>
         </CssVarsProvider>

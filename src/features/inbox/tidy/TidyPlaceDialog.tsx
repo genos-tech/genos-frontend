@@ -99,7 +99,7 @@ export const TidyPlaceDialog = ({
     );
 
     return (
-        <ModalFrame open size="md" title={title} onClose={onClose}>
+        <ModalFrame size="md" title={title} open onClose={onClose}>
             <Typography dir="auto" sx={{ ...type("body-sm"), color: g.text.secondary, mb: 1 }}>
                 {task}
             </Typography>
@@ -141,6 +141,7 @@ export const TidyPlaceDialog = ({
                             <Box
                                 component="span"
                                 dir="auto"
+                                title={place.title}
                                 sx={{
                                     flex: 1,
                                     minWidth: 0,
@@ -148,7 +149,6 @@ export const TidyPlaceDialog = ({
                                     textOverflow: "ellipsis",
                                     whiteSpace: "nowrap",
                                 }}
-                                title={place.title}
                             >
                                 {place.title}
                             </Box>

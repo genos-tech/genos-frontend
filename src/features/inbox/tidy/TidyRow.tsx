@@ -480,6 +480,7 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
                     <Box
                         component="span"
                         dir="auto"
+                        title={item.title}
                         sx={{
                             fontWeight: 500,
                             color: g.text.primary,
@@ -488,7 +489,6 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
                             textOverflow: "ellipsis",
                             whiteSpace: "nowrap",
                         }}
-                        title={item.title}
                     >
                         {item.title || item.text}
                     </Box>
@@ -594,11 +594,11 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
             {fix && other && fix.code === "same" && (
                 <SameReviewDialog
                     drop={{ taskId, seen }}
+                    open={dialog === "review"}
                     keep={{
                         taskId: other.taskId,
                         seen: entry?.seen?.[other.taskId] ?? fix.otherSeen,
                     }}
-                    open={dialog === "review"}
                     onClose={() => setDialog("")}
                     onMark={(from, to, dropName) => {
                         setDialog("");
@@ -622,8 +622,8 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
             {dialog === "place" && fix && (
                 <TidyPlaceDialog
                     allowNone={fix.code === "under_finished"}
-                    owner={fix.owner}
                     displayId={item.displayId ?? ""}
+                    owner={fix.owner}
                     task={name}
                     taskId={taskId}
                     title={fix.code === "under_finished" ? c.tidyPlacesMove : c.tidyPlacesChoose}

@@ -28,7 +28,8 @@ export const TidyDateDialog = ({ move, task, reason, todayIso, onClose, onPick }
     const over = move.field === "due_date" && day !== "" && day < todayIso;
     return (
         <ModalFrame
-            open
+            size="sm"
+            title={c.tidyDateTitle}
             actions={
                 <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, width: "100%" }}>
                     <Button color="neutral" size="sm" variant="plain" onClick={onClose}>
@@ -39,8 +40,7 @@ export const TidyDateDialog = ({ move, task, reason, todayIso, onClose, onPick }
                     </Button>
                 </Box>
             }
-            size="sm"
-            title={c.tidyDateTitle}
+            open
             onClose={onClose}
         >
             <Box sx={{ mb: 1.5 }}>
@@ -59,12 +59,12 @@ export const TidyDateDialog = ({ move, task, reason, todayIso, onClose, onPick }
             <FormControl>
                 <FormLabel>{`${move.displayId} · ${c.tidyDateField}`}</FormLabel>
                 <Input
-                    autoFocus
+                    type="date"
+                    value={day}
                     slotProps={{
                         input: { min: move.field === "due_date" ? todayIso : undefined },
                     }}
-                    type="date"
-                    value={day}
+                    autoFocus
                     onChange={(event) => setDay(event.target.value)}
                 />
             </FormControl>

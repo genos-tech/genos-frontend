@@ -477,3 +477,7 @@ export const parseGenosReportV2 = (itemBody: unknown): GenosReportV2 | null => {
         tidy: asTidy(body.tidy),
     };
 };
+
+/** A tidy report's section whose heading is the question its lines ask. */
+export const isQuestion = (section: ReportSectionV2): boolean =>
+    section.key?.startsWith("tidy_q_") ?? false;

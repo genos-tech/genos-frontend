@@ -37,16 +37,17 @@ import { QuickStatusChip } from "../../tasks/quickStatus/QuickStatusChip";
 import { FixRow } from "../tidy/FixRow";
 import { LookDeeper } from "../tidy/LookDeeper";
 import { SameWorkRow } from "../tidy/SameWorkRow";
-import { isQuestion, TidyGroup } from "../tidy/TidyGroups";
+import { TidyGroup } from "../tidy/TidyGroups";
 import { useMarkedId } from "../tidy/useMarkedId";
 import { isInternalReportLink } from "../utils/genosReport";
-import type {
-    GenosReportV2,
-    ReportItemV2,
-    ReportKind,
-    ReportOther,
-    ReportProject,
-    ReportSectionV2,
+import {
+    isQuestion,
+    type GenosReportV2,
+    type ReportItemV2,
+    type ReportKind,
+    type ReportOther,
+    type ReportProject,
+    type ReportSectionV2,
 } from "../utils/genosReportV2";
 import { chatMarkKey, parseReportChatLink, type ReportChatMark } from "../utils/reportChatMarks";
 import { ReportChatIcon } from "./ReportChatIcon";
@@ -1156,6 +1157,11 @@ export const GenosReportCard = memo(
                             isQuestion(section) ? (
                                 <TidyGroup
                                     key={section.key}
+                                    section={section}
+                                    startOpen={index === 0}
+                                    teamId={answerer?.teamId}
+                                    todayIso={todayIso}
+                                    userId={answerer?.userId}
                                     projectHeader={
                                         manyProjects
                                             ? (project) => (
@@ -1166,11 +1172,6 @@ export const GenosReportCard = memo(
                                               )
                                             : undefined
                                     }
-                                    section={section}
-                                    startOpen={index === 0}
-                                    teamId={answerer?.teamId}
-                                    todayIso={todayIso}
-                                    userId={answerer?.userId}
                                     onOpen={onOpen}
                                 />
                             ) : isBare(section) ? (
