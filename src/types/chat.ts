@@ -140,6 +140,8 @@ export type ActivityMessageProps = {
     projectId?: number;
     projectName?: string;
     firstLineContent: string;
+    /** What a card says instead, for a message that brought a photo or a file (MIP-4204). */
+    mediaWords?: string;
     // Set when the activity's message is media-only, so the feed can
     // label a row that has no `firstLineContent` at all (a GIF message
     // stores no preview text — see `derivePreviewMediaKind`). Absent on
