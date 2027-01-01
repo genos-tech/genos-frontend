@@ -197,6 +197,7 @@ describe("the steps", () => {
     });
 
     it("names the end of the free month", async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date("2027-01-01T12:00:00Z") });
         fetchAgentFeatures.mockResolvedValue({
             tier: "core",
             trial_ends_at: "2027-01-31T12:00:00Z",
@@ -205,6 +206,18 @@ describe("the steps", () => {
         expect(
             await screen.findByText(/Free for 30 days, no card \(until January 31\)/)
         ).toBeTruthy();
+    });
+
+    it("does not promise 30 days to someone near the end of the free month", async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date("2027-01-27T12:00:00Z") });
+        fetchAgentFeatures.mockResolvedValue({
+            tier: "core",
+            trial_ends_at: "2027-01-31T12:00:00Z",
+        });
+        open("/first-steps?step=connect");
+        await heading(s.connectTitle);
+        await act(() => vi.advanceTimersByTimeAsync(50));
+        expect(screen.queryByText(/Free for 30 days/)).toBeNull();
     });
 
     it("says so on the Free plan, with the way to the plan page", async () => {

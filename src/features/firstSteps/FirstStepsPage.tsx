@@ -39,6 +39,7 @@ import { DONE_POLLS_MS, HELP_AFTER_MS, useFirstStepsState } from "./useFirstStep
 
 const NUMBER: Record<FirstStep, number> = { where: 1, look: 1, connect: 2, job: 3, done: 4 };
 const STEPS_SHOWN = [1, 2, 3, 4];
+const TRIAL_SAID_WITH_DAYS_LEFT = 23;
 
 /** True once `key` has been the same, and not null, for `ms`. */
 const useAfter = (key: string | null, ms: number): boolean => {
@@ -120,8 +121,9 @@ const FirstSteps = ({ teamId }: { teamId: string }) => {
         };
     }, [getToken, sessionKey]);
     const trialDate = features?.trial_ends_at ? new Date(features.trial_ends_at) : null;
+    // "Free for 30 days" is said in the first week of the free month only: later it misleads.
     const trialEnds =
-        trialDate && !Number.isNaN(trialDate.getTime())
+        trialDate && trialDate.getTime() - Date.now() >= TRIAL_SAID_WITH_DAYS_LEFT * 86_400_000
             ? trialDate.toLocaleDateString(locale, { month: "long", day: "numeric" })
             : null;
 
