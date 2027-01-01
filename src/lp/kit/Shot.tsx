@@ -24,6 +24,7 @@ function ShotPicture({
     alt,
     eager,
     phone,
+    sizes,
     className,
 }: {
     name: ShotName;
@@ -32,6 +33,7 @@ function ShotPicture({
     alt: string;
     eager: boolean;
     phone: boolean;
+    sizes?: string;
     className?: string;
 }) {
     const shot = shotRect(name, lang);
@@ -46,7 +48,7 @@ function ShotPicture({
             fetchPriority={eager ? "high" : "auto"}
             height={shot.height}
             loading={eager ? "eager" : "lazy"}
-            sizes={phone ? "320px" : "(max-width: 1240px) 100vw, 1200px"}
+            sizes={phone ? "320px" : (sizes ?? "(max-width: 1240px) 100vw, 1200px")}
             src={`${base}.webp`}
             srcSet={`${base}.webp ${shot.width}w, ${base}@2x.webp ${shot.width * 2}w`}
             width={shot.width}
@@ -87,6 +89,7 @@ export function Shot({
     alt,
     priority = false,
     phone = false,
+    sizes,
     caption,
     variants,
 }: {
@@ -96,6 +99,8 @@ export function Shot({
     /** Above the fold: load first instead of lazily. */
     priority?: boolean;
     phone?: boolean;
+    /** How wide the picture is drawn, when it is narrower than the page. */
+    sizes?: string;
     caption?: string;
     variants?: ShotVariants;
 }) {
@@ -118,6 +123,7 @@ export function Shot({
                     name={name}
                     narrow={variants?.narrow}
                     phone={phone}
+                    sizes={sizes}
                 />
                 {variants?.dark && (
                     // The dark picture is only fetched in dark mode: it is lazy, and hidden (so not
@@ -130,6 +136,7 @@ export function Shot({
                         name={variants.dark}
                         narrow={variants.narrowDark ?? variants.narrow}
                         phone={phone}
+                        sizes={sizes}
                     />
                 )}
             </div>

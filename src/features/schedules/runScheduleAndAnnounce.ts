@@ -107,7 +107,10 @@ export const announceRunResult = async (
         const title = res.outcome.title.trim();
         toast.success(title ? fmt(s.reportReadyTitled, { title }) : s.reportReady, {
             id: toastId,
-            action: { label: s.openInbox, onClick: () => requestAppNavigate("/workspace/inbox") },
+            action: {
+                label: s.openInbox,
+                onClick: () => requestAppNavigate("/workspace/inbox/activities"),
+            },
         });
         return res;
     }

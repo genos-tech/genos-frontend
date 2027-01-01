@@ -35,6 +35,8 @@ export interface QuickStartCopy {
     title: string;
     lead: string;
     plan: string;
+    /** Shown only while the server says the first month is on offer. The billing FAQ's words. */
+    freeMonth: string;
     diagram: {
         label: string;
         lanes: [string, string];
@@ -107,6 +109,8 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
         title: "Quick start: Genos with Claude",
         lead: "Connect Claude to Genos, run one setup command, and work as usual. Claude then keeps the tasks, decisions and progress in Genos.",
         plan: "You need a Genos account on the Core plan or above. Sign-in uses that account: no API key. [Compare plans](/plans)",
+        freeMonth:
+            "The first 30 days of the Core plan are free, once per account, and no card is needed to start.",
         diagram: {
             label: "Connect, set up, work: what happens in Claude Code and what happens in Genos",
             lanes: ["In Claude Code", "In Genos"],
@@ -513,6 +517,8 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
         title: "クイックスタート：Claude で Genos を使う",
         lead: "Claude を Genos に接続し、セットアップを1回実行したら、あとはいつもどおり作業するだけです。タスク、決定、進捗は Claude が Genos に残します。",
         plan: "Core プラン以上の Genos アカウントが必要です。サインインにはそのアカウントを使うので、API キーは要りません。[プランを比べる](/plans)",
+        freeMonth:
+            "Core プランの最初の 30 日間を、アカウントごとに一度無料でお使いいただけます。始めるのにカードは不要です。",
         diagram: {
             label: "接続、セットアップ、作業。Claude Code で起きることと Genos で起きること",
             lanes: ["Claude Code で", "Genos で"],

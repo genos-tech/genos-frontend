@@ -1,84 +1,65 @@
 import type { Lang } from "../lpLang";
 
 /**
- * /home copy, Japanese and English (MIP-1232).
+ * /home copy, Japanese and English (MIP-1232; the message of MIP-4208).
  *
- * Written, not translated: the Japanese is its own text for the market it was
- * written for, so the two say the same things in different words.
+ * Written, not translated: the Japanese is its own text for the market it was written for.
+ * The headline, the texts under it, the three steps, the three pillars, the record section and
+ * the "also inside" line are the words Ken approved on 2027-01-01 (picture: task note 1581),
+ * word for word: `LandingPageAgentRecord.test.tsx` pins them. Change them only with Ken.
  *
  * Truth rules for this file:
- *  - Anything not live in production says so (`coming: true`, rendered as a
- *    "Coming" badge). Checked 2026-11-08: the MCP OAuth server is live
- *    (`api.genosai.dev/.well-known/oauth-authorization-server`); ChatGPT's
- *    directory listing (MIP-1108) is not. Skills on a schedule (MIP-2045) are live
- *    (checked 2026-12-25).
- *  - Numbers that can drift are not typed here: the MCP tool count is a round
- *    floor derived from the developers page's tool list (`{tools}` below,
- *    "more than 100"), never the exact length (MIP-2309).
- *  - Nothing about model training: the privacy page deliberately makes no
- *    such claim (see its TODO(owner)), so neither does this page.
- *  - The examples are the demo workspace's own story (kept by MIP-1237): the
- *    "framer-motion or plain CSS?" spike of the website-redesign project. The
- *    page shows what "Try the demo" opens, so these words and the screenshots
- *    are the same events.
- *
- * The agent-record top of the page (MIP-1611: `hero`, `idea`, `how`, `record`,
- * `works`, `questions`) is written from the messaging brief v1 (Genos board,
- * task note 176). What it may and may not say:
- *  - "AI agent (e.g. Claude)", never "Claude" alone as the category. Works with
- *    Claude today; ChatGPT is "planned"; other agents are not supported yet.
- *  - Genos keeps what the agent writes, not the whole conversation. It is never
- *    "always written down", "remembers everything" or "automatic".
- *  - No "Secretary" / 秘書, no "MCP-native", no "AI memory", no first-month-free
- *    offer, no data-safety claim, no team-sharing claim outside `team`, no "see
- *    everything in one place", and no number, logo or quote that is not real.
- *    `LandingPageAgentRecord.test.tsx` pins these for the new blocks.
+ *  - Anything not live in production says so ("planned").
+ *  - No price and no free month here: they come from the public plans answer (`useOfferLine`),
+ *    so the page never names an offer that is off.
+ *  - Nothing about model training: the privacy page deliberately makes no such claim.
+ *  - "Works with Claude today; ChatGPT is planned"; other agents are not supported yet.
+ *  - Genos keeps what the agent writes, not the whole conversation. Never "automatic",
+ *    "everything", "always" or "AI memory of everything", and no claim about other AI apps.
+ *  - No number, logo or quote that is not real.
  *  - `team` (MIP-1738, Ken 2026-12-11) is the one team claim: a teammate's Claude finds what yours
- *    wrote into a shared project, a few minutes later. It was run with two accounts first. It
- *    never says instant, across organizations or shared memory, and makes no claim about
- *    membership changes.
- *  - MIP-2311 (Ken's decisions of 2026-11-24, `lpHomeStoryMIP2311.test.ts`): one story, a team
- *    workspace where a connected Claude and Genos AI are two ways to put records in. Claude
- *    continuity is only "Genos tells your connected Claude to record ... and a later session can
- *    read what was saved" (never "pick up where you left off", never "no special prompts"). ChatGPT
- *    is "planned", not "coming soon". "Approve" is Genos AI's; a connected app writes at once.
- *    The hero sub and the mark line were reworded for this (the JA hero sub is no longer Ken's
- *    word-for-word text of 2026-11-20); the hero title is unchanged, waiting for Ken's wording.
- *  - The Japanese of those blocks is Ken's final text (2026-11-20), word for word,
- *    with the lead's four softened lines (the mark claims) and one sentence
- *    dropped from the hero subhead. The English is Ken's final English; every
- *    English string carries `TODO(copy: Ken's final English; Ken to review)`.
- *    Four English lines are softened from his draft, and the record subhead says
- *    "AI memory" because his text does (the brief's rule is waived for that one
- *    sentence): the PR body lists them with his original wording.
- *  - The callout labels over the hero picture (`hero.callouts`) are draft wording
- *    of the page author's (`TODO(copy)`), not Ken's.
+ *    wrote into a shared project, a few minutes later. It never says instant, across
+ *    organizations or shared memory.
+ *
+ * What left this page in MIP-4208 is on the Features page (`copy/featuresMore.ts`).
  */
 
-export type LineKind = "chat" | "note" | "task";
+/**
+ * The one claim that waits for a check. The recording check (MIP-4200) decides by 2027-01-06
+ * whether "without the manual management" stays. If it does not, the English becomes
+ * "with much less managing by hand" (Japanese draft for Ken: 自分の手で管理する手間は、ぐっと減ります。).
+ * Only these two strings change.
+ */
+const WITHOUT_MANAGING: Record<Lang, string> = {
+    en: "without the manual management",
+    ja: "自分の手で管理しなくても大丈夫です。",
+};
 
-type Point = { text: string; coming?: boolean; plan?: string };
+/**
+ * The setup the headline was checked with, under the price line (Ken, 2027-01-01, MIP-4208): the
+ * recording check (MIP-4200) showed "organizes itself" for Claude Code with the Genos plugin only.
+ * The English is Ken's; the Japanese is a draft for him.
+ */
+const TESTED_SETUP: Record<Lang, string> = {
+    en: "Tested most with Claude Code and the Genos plugin.",
+    ja: "主にClaude CodeとGenosプラグインで検証しています。",
+};
 
-export type IdeaKey = "more" | "lose" | "keep";
+export type PillarKey = "less" | "status" | "why";
 
 export type HomeCopy = {
     meta: { title: string; description: string };
     hero: {
         title: string;
-        /** Paragraphs are separated by a blank line. */
         sub: string;
         primary: string;
         secondary: string;
+        /** Under the buttons while there is no offer to name. */
         note: string;
-    };
-    /** The old hero (the decision's line and the Genos answer), moved below the new top. */
-    line: {
-        label: string;
-        items: Array<{ kind: LineKind; tag: string; what: string; where: string }>;
-    };
-    idea: {
-        kicker: string;
-        tiles: Array<{ key: IdeaKey; title: string; body: string }>;
+        /** Said after the offer line. */
+        planned: string;
+        /** The setup the headline was checked with. */
+        tested: string;
     };
     how: {
         kicker: string;
@@ -87,187 +68,104 @@ export type HomeCopy = {
         plan: string;
         link: string;
     };
+    pillars: Array<{ key: PillarKey; title: string; body: string }>;
     record: {
         title: string;
-        sub: string;
-        /** A bold lead sentence, then a plain one. */
         points: Array<{ lead: string; text: string }>;
-        tasksCaption: string;
-        noteCaption: string;
     };
-    works: {
-        label: string;
-        agents: Array<{ name: string; where?: string; state: string; coming?: boolean }>;
-        also: { label: string; items: string[] };
-        kept: string;
-    };
-    /** Chapter two, after the one-person story: the same record inside a shared project. */
+    /** The same record inside a shared project. */
     team: { title: string; body: string };
-    /** The one FAQ of the page (the earlier "More questions" list was merged into it). */
-    questions: { title: string; items: Array<{ q: string; a: string }> };
-    workspace: {
-        kicker: string;
+    /** One quiet line to the Features page. */
+    also: { text: string; link: string };
+    questions: {
         title: string;
-        sub: string;
-        tabs: Array<{
-            key: "chat" | "tasks" | "note";
-            label: string;
-            title: string;
-            points: string[];
-        }>;
+        /** `cost`: the answer that takes the offer line, and links to the plans. */
+        items: Array<{ q: string; a: string; cost?: boolean }>;
+        plans: string;
     };
-    receipts: {
-        kicker: string;
-        title: string;
-        sub: string;
-        points: string[];
-    };
-    mcp: {
-        kicker: string;
-        title: string;
-        sub: string;
-        points: string[];
-        clients: Array<{ name: string; state: string; coming?: boolean }>;
-        link: string;
-    };
-    secretary: {
-        kicker: string;
-        title: string;
-        sub: string;
-        points: Point[];
-        privacy: string;
-    };
+    integrations: { label: string; items: string[] };
     audiences: { title: string; items: Array<{ to: string; title: string; body: string }> };
-    trust: { title: string; items: string[] };
-    plans: { title: string; body: string; link: string };
     cta: { title: string; body: string; primary: string; secondary: string };
-    coming: string;
 };
 
 export const HOME_COPY: Record<Lang, HomeCopy> = {
     ja: {
         meta: {
-            title: "Genos — いつもどおりAIと仕事をするだけ。記録はGenosに残ります。",
-            description:
-                "チームのチャット・タスク・ノートのワークスペース。接続したClaudeやGenos AIが作った記録を、あとから開いて、読んで、編集できる。Claudeで利用可能。ChatGPTは対応予定。",
+            title: "Genos — 仕事が、ひとりでに整理されていく。",
+            description: `いつもどおりClaudeと仕事をするだけ。タスク、進み具合、決めたことの整理を、Genosが手伝います。${WITHOUT_MANAGING.ja}`,
         },
         hero: {
-            title: "いつもどおり、AIと仕事をするだけ。記録は、AIがGenosに残します。",
-            sub: "Genosは、チームのチャット・タスク・ノートがあるワークスペースです。Claudeを接続すると（Core以上）、Genosは接続したClaudeに、タスク・決めたこと・進み具合を記録するよう伝えます。のちのセッションでは、保存された内容を読めます。\n\nワークスペースに組み込まれたGenos AIに聞くこともできます。どちらでも、何があったかはGenosを開けば分かります。",
-            primary: "Claudeを接続する",
+            title: "仕事が、ひとりでに整理されていく。",
+            sub: `いつもどおりClaudeと仕事をするだけ。タスク、進み具合、決めたことの整理を、Genosが手伝います。${WITHOUT_MANAGING.ja}`,
+            primary: "無料で始める",
             secondary: "デモを試す",
             note: "現在はClaudeに対応。ChatGPTは対応予定です。一度つなぐだけで使えます。",
-        },
-        idea: {
-            kicker: "なぜGenos？",
-            tiles: [
-                {
-                    key: "more",
-                    title: "AIに、もっと仕事を任せられる。",
-                    body: "AIができることは、質問への回答だけではありません。調査も、計画も、実際の作業も。任せられる仕事が増えています。",
-                },
-                {
-                    key: "lose",
-                    title: "でも、仕事の記録は散らばっていく。",
-                    body: "セッションが変われば、前の話を説明し直す。別のAIに切り替えれば、経緯が伝わらない。任せる仕事が増えるほど、その記録を追うのも大変になります。",
-                },
-                {
-                    key: "keep",
-                    title: "Genosなら、仕事の記録が残る。",
-                    body: "AIが作成したタスク、コメント、ノートを、あとから開いて確認できます。AIに任せた仕事を、あなたの手元に。",
-                },
-            ],
+            planned: "ChatGPTは対応予定です。",
+            tested: TESTED_SETUP.ja,
         },
         how: {
             kicker: "使い方",
             title: "一度つなぐだけ。あとは、いつもどおり。",
             steps: [
                 {
-                    title: "いつもどおり、AIに頼む",
-                    body: "ClaudeなどのAIエージェントに、計画や調査、作業をこれまでどおり頼みます。Genosを開く必要はありません。",
+                    title: "いつもどおり、Claudeに頼む",
+                    body: "計画、調べもの、制作。Genosを開く必要はありません。",
                 },
                 {
-                    title: "AIが、Genosに書き留める",
-                    body: "エージェントは作業しながら、タスク、コメント、ノートをGenosに残します。決めたことは、理由と日付を添えたノートに残すよう、Genosが伝えます。",
+                    title: "Claudeが書き残す",
+                    body: "タスク、進み具合、決めたこととその理由。",
                 },
                 {
-                    title: "見たいときに、Genosを開く",
-                    body: "AIが何をしたか、Genosで読めます。編集も削除も自由。接続したアプリ経由の作成・更新には、タスクの履歴・コメント・ノートの履歴で印が付きます。",
+                    title: "見たいときに見る",
+                    body: "何があったか、何を待っているかが分かります。編集も削除もできます。",
                 },
             ],
             plan: "エージェントの接続にはCoreプラン以上が必要です。",
             link: "接続方法を見る",
         },
+        pillars: [
+            {
+                key: "less",
+                title: "管理の手間が減る",
+                body: "チケットを書く、ステータスを直す。その手間が減ります。Claudeが仕事をしながら記録します。",
+            },
+            {
+                key: "status",
+                title: "いまの状況が分かる",
+                body: "終わったこと、進んでいること、あなたを待っていることが、1ページで分かります。",
+            },
+            {
+                key: "why",
+                title: "数週間後でも、理由が分かる",
+                body: "新しいチャットで「なぜそう決めた？」と聞くと、Claudeが理由の書かれたノートを読みます。",
+            },
+        ],
         record: {
-            title: "AIの記憶だけに、仕事を預けますか？",
-            sub: "AIの中だけにある記憶ではなく、あなた自身が開いて確認できる記録を。Genosなら、エージェントが残した仕事をタスクやノートとして管理できます。",
+            title: "仕事を、AIの記憶だけに残さない。",
             points: [
                 {
-                    lead: "いつでも読める。",
-                    text: "タスクやノートとして、Genos上に残ります。",
+                    lead: "開いて読める",
+                    text: "残るのはタスク、コメント、ノートです。Claudeとの会話のコピーではありません。",
                 },
                 {
-                    lead: "自分で管理できる。",
-                    text: "エージェントが書いたものも、編集・削除できます。",
+                    lead: "直せる",
+                    text: "Claudeが書いたものは、編集も削除もできます。Claudeが書いたものには印がつきます。",
                 },
                 {
-                    lead: "誰が書いたか分かる。",
-                    text: "接続したアプリ経由の作成・更新には、タスクの履歴・コメント・ノートの履歴で印が付きます。Genosで直接入力した内容には付きません。",
+                    lead: "できることは、あなたが決める",
+                    text: "削除は、あなたが許可しない限りできません。接続は設定からいつでも切れます。",
                 },
             ],
-            tasksCaption: "タスク一覧",
-            noteCaption: "ノート",
         },
         // TODO(copy): the Japanese and the heading are drafts; Ken to review (MIP-1738).
         team: {
             title: "チームで使うとき",
             body: "あなたのClaudeが共有プロジェクトに書き込んだ内容は、そのプロジェクトのメンバー全員が読めます。ほかのメンバーのClaudeも数分で見つけ、あなたがなぜそう決めたのかに答えられます。個人のノートやプライベートプロジェクトは、非公開のままです。",
         },
-        line: {
-            label: "ひとつの決定がたどった経緯（例）",
-            items: [
-                {
-                    kind: "chat",
-                    tag: "議論",
-                    what: "マーケは CSS だけで行く方向。難しいのはドロワーだけ",
-                    where: "スパイク調査タスクのコメント",
-                },
-                {
-                    kind: "note",
-                    tag: "決定",
-                    what: "マーケティングページでは framer-motion を使わない",
-                    where: "同じタスクの「決定事項」",
-                },
-                {
-                    kind: "task",
-                    tag: "反映",
-                    what: "ナビは CSS のドロワーで実装。800バイト（framer-motion は40KB）",
-                    where: "全体チャットで共有されたナビのPR",
-                },
-            ],
+        also: {
+            text: "チームのチャット、ノート、Genos AIも入っています。",
+            link: "機能をすべて見る",
         },
-        works: {
-            label: "連携",
-            agents: [
-                {
-                    name: "Claude",
-                    where: "claude.ai、Claude Desktop、Claude Code",
-                    state: "今すぐ使えます",
-                },
-                {
-                    name: "ChatGPT",
-                    state: "対応予定",
-                    coming: true,
-                },
-            ],
-            // The two integrations the old strip listed, kept.
-            also: {
-                label: "その他の連携",
-                items: ["Googleカレンダー", "GitHub"],
-            },
-            kept: "Genosに残るのは、Claudeなどのエージェントが作成・更新したタスク、コメント、ノートです。Claudeとの会話の記録そのものは保存しません。Genos AIとの会話は、あとで見返せるよう保存され、削除もできます。",
-        },
-        // One FAQ (MIP-1611): the four questions Ken wrote, then the two earlier ones that stay true.
         questions: {
             title: "よくある質問",
             items: [
@@ -284,6 +182,12 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                     a: "はい。エージェントが作成したものも、あなたのワークスペースにある通常のタスク・コメント・ノートです。自分で作成したものと同じように、開いて確認し、編集・削除できます。",
                 },
                 {
+                    // TODO(copy): the question is a draft; Ken to review. The answer is two lines the page already said.
+                    q: "料金はいくらですか？",
+                    a: "Freeプランではチャット・タスク・ノートとGenos AIの回答を使えます。エージェントの接続にはCoreプラン以上が必要です。",
+                    cost: true,
+                },
+                {
                     q: "どのプランが必要ですか？",
                     a: "エージェントの接続にはCoreプラン以上が必要です。Freeプランでは、チャット・タスク・ノートと、Genos AIの回答（読み取りのみ）をご利用いただけます。Core以上でGenos AIによる変更とClaudeの接続、レポートが、Pro以上で複数タスクの計画とGitHubの読み取りが加わります。",
                 },
@@ -296,87 +200,11 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                     a: "はい。デモを開くと、チャット・タスク・ノートが入ったサンプルチームのワークスペースが日本語または英語で開きます。インストールもカードも不要です。",
                 },
             ],
+            plans: "プランを比較する",
         },
-        workspace: {
-            kicker: "ひとつのワークスペース",
-            title: "チャット、タスク、ノートが、たがいにつながっています。",
-            sub: "チャットで決まったことをドキュメントに写し、さらにチケットに写す。その手間はもういりません。Genosではスレッド・ノート・タスクが互いにリンクしているので、翌月になっても経緯をたどれます。",
-            tabs: [
-                {
-                    key: "chat",
-                    label: "チャット",
-                    title: "そのまま仕事になるチャット",
-                    points: [
-                        "チャンネル・スレッド・DM。メンション、リアクション、カスタム絵文字やGIFも",
-                        "スレッドからタスクを作成。タスクには元のスレッドへのリンクが残ります",
-                        "チャットのピン留め、メッセージのフラグ、検索で過去の決定を見つけられます",
-                    ],
-                },
-                {
-                    key: "tasks",
-                    label: "タスク",
-                    title: "理由を忘れないタスク",
-                    points: [
-                        "テーブル・ボード・ダッシュボード。スプリントとマイルストーン",
-                        "依存関係、プロジェクトごとのカスタム項目、保存できるフィルター",
-                        "変更はタスクの履歴に残り、ブランチ名にタスクIDを含むGitHubのPRは自動でひも付きます",
-                    ],
-                },
-                {
-                    key: "note",
-                    label: "ノート",
-                    title: "みんなで同時に書けるノート",
-                    points: [
-                        "リアルタイム共同編集、フォルダ、共有、版の復元",
-                        "タスクノートとチャットノートが、説明している仕事のすぐ隣に",
-                        "Markdownの取り込みと書き出し",
-                    ],
-                },
-            ],
-        },
-        receipts: {
-            kicker: "Genos AIに聞く",
-            title: "確かめられる答え。承認してから動く変更。",
-            sub: "ワークスペースに組み込まれたGenos AIは、あなたが閲覧できるチャット・タスク・ノート・ToDoを検索します。回答には、根拠にしたスレッド・ノート・タスクが開けるリンクで表示されます。提案はひとつずつ、あなたが承認するまで何も変わりません。",
-            points: [
-                "Genos AIの回答では、根拠にしたスレッド・ノート・タスクをその場で開いて確認できます",
-                "提案して、待つ。変更はCoreから、複数タスクの計画はProから。承認後にだけ実行されます",
-                "Genos AIは表示言語で回答します。別の言語を指定すれば、その言語で答えます。画面は7言語に対応しています",
-            ],
-        },
-        mcp: {
-            kicker: "MCPで接続",
-            title: "Claudeから、Genosを使う。",
-            sub: "一度つなげば、普段使っているAIアシスタントがあなたのプロジェクトを読み、最新に保ちます。状況のまとめ、今日の計画、タスクの更新、ノートの作成。許可する範囲は、あなたが決めます。",
-            points: [
-                "タスク、マイルストーン、スプリント、ノート、チャット、To-Do、カレンダー、スケジュール、GitHubのPRを扱う{tools}以上のツール",
-                "Genosアカウントでサインイン（OAuth）。キーのコピーは不要で、接続は設定画面でいつでも確認・解除できます",
-                "接続したアプリに許可する範囲は、あなたが選べます。読み取りと変更。許可した範囲では、承認なしですぐに書き込みます（承認を求めるのはGenos AIです）。削除は別途許可が必要です",
-            ],
-            clients: [
-                { name: "Claude", state: "コネクタとして利用可能" },
-                { name: "ChatGPT", state: "対応予定", coming: true },
-            ],
-            link: "すべてのツールを見る",
-        },
-        secretary: {
-            kicker: "状況のまとめ",
-            title: "追いかけるのは、Genosの仕事。",
-            sub: "コメント、変更、新しいリンク。あなたの仕事で起きたことをGenosが追いかけ、大事なことだけを伝えます。進捗の報告は、Genosが下書きします。",
-            points: [
-                {
-                    text: "接続したAIアプリに「状況を教えて」と頼むだけで、他の人の動き・あなた待ちのこと・あなたが待っていることを一度に",
-                },
-                { text: "何が大事かは、主に実際の動きから判断します。優先度の項目は参考程度です" },
-                {
-                    text: "決まった時間に受信箱へレポート。使ったAIクレジットを表示し、ワンクリックで止められます",
-                    plan: "Core以上",
-                },
-                { text: "スキル：よく使う指示を保存して、スケジュールで実行", plan: "Core以上" },
-                { text: "チャットの返信下書き。送信するのはあなた", plan: "Core以上" },
-            ],
-            privacy:
-                "AIアプリがどの項目に触れたかというGenosの記録は、あなただけが見られます。オフにすれば削除されます。",
+        integrations: {
+            label: "その他の連携",
+            items: ["Googleカレンダー", "GitHub"],
         },
         audiences: {
             title: "あなたの仕事のかたちに合わせて",
@@ -403,135 +231,80 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                 },
             ],
         },
-        trust: {
-            title: "Genos自身のAIの動き方",
-            items: [
-                "Genos AIの回答では、根拠にしたスレッド・ノート・タスクを開いて確認できます。",
-                "Genos AIは、あなたが承認したあとにだけ変更します。自分で接続したアプリ（Claudeなど）は、あなたが許可した範囲で動きます。",
-            ],
-        },
-        plans: {
-            title: "まずは無料で。",
-            body: "Freeプランではチャット・タスク・ノートとGenos AIの回答を使えます。Core以上でGenos AIによる変更、Claudeとの接続、レポートが使え、Pro以上で複数タスクの計画とGitHubの読み取りが使えます。",
-            link: "プランを比較する",
-        },
         cta: {
             title: "エージェントが残した記録を、見てみよう。",
             body: "数秒でデモを開くか、無料のワークスペースを作成できます。",
-            primary: "デモを試す",
-            secondary: "無料で始める",
+            primary: "無料で始める",
+            secondary: "デモを試す",
         },
-        coming: "近日公開",
     },
     en: {
         meta: {
-            // TODO(copy: Ken's final English; Ken to review)
-            title: "Genos — Just work with your AI as usual. It keeps the record in Genos.",
-            // TODO(copy: Ken's final English; Ken to review)
-            description:
-                "Your team's workspace for chat, tasks and notes. Genos saves the tasks, comments, and notes that a connected Claude or Genos AI creates, so you can open, review, and edit them anytime. Available with Claude. ChatGPT is planned.",
+            title: "Genos — Your work organizes itself.",
+            description: `Work with Claude as usual. Genos helps keep your tasks, progress and decisions organized, ${WITHOUT_MANAGING.en}.`,
         },
         hero: {
-            // TODO(copy: Ken's final English; Ken to review)
-            title: "Just work with your AI as usual. It keeps the record in Genos.",
-            // TODO(copy: Ken's final English; Ken to review)
-            sub: "Genos is where your team's chat, tasks and notes live, and where the work your AI does is written down. Connect Claude (Core and up) and Genos tells it to record tasks, decisions and progress as it works, and a later session can read what was saved.\n\nOr ask Genos AI, built into the workspace. Either way, open Genos to see what happened.",
-            // TODO(copy: Ken's final English; Ken to review)
-            primary: "Connect Claude",
-            // TODO(copy: Ken's final English; Ken to review)
+            title: "Your work organizes itself.",
+            sub: `Work with Claude as usual. Genos helps keep your tasks, progress and decisions organized, ${WITHOUT_MANAGING.en}.`,
+            primary: "Start free",
             secondary: "Try the demo",
-            // TODO(copy: Ken's final English; Ken to review)
             note: "Works with Claude today. ChatGPT is planned. Connect once to start.",
-        },
-        idea: {
-            // TODO(copy: Ken's final English; Ken to review)
-            kicker: "Why Genos?",
-            tiles: [
-                {
-                    key: "more",
-                    // TODO(copy: Ken's final English; Ken to review)
-                    title: "Give AI more of the work.",
-                    // TODO(copy: Ken's final English; Ken to review)
-                    body: "AI can do more than answer questions. It can research, plan, and get things done. There's more work you can hand over than ever before.",
-                },
-                {
-                    key: "lose",
-                    // TODO(copy: Ken's final English; Ken to review)
-                    title: "But keeping track of that work gets harder.",
-                    // TODO(copy: Ken's final English; Ken to review)
-                    body: "Start a new session, and you have to explain the context all over again. Switch to another AI, and the background doesn't come with you. The more work you delegate, the harder it becomes to keep track of what's been done.",
-                },
-                {
-                    key: "keep",
-                    // TODO(copy: Ken's final English; Ken to review)
-                    title: "Genos keeps a record of the work.",
-                    // TODO(copy: Ken's final English; Ken to review)
-                    body: "The tasks, comments, and notes your AI creates in Genos stay there, ready for you to open and review whenever you need them. The work you delegate doesn't have to disappear when the session ends.",
-                },
-            ],
+            planned: "ChatGPT is planned.",
+            tested: TESTED_SETUP.en,
         },
         how: {
-            // TODO(copy: Ken's final English; Ken to review)
             kicker: "How it works",
-            // TODO(copy: Ken's final English; Ken to review)
             title: "Connect once. Then work as usual.",
             steps: [
                 {
-                    // TODO(copy: Ken's final English; Ken to review)
-                    title: "Ask your AI as usual.",
-                    // TODO(copy: Ken's final English; Ken to review)
-                    body: "Ask your AI agent (like Claude) to plan, research, or get things done, the way you do now. No need to open Genos.",
+                    title: "Ask Claude as usual.",
+                    body: "Plan, research, build. You don't open Genos.",
                 },
                 {
-                    // TODO(copy: Ken's final English; Ken to review)
-                    title: "It writes things down in Genos.",
-                    // TODO(copy: Ken's final English; Ken to review)
-                    body: "As it works, your agent creates tasks, comments, and notes in Genos. Genos asks it to put each decision in a note with the reason and the date.",
+                    title: "It writes things down.",
+                    body: "Tasks, progress, and decisions with the reason.",
                 },
                 {
-                    // TODO(copy: Ken's final English; Ken to review)
-                    title: "Open Genos when you want to look.",
-                    // TODO(copy: Ken's final English; Ken to review)
-                    // SOFTENED from Ken's draft by the lead (listed in the PR body).
-                    body: "See what your AI did, and edit or delete any of it. Changes made through a connected app are marked in task history, comments and note history.",
+                    title: "Look when you want.",
+                    body: "See what happened and what needs you. Edit or delete any of it.",
                 },
             ],
-            // TODO(copy: Ken's final English; Ken to review)
             plan: "Connecting an AI agent requires the Core plan or above.",
-            // TODO(copy: Ken's final English; Ken to review)
             link: "See how to connect",
         },
+        pillars: [
+            {
+                key: "less",
+                title: "Less to manage",
+                body: "Fewer tickets to write, fewer statuses to update. Claude records the work while it works.",
+            },
+            {
+                key: "status",
+                title: "See where things stand",
+                body: "What is done, what is moving and what needs you, on one page.",
+            },
+            {
+                key: "why",
+                title: "Know why, weeks later",
+                body: "Ask in a new chat why you decided something. Claude reads the note with the reason.",
+            },
+        ],
         record: {
-            // TODO(copy: Ken's final English; Ken to review)
             title: "Don't leave your work in AI's memory alone.",
-            // TODO(copy: Ken's final English; Ken to review)
-            sub: "AI memory lives inside the agent. Genos gives you a record you can open, review, and manage yourself. With Genos, the work your AI agent records becomes part of your workspace.",
             points: [
                 {
-                    // TODO(copy: Ken's final English; Ken to review)
-                    // SOFTENED from Ken's draft by the lead (listed in the PR body).
-                    lead: "Open it any time.",
-                    // TODO(copy: Ken's final English; Ken to review)
-                    text: "Tasks, comments, and notes stay in Genos, ready to revisit.",
+                    lead: "You can open it.",
+                    text: "Tasks, comments and notes, not a copy of your chats with Claude.",
                 },
                 {
-                    // TODO(copy: Ken's final English; Ken to review)
-                    lead: "Yours to manage.",
-                    // TODO(copy: Ken's final English; Ken to review)
-                    text: "Edit or delete anything your agent creates, just as you would with your own work.",
+                    lead: "You can change it.",
+                    text: "Edit or delete anything Claude wrote. You see what came from Claude.",
                 },
                 {
-                    // TODO(copy: Ken's final English; Ken to review)
-                    lead: "Know who wrote what.",
-                    // TODO(copy: Ken's final English; Ken to review)
-                    // SOFTENED from Ken's draft by the lead (listed in the PR body).
-                    text: "Changes made through Claude or another connected app are marked in task history, comments and note history; changes you type in Genos carry no mark.",
+                    lead: "You decide what it may do.",
+                    text: "Deleting is off unless you allow it. Disconnect in Settings at any time.",
                 },
             ],
-            // TODO(copy: Ken's final English; Ken to review)
-            tasksCaption: "Task list",
-            // TODO(copy: Ken's final English; Ken to review)
-            noteCaption: "Notes",
         },
         team: {
             // TODO(copy): the heading is a draft; Ken to review (MIP-1738).
@@ -539,78 +312,33 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
             // The draft wording Ken approved on 2026-12-11, as written.
             body: "What your Claude writes into a shared project is there for every member of that project: a teammate's Claude finds it in a few minutes and can answer why you decided it. Your private notes and private projects stay private.",
         },
-        line: {
-            label: "How one decision happened (example)",
-            items: [
-                {
-                    kind: "chat",
-                    tag: "Discussed",
-                    what: "Leaning toward CSS-only for marketing; the drawer is the tricky part",
-                    where: "Comments on the spike task",
-                },
-                {
-                    kind: "note",
-                    tag: "Decided",
-                    what: "No framer-motion on the marketing pages",
-                    where: "The same task's Decision section",
-                },
-                {
-                    kind: "task",
-                    tag: "Applied",
-                    what: "The nav ships with a CSS drawer: 800 bytes, not 40 KB",
-                    where: "Nav PR shared in the general chat",
-                },
-            ],
+        also: {
+            text: "Also inside: team chat, notes and Genos AI.",
+            link: "See all features",
         },
-        works: {
-            // TODO(copy: Ken's final English; Ken to review)
-            label: "Integrations",
-            agents: [
-                {
-                    name: "Claude",
-                    // TODO(copy: Ken's final English; Ken to review)
-                    where: "claude.ai, Claude Desktop, Claude Code",
-                    // TODO(copy: Ken's final English; Ken to review)
-                    state: "Available now",
-                },
-                {
-                    name: "ChatGPT",
-                    // TODO(copy: Ken's final English; Ken to review)
-                    state: "Planned",
-                    coming: true,
-                },
-            ],
-            // The two integrations the old strip listed, kept.
-            also: {
-                // TODO(copy: Ken's final English; Ken to review)
-                label: "Also integrates with",
-                items: ["Google Calendar", "GitHub"],
-            },
-            // TODO(copy: Ken's final English; Ken to review)
-            kept: "Genos keeps the tasks, comments, and notes that Claude or another agent creates or updates, not a transcript of your Claude conversations. Conversations with Genos AI are saved so you can return to them, and you can delete them.",
-        },
-        // One FAQ (MIP-1611): the four questions Ken wrote, then the two earlier ones that stay true.
         questions: {
-            // TODO(copy: Ken's final English; Ken to review)
             title: "Questions",
             items: [
                 {
-                    // TODO(copy: Ken's final English; Ken to review)
                     q: "What does Genos record?",
                     a: "Genos records the tasks, comments, and notes your AI agent creates or updates in your workspace. It does not keep a transcript of your conversations with Claude or other outside apps. Conversations with Genos AI, the assistant built into Genos, are saved so you can return to them, and you can delete them.",
                 },
                 {
-                    // TODO(copy: Ken's final English; Ken to review)
                     q: "Which AI agents does Genos support?",
                     a: "Genos currently works with Claude on claude.ai, Claude Desktop, and Claude Code. ChatGPT is planned. Other AI agents are not supported yet.",
                 },
                 {
-                    // TODO(copy: Ken's final English; Ken to review)
                     q: "Can I edit or delete content created by my AI agent?",
                     a: "Yes. Anything your agent creates becomes a regular task, comment, or note in your workspace. You can open, review, edit, or delete it just like content you created yourself.",
                 },
                 {
-                    // TODO(copy: Ken's final English; Ken to review)
+                    // The answer is two lines the page already said. The free month is added in front of
+                    // it only while the server says the offer is on.
+                    q: "What does it cost?",
+                    a: "Free: chat, tasks, notes and Genos AI answers. Connecting an AI agent requires the Core plan or above.",
+                    cost: true,
+                },
+                {
                     q: "Which plan do I need to connect an AI agent?",
                     a: "Connecting an AI agent requires the Core plan or above. Free includes chat, tasks, notes and Genos AI answers (read-only). Core and up add Genos AI actions, the Claude connection and reports; Pro and up add multi-task plans and GitHub pull-request reading.",
                 },
@@ -623,92 +351,11 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                     a: "Yes. The demo opens a sample team's workspace, with chats, tasks and notes already in it, in English or Japanese. Nothing to install, no card.",
                 },
             ],
+            plans: "Compare plans",
         },
-        workspace: {
-            kicker: "One workspace",
-            title: "Chat, tasks and notes that link to each other.",
-            sub: "No more copying a decision from chat into a doc, then into a ticket. In Genos the thread, the note and the task point at each other, so the context is still there next month.",
-            tabs: [
-                {
-                    key: "chat",
-                    label: "Chat",
-                    title: "Chat that turns into work",
-                    points: [
-                        "Channels, threads and DMs with mentions, reactions, custom emoji and GIFs",
-                        "Create a task from a thread; the task keeps a link back",
-                        "Pin chats, flag messages and search to find old decisions",
-                    ],
-                },
-                {
-                    key: "tasks",
-                    label: "Tasks",
-                    title: "Tasks that remember why",
-                    points: [
-                        "Table, board and dashboard views, sprints and milestones",
-                        "Dependencies, per-project custom fields and saved filters",
-                        "Task changes are kept in its history; a GitHub PR whose branch name includes the task id links to it automatically",
-                    ],
-                },
-                {
-                    key: "note",
-                    label: "Notes",
-                    title: "Notes everyone edits at once",
-                    points: [
-                        "Real-time co-editing, folders, sharing and version restore",
-                        "Task notes and chat notes sit next to the work they explain",
-                        "Import and export Markdown",
-                    ],
-                },
-            ],
-        },
-        receipts: {
-            kicker: "Ask Genos AI",
-            title: "Answers you can check. Changes you approve.",
-            sub: "Genos AI, built into the workspace, searches the chats, tasks, notes and to-dos you already have access to. Its answers show the threads, notes and tasks they draw on as links you can open, and it changes nothing until you approve each proposal.",
-            points: [
-                "In Genos AI's answers, you can open the threads, notes and tasks they draw on",
-                "It proposes, then waits: changes start on Core, multi-task plans on Pro, and nothing is saved until you approve",
-                "Genos AI answers in your interface language, or in another language if you ask. The app comes in 7 languages",
-            ],
-        },
-        mcp: {
-            kicker: "Works over MCP",
-            title: "Use Genos from Claude.",
-            sub: "Connect once, and the assistant you already use can read your projects and keep them current: catch you up, plan your day, update a task, write a note. You decide what access it has.",
-            points: [
-                "More than {tools} tools for tasks, milestones, sprints, notes, chats, to-dos, calendar, schedules and GitHub pull requests",
-                "Sign in with your Genos account (OAuth): no keys to copy, and every connection is listed in Settings, where you can end it",
-                "You choose what a connected app may do: read, or write. It writes at once with the access you gave it (Genos AI is the one that asks first). Deleting needs a separate opt-in.",
-            ],
-            clients: [
-                { name: "Claude", state: "Available as a connector" },
-                { name: "ChatGPT", state: "Planned", coming: true },
-            ],
-            link: "See every tool",
-        },
-        secretary: {
-            kicker: "Catch-up",
-            title: "It keeps track, so you don't have to.",
-            sub: "Comments, changes, new links: Genos follows what happens on your work and tells you what matters. Genos drafts the update for you.",
-            points: [
-                {
-                    text: "Ask your connected AI app to catch you up: what others did on your items, what's waiting on you, what you're waiting on",
-                },
-                {
-                    text: "Importance comes mostly from real activity; priority fields are only a hint",
-                },
-                {
-                    text: "Reports in your Inbox on your schedule, with the AI credits used shown and a one-click off",
-                    plan: "Core and up",
-                },
-                {
-                    text: "Skills: save an instruction and run it on a schedule",
-                    plan: "Core and up",
-                },
-                { text: "Reply drafts in chat; you press send", plan: "Core and up" },
-            ],
-            privacy:
-                "The record of which items your AI apps touched is visible only to you. Turn it off and it's deleted.",
+        integrations: {
+            label: "Also integrates with",
+            items: ["Google Calendar", "GitHub"],
         },
         audiences: {
             title: "Made for how you work",
@@ -735,24 +382,11 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
                 },
             ],
         },
-        trust: {
-            title: "How Genos AI behaves",
-            items: [
-                "In Genos AI's answers, you can open the threads, notes and tasks they draw on.",
-                "Genos AI changes your work only after you approve. Apps you connect yourself, such as Claude, act with the access you gave them.",
-            ],
-        },
-        plans: {
-            title: "Start free.",
-            body: "Free: chat, tasks, notes and Genos AI answers. Core and up add Genos AI actions, the Claude connection and reports; Pro and up add multi-task plans and GitHub pull-request reading.",
-            link: "Compare plans",
-        },
         cta: {
             title: "See what your agent leaves behind.",
             body: "Open the demo in seconds, or start a free workspace.",
-            primary: "Try the demo",
-            secondary: "Start free",
+            primary: "Start free",
+            secondary: "Try the demo",
         },
-        coming: "Coming",
     },
 };

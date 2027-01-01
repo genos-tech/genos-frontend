@@ -20,6 +20,8 @@ type Props = {
     outcome?: QuestionOutcome;
     /** A tapped option (a string) or the text typed for a question that has no options. */
     onAnswer: (answer: string | { text: string }) => void;
+    /** A surface's own words for "saved here", with `{answer}` (the "Agent work" tab). */
+    savedText?: string;
 };
 
 /**
@@ -31,7 +33,7 @@ type Props = {
  * Answering is not opening the surface around it: a click or double-click here does not reach the
  * card or the comment bubble.
  */
-export const QuestionAnswerControls = ({ question, outcome, onAnswer }: Props) => {
+export const QuestionAnswerControls = ({ question, outcome, onAnswer, savedText }: Props) => {
     const { t } = useTranslation(withInbox);
     const recommended = recommendedOption(question);
     const settled = outcome?.kind === "saved" || outcome?.kind === "already" ? outcome : null;
@@ -85,7 +87,11 @@ export const QuestionAnswerControls = ({ question, outcome, onAnswer }: Props) =
                                   : t.inbox.agentQuestion.already,
                               { answer: settled.answer, where: settled.where ?? "" }
                           )
-                        : fmt(t.inbox.agentQuestion.answered, { answer: settled.answer })}
+                        : fmt(
+                              (settled.kind === "saved" && savedText) ||
+                                  t.inbox.agentQuestion.answered,
+                              { answer: settled.answer }
+                          )}
                 </Typography>
             ) : (
                 <Stack

@@ -24,6 +24,8 @@ type Props = {
     outcome?: QuestionOutcome;
     /** A tapped option (a string) or the text typed for a question that has no options. */
     onAnswer: (question: AgentQuestion, answer: string | { text: string }) => void;
+    /** See `QuestionAnswerControls`. */
+    savedText?: string;
 };
 
 /**
@@ -34,7 +36,7 @@ type Props = {
  * person may answer anywhere else (terminal, chat), which clears the card by itself, and a card
  * left alone changes nothing (no badge, no reminder).
  */
-export const AgentQuestionCard = ({ question, outcome, onAnswer }: Props) => {
+export const AgentQuestionCard = ({ question, outcome, onAnswer, savedText }: Props) => {
     const { t } = useTranslation(withInbox);
     const urlLinkModal = useUrlLinkModal();
     const settled = outcome?.kind === "saved" || outcome?.kind === "already";
@@ -144,6 +146,7 @@ export const AgentQuestionCard = ({ question, outcome, onAnswer }: Props) => {
             <QuestionAnswerControls
                 outcome={outcome}
                 question={question}
+                savedText={savedText}
                 onAnswer={(answer) => onAnswer(question, answer)}
             />
         </Bubble>

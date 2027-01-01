@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { HOME_COPY } from "../lp/copy/home";
+import { FEATURES_MORE_COPY } from "../lp/copy/featuresMore";
 import { SEGMENTS } from "../lp/segments";
 
 const LINE = {
@@ -24,12 +24,12 @@ describe("scheduled skills on the public pages", () => {
         }
     );
 
-    it("/home shows it as available on Core and up", () => {
-        expect(HOME_COPY.en.secretary.points).toContainEqual({
+    it("the catch-up block (Features since MIP-4208) shows it as available on Core and up", () => {
+        expect(FEATURES_MORE_COPY.en.secretary.points).toContainEqual({
             text: LINE.en,
             plan: "Core and up",
         });
-        expect(HOME_COPY.ja.secretary.points).toContainEqual({
+        expect(FEATURES_MORE_COPY.ja.secretary.points).toContainEqual({
             text: "スキル：よく使う指示を保存して、スケジュールで実行",
             plan: "Core以上",
         });

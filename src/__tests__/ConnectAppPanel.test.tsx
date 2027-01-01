@@ -48,6 +48,11 @@ vi.mock("../services/agentApi", () => ({
     fetchAgentFeatures: (...a: unknown[]) => fetchAgentFeatures(...a),
 }));
 
+const fetchFirstSteps = vi.fn();
+vi.mock("../features/firstSteps/firstStepsApi", () => ({
+    fetchFirstSteps: (...a: unknown[]) => fetchFirstSteps(...a),
+}));
+
 const render = (ui: React.ReactElement) => rtlRender(<CssVarsProvider>{ui}</CssVarsProvider>);
 
 const c = en.settings.connectedApps.connect;
@@ -80,6 +85,8 @@ beforeEach(() => {
     fetchAgentQuiet.mockResolvedValue({ connected: false, quiet: false, days: 3 });
     fetchAgentFeatures.mockReset();
     fetchAgentFeatures.mockResolvedValue({ tier: "core" });
+    fetchFirstSteps.mockReset();
+    fetchFirstSteps.mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -498,5 +505,34 @@ describe("pointing at the panel from elsewhere", () => {
 
     it("does nothing, and does not throw, when the panel is not on screen", () => {
         expect(() => openConnectAppPanel()).not.toThrow();
+    });
+});
+
+/** The way back into the first steps (MIP-4187). */
+describe("the first steps link", () => {
+    beforeEach(() => localStorage.setItem("teamId", "t1"));
+    afterEach(() => localStorage.removeItem("teamId"));
+
+    it("shows on a connected, folded panel until there is a first record", async () => {
+        listMcpConnections.mockResolvedValue({ connections: [CONN], availableTeams: [] });
+        fetchFirstSteps.mockResolvedValue({ connected: true, app: "claude", record: null });
+        render(<ConnectedAppsSection />);
+        const link = await screen.findByRole("link", { name: ai.startJob });
+        expect(link.getAttribute("href")).toBe("/first-steps");
+        expect(toggle().getAttribute("aria-expanded")).toBe("false");
+    });
+
+    it("offers to connect when nothing is connected", async () => {
+        fetchFirstSteps.mockResolvedValue({ connected: false, app: null, record: null });
+        render(<ConnectedAppsSection />);
+        expect(await screen.findByRole("link", { name: ai.startHere })).toBeTruthy();
+    });
+
+    it("is gone once there is a record", async () => {
+        fetchFirstSteps.mockResolvedValue({ connected: true, app: "claude", record: {} });
+        render(<ConnectedAppsSection />);
+        await waitFor(() => expect(fetchFirstSteps).toHaveBeenCalled());
+        await screen.findByText(ai.title);
+        expect(screen.queryByRole("link", { name: ai.startJob })).toBeNull();
     });
 });

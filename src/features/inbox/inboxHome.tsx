@@ -1,7 +1,7 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Box, Sheet } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
-import { Navigate, Route, Routes, useParams } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 
 import { AgentQuestionCard } from "./components/AgentQuestionCard";
 import { AnsweredQuestionLine } from "./components/AnsweredQuestionLine";
@@ -12,18 +12,46 @@ import { useInboxItems } from "./hooks/useInboxItems";
 import type { AgentQuestionsState } from "./hooks/useOpenAgentQuestions";
 import { InboxHomeProps } from "./types/inboxTypes";
 
+import { PanelLoadFailed } from "../../components/ui/feedback/ScreenLoadFailed";
 import { LayoutStyles } from "../../components/ui/styles/commonStyle";
 import { useTranslation } from "../../i18n";
 import { withInbox } from "../../i18n/sections/inbox";
 import { InboxItemProps } from "../../types/common";
+import { screenWhenLoaded } from "../../utils/preloadableLazy";
 import { SupportReports } from "../safety/answer/SupportReports";
 import { useSupportReports } from "../safety/answer/useSupportReports";
+import { useBoardSummary, type BoardSummaryState } from "./agentWork/useBoardSummary";
 import { useUnreadOnly } from "./unreadFilter";
 
 type SectionProps = InboxHomeProps & {
     items: InboxItemProps[];
     unreadOnly: boolean;
     onShowAll: () => void;
+};
+
+// Its own chunk: the Inbox of a person who never opens the tab does not load it.
+const AgentWorkSection = screenWhenLoaded(
+    () => import("./agentWork/AgentWorkSection").then((module) => module.AgentWorkSection),
+    PanelLoadFailed
+);
+
+const AGENTS_PATH = "/workspace/inbox/agents";
+const ACTIVITIES_PATH = "/workspace/inbox/activities";
+/** How long the bare Inbox address waits for the server on a first visit, before it opens as
+ *  it always did. Later visits use the last answer and do not wait. */
+export const FIRST_VISIT_WAIT_MS = 1000;
+
+/** `/workspace/inbox`: on "Agent work" for a person who has connected an AI app, else on
+ *  Activities. */
+const InboxIndex = ({ summary }: { summary: BoardSummaryState }) => {
+    const [waited, setWaited] = useState(false);
+    useEffect(() => {
+        const timer = window.setTimeout(() => setWaited(true), FIRST_VISIT_WAIT_MS);
+        return () => window.clearTimeout(timer);
+    }, []);
+    if (!summary.settled && !waited) return null;
+    const agents = summary.tab === "on" && summary.connected;
+    return <Navigate to={agents ? AGENTS_PATH : ACTIVITIES_PATH} replace />;
 };
 
 // Wrapper component for Activities section with item routing
@@ -149,6 +177,14 @@ export const InboxHome = (props: InboxHomeProps) => {
     };
     const filterProps = { unreadOnly, onShowAll: showAll };
 
+    const summary = useBoardSummary(props.myself.userId, props.myself.teamId);
+    const onAgentsRoute = useLocation().pathname.includes("/inbox/agents");
+    // A link straight to the tab shows it while the server has not answered yet.
+    const agentWork = summary.tab === "on" || (onAgentsRoute && summary.tab === "unknown");
+    const questionCount = useIM.openQuestionCount ?? 0;
+    // Only one tab number counts the questions: "Agent work" when it is there.
+    const requestCount = useIM.unReadRequestCount + (agentWork ? 0 : questionCount);
+
     const ls = isDark ? LayoutStyles.dark : LayoutStyles.light;
 
     return (
@@ -167,14 +203,11 @@ export const InboxHome = (props: InboxHomeProps) => {
 
                 {/* Tab Navigation */}
                 <InboxTabHeader
+                    agentWork={agentWork}
                     questionCount={useIM.openQuestionCount}
+                    requestCount={requestCount > 0 ? requestCount : undefined}
                     activityCount={
                         useIM.unReadActivityCount > 0 ? useIM.unReadActivityCount : undefined
-                    }
-                    requestCount={
-                        useIM.unReadRequestCount + (useIM.openQuestionCount ?? 0) > 0
-                            ? useIM.unReadRequestCount + (useIM.openQuestionCount ?? 0)
-                            : undefined
                     }
                 />
 
@@ -285,11 +318,26 @@ export const InboxHome = (props: InboxHomeProps) => {
                             }
                         />
 
-                        {/* Default = Activities, matching the tab order
-                            (it's the leftmost tab and where the steady
-                            stream lands); the Requests badge still pulls
-                            attention when something needs a decision. */}
-                        <Route element={<Navigate to="activities" replace />} path="" />
+                        <Route
+                            path="agents"
+                            element={
+                                summary.tab === "off" ? (
+                                    <Navigate to={ACTIVITIES_PATH} replace />
+                                ) : (
+                                    <AgentWorkSection
+                                        // Nothing of one team stays on screen in another.
+                                        key={props.myself.teamId}
+                                        inboxItems={useIM.inboxItems}
+                                        questions={useIM.questions ?? NO_QUESTIONS}
+                                        teamId={props.myself.teamId}
+                                        userId={props.myself.userId}
+                                    />
+                                )
+                            }
+                        />
+
+                        <Route element={<InboxIndex summary={summary} />} path="" />
+                        <Route element={<Navigate to={ACTIVITIES_PATH} replace />} path="*" />
                     </Routes>
                 </Box>
             </Sheet>

@@ -132,9 +132,7 @@ describe("the team page", () => {
         expect(screen.queryByRole("button", { name: copy.createTeam })).toBeNull();
         expect(screen.queryByRole("button", { name: copy.searchTeam })).toBeNull();
 
-        await waitFor(() =>
-            expect(navigate).toHaveBeenCalledWith("/workspace?settings=developer")
-        );
+        await waitFor(() => expect(navigate).toHaveBeenCalledWith("/first-steps"));
         expect(startFirstWorkspace).toHaveBeenCalledTimes(1);
         expect(vi.mocked(startFirstWorkspace).mock.calls[0][1]).toBe("Ana's workspace");
         expect(localStorage.getItem("teamId")).toBe("t9");
