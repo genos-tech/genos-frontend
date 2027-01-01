@@ -10,6 +10,7 @@ import { Badge, Box, Divider, IconButton, Sheet, Stack, Typography } from "@mui/
 import { useColorScheme } from "@mui/joy/styles";
 import { Socket } from "socket.io-client";
 
+import { HideListButton } from "../../../../components/layout/listPane/ListPaneButtons";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { Clickable } from "../../../../components/ui/Clickable";
 import { MoreMenu } from "../../../../components/ui/MoreMenu";
@@ -562,41 +563,51 @@ export const ChatSidebar = (props: ChatSidebarProps) => {
                                     : t.chat.sidebar.currentSectionFallback;
                             })()}
                         </Typography>
-                        {useCM.currentChatPaneType === CHAT_PANE_TYPES.FLAGGED && (
-                            <AppTooltip size="sm" title={pastFlaggedLabel}>
-                                <IconButton
-                                    aria-label={pastFlaggedLabel}
-                                    aria-pressed={showPastFlagged}
-                                    data-testid="toggle-past-flagged-button"
-                                    size="sm"
-                                    variant="plain"
-                                    sx={{
-                                        minWidth: 24,
-                                        minHeight: 24,
-                                        width: 24,
-                                        height: 24,
-                                        borderRadius: "6px",
-                                        // Roles, not the brand scale: the tokens switch
-                                        // with the colour mode themselves.
-                                        color: showPastFlagged ? g.accent.text : g.text.tertiary,
-                                        background: showPastFlagged
-                                            ? g.accent.subtle
-                                            : "transparent",
-                                        "&:hover": {
-                                            background: showPastFlagged
-                                                ? g.accent.subtle
-                                                : g.hover,
+                        <Stack
+                            alignItems="center"
+                            direction="row"
+                            spacing={0.5}
+                            sx={{ ml: "auto" }}
+                        >
+                            {useCM.currentChatPaneType === CHAT_PANE_TYPES.FLAGGED && (
+                                <AppTooltip size="sm" title={pastFlaggedLabel}>
+                                    <IconButton
+                                        aria-label={pastFlaggedLabel}
+                                        aria-pressed={showPastFlagged}
+                                        data-testid="toggle-past-flagged-button"
+                                        size="sm"
+                                        variant="plain"
+                                        sx={{
+                                            minWidth: 24,
+                                            minHeight: 24,
+                                            width: 24,
+                                            height: 24,
+                                            borderRadius: "6px",
+                                            // Roles, not the brand scale: the tokens switch
+                                            // with the colour mode themselves.
                                             color: showPastFlagged
                                                 ? g.accent.text
-                                                : g.text.secondary,
-                                        },
-                                    }}
-                                    onClick={togglePastFlagged}
-                                >
-                                    <HistoryRoundedIcon sx={{ fontSize: 16 }} />
-                                </IconButton>
-                            </AppTooltip>
-                        )}
+                                                : g.text.tertiary,
+                                            background: showPastFlagged
+                                                ? g.accent.subtle
+                                                : "transparent",
+                                            "&:hover": {
+                                                background: showPastFlagged
+                                                    ? g.accent.subtle
+                                                    : g.hover,
+                                                color: showPastFlagged
+                                                    ? g.accent.text
+                                                    : g.text.secondary,
+                                            },
+                                        }}
+                                        onClick={togglePastFlagged}
+                                    >
+                                        <HistoryRoundedIcon sx={{ fontSize: 16 }} />
+                                    </IconButton>
+                                </AppTooltip>
+                            )}
+                            <HideListButton />
+                        </Stack>
                     </Stack>
                 </Box>
 

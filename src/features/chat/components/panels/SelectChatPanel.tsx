@@ -1,6 +1,7 @@
 import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
 import { Panel } from "react-resizable-panels";
 
+import { usePaneMaxSize } from "../../../../components/layout/listPane/listPaneContext";
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { useTranslation } from "../../../../i18n";
 
@@ -23,15 +24,18 @@ interface SelectChatPanelProps {
     setMainChatPanelSize: (size: number) => void;
 }
 
-export const SelectChatPanel = ({ setMainChatPanelSize }: SelectChatPanelProps) => (
-    <Panel
-        defaultSize={70}
-        id={"9"}
-        maxSize={80}
-        minSize={30}
-        order={9}
-        onResize={setMainChatPanelSize}
-    >
-        <SelectChatEmptyState />
-    </Panel>
-);
+export const SelectChatPanel = ({ setMainChatPanelSize }: SelectChatPanelProps) => {
+    const maxSize = usePaneMaxSize(80);
+    return (
+        <Panel
+            defaultSize={70}
+            id={"9"}
+            maxSize={maxSize}
+            minSize={30}
+            order={9}
+            onResize={setMainChatPanelSize}
+        >
+            <SelectChatEmptyState />
+        </Panel>
+    );
+};

@@ -2243,6 +2243,11 @@ export const fr: DeepPartial<FullMessages> = {
     },
     common: {
         skipToContent: "Aller au contenu",
+        // The button that hides the list beside Chats, Tasks and Notes, and brings it back.
+        listPane: {
+            hide: "Masquer la liste",
+            show: "Afficher la liste",
+        },
         searchField: {
             clear: "Effacer la recherche",
         },

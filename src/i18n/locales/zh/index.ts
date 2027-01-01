@@ -2107,6 +2107,11 @@ export const zh: DeepPartial<FullMessages> = {
     },
     common: {
         skipToContent: "跳到内容",
+        // The button that hides the list beside Chats, Tasks and Notes, and brings it back.
+        listPane: {
+            hide: "隐藏列表",
+            show: "显示列表",
+        },
         searchField: {
             clear: "清除搜索",
         },

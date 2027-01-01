@@ -7,6 +7,11 @@ import type { DeepPartial, FullMessages } from "../../types";
 export const hi: DeepPartial<FullMessages> = {
     common: {
         skipToContent: "सामग्री पर जाएँ",
+        // The button that hides the list beside Chats, Tasks and Notes, and brings it back.
+        listPane: {
+            hide: "सूची छिपाएँ",
+            show: "सूची दिखाएँ",
+        },
         searchField: {
             clear: "खोज साफ़ करें",
         },
