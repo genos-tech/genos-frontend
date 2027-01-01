@@ -33,6 +33,8 @@ const body = [
 ];
 const copy = { title: "Shopping", body };
 const inCopy = () => document.querySelector("[data-stored-note]");
+/** How long a wait for something drawn may take: a limit for a hang, not a time it should take. */
+const DRAWN_MS = 30_000;
 
 beforeEach(() => {
     said.length = 0;
@@ -52,27 +54,38 @@ describe("asking the app for its copy", () => {
         expect(said).toEqual([]);
     });
 
-    it("draws what the app answers for this page, and takes it away with the page", async () => {
-        startVisit(3);
-        putStoredNote();
-        expect(said).toEqual([{ type: "copy-wanted", visit: 3 }]);
-        await act(async () => say({ type: "copy", visit: 3, ...copy }));
-        // The mention chip is a view of its own, drawn a moment after the text around it.
-        await waitFor(() => {
-            expect(inCopy()?.textContent).toContain("Buy milk");
-            expect(inCopy()?.textContent).toContain("@Ana");
-        });
-        expect(notePage.loaded).toBe(true);
-        await act(async () => takeStoredNoteAway());
-        expect(inCopy()).toBeNull();
-    });
+    it(
+        "draws what the app answers for this page, and takes it away with the page",
+        { timeout: 60_000 },
+        async () => {
+            startVisit(3);
+            putStoredNote();
+            expect(said).toEqual([{ type: "copy-wanted", visit: 3 }]);
+            await act(async () => say({ type: "copy", visit: 3, ...copy }));
+            // The copy is drawn once the code it is drawn with has come, however long that takes.
+            await act(() => vi.dynamicImportSettled());
+            // The mention chip is a view of its own, drawn a moment after the text around it. A busy
+            // machine takes longer than `waitFor`'s one second to draw an editor (MIP-4065).
+            await waitFor(
+                () => {
+                    expect(inCopy()?.textContent).toContain("Buy milk");
+                    expect(inCopy()?.textContent).toContain("@Ana");
+                },
+                { timeout: DRAWN_MS }
+            );
+            expect(notePage.loaded).toBe(true);
+            await act(async () => takeStoredNoteAway());
+            expect(inCopy()).toBeNull();
+        }
+    );
 
     it("does not put the copy over a note that is already drawn", async () => {
         startVisit(5);
         putStoredNote();
         document.body.innerHTML = '<div class="bn-editor">Buy milk and eggs</div>';
         await act(async () => say({ type: "copy", visit: 5, ...copy }));
-        await new Promise((resolve) => setTimeout(resolve, 200));
+        // Looked at after the code has come, which is when the copy would have been put.
+        await act(() => vi.dynamicImportSettled());
         expect(inCopy()).toBeNull();
     });
 
@@ -99,20 +112,24 @@ const Shown = ({ onDone }: { onDone: () => void }) => (
 );
 
 describe("the copy on the page", () => {
-    it("tells the app it is there, cannot be typed in, and goes when the note has its text", async () => {
-        const done = vi.fn();
-        render(<Shown onDone={done} />);
-        await waitFor(() => expect(types()).toContain("copy-shown"));
-        expect(screen.getByDisplayValue("Shopping").closest("[inert]")).not.toBeNull();
-        expect(document.querySelector('.bn-editor[contenteditable="true"]')).toBeNull();
-        expect(done).not.toHaveBeenCalled();
+    it(
+        "tells the app it is there, cannot be typed in, and goes when the note has its text",
+        { timeout: 90_000 },
+        async () => {
+            const done = vi.fn();
+            render(<Shown onDone={done} />);
+            await waitFor(() => expect(types()).toContain("copy-shown"), { timeout: DRAWN_MS });
+            expect(screen.getByDisplayValue("Shopping").closest("[inert]")).not.toBeNull();
+            expect(document.querySelector('.bn-editor[contenteditable="true"]')).toBeNull();
+            expect(done).not.toHaveBeenCalled();
 
-        const page = document.createElement("div");
-        page.className = "bn-editor";
-        page.textContent = "Buy milk and eggs";
-        document.body.append(page);
-        await waitFor(() => expect(done).toHaveBeenCalled());
-    });
+            const page = document.createElement("div");
+            page.className = "bn-editor";
+            page.textContent = "Buy milk and eggs";
+            document.body.append(page);
+            await waitFor(() => expect(done).toHaveBeenCalled(), { timeout: DRAWN_MS });
+        }
+    );
 
     it("shows a video that needs a sign-in as its file card", () => {
         const [video] = withoutProtectedFiles([
