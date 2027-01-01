@@ -330,7 +330,7 @@ export const FirstStepsPage = () => {
     }, [step]);
     // "Back" (or a reload of an old address) after Skip or "Open it".
     if (step !== null && cameBack && firstStepsWereLeft()) {
-        return <Navigate replace to="/workspace" />;
+        return <Navigate to="/workspace" replace />;
     }
     // No workspace yet: the team page makes one (and comes back here).
     if (!teamId) return <Navigate to="/jointeam" replace />;
