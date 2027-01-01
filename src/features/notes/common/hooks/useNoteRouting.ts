@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { taskNotePath } from "../../../../utils/note";
+import { isDecisionsPath } from "../../decisions/decisionsApi";
 import { isPersonalNoteBucket } from "../utils/noteTypeAlias";
 
 // Note type constants
@@ -359,6 +360,8 @@ export const useNoteRouting = ({ useNM, isActiveRoute }: UseNoteRoutingProps) =>
         }
 
         const { useNM, navigate, pathname } = latestRef.current;
+        // The Decisions list keeps its address while a note is open behind it (MIP-4235).
+        if (isDecisionsPath(pathname)) return;
         const newPath = notePathForOpenNote(useNM);
 
         if (newPath && newPath !== pathname && newPath !== lastNavigatedPath.current) {

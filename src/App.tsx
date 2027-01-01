@@ -82,6 +82,7 @@ import { HuddleHost } from "./features/huddle/HuddleHost";
 import { useHuddles } from "./features/huddle/useHuddles";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
 import { personalNoteScopes } from "./features/notes/common/utils/noteTypeAlias";
+import { refreshDecisionsIfLoaded } from "./features/notes/decisions/decisionsStore";
 import { refreshNoteTagsIfLoaded } from "./features/notes/tags/noteTagsStore";
 import { ReportHost } from "./features/safety/ReportHost";
 import { LazySpotlightSettingsModal } from "./features/spotlight/LazySpotlightSettingsModal";
@@ -472,6 +473,7 @@ const AppBody = () => {
                     // The tags on notes (MIP-3276): read again only where a note list already
                     // showed them, so a page that never opened the notes asks for nothing.
                     refreshNoteTags: () => refreshNoteTagsIfLoaded(myself, accessToken),
+                    refreshDecisions: () => refreshDecisionsIfLoaded(myself, accessToken),
                     loadProjects: loadProjectList,
                     // The `since=` delta of the open project's tasks (it rejects when
                     // the request failed) and its sprints. A sprint's status is derived

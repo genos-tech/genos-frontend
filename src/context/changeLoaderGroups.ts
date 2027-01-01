@@ -10,6 +10,8 @@ export interface ChangeLoaderSources {
     getTeamNoteMeta: () => Promise<boolean>;
     /** MIP-3276: the team's note tags (the vocabulary and who carries what). */
     refreshNoteTags: () => Promise<boolean>;
+    /** MIP-4235: the Decisions list (its row's count and an open list). */
+    refreshDecisions: () => Promise<boolean>;
     /** The project LIST: resolves `false` when the request failed. */
     loadProjects: () => Promise<boolean>;
     /** The `since=` delta of one project's tasks. REJECTS when the request failed. */
@@ -26,8 +28,9 @@ export interface ChangeLoaderSources {
  *
  *   tasks_project   open project's task delta + its sprints
  *   projects        project list
- *   notes_personal  my notes, shared-with-me notes, team folders, team notes, note tags
- *   notes_task      task notes, note tags
+ *   notes_personal  my notes, shared-with-me notes, team folders, team notes, note tags,
+ *                   decisions
+ *   notes_task      task notes, note tags, decisions
  *   notes_chat      chat notes, note tags
  *
  * With no project open there is nothing to load for `tasks_project`.
@@ -43,8 +46,9 @@ export const buildChangeLoaderGroups = (
         src.getTeamNoteFolders,
         src.getTeamNoteMeta,
         src.refreshNoteTags,
+        src.refreshDecisions,
     ],
-    notes_task: [src.getTaskNoteMeta, src.refreshNoteTags],
+    notes_task: [src.getTaskNoteMeta, src.refreshNoteTags, src.refreshDecisions],
     projects: [src.loadProjects],
     tasks_project: projectId
         ? [

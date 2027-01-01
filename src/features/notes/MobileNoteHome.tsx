@@ -15,6 +15,7 @@ import { TaskPreview } from "../tasks/components/contents/TaskPreview";
 import { inWebPart, tellApp } from "../webPart/webPart";
 import { NoteContentRenderer } from "./common/components/NoteContentRenderer";
 import { NoteSidebar } from "./common/components/NoteSidebar";
+import { DecisionsPage } from "./decisions/useDecisionsPage";
 
 type MobileNoteHomeProps = {
     useTEM: TeamManagementState;
@@ -27,11 +28,14 @@ type MobileNoteHomeProps = {
     useCM: ChatManagementState;
     useTM: TaskManagementState;
     useSM: SprintMilestoneManagementState;
+    /** The Decisions list (MIP-4235), in place of the notes' list while its address is open. */
+    decisions?: DecisionsPage;
 };
 
 export const MobileNoteHome = (props: MobileNoteHomeProps) => {
     const { useTEM, socket, myself, setMyself, useUISM, useNM, useCM, usePM, useTM, useSM } =
         props;
+    const { decisions } = props;
 
     // Mobile pane selection. Sidebar is the default landing surface;
     // tapping a note flips to content view. Back button returns to
@@ -84,8 +88,18 @@ export const MobileNoteHome = (props: MobileNoteHomeProps) => {
         else if (webPart && hadTabRef.current) tellApp({ type: "close" });
     }, [webPart, useNM.tabsApi.tabs.length]);
 
-    const showSidebar = mobileViewMode === "sidebar" && !webPart;
-    const showContent = mobileViewMode === "content" || webPart;
+    // Leaving the Decisions list for a note shows that note, also the one that was open already
+    // (no `openTick` then).
+    const onDecisions = !!decisions?.open;
+    const noteInUrl = !!decisions?.noteInUrl;
+    const wasOnDecisions = useRef(onDecisions);
+    useEffect(() => {
+        if (wasOnDecisions.current && !onDecisions && noteInUrl) setMobileViewMode("content");
+        wasOnDecisions.current = onDecisions;
+    }, [onDecisions, noteInUrl]);
+
+    const showSidebar = mobileViewMode === "sidebar" && !webPart && !onDecisions;
+    const showContent = (mobileViewMode === "content" || webPart) && !onDecisions;
 
     const handleBack = webPart ? undefined : () => setMobileViewMode("sidebar");
 
@@ -100,6 +114,12 @@ export const MobileNoteHome = (props: MobileNoteHomeProps) => {
                 flexDirection: "column",
             }}
         >
+            {decisions?.view && (
+                <Box sx={{ display: onDecisions ? "block" : "none", flex: 1, minHeight: 0 }}>
+                    {decisions.view}
+                </Box>
+            )}
+
             {showSidebar && (
                 <Box sx={{ flex: 1, minHeight: 0, width: "100%" }}>
                     <NoteSidebar
