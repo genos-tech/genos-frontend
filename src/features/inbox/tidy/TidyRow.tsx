@@ -54,6 +54,8 @@ type Props = {
 type Answer = {
     id: string;
     label: string;
+    /** The label with the place's title too: the tooltip and what a screen reader says. */
+    full?: string;
     /** Opens a dialog first: said to a screen reader. */
     dialog?: boolean;
     /** What the row asks before this answer acts; "" when it acts at once. */
@@ -128,6 +130,9 @@ const twoLines = {
     overflow: "hidden",
     overflowWrap: "anywhere",
 } as const;
+
+/** A button's words break at spaces, so a Japanese or Chinese date is not split in the middle. */
+const buttonWords = { ...twoLines, wordBreak: "keep-all" } as const;
 
 export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) => {
     const { t, locale } = useTranslation(withTasks, withInbox);
@@ -291,7 +296,8 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
                     parent
                         ? {
                               id: "put",
-                              label: fmt(c.tidyFixPut, { place }),
+                              label: fmt(c.tidyFixPut, { place: parent.displayId || place }),
+                              full: fmt(c.tidyFixPut, { place }),
                               ask: owner ? fmt(c.tidyFixAskPut, { name: owner, place }) : "",
                               run: () => put(parent.taskId, place),
                           }
@@ -388,13 +394,13 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
         <AppTooltip
             key={answer.id}
             placement="top"
-            suppressed={answer.id !== "put"}
-            title={answer.id === "put" ? answer.label : ""}
+            suppressed={!answer.full}
+            title={answer.full ?? ""}
         >
             <Button
                 ref={at === 0 ? first : undefined}
                 aria-haspopup={answer.dialog ? "dialog" : undefined}
-                aria-label={`${answer.label}: ${name}`}
+                aria-label={`${answer.full ?? answer.label}: ${name}`}
                 color="primary"
                 disabled={saving}
                 size="sm"
@@ -402,7 +408,7 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
                 variant={solid ? "solid" : "outlined"}
                 onClick={() => press1(answer)}
             >
-                <Box component="span" sx={twoLines}>
+                <Box component="span" sx={buttonWords}>
                     {answer.label}
                 </Box>
             </Button>
@@ -425,7 +431,7 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
                 // Beside the words where the card is wide enough, under them otherwise: the card
                 // stands in the Inbox, in a dialog and on a phone.
                 "@container tidy (min-width: 560px)": {
-                    gridTemplateColumns: "minmax(0, 1fr) 300px",
+                    gridTemplateColumns: "minmax(0, 1fr) 340px",
                     columnGap: 2,
                 },
             }}
@@ -435,13 +441,7 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
             <Box sx={{ minWidth: 0, ...dim }}>
                 <TaskLink
                     link={item.link}
-                    sx={{
-                        ...type("body-sm"),
-                        display: "block",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                    }}
+                    sx={{ ...type("body-sm"), display: "flex", alignItems: "baseline", gap: 1 }}
                     onOpen={onOpen}
                 >
                     <Box
@@ -450,14 +450,22 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
                             ...type("body-xs"),
                             color: g.text.tertiary,
                             fontVariantNumeric: "tabular-nums",
-                            marginInlineEnd: 1,
+                            flexShrink: 0,
                         }}
                     >
                         {item.displayId}
                     </Box>
                     <Box
-                        component="bdi"
-                        sx={{ fontWeight: 500, color: g.text.primary }}
+                        component="span"
+                        dir="auto"
+                        sx={{
+                            fontWeight: 500,
+                            color: g.text.primary,
+                            minWidth: 0,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                        }}
                         title={item.title}
                     >
                         {item.title || item.text}
@@ -606,6 +614,8 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
             {typeof dialog === "object" && (
                 <TidyDateDialog
                     move={dialog}
+                    reason={reason}
+                    task={name}
                     todayIso={todayIso}
                     onClose={() => setDialog("")}
                     onPick={(to) => {

@@ -12,12 +12,15 @@ import type { ReportMove } from "../utils/genosReportV2";
 
 type Props = {
     move: ReportMove;
+    /** "DEMO-4 Title" and why the line is there: what to choose the day by. */
+    task: string;
+    reason: string;
     todayIso: string;
     onClose: () => void;
     onPick: (date: string) => void;
 };
 
-export const TidyDateDialog = ({ move, todayIso, onClose, onPick }: Props) => {
+export const TidyDateDialog = ({ move, task, reason, todayIso, onClose, onPick }: Props) => {
     const { t } = useTranslation(withInbox);
     const c = t.inbox.report;
     const [day, setDay] = useState("");
@@ -38,6 +41,14 @@ export const TidyDateDialog = ({ move, todayIso, onClose, onPick }: Props) => {
             title={c.tidyDateTitle}
             onClose={onClose}
         >
+            <Box sx={{ mb: 1.5 }}>
+                <Typography dir="auto" sx={{ ...type("body-sm"), color: g.text.primary }}>
+                    {task}
+                </Typography>
+                <Typography dir="auto" sx={{ ...type("body-xs"), color: g.text.secondary }}>
+                    {reason}
+                </Typography>
+            </Box>
             {move.owner && (
                 <Typography dir="auto" sx={{ ...type("body-sm"), color: g.text.secondary, mb: 1 }}>
                     {fmt(c.tidyTheirs, { task: move.displayId, name: move.owner })}

@@ -28,7 +28,7 @@ type Props = {
     todayIso: string;
     onOpen: (link: string) => void;
     /** The header over a run of one project's lines, in a report about several. */
-    projectHeader: (project: ReportProject) => ReactNode;
+    projectHeader?: (project: ReportProject) => ReactNode;
 };
 
 export const TidyGroup = ({
@@ -92,7 +92,11 @@ export const TidyGroup = ({
                         setOpen((v) => !v);
                     }}
                 >
-                    <Box aria-hidden="true" component="span" sx={{ fontSize: rem(18), flexShrink: 0 }}>
+                    <Box
+                        aria-hidden="true"
+                        component="span"
+                        sx={{ fontSize: rem(18), flexShrink: 0 }}
+                    >
                         {section.emoji}
                     </Box>
                     {/* The question is the point of the group: it wraps, never cut. */}
@@ -151,7 +155,9 @@ export const TidyGroup = ({
                                     borderColor: g.border.subtle,
                                 }}
                             >
-                                {item.project && item.project.id !== shown[i - 1]?.project?.id
+                                {projectHeader &&
+                                item.project &&
+                                item.project.id !== shown[i - 1]?.project?.id
                                     ? projectHeader(item.project)
                                     : null}
                                 <TidyRow

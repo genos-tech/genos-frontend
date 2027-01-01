@@ -1071,6 +1071,14 @@ export const GenosReportCard = memo(
             () => new Map(report.stats.map((s) => [s.key, s.count])),
             [report.stats]
         );
+        // A tidy report over several projects names the project above its lines (MIP-4100).
+        const manyProjects = useMemo(
+            () =>
+                new Set(
+                    report.sections.flatMap((s) => s.items.flatMap((i) => i.project?.id ?? []))
+                ).size > 1,
+            [report.sections]
+        );
         // A summary that only repeats a bare line below it would say the same words twice.
         const summaryIsALine = report.sections.some(
             (s) => isBare(s) && s.items.some((i) => i.text === report.summary)
@@ -1148,12 +1156,16 @@ export const GenosReportCard = memo(
                             isQuestion(section) ? (
                                 <TidyGroup
                                     key={section.key}
-                                    projectHeader={(project) => (
-                                        <ProjectHeader
-                                            avatar={avatars.get(project.id)}
-                                            project={project}
-                                        />
-                                    )}
+                                    projectHeader={
+                                        manyProjects
+                                            ? (project) => (
+                                                  <ProjectHeader
+                                                      avatar={avatars.get(project.id)}
+                                                      project={project}
+                                                  />
+                                              )
+                                            : undefined
+                                    }
                                     section={section}
                                     startOpen={index === 0}
                                     teamId={answerer?.teamId}
