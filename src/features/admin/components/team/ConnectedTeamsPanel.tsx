@@ -330,7 +330,8 @@ export const ConnectedTeamsPanel = ({
                         }}
                     />
                     <Button
-                        disabled={busy || !teamIdDraft.trim()}
+                        disabled={!teamIdDraft.trim()}
+                        loading={busy}
                         size="sm"
                         startDecorator={<HubRoundedIcon sx={{ fontSize: 16 }} />}
                         sx={{ borderRadius: "8px", fontWeight: 600 }}

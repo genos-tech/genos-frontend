@@ -84,7 +84,7 @@ export const ModalAssignGMTags = ({ chat, open, setOpen }: ModalAssignGMTagsProp
                     <Button color="neutral" variant="plain" onClick={() => setOpen(false)}>
                         {t.chat.gmTags.cancelButton}
                     </Button>
-                    <Button disabled={busy} onClick={() => void handleSave()}>
+                    <Button loading={busy} onClick={() => void handleSave()}>
                         {t.chat.gmTags.saveButton}
                     </Button>
                 </>

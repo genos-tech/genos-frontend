@@ -39,6 +39,7 @@ import {
     MuteMenuItem,
     MuteToggleButton,
 } from "../../../../services/notifications/MuteToggleButton";
+import { useInFlight } from "../../../../services/pending/inFlightStore";
 import { shortcutText, useShortcutsVersion } from "../../../../shortcuts";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
@@ -188,6 +189,7 @@ export const MainChatPaneHeader = (props: MainChatPaneHeaderProps) => {
     const showQuickMeet = chat.chatType !== 3 && !isYou;
 
     const { markAllAsRead } = useMarkAllChatActivityRead({ myself, useCM });
+    const markingRead = useInFlight("mark-read:");
 
     // PUNCH LIST (v3 chatId migration): `chat.chatId` is `string`
     // post-flip; `ActivityMessageProps.chatId` and the
@@ -502,6 +504,7 @@ export const MainChatPaneHeader = (props: MainChatPaneHeaderProps) => {
                         <IconButton
                             size="sm"
                             variant="plain"
+                            loading={markingRead}
                             onClick={() => markAllAsRead(chat.chatType, chatIdLegacy)}
                             aria-label={t.chat.headers.markAllReadAria}
                         >

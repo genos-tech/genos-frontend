@@ -33,7 +33,6 @@ import { GMAvatar } from "../../../../components/ui/avatars/GMAvatar";
 import { MDMAvatarButton } from "../../../../components/ui/avatars/MDMAvatarButton";
 import { ProjectAvatar } from "../../../../components/ui/avatars/ProjectAvatar";
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
-import { toast } from "../../../../components/ui/feedback/toastStore";
 import { ForceDeleteDialog } from "../../../../components/ui/modal/ForceDeleteDialog";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { MoreMenu, MoreMenuItem } from "../../../../components/ui/MoreMenu";
@@ -2163,7 +2162,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 onSubmit={(name) => {
                     if (!folderNameModal) return;
                     if (folderNameModal.mode === "create") {
-                        void useNM.createMyNoteFolder(name, folderNameModal.parentFolderId);
+                        return useNM.createMyNoteFolder(name, folderNameModal.parentFolderId);
                     } else {
                         void useNM.renameMyNoteFolder(folderNameModal.folder.folderId, name);
                     }
@@ -2195,9 +2194,9 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 folderName={deleteFolderModal?.name ?? ""}
                 open={deleteFolderModal !== null}
                 onClose={() => setDeleteFolderModal(null)}
-                onConfirm={() => {
+                onConfirm={async () => {
                     if (deleteFolderModal) {
-                        void useNM.deleteMyNoteFolder(deleteFolderModal.folderId);
+                        await useNM.deleteMyNoteFolder(deleteFolderModal.folderId);
                     }
                 }}
             />
@@ -2227,7 +2226,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 noteTitle={deleteNoteModal?.title ?? ""}
                 open={deleteNoteModal !== null}
                 onClose={() => setDeleteNoteModal(null)}
-                onConfirm={() => {
+                onConfirm={async () => {
                     if (!deleteNoteModal) return;
                     const { noteType, noteId } = deleteNoteModal;
                     // Buckets 4 and 8 are personal notes too, so they
@@ -2239,10 +2238,9 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                         : noteType === 2
                           ? useNM.deleteTaskNoteById(noteId, hasSubNotes)
                           : useNM.deleteChatNoteById(noteId, hasSubNotes);
-                    // The server did not delete it (the note is still listed): say so.
-                    void deleted.then((ok) => {
-                        if (!ok) toast.error(why);
-                    });
+                    // The server did not delete it (the note is still listed): the
+                    // dialog stays open and says so.
+                    if (!(await deleted)) throw new Error(why);
                 }}
             />
 
@@ -2283,7 +2281,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                         void useNM.renameTeamNoteFolder(teamFolderModal.folder.folderId, name);
                         return;
                     }
-                    void (async () => {
+                    return (async () => {
                         const folder = await useNM.createTeamNoteFolder({
                             name,
                             visibility,
@@ -2374,24 +2372,23 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 onClose={() => setTeamMoveModal(null)}
                 onSelect={(folderId) => {
                     if (!teamMoveModal) return;
-                    void useNM.moveTeamNoteFolder(teamMoveModal.folderId, folderId);
+                    return useNM.moveTeamNoteFolder(teamMoveModal.folderId, folderId);
                 }}
             />
             <ModalDeleteFolder
                 folderName={teamDeleteModal?.name ?? ""}
                 open={teamDeleteModal !== null}
                 onClose={() => setTeamDeleteModal(null)}
-                onConfirm={() => {
+                onConfirm={async () => {
                     if (!teamDeleteModal) return;
-                    void useNM.deleteTeamNoteFolder(teamDeleteModal.folderId).then((result) => {
-                        // The server refuses rather than destroying a
-                        // colleague's work; surface exactly what blocked it.
-                        if (!result.ok && result.blocked) {
-                            setTeamDeleteBlocked({
-                                noteCount: result.foreignNoteCount,
-                                folderCount: result.foreignFolderCount,
-                            });
-                        }
+                    const result = await useNM.deleteTeamNoteFolder(teamDeleteModal.folderId);
+                    if (result.ok) return;
+                    // The server refuses rather than destroying a
+                    // colleague's work; surface exactly what blocked it.
+                    if (!result.blocked) throw new Error(t.common.errors.generic);
+                    setTeamDeleteBlocked({
+                        noteCount: result.foreignNoteCount,
+                        folderCount: result.foreignFolderCount,
                     });
                 }}
             />

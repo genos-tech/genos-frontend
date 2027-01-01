@@ -9,6 +9,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { InlineTitleEdit } from "../../../../components/ui/fields/InlineTitleEdit";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
+import { useBusyKeys } from "../../../../hooks/common/useBusyKeys";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { TodoCategoryProps } from "../../../../types/chat";
@@ -92,6 +93,9 @@ export const ModalManageTodoTags = ({
 
     // The inline rename is the shared InlineTitleEdit: it hands over trimmed, non-empty,
     // changed text; this refuses a duplicate or an over-long name with the message.
+    // Rename, recolour and delete: one at a time per tag, with a spinner on its button.
+    const tagCalls = useBusyKeys();
+
     const commitRename = async (category: TodoCategoryProps, next: string) => {
         const valid = validateName(next, categories, category.categoryId);
         if (!valid) {
@@ -114,6 +118,7 @@ export const ModalManageTodoTags = ({
     };
 
     const handleCreate = async () => {
+        if (busy) return;
         const valid = validateName(newName, categories);
         if (!valid) {
             setError(t.chat.todoPane.tags.invalidName);
@@ -181,6 +186,7 @@ export const ModalManageTodoTags = ({
                                 ariaLabel={t.chat.todoPane.tags.manageTitle}
                                 editing={renamingId === category.categoryId}
                                 maxLength={MAX_NAME_LENGTH}
+                                readOnly={tagCalls.isBusy(category.categoryId)}
                                 sx={{ flex: 1, minWidth: 0 }}
                                 value={category.name}
                                 renderValue={(name) => (
@@ -190,7 +196,11 @@ export const ModalManageTodoTags = ({
                                         tagColor={todoTagColor(category)}
                                     />
                                 )}
-                                onCommit={(next) => void commitRename(category, next)}
+                                onCommit={(next) =>
+                                    void tagCalls.run(category.categoryId, () =>
+                                        commitRename(category, next)
+                                    )
+                                }
                                 onEditingChange={(editing) =>
                                     setRenamingId(editing ? category.categoryId : null)
                                 }
@@ -198,6 +208,7 @@ export const ModalManageTodoTags = ({
                             <AppTooltip title={t.chat.todoPane.tags.renameTag}>
                                 <IconButton
                                     aria-label={`${t.chat.todoPane.tags.renameTag}: ${category.name}`}
+                                    loading={tagCalls.isBusy(category.categoryId)}
                                     size="sm"
                                     variant="plain"
                                     onClick={() => setRenamingId(category.categoryId)}
@@ -208,12 +219,15 @@ export const ModalManageTodoTags = ({
                             {isArmed ? (
                                 <Button
                                     color="danger"
+                                    loading={tagCalls.isBusy(category.categoryId)}
                                     size="sm"
                                     variant="solid"
-                                    onClick={() => {
-                                        setArmedDeleteId(null);
-                                        void onDelete(category.categoryId);
-                                    }}
+                                    onClick={() =>
+                                        void tagCalls.run(category.categoryId, async () => {
+                                            await onDelete(category.categoryId);
+                                            setArmedDeleteId(null);
+                                        })
+                                    }
                                 >
                                     {t.chat.todoPane.tags.deleteConfirm}
                                 </Button>
@@ -262,7 +276,8 @@ export const ModalManageTodoTags = ({
                     }}
                 />
                 <Button
-                    disabled={busy || newName.trim().length === 0}
+                    disabled={newName.trim().length === 0}
+                    loading={busy}
                     size="sm"
                     variant="soft"
                     onClick={() => void handleCreate()}

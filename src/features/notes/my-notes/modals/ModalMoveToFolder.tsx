@@ -6,6 +6,7 @@ import { Box, Button, List, ListItem, ListItemButton, Typography } from "@mui/jo
 
 import { useNoteModalHostZIndex } from "../../../../components/modals/noteModalHostZIndex";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { useTranslation } from "../../../../i18n";
 import { compareText } from "../../../../i18n/collate";
 import { g } from "../../../../theme/tokens";
@@ -25,7 +26,8 @@ type ModalMoveToFolderProps = {
     showDetachHint?: boolean;
     onClose: () => void;
     // null = move to the My Notes root.
-    onSelect: (folderId: number | null) => void;
+    /** A promise returned here keeps the dialog up, busy, until the move is done. */
+    onSelect: (folderId: number | null) => unknown;
 };
 
 type FolderRow = { folder: MyNoteFolderProps; depth: number };
@@ -72,6 +74,7 @@ export const ModalMoveToFolder = (props: ModalMoveToFolderProps) => {
         onClose,
         onSelect,
     } = props;
+    const saving = useBusyAction();
     const { t } = useTranslation();
     const hostZIndex = useNoteModalHostZIndex();
 
@@ -103,14 +106,24 @@ export const ModalMoveToFolder = (props: ModalMoveToFolderProps) => {
             title={t.notes.folders.moveTitle}
             actions={
                 <>
-                    <Button color="neutral" variant="plain" onClick={onClose}>
+                    <Button
+                        color="neutral"
+                        disabled={saving.busy}
+                        variant="plain"
+                        onClick={onClose}
+                    >
                         {t.notes.folders.cancel}
                     </Button>
                     <Button
                         disabled={selected != null && disabledIds.has(selected)}
+                        loading={saving.busy}
                         onClick={() => {
-                            onSelect(selected);
-                            onClose();
+                            const moving = onSelect(selected);
+                            if (!(moving instanceof Promise)) return onClose();
+                            void saving.run(async () => {
+                                await moving;
+                                onClose();
+                            });
                         }}
                     >
                         {t.notes.folders.move}
@@ -118,7 +131,9 @@ export const ModalMoveToFolder = (props: ModalMoveToFolderProps) => {
                 </>
             }
             ownsListboxPopups
-            onClose={onClose}
+            onClose={() => {
+                if (!saving.busy) onClose();
+            }}
         >
             {showDetachHint && (
                 <Typography level="body-xs" sx={{ mb: 1, color: g.text.secondary }}>

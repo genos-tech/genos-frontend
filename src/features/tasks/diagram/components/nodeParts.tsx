@@ -29,6 +29,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { datePickerSx } from "../../../../components/ui/datePickerSx";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { invisibleHitAreaSx } from "../../../../components/ui/touchTargets";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { useTranslation } from "../../../../i18n";
 import { withTasks } from "../../../../i18n/sections/tasks";
 import { g, type } from "../../../../theme/tokens";
@@ -216,32 +217,40 @@ export const NodeIconButton = ({
 }: {
     /** The button's accessible name: the words of its tooltip. */
     label: string;
-    onClick: () => void;
+    /** A promise returned here keeps the button spinning, and unpressable, until it ends. */
+    onClick: () => unknown;
     children: ReactNode;
     size?: number;
-}) => (
-    <IconButton
-        aria-label={label}
-        size="sm"
-        variant="plain"
-        sx={{
-            "--IconButton-size": `${size}px`,
-            // Drawn small, a 44px tap on a touch screen (MIP-1319): invisible, centred.
-            ...invisibleHitAreaSx("&"),
-            color: g.text.tertiary,
-            "--Icon-color": g.text.tertiary,
-            borderRadius: g.radius.sm,
-            "&:hover": {
-                background: g.hover,
-                color: g.text.primary,
-                "--Icon-color": g.text.primary,
-            },
-        }}
-        onClick={onClick}
-    >
-        {children}
-    </IconButton>
-);
+}) => {
+    const call = useBusyAction();
+    return (
+        <IconButton
+            aria-label={label}
+            loading={call.busy}
+            size="sm"
+            variant="plain"
+            sx={{
+                "--IconButton-size": `${size}px`,
+                // Drawn small, a 44px tap on a touch screen (MIP-1319): invisible, centred.
+                ...invisibleHitAreaSx("&"),
+                color: g.text.tertiary,
+                "--Icon-color": g.text.tertiary,
+                borderRadius: g.radius.sm,
+                "&:hover": {
+                    background: g.hover,
+                    color: g.text.primary,
+                    "--Icon-color": g.text.primary,
+                },
+            }}
+            onClick={() => {
+                const result = onClick();
+                if (result instanceof Promise) void call.run(() => result);
+            }}
+        >
+            {children}
+        </IconButton>
+    );
+};
 
 // --- the schedule editor ---------------------------------------------------------
 

@@ -58,6 +58,7 @@ import { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../hooks/common/useUIStateManagement";
 import { UseTodoGroupsState } from "../../hooks/useTodoGroups";
 import { fmt, useTranslation } from "../../i18n";
+import { trackPending } from "../../services/pending/pendingStore";
 import { UserProps } from "../../types/admin";
 import { TodoGroupProps } from "../../types/chat";
 import { getLocalCurrentDate, getLocalTomorrowDate } from "../../utils/dateUtils";
@@ -364,15 +365,19 @@ export const ToDoPane = (props: ToDoPaneProps) => {
     }, [reveal, rows, displayGroups, showUpcoming]);
 
     const startingRef = useRef(false);
+    // The start buttons spin while the to-do is made.
+    const [starting, setStarting] = useState(false);
     // An empty "Untitled todo" placeholder for that day, opening the pane for
     // editing. Matches the "+ New Todo" affordance.
     const startDay = async (localDate: string) => {
         if (startingRef.current) return;
         startingRef.current = true;
+        setStarting(true);
         try {
             await addItem({ localDate, title: t.chat.todoPane.untitled });
             if (isFutureDay(localDate, getLocalCurrentDate())) revealDay(localDate);
         } finally {
+            setStarting(false);
             setTimeout(() => {
                 startingRef.current = false;
             }, START_SETTLE_MS);
@@ -399,7 +404,8 @@ export const ToDoPane = (props: ToDoPaneProps) => {
     const handleMoveToTomorrow = (itemId: number) => {
         const day = getLocalTomorrowDate();
         void (async () => {
-            if (await moveItem(itemId, day)) revealDay(day);
+            // A menu item has no control to spin: the top bar shows the wait.
+            if (await trackPending(moveItem(itemId, day))) revealDay(day);
         })();
     };
 
@@ -417,7 +423,7 @@ export const ToDoPane = (props: ToDoPaneProps) => {
 
     // "Move to a day…": move, then say where it went, with "Show" (MIP-3411).
     const handleMoveToDay = async (itemId: number, localDate: string) => {
-        const moved = await moveItem(itemId, localDate).catch(() => false);
+        const moved = await trackPending(moveItem(itemId, localDate)).catch(() => false);
         announceMoveToDay({
             moved,
             localDate,
@@ -750,6 +756,7 @@ export const ToDoPane = (props: ToDoPaneProps) => {
                                 {!isMobile && !todayExists && (
                                     <AppTooltip title={t.chat.todoPane.createTodayTooltip}>
                                         <Button
+                                            loading={starting}
                                             size="sm"
                                             startDecorator={<AddIcon sx={{ fontSize: "18px" }} />}
                                             onClick={handleCreateTodayGroup}
@@ -775,6 +782,7 @@ export const ToDoPane = (props: ToDoPaneProps) => {
                                         }
                                     >
                                         <IconButton
+                                            loading={starting}
                                             size="sm"
                                             aria-label={
                                                 startIconDay === "today"

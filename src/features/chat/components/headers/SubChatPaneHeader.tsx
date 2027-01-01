@@ -15,6 +15,7 @@ import { TeamManagementState } from "../../../../hooks/common/useTeamManagement"
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
+import { useInFlight } from "../../../../services/pending/inFlightStore";
 import { g } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
 import { refuseCreateTaskInArchivedChat } from "../../../archive/createTaskGuard";
@@ -121,6 +122,7 @@ export const SubChatPaneHeader = (props: SubChatPaneHeaderProps) => {
           )
         : "";
     const { markAllAsRead } = useMarkAllChatActivityRead({ myself, useCM });
+    const markingRead = useInFlight("mark-read:");
 
     // PUNCH LIST (v3 chatId migration): `subChat.chatId` is `string`
     // post-flip; `ActivityMessageProps.chatId` and the `markAllAsRead`
@@ -183,6 +185,7 @@ export const SubChatPaneHeader = (props: SubChatPaneHeaderProps) => {
                     <AppTooltip size="sm" title={t.chat.headers.markAllReadAria}>
                         <IconButton
                             aria-label={t.chat.headers.markAllReadAria}
+                            loading={markingRead}
                             size="sm"
                             variant="plain"
                             onClick={() => markAllAsRead(subChat.chatType, subChatIdLegacy!)}

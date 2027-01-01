@@ -12,6 +12,8 @@ import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { ConfirmDialog } from "../../../../components/ui/modal/ConfirmDialog";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../../../context/authState";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
+import { useBusyKeys } from "../../../../hooks/common/useBusyKeys";
 import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { fmt, useTranslation } from "../../../../i18n";
 import { UserProps } from "../../../../types/admin";
@@ -111,6 +113,10 @@ export const ModalTeamFolderTags = (props: Props) => {
         [trimmed, allTags]
     );
 
+    // One call at a time per tag, and one create: each control spins while its call runs.
+    const tagCalls = useBusyKeys();
+    const creating = useBusyAction();
+
     const addNew = async () => {
         if (!canCreate) return;
         const created = await createNoteFolderTag(
@@ -150,7 +156,7 @@ export const ModalTeamFolderTags = (props: Props) => {
 
     const askRemoveTag = (tag: NoteFolderTagWithUsage) => {
         if (tag.folderCount > 0) setPendingDelete(tag);
-        else void removeTag(tag);
+        else void tagCalls.run(tag.tagId, () => removeTag(tag));
     };
 
     const removeTag = async (tag: NoteFolderTagWithUsage) => {
@@ -226,7 +232,10 @@ export const ModalTeamFolderTags = (props: Props) => {
                                     autoFocus
                                     onChange={(e) => setEditName(e.target.value)}
                                     onKeyDown={(e) => {
-                                        if (e.key === "Enter") void commitRename(tag.tagId);
+                                        if (e.key === "Enter")
+                                            void tagCalls.run(tag.tagId, () =>
+                                                commitRename(tag.tagId)
+                                            );
                                         if (e.key === "Escape") setEditingTagId(null);
                                     }}
                                 />
@@ -293,10 +302,14 @@ export const ModalTeamFolderTags = (props: Props) => {
                                 title={`${t.notes.folders.rename} · ${t.notes.teamNotes.tagTeamWide}`}
                             >
                                 <IconButton
+                                    loading={tagCalls.isBusy(tag.tagId)}
                                     size="sm"
                                     variant="plain"
                                     onClick={() => {
-                                        if (isEditing) void commitRename(tag.tagId);
+                                        if (isEditing)
+                                            void tagCalls.run(tag.tagId, () =>
+                                                commitRename(tag.tagId)
+                                            );
                                         else {
                                             setEditName(tag.name);
                                             setEditingTagId(tag.tagId);
@@ -312,6 +325,7 @@ export const ModalTeamFolderTags = (props: Props) => {
                             >
                                 <IconButton
                                     color="danger"
+                                    loading={tagCalls.isBusy(tag.tagId)}
                                     size="sm"
                                     variant="plain"
                                     onClick={() => askRemoveTag(tag)}
@@ -349,15 +363,16 @@ export const ModalTeamFolderTags = (props: Props) => {
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     onKeyDown={(e) => {
-                        if (e.key === "Enter") void addNew();
+                        if (e.key === "Enter") void creating.run(addNew);
                     }}
                 />
                 <Button
                     disabled={!canCreate}
+                    loading={creating.busy}
                     size="sm"
                     startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
                     variant="soft"
-                    onClick={() => void addNew()}
+                    onClick={() => void creating.run(addNew)}
                 >
                     {t.notes.folders.create}
                 </Button>

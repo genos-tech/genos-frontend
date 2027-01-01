@@ -8,6 +8,7 @@ import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { EmptyState } from "../../../components/ui/feedback/EmptyState";
 import { InlineTitleEdit } from "../../../components/ui/fields/InlineTitleEdit";
 import { ModalFrame } from "../../../components/ui/modal/ModalFrame";
+import { useBusyKeys } from "../../../hooks/common/useBusyKeys";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
 import { g } from "../../../theme/tokens";
@@ -80,6 +81,9 @@ export const ModalManageSkillTags = ({
         setError(null);
     };
 
+    // Rename, recolour and delete: one at a time per tag, with a spinner on its button.
+    const tagCalls = useBusyKeys();
+
     const commitRename = async (tag: SkillTag, next: string) => {
         const valid = validName(next, tags, tag.tagId);
         if (!valid) {
@@ -99,6 +103,7 @@ export const ModalManageSkillTags = ({
     };
 
     const create = async () => {
+        if (busy) return;
         const valid = validName(newName, tags);
         if (!valid) {
             setError(invalidName);
@@ -120,9 +125,9 @@ export const ModalManageSkillTags = ({
     };
 
     const remove = async (tag: SkillTag) => {
-        setArmedDeleteId(null);
         setError(null);
         if (!(await onDelete(tag.tagId))) setError(f.tagsDeleteFailed);
+        setArmedDeleteId(null);
     };
 
     return (
@@ -162,12 +167,15 @@ export const ModalManageSkillTags = ({
                             ariaLabel={f.tagsRename}
                             editing={renamingId === tag.tagId}
                             maxLength={SKILL_LIMITS.tagMax}
+                            readOnly={tagCalls.isBusy(tag.tagId)}
                             sx={{ flex: 1, minWidth: 0 }}
                             value={tag.name}
                             renderValue={(name) => (
                                 <ProjectTagChip label={name} tagColor={tag.color} />
                             )}
-                            onCommit={(next) => void commitRename(tag, next)}
+                            onCommit={(next) =>
+                                void tagCalls.run(tag.tagId, () => commitRename(tag, next))
+                            }
                             onEditingChange={(editing) =>
                                 setRenamingId(editing ? tag.tagId : null)
                             }
@@ -175,6 +183,7 @@ export const ModalManageSkillTags = ({
                         <AppTooltip title={f.tagsRename}>
                             <IconButton
                                 aria-label={`${f.tagsRename}: ${tag.name}`}
+                                loading={tagCalls.isBusy(tag.tagId)}
                                 size="sm"
                                 variant="plain"
                                 onClick={() => setRenamingId(tag.tagId)}
@@ -185,9 +194,10 @@ export const ModalManageSkillTags = ({
                         {armedDeleteId === tag.tagId ? (
                             <Button
                                 color="danger"
+                                loading={tagCalls.isBusy(tag.tagId)}
                                 size="sm"
                                 variant="solid"
-                                onClick={() => void remove(tag)}
+                                onClick={() => void tagCalls.run(tag.tagId, () => remove(tag))}
                             >
                                 {f.tagsDeleteConfirm}
                             </Button>
@@ -245,7 +255,8 @@ export const ModalManageSkillTags = ({
                     }}
                 />
                 <Button
-                    disabled={busy || newName.trim().length === 0}
+                    disabled={newName.trim().length === 0}
+                    loading={busy}
                     size="sm"
                     variant="soft"
                     onClick={() => void create()}
