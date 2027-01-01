@@ -538,11 +538,11 @@ export const UserProfile = (props: UserProfileProps) => {
                                     user={user}
                                 />
 
-                                <Stack
-                                    direction={{ xs: "column", sm: "row" }}
-                                    flexWrap="wrap"
-                                    spacing={2}
-                                >
+                                {/* One row at every width: the copy button
+                                            stays beside the address it copies,
+                                            and a long address wraps inside its
+                                            own column instead. */}
+                                <Stack alignItems="center" direction="row" spacing={2}>
                                     <Typography
                                         component="a"
                                         href={`mailto:${profileUser?.userEmail}`}
@@ -560,6 +560,8 @@ export const UserProfile = (props: UserProfileProps) => {
                                             cursor: "pointer",
                                             transition: "all 0.2s ease",
                                             fontSize: rem(14),
+                                            minWidth: 0,
+                                            overflowWrap: "anywhere",
                                             "&:hover": {
                                                 color: g.accent.text,
                                             },
