@@ -2162,7 +2162,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 onSubmit={(name) => {
                     if (!folderNameModal) return;
                     if (folderNameModal.mode === "create") {
-                        void useNM.createMyNoteFolder(name, folderNameModal.parentFolderId);
+                        return useNM.createMyNoteFolder(name, folderNameModal.parentFolderId);
                     } else {
                         void useNM.renameMyNoteFolder(folderNameModal.folder.folderId, name);
                     }
@@ -2281,7 +2281,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                         void useNM.renameTeamNoteFolder(teamFolderModal.folder.folderId, name);
                         return;
                     }
-                    void (async () => {
+                    return (async () => {
                         const folder = await useNM.createTeamNoteFolder({
                             name,
                             visibility,
@@ -2372,7 +2372,7 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 onClose={() => setTeamMoveModal(null)}
                 onSelect={(folderId) => {
                     if (!teamMoveModal) return;
-                    void useNM.moveTeamNoteFolder(teamMoveModal.folderId, folderId);
+                    return useNM.moveTeamNoteFolder(teamMoveModal.folderId, folderId);
                 }}
             />
             <ModalDeleteFolder

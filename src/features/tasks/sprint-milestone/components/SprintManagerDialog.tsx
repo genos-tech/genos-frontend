@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EditIcon from "@mui/icons-material/Edit";
-import { Box, Button, Chip, IconButton, Input, Option, Select, Stack, Typography } from "@mui/joy";
+import { Box, Button, Chip, CircularProgress, IconButton, Input, Option, Select, Stack, Typography } from "@mui/joy";
 import { useTheme } from "@mui/joy/styles";
 
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
@@ -17,6 +17,8 @@ import { Sprint } from "../types";
 import { MILESTONE_LIST_STATUSES } from "../utils/sortMilestones";
 import { sprintBucketOf } from "../utils/sprintBucket";
 import { DeleteSprintModal } from "./DeleteSprintModal";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
+import { useBusyKeys } from "../../../../hooks/common/useBusyKeys";
 
 type Props = {
     open: boolean;
@@ -45,6 +47,8 @@ const SprintRow = ({
     const [end, setEnd] = useState(sprint.endDate);
     const [error, setError] = useState<string | null>(null);
     const [confirmingDelete, setConfirmingDelete] = useState(false);
+    const saving = useBusyAction();
+    const moving = useBusyKeys();
 
     useEffect(() => {
         setName(sprint.name);
@@ -144,7 +148,7 @@ const SprintRow = ({
                             value={end}
                             onChange={(e) => setEnd(e.target.value)}
                         />
-                        <Button size="sm" onClick={save}>
+                        <Button size="sm" loading={saving.busy} onClick={() => void saving.run(save)}>
                             {t.tasks.sprintManager.saveButton}
                         </Button>
                         <Button
@@ -212,13 +216,17 @@ const SprintRow = ({
                                     size="sm"
                                     sx={{ minWidth: 160 }}
                                     value={null}
+                                    disabled={moving.isBusy(m.milestoneId)}
+                                    endDecorator={
+                                        moving.isBusy(m.milestoneId) ? (
+                                            <CircularProgress size="sm" />
+                                        ) : null
+                                    }
                                     onChange={async (_, v) => {
                                         if (v === undefined || v === null) return;
                                         const target = v === -1 ? null : Number(v);
-                                        await useSM.moveMilestone(
-                                            m.milestoneId,
-                                            target,
-                                            projectId
+                                        await moving.run(m.milestoneId, () =>
+                                            useSM.moveMilestone(m.milestoneId, target, projectId)
                                         );
                                     }}
                                 >

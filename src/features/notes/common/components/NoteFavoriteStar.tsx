@@ -6,6 +6,7 @@ import { NAV_KEEP_CLASS } from "../../../../components/ui/nav/navStyles";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { NoteSidebarRowNM } from "./noteSidebarSlices";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 
 /**
  * A note row's favorite star (MIP-1430): a lit star stays visible, an unlit one appears with
@@ -26,8 +27,10 @@ export const NoteFavoriteStar = ({
 }) => {
     const { t } = useTranslation();
     const isFavorited = useNM.isNoteFavorited(noteId, noteType);
+    const saving = useBusyAction();
     return (
         <IconButton
+            loading={saving.busy}
             className={`favorite-btn${isFavorited ? ` ${NAV_KEEP_CLASS}` : ""}`}
             size="sm"
             variant="plain"
@@ -42,7 +45,7 @@ export const NoteFavoriteStar = ({
             }}
             onClick={(e) => {
                 e.stopPropagation();
-                void useNM.toggleFavorite(noteId, noteType);
+                void saving.run(async () => useNM.toggleFavorite(noteId, noteType));
             }}
         >
             {isFavorited ? (

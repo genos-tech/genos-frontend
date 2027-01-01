@@ -35,6 +35,7 @@ import { g, type } from "../../../../theme/tokens";
 import { DEPENDENCY_COLOR, HANDLE } from "../types";
 import type { ScheduleHealthTone } from "../utils/scheduleStatus";
 import { HEALTH_COLOR } from "./nodeTone";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 
 // --- handles -----------------------------------------------------------------
 
@@ -216,10 +217,13 @@ export const NodeIconButton = ({
 }: {
     /** The button's accessible name: the words of its tooltip. */
     label: string;
-    onClick: () => void;
+    /** A promise returned here keeps the button spinning, and unpressable, until it ends. */
+    onClick: () => unknown;
     children: ReactNode;
     size?: number;
-}) => (
+}) => {
+    const call = useBusyAction();
+    return (
     <IconButton
         aria-label={label}
         size="sm"
@@ -237,11 +241,16 @@ export const NodeIconButton = ({
                 "--Icon-color": g.text.primary,
             },
         }}
-        onClick={onClick}
+        loading={call.busy}
+        onClick={() => {
+            const result = onClick();
+            if (result instanceof Promise) void call.run(() => result);
+        }}
     >
         {children}
     </IconButton>
-);
+    );
+};
 
 // --- the schedule editor ---------------------------------------------------------
 

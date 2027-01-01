@@ -5,6 +5,7 @@ import { Button, Input } from "@mui/joy";
 import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 
 type ModalFolderNameProps = {
     open: boolean;
@@ -14,7 +15,7 @@ type ModalFolderNameProps = {
     initialName?: string;
     onClose: () => void;
     /** Called with the trimmed, non-empty name. */
-    onSubmit: (name: string) => void;
+    onSubmit: (name: string) => unknown;
 };
 
 // Dual-purpose "New folder" / "Rename folder" dialog: a single name
@@ -33,10 +34,16 @@ export const ModalFolderName = (props: ModalFolderNameProps) => {
     const trimmed = name.trim();
     const canSubmit = trimmed.length > 0 && trimmed.length <= 255;
 
+    const creating = useBusyAction();
     const submit = () => {
-        if (!canSubmit) return;
-        onSubmit(trimmed);
-        onClose();
+        if (!canSubmit || creating.busy) return;
+        // A promise returned here keeps the dialog up, with a spinner on the button (MIP-4239).
+        const saving = onSubmit(trimmed);
+        if (!(saving instanceof Promise)) return onClose();
+        void creating.run(async () => {
+            await saving;
+            onClose();
+        });
     };
 
     return (
@@ -50,7 +57,7 @@ export const ModalFolderName = (props: ModalFolderNameProps) => {
                     <Button color="neutral" variant="plain" onClick={onClose}>
                         {t.notes.folders.cancel}
                     </Button>
-                    <Button disabled={!canSubmit} onClick={submit}>
+                    <Button disabled={!canSubmit} loading={creating.busy} onClick={submit}>
                         {mode === "create" ? t.notes.folders.create : t.notes.folders.save}
                     </Button>
                 </>

@@ -65,6 +65,7 @@ import {
 import type { SkillsHost } from "./skillsHost";
 import { templateBody } from "./skillText";
 import { SkillUpdateDiffDialog } from "./SkillUpdateDiffDialog";
+import { useBusyKeys } from "../../../hooks/common/useBusyKeys";
 
 type Props = {
     teamId: string;
@@ -184,6 +185,9 @@ export const SkillsPage = ({ teamId, host, initialTab }: Props) => {
         }
     };
 
+    // One call at a time per skill, so a second click adds no second copy or install.
+    const skillCalls = useBusyKeys();
+
     const copy = async (skill: SkillRow) => {
         // Copy and Hide are menu items (the menu closes on click): the top bar shows the wait.
         const res = await trackPending(copySkill(accessToken, skill.id, teamId));
@@ -227,7 +231,7 @@ export const SkillsPage = ({ teamId, host, initialTab }: Props) => {
     // From the Installed tab (MIP-2293): the row leaves the list once the server has removed it.
     // On Team skills the row stays and offers Install again.
     const uninstall = async (skill: SkillRow) => {
-        const res = await uninstallSkill(accessToken, skill.id);
+        const res = await trackPending(uninstallSkill(accessToken, skill.id));
         if (res.ok) {
             toast.success(m.hub.uninstalledToast);
             void load(listTab, true);
@@ -434,12 +438,13 @@ export const SkillsPage = ({ teamId, host, initialTab }: Props) => {
                                     ? relativeTimeLabel(skill.updatedAt, t.spotlight, locale)
                                     : ""
                             }
-                            onCopy={() => void copy(skill)}
-                            onInstall={() => void install(skill)}
+                            onCopy={() => void skillCalls.run(skill.id, () => copy(skill))}
+                            installing={skillCalls.isBusy(skill.id)}
+                            onInstall={() => void skillCalls.run(skill.id, () => install(skill))}
                             onOpen={() => setView({ kind: "edit", id: skill.id })}
                             onReport={() => setReporting(skill)}
                             onToggleHidden={() => void toggleHidden(skill)}
-                            onUninstall={() => void uninstall(skill)}
+                            onUninstall={() => void skillCalls.run(skill.id, () => uninstall(skill))}
                             onUpdate={() => setUpdating(skill)}
                             onDelete={() => {
                                 setDeleteError(null);
@@ -499,6 +504,7 @@ type ItemProps = {
     onUpdate: () => void;
     onUninstall: () => void;
     onInstall: () => void;
+    installing: boolean;
 };
 
 /** The one-line footer of an installed row. Both states are `FOOTER_HEIGHT` tall, so a row with
@@ -518,6 +524,7 @@ const SkillListItem = ({
     onUpdate,
     onUninstall,
     onInstall,
+    installing,
 }: ItemProps) => {
     const { t } = useTranslation(withSettings);
     const l = t.settings.genosSkills.list;
@@ -734,6 +741,7 @@ const SkillListItem = ({
                                 height: FOOTER_HEIGHT - 8,
                                 "@media (pointer: coarse)": { height: FOOTER_HEIGHT },
                             }}
+                            loading={installing}
                             onClick={onInstall}
                         >
                             {h.install}

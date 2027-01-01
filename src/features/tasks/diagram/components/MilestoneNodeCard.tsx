@@ -337,7 +337,7 @@ export const MilestoneNodeView = ({
                             <NodeIconButton
                                 label={t.tasks.diagram.tooltips.addTaskToMilestone}
                                 size={24}
-                                onClick={() => void onAddSubtask()}
+                                onClick={onAddSubtask}
                             >
                                 <AddRoundedIcon sx={{ fontSize: 16 }} />
                             </NodeIconButton>

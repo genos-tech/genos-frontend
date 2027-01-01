@@ -33,6 +33,7 @@ import {
     type HubTag,
     type SkillRow,
 } from "./skillsApi";
+import { beginPending } from "../../../services/pending/pendingStore";
 
 /** How long the search waits for the next keystroke before it asks the server. */
 export const HUB_SEARCH_DEBOUNCE_MS = 300;
@@ -170,9 +171,12 @@ export const SkillHub = ({ onOpen, onCopy, onReport }: Props) => {
         if (busy.current.has(skill.id)) return;
         busy.current.add(skill.id);
         const installing = skill.installedVersionNo == null;
+        // A menu item has no control to spin: the top bar shows the wait.
+        const end = beginPending();
         const res = installing
             ? await installSkill(accessToken, skill.id)
             : await uninstallSkill(accessToken, skill.id);
+        end();
         busy.current.delete(skill.id);
         if (!res.ok) {
             toast.error(res.message || (installing ? h.installFailed : h.uninstallFailed));

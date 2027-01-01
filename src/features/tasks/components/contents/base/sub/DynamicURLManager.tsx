@@ -17,6 +17,7 @@ import { TaskProps } from "../../../../../../types/tasks";
 import { isWebUrl, safeWebHref } from "../../../../../../utils/safeHref";
 import { getPageTitle } from "../../../../utils/getPageTitle";
 import { brandColor, resolveLinkBrand } from "../../../../utils/linkBrandIcons";
+import { useBusyAction } from "../../../../../../hooks/common/useBusyAction";
 
 type LinkItem = {
     id: string;
@@ -57,6 +58,8 @@ export const DynamicURLManager = (props: DynamicURLManagerProps) => {
     const [newTitle, setNewTitle] = useState("");
     const [error, setError] = useState("");
     const [errorOpen, setErrorOpen] = useState(false);
+    // A link with no title waits for the page's title: one run, with a spinner.
+    const adding = useBusyAction();
 
     // Check if URL is a GitHub link
     const isGitHubURL = (url: string): boolean => {
@@ -214,7 +217,10 @@ export const DynamicURLManager = (props: DynamicURLManagerProps) => {
                         value={newTitle}
                         onChange={(e) => setNewTitle(e.target.value)}
                     />
-                    <Button color="primary" size="sm" variant="outlined" onClick={handleAddLink}>
+                    <Button color="primary" size="sm" variant="outlined"
+                        loading={adding.busy}
+                        onClick={() => void adding.run(handleAddLink)}
+                    >
                         {t.tasks.dynamicUrl.addButton}
                     </Button>
                     <Button
@@ -305,7 +311,7 @@ type LinkDisplayProps = {
     readOnly?: boolean;
     editingId: string | null;
     onEdit: (id: string | null) => void;
-    onSave: (id: string, url: string, title: string) => void;
+    onSave: (id: string, url: string, title: string) => unknown;
     onDelete: (id: string) => void;
 };
 
@@ -318,6 +324,7 @@ const LinkDisplay = (props: LinkDisplayProps) => {
     // link, `undefined` if it is not (a `javascript:` URL stored before the form
     // refused them). Computed once so the anchor and its guard cannot disagree.
     const webHref = safeWebHref(link.url);
+    const saving = useBusyAction();
 
     useEffect(() => {
         if (editingId !== link.id) {
@@ -356,7 +363,10 @@ const LinkDisplay = (props: LinkDisplayProps) => {
                     color="primary"
                     size="sm"
                     variant="outlined"
-                    onClick={() => onSave(link.id, editUrl, editTitle)}
+                    loading={saving.busy}
+                    onClick={() =>
+                        void saving.run(async () => onSave(link.id, editUrl, editTitle))
+                    }
                 >
                     {t.tasks.dynamicUrl.saveButton}
                 </Button>

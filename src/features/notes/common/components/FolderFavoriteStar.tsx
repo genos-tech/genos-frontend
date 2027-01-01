@@ -6,6 +6,7 @@ import { NAV_KEEP_CLASS } from "../../../../components/ui/nav/navStyles";
 import { useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { NoteSidebarRowNM } from "./noteSidebarSlices";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 
 // A folder row's favorite star (MIP-747): always shown once starred
 // (NAV_KEEP_CLASS opts it out of the row's action fade), otherwise revealed
@@ -19,8 +20,10 @@ export const FolderFavoriteStar = ({
 }) => {
     const { t } = useTranslation();
     const isFavorited = useNM.isFolderFavorited(folderId);
+    const saving = useBusyAction();
     return (
         <IconButton
+            loading={saving.busy}
             className={isFavorited ? NAV_KEEP_CLASS : undefined}
             data-testid={`folder-favorite-${folderId}`}
             size="sm"
@@ -36,7 +39,7 @@ export const FolderFavoriteStar = ({
             }}
             onClick={(e) => {
                 e.stopPropagation();
-                void useNM.toggleFolderFavorite(folderId);
+                void saving.run(async () => useNM.toggleFolderFavorite(folderId));
             }}
         >
             {isFavorited ? (

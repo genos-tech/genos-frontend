@@ -53,6 +53,7 @@ import {
 import { SkillSharesField } from "./SkillSharesField";
 import type { SkillsHost } from "./skillsHost";
 import { slugify } from "./skillText";
+import { useBusyAction } from "../../../hooks/common/useBusyAction";
 
 type Props = {
     skillId: string;
@@ -104,6 +105,7 @@ export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBa
     const defaultTitle = m.newDefaultTitle;
     const { accessToken } = useAuth();
 
+    const copying = useBusyAction();
     const [skill, setSkill] = useState<SkillRow | null>(null);
     const [loadState, setLoadState] = useState<"loading" | "ready" | "failed">("loading");
     const [draft, setDraft] = useState<SkillDraft | null>(null);
@@ -530,7 +532,8 @@ export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBa
                                     size="sm"
                                     startDecorator={<ContentCopyRoundedIcon />}
                                     variant="solid"
-                                    onClick={() => void copy()}
+                                    loading={copying.busy}
+                                    onClick={() => void copying.run(copy)}
                                 >
                                     {m.list.copy}
                                 </Button>

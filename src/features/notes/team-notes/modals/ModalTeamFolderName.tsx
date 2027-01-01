@@ -18,6 +18,7 @@ import { fmt, useTranslation } from "../../../../i18n";
 import { g } from "../../../../theme/tokens";
 import { NoteFolderVisibility } from "../../../../types/notes";
 import { useTeamConnections } from "../../../admin/components/team/useTeamConnections";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 
 export type TeamFolderNameMode = "create-root" | "create-child" | "rename";
 
@@ -37,7 +38,7 @@ type Props = {
         visibility: NoteFolderVisibility | null,
         /** Teams to offer the new folder to. Empty unless sharing. */
         guestTeamIds: string[]
-    ) => void;
+    ) => unknown;
 };
 
 // Create or rename a team folder. Unlike the My Notes dialog this also
@@ -92,10 +93,16 @@ export const ModalTeamFolderName = (props: Props) => {
         trimmed.length <= 255 &&
         (!shareExternally || guestTeamIds.length > 0);
 
+    const creating = useBusyAction();
     const submit = () => {
-        if (!isValid) return;
-        onSubmit(trimmed, shareExternally ? "private" : visibility, guestTeamIds);
-        onClose();
+        if (!isValid || creating.busy) return;
+        // A promise returned here keeps the dialog up, with a spinner on the button (MIP-4239).
+        const saving = onSubmit(trimmed, shareExternally ? "private" : visibility, guestTeamIds);
+        if (!(saving instanceof Promise)) return onClose();
+        void creating.run(async () => {
+            await saving;
+            onClose();
+        });
     };
 
     const choose = (value: string) => {
@@ -119,7 +126,7 @@ export const ModalTeamFolderName = (props: Props) => {
                     <Button color="neutral" variant="plain" onClick={onClose}>
                         {t.notes.folders.cancel}
                     </Button>
-                    <Button disabled={!isValid} onClick={submit}>
+                    <Button disabled={!isValid} loading={creating.busy} onClick={submit}>
                         {mode === "rename" ? t.notes.folders.save : t.notes.folders.create}
                     </Button>
                 </>
