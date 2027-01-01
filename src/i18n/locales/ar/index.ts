@@ -4207,6 +4207,20 @@ export const ar: DeepPartial<FullMessages> = {
                 closeButton: "إغلاق",
             },
         },
+        // Somebody outside the project, picked as assignee (MIP-4177).
+        outsider: {
+            mark: "ليس في هذا المشروع",
+            addAndAssignTitle: "إضافة {name} إلى {project} وإسناد المهمة؟",
+            addTitle: "إضافة {name} إلى {project}؟",
+            addBody: "سيتمكن من رؤية مهام المشروع وملاحظاته ومحادثته.",
+            addAndAssign: "إضافة وإسناد",
+            add: "إضافة",
+            addToProject: "إضافة إلى المشروع",
+            cannotAddTitle: "{name} ليس في {project}",
+            cannotAddBody: "اطلب من أحد أعضاء المشروع إضافته.",
+            ok: "حسنًا",
+            addFailed: "تعذرت الإضافة. حاول مرة أخرى أو اطلب من أحد أعضاء المشروع.",
+        },
         picker: {
             noSprintLabel: "بدون سبرنت",
             noMilestoneLabel: "بدون معلم",

@@ -20,10 +20,10 @@ import {
 } from "../../utils/taskFieldRules";
 import { effortLevels, priorities } from "../../utils/taskMeta";
 import {
+    AssigneeAutocomplete,
     CellDateInput,
     CellTextInput,
     ChipSelect,
-    MemberAutocomplete,
     TagAutocomplete,
 } from "./cellEditors";
 import { depthRowLeftBorder } from "./depthTone";
@@ -54,6 +54,8 @@ type QuickAddTaskRowProps = {
     // user opts in (Settings → Tasks); see `getQuickAddBlockingFields`.
     fieldRules: TaskFieldRules | null;
     creatorUserId: string;
+    /** The team the creator is in: who may be marked as outside the project (MIP-4177). */
+    teamId?: string | null;
     // The table owns the actual create call (createQuickTask + optimistic
     // allTasks insert). Rejections surface here as an inline error.
     onSubmit: (draft: QuickAddDraft) => Promise<void>;
@@ -89,6 +91,7 @@ export const QuickAddTaskRow = (props: QuickAddTaskRowProps) => {
         projectTags,
         fieldRules,
         creatorUserId,
+        teamId,
         onSubmit,
         onClose,
         onDirtyChange,
@@ -300,12 +303,14 @@ export const QuickAddTaskRow = (props: QuickAddTaskRowProps) => {
                 const currentAssignee =
                     teamMembers.find((member) => member.userId === assigneeId) || null;
                 return (
-                    <MemberAutocomplete
+                    <AssigneeAutocomplete
                         ariaLabel={t.tasks.table.columns.assignee}
                         disabled={isSubmitting}
                         members={teamMembers}
                         placeholder={t.tasks.table.searchMembersPlaceholder}
+                        projectId={parentTask.projectId}
                         value={currentAssignee}
+                        viewer={{ userId: creatorUserId, teamId }}
                         onChange={(member) => setAssigneeId(member?.userId ?? null)}
                     />
                 );
