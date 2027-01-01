@@ -59,6 +59,7 @@ import { resendVerificationEmail } from "../services/emailVerification";
 import { requestPasswordReset } from "../services/passwordReset";
 import { signIn } from "../services/signin";
 import { appleSignInRemembered } from "../utils/appleSignInHint";
+import { markJustSignedIn } from "../utils/firstWorkspace";
 import { turnstileSiteKey } from "../utils/turnstile";
 import type { AppleSignInButtonProps } from "./AppleSignInButton";
 import { DemoStarting } from "./DemoStarting";
@@ -219,7 +220,10 @@ export const SignInForm = () => {
 
         if (signInRes.user_id) {
             // Someone sent here to approve an AI app goes back to that request.
-            navigate(takeReturn() ?? "/jointeam");
+            const back = takeReturn();
+            // One workspace only: the team page opens it without asking (MIP-4255).
+            if (!back) markJustSignedIn();
+            navigate(back ?? "/jointeam");
             return true;
         }
         console.error("Failed to get userId from sign-in response:", signInRes);
