@@ -190,7 +190,10 @@ export const TaskCommentList = ({
         latest !== heldComments &&
         !latest.some((c) => c.commentId === focusedCommentId) &&
         heldComments.some((c) => c.commentId === focusedCommentId);
-    if (linkedIsOlder && !view.showAll) setView({ ...view, showAll: true });
+    // Not in the same pass as a change of task: that one starts the view again.
+    if (linkedIsOlder && !view.showAll && view.taskId === shownTaskId) {
+        setView({ ...view, showAll: true });
+    }
     const taskComments = view.showAll ? heldComments : latest;
     const olderCount = heldComments.length - taskComments.length;
     const virtuosoRef = useRef<VirtuosoHandle | null>(null);
