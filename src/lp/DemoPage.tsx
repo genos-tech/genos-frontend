@@ -247,7 +247,7 @@ function DemoBody({ lang, appHref }: { lang: Lang; appHref: (url: string) => str
 export default function GenosDemoPage() {
     return (
         <I18nProvider>
-            <LpShell active="demo">
+            <LpShell active="demo" followsApp>
                 {({ lang, appHref }) => <DemoBody appHref={appHref} lang={lang} />}
             </LpShell>
         </I18nProvider>
