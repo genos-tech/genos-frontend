@@ -48,7 +48,11 @@ import {
     TreePosition,
 } from "../../utils/cascadeTreePosition";
 import { selectChildrenByParent } from "../../utils/childrenByParent";
-import { buildCustomFieldColumns, parseCustomFieldColKey } from "../../utils/customFields";
+import {
+    buildCustomFieldColumns,
+    customFieldValuesEqual,
+    parseCustomFieldColKey,
+} from "../../utils/customFields";
 import {
     DND_ACTIVE_ATTR,
     installFamilyFocusStyles,
@@ -955,7 +959,11 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
                 if (!Number.isFinite(projectId) || projectId <= 0) {
                     return updatedRow;
                 }
-                const prevRow = currentDisplayingTasks.find((t) => t.id === updatedRow.id);
+                // The row before this edit, looked up as for a task below.
+                const prevRow =
+                    latestForRowUpdate.current.displaying.find(
+                        (t) => String(t.id) === String(updatedRow.id)
+                    ) ?? useTM.allTasks.find((t) => String(t.id) === String(updatedRow.id));
                 const patch: Parameters<typeof useSM.updateExistingMilestone>[0] = {
                     milestoneId: updatedRow.milestoneId,
                 };
@@ -996,6 +1004,17 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
                     .join("|");
                 if (prevTagNames !== nextTagNames) {
                     patch.tags = updatedRow.tags ?? [];
+                }
+                // The whole map, which replaces the stored one. Never send a row
+                // that carries no map: {} would clear every field.
+                if (
+                    updatedRow.customFieldValues != null &&
+                    !customFieldValuesEqual(
+                        updatedRow.customFieldValues,
+                        prevRow?.customFieldValues ?? {}
+                    )
+                ) {
+                    patch.customFieldValues = updatedRow.customFieldValues;
                 }
 
                 // Nothing actually changed beyond the bookkeeping id; skip

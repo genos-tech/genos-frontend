@@ -37,3 +37,41 @@ export const firstWorkspaceName = (
     if (!name || name.includes("@")) return fallback;
     return template.replace("{name}", name);
 };
+
+/**
+ * The one workspace to open without asking (MIP-4255): right after a sign-in, when there is
+ * nothing to choose. Every other visit to the team page, and every visit with more than one team
+ * or an invite waiting, shows the page as before.
+ */
+export const teamToOpenAfterSignIn = <T>(input: {
+    teams: readonly T[] | null;
+    hasPendingInvite: boolean;
+    choose: boolean;
+    justSignedIn: boolean;
+}): T | null =>
+    input.justSignedIn && input.teams?.length === 1 && !input.hasPendingInvite && !input.choose
+        ? input.teams[0]
+        : null;
+
+// This tab's sign-in has just sent the person to the team page. sessionStorage: it is this tab's
+// journey only, and it survives whatever redirects the form and the guards do on the way.
+const SIGNED_IN_KEY = "genos-just-signed-in";
+
+export const markJustSignedIn = (): void => {
+    try {
+        sessionStorage.setItem(SIGNED_IN_KEY, "1");
+    } catch {
+        // Private mode: the person picks their workspace, as before.
+    }
+};
+
+/** Once: reading it clears it. */
+export const takeJustSignedIn = (): boolean => {
+    try {
+        const marked = sessionStorage.getItem(SIGNED_IN_KEY) !== null;
+        sessionStorage.removeItem(SIGNED_IN_KEY);
+        return marked;
+    } catch {
+        return false;
+    }
+};

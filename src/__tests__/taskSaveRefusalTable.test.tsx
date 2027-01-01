@@ -205,7 +205,15 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-const initialRows = () => [makeRow("42"), makeRow("43")];
+const milestoneRow = (extra: Partial<TaskTableProps> = {}) =>
+    makeRow("44", {
+        isMilestone: true,
+        milestoneId: 7,
+        customFieldValues: { "3": "old" },
+        ...extra,
+    } as Partial<TaskTableProps>);
+let extraRows: TaskTableProps[] = [];
+const initialRows = () => [makeRow("42"), makeRow("43"), ...extraRows];
 const initialPreview = () => ({
     id: 42,
     parentTaskId: null,
@@ -221,6 +229,7 @@ const initialPreview = () => ({
 // The table's host state, kept in real React state (as in the app) so the
 // optimistic and the undone writes show up in what is rendered. The spies
 // record each write; the `latest*` variables expose the state they produced.
+const updateExistingMilestone = vi.fn();
 const setAllTasksSpy = vi.fn();
 const setCurrentPreviewTaskSpy = vi.fn();
 let latestAllTasks: TaskTableProps[] = [];
@@ -264,7 +273,7 @@ const Host = () => {
             teamMembers={[user]}
             useCM={{} as never}
             usePM={{ currentProject: { projectId: 1, projectTags: [] } } as never}
-            useSM={{ projectSprints: {} } as never}
+            useSM={{ projectSprints: {}, updateExistingMilestone } as never}
             useTEM={{} as never}
             useTM={useTM as never}
             useUISM={{} as never}
@@ -471,5 +480,49 @@ describe("dropping a task onto another in the task table", () => {
         expect(latestAllTasks.find((r) => r.id === "42")?.parentTaskId).toBe("43");
         expect(latestPreview.parentTaskId).toBe(43);
         expect(bus).toEqual([]);
+    });
+});
+
+describe("a custom-field edit on a milestone row (MIP-4258)", () => {
+    beforeEach(() => {
+        extraRows = [milestoneRow()];
+    });
+    afterEach(() => {
+        extraRows = [];
+    });
+
+    const edit = async (customFieldValues: Record<string, string>) => {
+        updateExistingMilestone.mockReset();
+        updateExistingMilestone.mockResolvedValue({ milestoneId: 7, customFieldValues });
+        renderTable();
+        await waitFor(() => expect(screen.queryByTestId("row-44")).not.toBeNull());
+        await act(async () => {
+            await rowUpdate(milestoneRow({ customFieldValues }));
+        });
+    };
+
+    it("saves the new values through the milestone API and keeps them on the row", async () => {
+        await edit({ "3": "new" });
+
+        expect(updateExistingMilestone).toHaveBeenCalledTimes(1);
+        expect(updateExistingMilestone.mock.calls[0][0]).toEqual({
+            milestoneId: 7,
+            customFieldValues: { "3": "new" },
+        });
+        expect(latestAllTasks.find((t) => String(t.id) === "44")?.customFieldValues).toEqual({
+            "3": "new",
+        });
+    });
+
+    it("saves a cleared field", async () => {
+        await edit({});
+
+        expect(updateExistingMilestone.mock.calls[0][0].customFieldValues).toEqual({});
+    });
+
+    it("sends nothing when the values did not change", async () => {
+        await edit({ "3": "old" });
+
+        expect(updateExistingMilestone).not.toHaveBeenCalled();
     });
 });
