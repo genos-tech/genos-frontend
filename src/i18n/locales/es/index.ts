@@ -2105,6 +2105,10 @@ export const es: DeepPartial<FullMessages> = {
             entryDescription:
                 "Mira en qué se basa Genos cuando te responde, elimina tus conversaciones y decide qué se comparte con tu equipo.",
             entryOpen: "Abrir",
+            appsHeading: "Apps de IA conectadas",
+            appsDescription:
+                "Claude y otras apps que trabajan en Genos como tú. Cambia lo que pueden hacer o desconéctalas.",
+            appsOpen: "Abrir",
             backToSettings: "Ajustes de Genos",
             title: "Lo que Genos recuerda",
             intro: "Genos no guarda un almacén aparte de «recuerdos». Abajo está lo que usa cuando te responde, más un registro privado que guarda de tu actividad. Aquí puedes ver cada una y eliminar lo que no quieras que se conserve.",
@@ -2592,7 +2596,8 @@ export const es: DeepPartial<FullMessages> = {
             change: "Cambiar",
             done: "Listo",
             revoke: "Revocar",
-            revokeConfirm: "¿Revocar {name}? Dejará de funcionar de inmediato.",
+            revokeConfirm:
+                "¿Revocar {name}? Dejará de funcionar de inmediato. Lo que ya escribió se queda en Genos.",
             revokeYes: "Revocar",
             cancel: "Cancelar",
             readLabel: "Leer lo que puedes ver",
@@ -2730,7 +2735,7 @@ export const es: DeepPartial<FullMessages> = {
                     "Una clave conecta scripts, CI y agentes sin navegador. Da todas las herramientas de Genos y los 3 comandos que ofrece el servidor de Genos, pero no las habilidades /genos:: para tenerlas en Claude Code, inicia sesión con el plugin. No conectes las dos formas.",
                 keyVsPluginLink: "Clave o inicio de sesión: cuál usar",
                 blurb: "Usa una clave para llamar a la API de Genos desde tus scripts y herramientas. La clave actúa como tú, así que solo puede acceder a lo que tú puedes ver.",
-                namePlaceholder: "¿Para qué sirve? Ej.: bot de CI",
+                namePlaceholder: "¿Qué usa esta clave? Ej.: Cursor, bot de CI",
                 scopeRead: "Leer",
                 scopeWrite: "leer y escribir",
                 create: "Crear clave",
@@ -4722,6 +4727,7 @@ export const es: DeepPartial<FullMessages> = {
             deleteFileLabel: 'Eliminar "{name}"',
             // TODO(copy): MIP-1777 draft wording, to be read by a native speaker. The empty comment list and the attachment drop zone of the task / milestone panel.
             noComments: "Aún no hay comentarios",
+            olderComments: "Comentarios anteriores ({count})",
             dropFilesHere: "Arrastra y suelta archivos aquí",
             dropFilesBrowse: "o usa el botón de abajo para explorar",
         },
@@ -5990,7 +5996,12 @@ export const es: DeepPartial<FullMessages> = {
                 mcpHintNamed: "Hecho desde tu app conectada «{name}» (MCP), no escrito en Genos",
                 apiKeyHint: "Hecho con una clave de API, no escrito en Genos",
                 apiKeyHintNamed: "Hecho con tu clave de API «{name}», no escrito en Genos",
-                apps: { claude: "Claude", chatgpt: "ChatGPT" },
+                apps: {
+                    claude: "Claude",
+                    chatgpt: "ChatGPT",
+                    cursor: "Cursor",
+                    windsurf: "Windsurf",
+                },
                 viaApp: "vía {app}",
                 // TODO(copy): MIP-3284 draft wording for a native reader.
                 presence: {

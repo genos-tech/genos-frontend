@@ -990,7 +990,8 @@ export const hi: DeepPartial<FullMessages> = {
             change: "बदलें",
             done: "हो गया",
             revoke: "रद्द करें",
-            revokeConfirm: "{name} को रद्द करें? यह तुरंत काम करना बंद कर देगा।",
+            revokeConfirm:
+                "{name} को रद्द करें? यह तुरंत काम करना बंद कर देगा। इसका पहले लिखा हुआ Genos में बना रहेगा।",
             revokeYes: "रद्द करें",
             cancel: "रद्द करें",
             readLabel: "जो आप देख सकते हैं, उसे पढ़ना",
@@ -1127,7 +1128,7 @@ export const hi: DeepPartial<FullMessages> = {
                     "कुंजी स्क्रिप्ट, CI और बिना ब्राउज़र वाले एजेंट को जोड़ती है। इससे Genos के सभी टूल और Genos सर्वर के 3 कमांड मिलते हैं, लेकिन /genos: स्किल नहीं: Claude Code में वे पाने के लिए इसके बजाय प्लगइन से साइन इन करें। दोनों को कनेक्ट न करें।",
                 keyVsPluginLink: "कुंजी या साइन-इन: कौन सा चुनें",
                 blurb: "अपनी स्क्रिप्ट और टूल से Genos API को कॉल करने के लिए एक कुंजी का उपयोग करें। कुंजी आपकी तरह कार्य करती है, इसलिए यह केवल वही देख सकती है जो आप देख सकते हैं।",
-                namePlaceholder: "यह कुंजी किस लिए है? जैसे CI बॉट",
+                namePlaceholder: "यह कुंजी कौन इस्तेमाल करता है? जैसे Cursor, CI बॉट",
                 scopeRead: "पढ़ना",
                 scopeWrite: "पढ़ें और लिखें",
                 create: "कुंजी बनाएं",
@@ -2542,6 +2543,10 @@ export const hi: DeepPartial<FullMessages> = {
             entryDescription:
                 "देखें कि जवाब देते समय Genos किन चीज़ों का सहारा लेता है, अपनी बातचीत हटाएँ, और चुनें कि आपकी टीम के साथ क्या साझा हो।",
             entryOpen: "खोलें",
+            appsHeading: "कनेक्टेड AI ऐप",
+            appsDescription:
+                "Claude और दूसरे ऐप जो आपकी तरफ़ से Genos में काम करते हैं। उनकी अनुमति बदलें या उन्हें हटाएँ।",
+            appsOpen: "खोलें",
             backToSettings: "Genos सेटिंग्स",
             title: "Genos क्या याद रखता है",
             intro: "Genos “यादों” का कोई अलग भंडार नहीं रखता। नीचे वह है जिसका सहारा वह जवाब देते समय लेता है, और आपकी गतिविधि का एक निजी रिकॉर्ड जो वह रखता है। आप यहाँ हर एक को देख सकते हैं और जो नहीं रखना चाहते उसे हटा सकते हैं।",
@@ -5168,7 +5173,12 @@ export const hi: DeepPartial<FullMessages> = {
                 apiKeyHint: "API कुंजी से किया गया, Genos में टाइप नहीं किया गया",
                 apiKeyHintNamed:
                     "आपकी API कुंजी “{name}” से किया गया, Genos में टाइप नहीं किया गया",
-                apps: { claude: "Claude", chatgpt: "ChatGPT" },
+                apps: {
+                    claude: "Claude",
+                    chatgpt: "ChatGPT",
+                    cursor: "Cursor",
+                    windsurf: "Windsurf",
+                },
                 viaApp: "{app} के ज़रिए",
                 // TODO(copy): MIP-3284 draft wording for a native reader.
                 presence: {
@@ -5343,6 +5353,7 @@ export const hi: DeepPartial<FullMessages> = {
             deleteFileLabel: '"{name}" हटाएँ',
             // TODO(copy): MIP-1777 draft wording, to be read by a native speaker. The empty comment list and the attachment drop zone of the task / milestone panel.
             noComments: "अभी तक कोई टिप्पणी नहीं",
+            olderComments: "पुरानी टिप्पणियाँ ({count})",
             dropFilesHere: "फ़ाइलें यहाँ खींचकर छोड़ें",
             dropFilesBrowse: "या ब्राउज़ करने के लिए नीचे दिए बटन का उपयोग करें",
         },

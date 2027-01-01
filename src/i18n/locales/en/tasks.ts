@@ -1494,6 +1494,7 @@ export const tasks = {
         downloadFileTooltip: 'Download "{name}"',
         deleteFileLabel: 'Delete "{name}"',
         noComments: "No comments yet",
+        olderComments: "Older comments ({count})",
         dropFilesHere: "Drag & Drop files here",
         dropFilesBrowse: "or use the button below to browse",
     },

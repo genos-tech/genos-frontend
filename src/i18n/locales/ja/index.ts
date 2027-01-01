@@ -5280,7 +5280,8 @@ export const ja: DeepPartial<FullMessages> = {
             change: "変更",
             done: "完了",
             revoke: "取り消す",
-            revokeConfirm: "{name} を取り消しますか？すぐに使えなくなります。",
+            revokeConfirm:
+                "{name} を取り消しますか？すぐに使えなくなります。すでに書き込んだ内容は Genos に残ります。",
             revokeYes: "取り消す",
             cancel: "キャンセル",
             readLabel: "あなたが見られる内容を読む",
@@ -5416,7 +5417,7 @@ export const ja: DeepPartial<FullMessages> = {
                     "キーは、スクリプト、CI、ブラウザのないエージェントをつなぐためのものです。Genos のすべてのツールと、Genos サーバーが用意する 3 つのコマンドが使えますが、/genos: スキルは付きません。Claude Code でスキルを使うには、代わりにプラグインでサインインしてください。両方を接続しないでください。",
                 keyVsPluginLink: "キーかサインインか: どちらを使うか",
                 blurb: "キーを使用して、独自のスクリプトやツールから Genos API を呼び出します。キーはユーザーとして機能するため、ユーザーが表示できるものだけを見ることができます。",
-                namePlaceholder: "この鍵は何のためにあるのでしょうか？例えばCIボット",
+                namePlaceholder: "何がこのキーを使いますか？例：Cursor、CIボット",
                 scopeRead: "Read",
                 scopeWrite: "Read & write",
                 create: "キーの作成",
@@ -6829,6 +6830,10 @@ export const ja: DeepPartial<FullMessages> = {
             entryDescription:
                 "Genosが回答に利用するものを確認し、会話を削除し、チームと共有する内容を選べます。",
             entryOpen: "開く",
+            appsHeading: "接続している AI アプリ",
+            appsDescription:
+                "あなたとして Genos を使う Claude などのアプリです。できることの変更や接続の解除ができます。",
+            appsOpen: "開く",
             backToSettings: "Genos設定",
             title: "Genosが記憶していること",
             intro: "Genosは「記憶」を別に保存しているわけではありません。下に、回答するときに参照するものと、あなたの作業について記録している非公開の記録を示します。ここで内容を確認し、残したくないものを削除できます。",
@@ -8827,7 +8832,12 @@ export const ja: DeepPartial<FullMessages> = {
                 apiKeyHint: "API キーから行われた操作です。Genos 上で入力されたものではありません",
                 apiKeyHintNamed:
                     "あなたの API キー「{name}」から行われた操作です。Genos 上で入力されたものではありません",
-                apps: { claude: "Claude", chatgpt: "ChatGPT" },
+                apps: {
+                    claude: "Claude",
+                    chatgpt: "ChatGPT",
+                    cursor: "Cursor",
+                    windsurf: "Windsurf",
+                },
                 viaApp: "{app} 経由",
                 // TODO(copy): MIP-3284 draft wording for a native reader.
                 presence: {
@@ -9085,6 +9095,7 @@ export const ja: DeepPartial<FullMessages> = {
             deleteFileLabel: "「{name}」を削除",
             // TODO(copy): MIP-1777 draft wording, to be read by a native speaker. The empty comment list and the attachment drop zone of the task / milestone panel.
             noComments: "コメントはまだありません",
+            olderComments: "以前のコメント（{count}件）",
             dropFilesHere: "ファイルをここにドラッグ＆ドロップ",
             dropFilesBrowse: "または下のボタンから選択",
         },

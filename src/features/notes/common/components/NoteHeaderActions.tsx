@@ -37,6 +37,7 @@ import { UIStateManagementState } from "../../../../hooks/common/useUIStateManag
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { fmt, useTranslation } from "../../../../i18n";
 import { useNotificationsContext } from "../../../../services/notifications/notificationsContextState";
+import { useInFlight } from "../../../../services/pending/inFlightStore";
 import { shortcutText, useShortcutsVersion } from "../../../../shortcuts";
 import { g, rem } from "../../../../theme/tokens";
 import { UserProps } from "../../../../types/admin";
@@ -141,6 +142,7 @@ export const NoteHeaderActions = ({
     const styles = isDark ? NoteHeaderActionsStyles.dark : NoteHeaderActionsStyles.light;
     const navigate = useNavigate();
     const { t } = useTranslation();
+    const creating = useInFlight("note-create:");
     const isMobile = useIsMobile();
     // Per-note notification mute (in the ⋮ menu, not a header icon).
     const notifCtx = useNotificationsContext();
@@ -636,6 +638,7 @@ export const NoteHeaderActions = ({
                 >
                     <IconButton
                         color="primary"
+                        loading={creating}
                         size="sm"
                         variant="solid"
                         onClick={onCreateNewNote}

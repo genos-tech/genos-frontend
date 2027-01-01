@@ -127,6 +127,8 @@ const ARABIC_SAME_AS_ENGLISH_OK: Record<string, string> = {
     "settings.developer.agentUse.apps.chatgpt": "the product name ChatGPT",
     "tasks.activity.via.apps.claude": "the product name Claude",
     "tasks.activity.via.apps.chatgpt": "the product name ChatGPT",
+    "tasks.activity.via.apps.cursor": "the product name Cursor",
+    "tasks.activity.via.apps.windsurf": "the product name Windsurf",
     "tasks.dashboard.agentActivity.agents.claude": "the product name Claude",
     "tasks.dashboard.agentActivity.agents.chatgpt": "the product name ChatGPT",
     "admin.inviteMembers.emailPlaceholder": "an example e-mail address",

@@ -2046,6 +2046,10 @@ export const ar: DeepPartial<FullMessages> = {
             entryDescription:
                 "اطّلع على ما يعتمد عليه Genos عند الإجابة، واحذف محادثاتك، واختر ما تتم مشاركته مع فريقك.",
             entryOpen: "فتح",
+            appsHeading: "تطبيقات الذكاء الاصطناعي المتصلة",
+            appsDescription:
+                "‏Claude وغيره من التطبيقات التي تعمل في Genos نيابةً عنك. غيّر ما يمكنها فعله أو افصلها.",
+            appsOpen: "فتح",
             backToSettings: "إعدادات Genos",
             title: "ما يتذكره Genos",
             intro: "لا يحتفظ Genos بمخزن منفصل من «الذكريات». أدناه ما يعتمد عليه عندما يجيبك، إضافةً إلى سجلّ خاص يحتفظ به عن نشاطك. يمكنك هنا الاطلاع على كل منها وحذف ما لا تريد الاحتفاظ به.",
@@ -2527,7 +2531,8 @@ export const ar: DeepPartial<FullMessages> = {
             change: "تغيير",
             done: "تم",
             revoke: "إبطال",
-            revokeConfirm: "هل تريد إبطال {name}؟ سيتوقف عن العمل فورًا.",
+            revokeConfirm:
+                "هل تريد إبطال {name}؟ سيتوقف عن العمل فورًا. ما كتبه سابقًا يبقى في Genos.",
             revokeYes: "إبطال",
             cancel: "إلغاء",
             readLabel: "قراءة ما يمكنك رؤيته",
@@ -2662,7 +2667,7 @@ export const ar: DeepPartial<FullMessages> = {
                     "يربط المفتاح السكربتات وCI والوكلاء بلا متصفح. يمنح كل أدوات Genos والأوامر الثلاثة التي يقدمها خادم Genos، لكنه لا يمنح مهارات \u2066/genos:\u2069. للحصول عليها في Claude Code سجّل الدخول عبر الإضافة بدلًا من ذلك. لا تربط الطريقتين معًا.",
                 keyVsPluginLink: "مفتاح أم تسجيل دخول: أيهما تختار",
                 blurb: "استخدم مفتاحًا للاتصال بـ Genos API من البرامج النصية والأدوات الخاصة بك. يعمل المفتاح مثلك، لذلك يمكنه رؤية ما يمكنك رؤيته فقط.",
-                namePlaceholder: "ما الغرض من هذا المفتاح؟ مثال: روبوت CI",
+                namePlaceholder: "ما الذي يستخدم هذا المفتاح؟ مثال: Cursor أو روبوت CI",
                 scopeRead: "قراءة",
                 scopeWrite: "القراءة والكتابة",
                 create: "إنشاء مفتاح",
@@ -4630,6 +4635,7 @@ export const ar: DeepPartial<FullMessages> = {
             deleteFileLabel: 'حذف "{name}"',
             // TODO(copy): MIP-1777 draft wording, to be read by a native speaker. The empty comment list and the attachment drop zone of the task / milestone panel.
             noComments: "لا توجد تعليقات بعد",
+            olderComments: "التعليقات الأقدم ({count})",
             dropFilesHere: "اسحب الملفات وأفلتها هنا",
             dropFilesBrowse: "أو استخدم الزر أدناه للتصفح",
         },
@@ -5874,7 +5880,12 @@ export const ar: DeepPartial<FullMessages> = {
                 mcpHintNamed: "تم عبر تطبيقك المتصل «{name}» (MCP)، وليس كتابةً في Genos",
                 apiKeyHint: "تم باستخدام مفتاح API، وليس كتابةً في Genos",
                 apiKeyHintNamed: "تم باستخدام مفتاح API الخاص بك «{name}»، وليس كتابةً في Genos",
-                apps: { claude: "Claude", chatgpt: "ChatGPT" },
+                apps: {
+                    claude: "Claude",
+                    chatgpt: "ChatGPT",
+                    cursor: "Cursor",
+                    windsurf: "Windsurf",
+                },
                 viaApp: "عبر {app}",
                 // TODO(copy): MIP-3284 draft wording for a native reader.
                 presence: {

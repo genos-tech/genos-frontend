@@ -18,6 +18,7 @@ import { ResolvedUserName } from "../../../../components/ui/avatars/AvatarContex
 import { BaseAvatar } from "../../../../components/ui/avatars/BaseAvatar";
 import { UserAvatar } from "../../../../components/ui/avatars/UserAvatar";
 import { Clickable } from "../../../../components/ui/Clickable";
+import { Spinner } from "../../../../components/ui/feedback/Skeleton";
 import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
@@ -238,7 +239,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
         mode,
         myself,
         teamMembers,
-        onRowUpdate,
+        onRowUpdate: postRowUpdate,
         onDeleteTask,
         onRequestPreview,
         isSelected,
@@ -325,6 +326,23 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
         lastEditingRef.current = editingField;
         if (previous && !editingField) grid?.restoreFocus({ rowId: taskIdStr, col: previous });
     }, [editingField, grid, taskIdStr]);
+
+    // A save shows on its row until the server answers (MIP-4239): the cell may keep the old value
+    // meanwhile. The same edit sent twice (Enter, then blur) is one request.
+    const inFlight = useRef(new Map<string, Promise<TaskTableProps>>());
+    const [saving, setSaving] = useState(false);
+    const onRowUpdate = (next: TaskTableProps): Promise<TaskTableProps> => {
+        const key = JSON.stringify(next);
+        const already = inFlight.current.get(key);
+        if (already) return already;
+        const save = Promise.resolve(postRowUpdate(next)).finally(() => {
+            inFlight.current.delete(key);
+            setSaving(inFlight.current.size > 0);
+        });
+        inFlight.current.set(key, save);
+        setSaving(true);
+        return save;
+    };
 
     const handleStartEdit = (field: string, value: string) => {
         setEditingField(field);
@@ -1454,8 +1472,10 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                         // transform / transition during drag and must
                         // win over our defaults — same merge order as
                         // before.
+                        aria-busy={saving}
                         style={{
                             ...getTableRowStyles(snapshot.isDragging, isSelected, depth),
+                            ...(saving && { opacity: 0.6, cursor: "progress" }),
                             ...provided.draggableProps.style,
                         }}
                         // Hover lives entirely in CSS so toggling the
@@ -1605,10 +1625,17 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                                     // lifts the row from it).
                                     {...{ [GRID_COL_ATTR]: "__drag" }}
                                     className="task-row-drag-handle"
-                                    style={getDragHandleStyles(snapshot.isDragging)}
                                     tabIndex={-1}
+                                    style={{
+                                        ...getDragHandleStyles(snapshot.isDragging),
+                                        ...(saving && { opacity: 1 }),
+                                    }}
                                 >
-                                    <DragIndicatorIcon sx={{ fontSize: 20 }} />
+                                    {saving ? (
+                                        <Spinner size="xs" />
+                                    ) : (
+                                        <DragIndicatorIcon sx={{ fontSize: 20 }} />
+                                    )}
                                 </div>
                             </AppTooltip>
                             {/* Open the task graph anchored on this row.

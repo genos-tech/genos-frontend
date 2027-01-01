@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Socket } from "socket.io-client";
 
 import { useAuth } from "../../../context/authState";
+import { useBusyAction } from "../../../hooks/common/useBusyAction";
 import { useTranslation } from "../../../i18n";
 import { withInbox } from "../../../i18n/sections/inbox";
 import type { InboxItemProps } from "../../../types/common";
@@ -28,6 +29,8 @@ export type InboxResponse = {
     error: string | null;
     approve: () => void;
     reject: () => void;
+    /** The HTTP answer still on its way. */
+    busy: "approve" | "reject" | null;
 };
 
 /**
@@ -47,6 +50,9 @@ export const useInboxResponse = (
     // Answering something you no longer have standing to answer (a claim after ownership moved,
     // a share the host withdrew) has to say so, not no-op.
     const [error, setError] = useState<string | null>(null);
+    // Which answer is on its way over HTTP: its button spins and the other waits (MIP-4239).
+    const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
+    const sending = useBusyAction();
 
     // A request is answered once, so a stored answer outranks the one this card sent.
     const stored = inboxItem.requestStatus;
@@ -122,7 +128,8 @@ export const useInboxResponse = (
 
     const approve = () => {
         if (HTTP_ANSWERED.includes(inboxItem.itemType)) {
-            void respondOverHttp(true);
+            setBusy("approve");
+            void sending.run(() => respondOverHttp(true)).finally(() => setBusy(null));
         } else if (socket && config?.approveEvent) {
             socket.emit(config.approveEvent, { item_id: inboxItem.itemId });
             setLocalStatus("approved");
@@ -131,12 +138,13 @@ export const useInboxResponse = (
 
     const reject = () => {
         if (HTTP_ANSWERED.includes(inboxItem.itemType)) {
-            void respondOverHttp(false);
+            setBusy("reject");
+            void sending.run(() => respondOverHttp(false)).finally(() => setBusy(null));
         } else if (socket && config?.rejectEvent) {
             socket.emit(config.rejectEvent, { item_id: inboxItem.itemId });
             setLocalStatus("rejected");
         }
     };
 
-    return { status, isHandled, error, approve, reject };
+    return { status, isHandled, error, approve, reject, busy };
 };

@@ -26,16 +26,19 @@ import { Socket } from "socket.io-client";
 import { useAuth } from "../../context/authState";
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
+import { useBusyKeys } from "../../hooks/common/useBusyKeys";
 import { useGroupRefusal } from "../../hooks/common/useGroupRefusal";
 import { TeamManagementState } from "../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../hooks/common/useUIStateManagement";
 import { fmt, useTranslation } from "../../i18n";
 import { setMentionGroupRole } from "../../services/mentionGroupLinksApi";
 import { groupLinksOn, isGroupAdmin, MentionGroup } from "../../services/mentionGroupsApi";
+import { trackPending } from "../../services/pending/pendingStore";
 import { UserProps } from "../../types/admin";
 import { AppTooltip } from "../ui/AppTooltip";
 import { AvatarWithStatus } from "../ui/avatars/avatarWithStatus";
 import { EmptyState } from "../ui/feedback/EmptyState";
+import { Spinner } from "../ui/feedback/Skeleton";
 import { InlineTitleEdit } from "../ui/fields/InlineTitleEdit";
 import { SearchField } from "../ui/fields/SearchField";
 import { RadioCardText } from "../ui/groupLinks/RadioCardText";
@@ -81,6 +84,8 @@ export const MentionGroupEditor = ({
     const { accessToken } = useAuth();
     const [roleError, setRoleError] = useState(false);
     const refusal = useGroupRefusal();
+    // Adding and removing a person: a spinner on their row, and one call at a time.
+    const memberCalls = useBusyKeys();
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [deleteKeep, setDeleteKeep] = useState<"keep" | "remove">("keep");
 
@@ -161,7 +166,7 @@ export const MentionGroupEditor = ({
             setEditingDescription(null);
             return;
         }
-        await updateGroup(group.groupId, { description: editingDescription });
+        await trackPending(updateGroup(group.groupId, { description: editingDescription }));
         setEditingDescription(null);
     };
 
@@ -201,7 +206,9 @@ export const MentionGroupEditor = ({
                         renderValue={(name) => <>@{name}</>}
                         sx={{ flex: 1 }}
                         value={group.groupName}
-                        onCommit={(next) => void updateGroup(group.groupId, { groupName: next })}
+                        onCommit={(next) =>
+                            void trackPending(updateGroup(group.groupId, { groupName: next }))
+                        }
                     />
                 ) : (
                     <Typography level="title-lg" sx={{ flex: 1 }}>
@@ -378,10 +385,13 @@ export const MentionGroupEditor = ({
                                 >
                                     <IconButton
                                         color="neutral"
+                                        loading={memberCalls.isBusy(row.userId)}
                                         size="sm"
                                         variant="plain"
                                         onClick={() =>
-                                            void removeMember(group.groupId, row.userId)
+                                            void memberCalls.run(row.userId, () =>
+                                                removeMember(group.groupId, row.userId)
+                                            )
                                         }
                                     >
                                         <CloseRoundedIcon />
@@ -437,8 +447,13 @@ export const MentionGroupEditor = ({
                         {candidateMembers.map((u) => (
                             <ListItem key={u.userId} sx={{ p: 0 }}>
                                 <ListItemButton
+                                    disabled={memberCalls.isBusy(u.userId)}
                                     sx={{ px: 1.5, py: 0.75 }}
-                                    onClick={() => void addMembers(group.groupId, [u.userId])}
+                                    onClick={() =>
+                                        void memberCalls.run(u.userId, () =>
+                                            addMembers(group.groupId, [u.userId])
+                                        )
+                                    }
                                 >
                                     <Box sx={{ mr: 1.25, display: "inline-flex" }}>
                                         <AvatarWithStatus
@@ -465,6 +480,11 @@ export const MentionGroupEditor = ({
                                     <CheckRoundedIcon
                                         sx={{ fontSize: 18, color: "primary.500" }}
                                     />
+                                    {memberCalls.isBusy(u.userId) && (
+                                        <Box sx={{ ml: "auto", display: "inline-flex" }}>
+                                            <Spinner />
+                                        </Box>
+                                    )}
                                 </ListItemButton>
                             </ListItem>
                         ))}

@@ -27,16 +27,18 @@ export const deleteThreadMessage = async (
     _threadId: number,
     messageUuid: string,
     setErrorMessage?: (value: string) => void
-): Promise<void> => {
+): Promise<boolean> => {
     const messages = getMessages().chat.errors;
     if (!messageUuid) {
         setErrorMessage?.(messages.deleteMessageIdUnavailable);
-        return;
+        return false;
     }
     try {
         await channelService.deleteMessage(messageUuid, channelId, chatType as ChannelKind);
+        return true;
     } catch (e) {
         console.error("[deleteThreadMessage] channelService.deleteMessage failed:", e);
         setErrorMessage?.(messages.deleteMessageFailed);
+        return false;
     }
 };

@@ -13,6 +13,7 @@ import { SkeletonRows } from "../../../components/ui/feedback/Skeleton";
 import { toast } from "../../../components/ui/feedback/toastStore";
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { useAuth } from "../../../context/authState";
+import { useBusyAction } from "../../../hooks/common/useBusyAction";
 import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
@@ -104,6 +105,7 @@ export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBa
     const defaultTitle = m.newDefaultTitle;
     const { accessToken } = useAuth();
 
+    const copying = useBusyAction();
     const [skill, setSkill] = useState<SkillRow | null>(null);
     const [loadState, setLoadState] = useState<"loading" | "ready" | "failed">("loading");
     const [draft, setDraft] = useState<SkillDraft | null>(null);
@@ -527,10 +529,11 @@ export const SkillEditor = ({ skillId, teamId, host, publicEnabled = false, onBa
                             skill.visibility !== "private" &&
                             (skill.mine || skill.visibility !== "specific") && (
                                 <Button
+                                    loading={copying.busy}
                                     size="sm"
                                     startDecorator={<ContentCopyRoundedIcon />}
                                     variant="solid"
-                                    onClick={() => void copy()}
+                                    onClick={() => void copying.run(copy)}
                                 >
                                     {m.list.copy}
                                 </Button>

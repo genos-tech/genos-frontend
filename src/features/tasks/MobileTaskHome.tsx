@@ -448,10 +448,7 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                 <ArchiveProjectDialog
                     projectName={usePM.currentProject?.projectName ?? ""}
                     onClose={() => setArchiveAskId(null)}
-                    onConfirm={() => {
-                        setArchiveAskId(null);
-                        void toggleArchive();
-                    }}
+                    onConfirm={toggleArchive}
                 />
             )}
             {openStatuses && openProjectId != null && (

@@ -13,6 +13,7 @@ import { UIStateManagementState } from "../../../../hooks/common/useUIStateManag
 import { NoteManagementState } from "../../../../hooks/notes/useNoteManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
+import { useInFlight } from "../../../../services/pending/inFlightStore";
 import { UserProps } from "../../../../types/admin";
 import { TaskPreview } from "../../../tasks/components/contents/TaskPreview";
 import { BarScope } from "../../../webPart/appBar";
@@ -55,6 +56,7 @@ export const NoteContentRenderer = (props: NoteContentRendererProps) => {
     } = props;
     const isMobile = useIsMobile();
     const { t } = useTranslation();
+    const creatingNote = useInFlight("note-create:My:");
     const { accessToken } = useAuth();
 
     // Note Home page - show dashboard when Home is selected
@@ -82,6 +84,7 @@ export const NoteContentRenderer = (props: NoteContentRendererProps) => {
                         ? {
                               label: t.notes.placeholder.newMyNote,
                               onClick: () => useNM.handleCreateNewMyNote(null),
+                              loading: creatingNote,
                               icon: <NoteAddRoundedIcon />,
                           }
                         : undefined

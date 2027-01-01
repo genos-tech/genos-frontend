@@ -482,6 +482,7 @@ export const InboxBubble = (props: InboxBubbleProps) => {
 
             {isRequest && (
                 <InboxRequestActions
+                    busy={response.busy}
                     error={response.error}
                     status={response.status}
                     onApprove={response.approve}

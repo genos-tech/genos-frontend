@@ -106,7 +106,7 @@ describe("DeveloperSettingsSection", () => {
         });
         render(<DeveloperSettingsSection teamId="t1" />);
 
-        await user.type(screen.getByPlaceholderText(/What is this key for/i), "CI bot");
+        await user.type(screen.getByPlaceholderText(/What uses this key/i), "CI bot");
         await user.click(screen.getByRole("button", { name: /Create key/i }));
 
         const shown = await screen.findByDisplayValue("gnos_THE_ONLY_TIME");
@@ -126,7 +126,7 @@ describe("DeveloperSettingsSection", () => {
             created: KEY,
         });
         render(<DeveloperSettingsSection teamId="t1" />);
-        await user.type(screen.getByPlaceholderText(/What is this key for/i), "CI bot");
+        await user.type(screen.getByPlaceholderText(/What uses this key/i), "CI bot");
         await user.click(screen.getByRole("button", { name: /Create key/i }));
         await screen.findByDisplayValue("gnos_THE_ONLY_TIME");
 
@@ -273,7 +273,7 @@ describe("DeveloperSettingsSection", () => {
         createApiKey.mockResolvedValue({ status: "created", key: "gnos_X", created: KEY });
         render(<DeveloperSettingsSection teamId="t1" />);
 
-        await user.type(screen.getByPlaceholderText(/What is this key for/i), "CI bot");
+        await user.type(screen.getByPlaceholderText(/What uses this key/i), "CI bot");
         await user.click(screen.getByRole("button", { name: /Create key/i }));
 
         await waitFor(() =>
@@ -295,7 +295,7 @@ describe("DeveloperSettingsSection", () => {
         expect(options).toEqual(["30 days", "90 days", "180 days", "365 days"]);
         await user.click(screen.getByRole("option", { name: "365 days" }));
 
-        await user.type(screen.getByPlaceholderText(/What is this key for/i), "CI bot");
+        await user.type(screen.getByPlaceholderText(/What uses this key/i), "CI bot");
         await user.click(screen.getByRole("button", { name: /Create key/i }));
 
         await waitFor(() =>
@@ -345,7 +345,7 @@ describe("DeveloperSettingsSection", () => {
 
             await pickScope(user, /Read & write/);
             expect(screen.getByLabelText(ALLOW)).not.toBeChecked();
-            await user.type(screen.getByPlaceholderText(/What is this key for/i), "CI bot");
+            await user.type(screen.getByPlaceholderText(/What uses this key/i), "CI bot");
             await user.click(screen.getByRole("button", { name: /Create key/i }));
 
             await waitFor(() => expect(createApiKey).toHaveBeenCalled());
@@ -363,7 +363,7 @@ describe("DeveloperSettingsSection", () => {
 
             await pickScope(user, /Read & write/);
             await user.click(screen.getByLabelText(ALLOW));
-            await user.type(screen.getByPlaceholderText(/What is this key for/i), "Ops bot");
+            await user.type(screen.getByPlaceholderText(/What uses this key/i), "Ops bot");
             await user.click(screen.getByRole("button", { name: /Create key/i }));
 
             await waitFor(() =>

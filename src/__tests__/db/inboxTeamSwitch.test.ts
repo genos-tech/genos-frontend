@@ -44,6 +44,11 @@ vi.mock("../../features/inbox/services/loadInbox", () => ({
 vi.mock("../../features/admin/services/findTeam", () => ({
     findTeam: vi.fn(async () => ({ exist: false })),
 }));
+// The list below is empty, so the hook asks whether the person still belongs. Left real, that
+// request failed after the last test and its console line ended the run with an error (MIP-4173).
+vi.mock("../../features/admin/services/joinTeam", () => ({
+    joinTeam: vi.fn(async () => ({})),
+}));
 vi.mock("../../features/admin/services/loadMyTeams", () => ({
     loadMyTeams: vi.fn(async () => []),
     membershipTeams: (teams: unknown[] = []) => teams,
@@ -144,7 +149,7 @@ describe("the inbox across a team switch", () => {
 
 describe("the team id everything else keys off", () => {
     it("is not published by useTeamManagement, which cannot know about the wipe", async () => {
-        const { result, rerender } = renderHook(
+        const { result, rerender, unmount } = renderHook(
             ({ myself }) => useTeamManagement(myself, "token"),
             { initialProps: { myself: inTeam(TEAM_A) } }
         );
@@ -163,5 +168,6 @@ describe("the team id everything else keys off", () => {
             result.current.setCurrentTeamId(TEAM_B);
         });
         await waitFor(() => expect(result.current.currentTeamId).toBe(TEAM_B));
+        unmount();
     });
 });

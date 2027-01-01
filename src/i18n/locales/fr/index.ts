@@ -5381,7 +5381,8 @@ export const fr: DeepPartial<FullMessages> = {
             change: "Modifier",
             done: "Terminé",
             revoke: "Révoquer",
-            revokeConfirm: "Révoquer {name} ? Elle cessera de fonctionner immédiatement.",
+            revokeConfirm:
+                "Révoquer {name} ? Elle cessera de fonctionner immédiatement. Ce qu’elle a déjà écrit reste dans Genos.",
             revokeYes: "Révoquer",
             cancel: "Annuler",
             readLabel: "Lire ce que vous pouvez voir",
@@ -5522,7 +5523,7 @@ export const fr: DeepPartial<FullMessages> = {
                     "Une clé connecte des scripts, la CI et des agents sans navigateur. Elle donne tous les outils Genos et les 3 commandes proposées par le serveur Genos, mais pas les compétences /genos: : pour les avoir dans Claude Code, connectez-vous plutôt avec le plugin. Ne connectez pas les deux.",
                 keyVsPluginLink: "Clé ou connexion : laquelle choisir",
                 blurb: "Utilisez une touche pour appeler le Genos API à partir de vos propres scripts et outils. Une clé agit comme vous, elle ne peut donc voir que ce que vous pouvez voir.",
-                namePlaceholder: "A quoi sert cette clé ? par ex. Bot CI",
+                namePlaceholder: "Qu'est-ce qui utilise cette clé ? ex. Cursor, bot CI",
                 scopeRead: "Lire",
                 scopeWrite: "Lire et écrire",
                 create: "Créer une clé",
@@ -6970,6 +6971,10 @@ export const fr: DeepPartial<FullMessages> = {
             entryDescription:
                 "Voyez sur quoi Genos s'appuie pour vous répondre, supprimez vos conversations et choisissez ce qui est partagé avec votre équipe.",
             entryOpen: "Ouvrir",
+            appsHeading: "Apps IA connectées",
+            appsDescription:
+                "Claude et les autres apps qui travaillent dans Genos en votre nom. Changez leurs droits ou déconnectez-les.",
+            appsOpen: "Ouvrir",
             backToSettings: "Paramètres de Genos",
             title: "Ce dont Genos se souvient",
             intro: "Genos ne conserve pas de réserve distincte de « souvenirs ». Ci-dessous, ce sur quoi il s'appuie pour vous répondre, plus un registre privé qu'il tient de votre activité. Vous pouvez tous les consulter ici et supprimer ce que vous ne voulez pas garder.",
@@ -9079,7 +9084,12 @@ export const fr: DeepPartial<FullMessages> = {
                     "Fait depuis votre app connectée « {name} » (MCP), pas saisi dans Genos",
                 apiKeyHint: "Fait avec une clé API, pas saisi dans Genos",
                 apiKeyHintNamed: "Fait avec votre clé API « {name} », pas saisi dans Genos",
-                apps: { claude: "Claude", chatgpt: "ChatGPT" },
+                apps: {
+                    claude: "Claude",
+                    chatgpt: "ChatGPT",
+                    cursor: "Cursor",
+                    windsurf: "Windsurf",
+                },
                 viaApp: "via {app}",
                 // TODO(copy): MIP-3284 draft wording for a native reader.
                 presence: {
@@ -9257,6 +9267,7 @@ export const fr: DeepPartial<FullMessages> = {
             deleteFileLabel: 'Supprimer "{name}"',
             // TODO(copy): MIP-1777 draft wording, to be read by a native speaker. The empty comment list and the attachment drop zone of the task / milestone panel.
             noComments: "Aucun commentaire pour l'instant",
+            olderComments: "Commentaires précédents ({count})",
             dropFilesHere: "Glissez-déposez des fichiers ici",
             dropFilesBrowse: "ou utilisez le bouton ci-dessous pour parcourir",
         },

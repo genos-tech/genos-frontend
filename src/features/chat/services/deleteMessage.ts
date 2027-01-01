@@ -31,19 +31,21 @@ export const deleteMessage = async (
     channelId: string,
     messageUuid: string,
     setErrorMessage?: (value: string) => void
-): Promise<void> => {
+): Promise<boolean> => {
     const messages = getMessages().chat.errors;
     if (!messageUuid) {
         // Defensive: a missing v3 UUID means the caller is still
         // sourcing legacy MessageProps without `messageIdWithChatId`.
         // Surface to the user rather than silently swallowing.
         setErrorMessage?.(messages.deleteMessageIdUnavailable);
-        return;
+        return false;
     }
     try {
         await channelService.deleteMessage(messageUuid, channelId, chatType as ChannelKind);
+        return true;
     } catch (e) {
         console.error("[deleteMessage] channelService.deleteMessage failed:", e);
         setErrorMessage?.(messages.deleteMessageFailed);
+        return false;
     }
 };

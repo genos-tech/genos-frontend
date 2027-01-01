@@ -10,6 +10,8 @@ import { useNoteModalHostZIndex } from "../../../components/modals/noteModalHost
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { ConfirmDialog } from "../../../components/ui/modal/ConfirmDialog";
 import { ModalFrame } from "../../../components/ui/modal/ModalFrame";
+import { useBusyAction } from "../../../hooks/common/useBusyAction";
+import { useBusyKeys } from "../../../hooks/common/useBusyKeys";
 import { useLatestRef } from "../../../hooks/common/useLatestRef";
 import { fmt, useTranslation } from "../../../i18n";
 import { UserProps } from "../../../types/admin";
@@ -112,6 +114,10 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
         [trimmed, noteTags.tags]
     );
 
+    // One call at a time per tag, and one create: each control spins while its call runs.
+    const tagCalls = useBusyKeys();
+    const creating = useBusyAction();
+
     const addNew = async () => {
         if (!canCreate) return;
         setError(null);
@@ -149,7 +155,7 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
 
     const askRemoveTag = (tag: NoteTagWithUsage) => {
         if (tag.noteCount > 0) setPendingDelete(tag);
-        else void removeTag(tag);
+        else void tagCalls.run(tag.tagId, () => removeTag(tag));
     };
 
     const removeTag = async (tag: NoteTagWithUsage) => {
@@ -226,7 +232,8 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                                     autoFocus
                                     onChange={(e) => setEditName(e.target.value)}
                                     onKeyDown={(e) => {
-                                        if (e.key === "Enter") void commitRename(tag);
+                                        if (e.key === "Enter")
+                                            void tagCalls.run(tag.tagId, () => commitRename(tag));
                                         if (e.key === "Escape") setEditingTagId(null);
                                     }}
                                 />
@@ -310,10 +317,14 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                                     title={`${t.notes.folders.rename} · ${t.notes.tags.teamWide}`}
                                 >
                                     <IconButton
+                                        loading={tagCalls.isBusy(tag.tagId)}
                                         size="sm"
                                         variant="plain"
                                         onClick={() => {
-                                            if (isEditing) void commitRename(tag);
+                                            if (isEditing)
+                                                void tagCalls.run(tag.tagId, () =>
+                                                    commitRename(tag)
+                                                );
                                             else {
                                                 setEditName(tag.name);
                                                 setEditingTagId(tag.tagId);
@@ -331,6 +342,7 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                                     >
                                         <IconButton
                                             color="danger"
+                                            loading={tagCalls.isBusy(tag.tagId)}
                                             size="sm"
                                             variant="plain"
                                             onClick={() => askRemoveTag(tag)}
@@ -374,16 +386,17 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     onKeyDown={(e) => {
-                        if (e.key === "Enter") void addNew();
+                        if (e.key === "Enter") void creating.run(addNew);
                     }}
                 />
                 <Button
                     disabled={!canCreate}
+                    loading={creating.busy}
                     size="sm"
                     startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
                     sx={{ flexShrink: 0 }}
                     variant="soft"
-                    onClick={() => void addNew()}
+                    onClick={() => void creating.run(addNew)}
                 >
                     {t.notes.folders.create}
                 </Button>

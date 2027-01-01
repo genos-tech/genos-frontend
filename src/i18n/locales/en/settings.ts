@@ -62,7 +62,8 @@ export const settings = {
         change: "Change",
         done: "Done",
         revoke: "Revoke",
-        revokeConfirm: "Revoke {name}? It stops working immediately.",
+        revokeConfirm:
+            "Revoke {name}? It stops working immediately. What it already wrote stays in Genos.",
         revokeYes: "Revoke",
         cancel: "Cancel",
         readLabel: "Read what you can see",
@@ -423,7 +424,7 @@ export const settings = {
                 "A key connects scripts, CI and agents with no browser. It gives all Genos tools and the 3 commands the Genos server offers, but not the /genos: skills: to get those in Claude Code, sign in with the plugin instead. Never connect both.",
             keyVsPluginLink: "Key or sign-in: which to use",
             blurb: "Use a key to call the Genos API from your own scripts and tools. A key acts as you, so it can only see what you can see.",
-            namePlaceholder: "What is this key for? e.g. CI bot",
+            namePlaceholder: "What uses this key? e.g. Cursor, CI bot",
             scopeRead: "Read",
             scopeWrite: "Read & write",
             create: "Create key",
@@ -1101,6 +1102,10 @@ export const settings = {
         entryDescription:
             "See what Genos draws on when it answers you, delete your conversations, and choose what's shared with your team.",
         entryOpen: "Open",
+        appsHeading: "Connected AI apps",
+        appsDescription:
+            "Claude and other apps that work in Genos as you. Change what they may do, or disconnect them.",
+        appsOpen: "Open",
         // Back to the Genos settings from the sub-view.
         backToSettings: "Genos settings",
         title: "What Genos remembers",

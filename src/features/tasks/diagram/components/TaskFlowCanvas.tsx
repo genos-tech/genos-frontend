@@ -48,6 +48,7 @@ import { useUndoHidden } from "../../../../hooks/common/useUndoableAction";
 import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprintMilestoneManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { fmt, useTranslation } from "../../../../i18n";
+import { trackPending } from "../../../../services/pending/pendingStore";
 import { useColorTheme } from "../../../../theme/colorThemeState";
 import { purplePalette } from "../../../../theme/purplePalette";
 import { g } from "../../../../theme/tokens";
@@ -780,22 +781,21 @@ const CanvasInner = ({
                 isStructureHandle(connection.targetHandle)
             ) {
                 // Source is parent, target is child.
-                const res = await patchTaskFields(
-                    targetTaskId,
-                    { parent_task_id: sourceTaskId },
-                    accessToken,
-                    OWN_ERROR
+                const res = await trackPending(
+                    patchTaskFields(
+                        targetTaskId,
+                        { parent_task_id: sourceTaskId },
+                        accessToken,
+                        OWN_ERROR
+                    )
                 );
                 if (!res.ok) return refused(res.error ?? t.tasks.diagram.errors.reparent);
             } else if (
                 isDependencyHandle(connection.sourceHandle) ||
                 isDependencyHandle(connection.targetHandle)
             ) {
-                const res = await createTaskDependency(
-                    sourceTaskId,
-                    targetTaskId,
-                    accessToken,
-                    OWN_ERROR
+                const res = await trackPending(
+                    createTaskDependency(sourceTaskId, targetTaskId, accessToken, OWN_ERROR)
                 );
                 if (!res.ok) return refused(res.error);
             }

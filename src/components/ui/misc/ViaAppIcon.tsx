@@ -3,7 +3,9 @@ import { Box } from "@mui/joy";
 
 import chatgptMark from "../../../assets/ai-apps/chatgpt.svg";
 import claudeMark from "../../../assets/ai-apps/claude.svg";
-import type { ViaApp } from "../../../features/tasks/utils/viaSource";
+import cursorMark from "../../../assets/ai-apps/cursor.svg";
+import windsurfMark from "../../../assets/ai-apps/windsurf.svg";
+import { parseViaApp, type ViaApp } from "../../../features/tasks/utils/viaSource";
 import { fmt, useTranslation } from "../../../i18n";
 
 type ViaAppIconProps = {
@@ -12,13 +14,18 @@ type ViaAppIconProps = {
     app: ViaApp | null | undefined;
     /** Diameter in px. Default 16, the size of a chip's icon on a history row. */
     size?: number;
-    /** Accessible name. Default "via Claude" / "via ChatGPT" (localized). */
+    /** Accessible name. Default "via Claude", "via Cursor" and so on (localized). */
     label?: string;
 };
 
 // Real files (see their header comments for source and licence), not inline paths: the
 // brand colours live in the artwork, and Vite inlines each as a data URI (under 4 KB).
-const MARK: Record<ViaApp, string> = { claude: claudeMark, chatgpt: chatgptMark };
+const MARK: Record<ViaApp, string> = {
+    claude: claudeMark,
+    chatgpt: chatgptMark,
+    cursor: cursorMark,
+    windsurf: windsurfMark,
+};
 
 /**
  * The small round mark of the AI app a change was made through (MIP-1568).
@@ -34,7 +41,7 @@ export const ViaAppIcon = forwardRef<HTMLSpanElement, ViaAppIconProps>(function 
     ref
 ) {
     const { t } = useTranslation();
-    if (app !== "claude" && app !== "chatgpt") return null;
+    if (!app || !parseViaApp(app)) return null;
     const v = t.tasks.activity.via;
     const text = label ?? fmt(v.viaApp, { app: v.apps[app] });
 

@@ -80,4 +80,15 @@ describe("user profile: copy buttons for ids and email", () => {
         }
         expect((await screen.findAllByText("Copied!")).length).toBeGreaterThan(0);
     });
+
+    // MIP-3732: below `sm` the two were stacked, so the button sat alone under the address.
+    // jsdom has no layout; what it can say is that their row has no narrow-screen column.
+    it("keeps the email's copy button in one row with the address", () => {
+        renderProfile();
+        const button = screen.getByRole("button", { name: "Copy Email address" });
+        const link = screen.getByRole("link", { name: /alice@example\.com/ });
+        const row = link.parentElement!;
+        expect(row.contains(button)).toBe(true);
+        expect(getComputedStyle(row).flexDirection).toBe("row");
+    });
 });

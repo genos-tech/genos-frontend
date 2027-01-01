@@ -5069,7 +5069,7 @@ export const zh: DeepPartial<FullMessages> = {
             change: "更改",
             done: "完成",
             revoke: "撤销",
-            revokeConfirm: "撤销 {name}？它会立即失效。",
+            revokeConfirm: "撤销 {name}？它会立即失效。它已写入的内容仍保留在 Genos 中。",
             revokeYes: "撤销",
             cancel: "取消",
             readLabel: "读取你能看到的内容",
@@ -5202,7 +5202,7 @@ export const zh: DeepPartial<FullMessages> = {
                     "密钥用于连接脚本、CI 和没有浏览器的智能体。它提供 Genos 的全部工具和 Genos 服务器提供的 3 个命令，但没有 /genos: 技能：要在 Claude Code 中使用这些技能，请改用插件登录。请勿同时连接两种方式。",
                 keyVsPluginLink: "密钥还是登录：如何选择",
                 blurb: "使用按键从你自己的脚本和工具调用 Genos API。钥匙充当你的角色，因此它只能看到你能看到的内容。",
-                namePlaceholder: "这把钥匙有什么用？例如CI机器人",
+                namePlaceholder: "谁使用这个密钥？例如 Cursor、CI 机器人",
                 scopeRead: "读",
                 scopeWrite: "读和写",
                 create: "创建密钥",
@@ -6554,6 +6554,10 @@ export const zh: DeepPartial<FullMessages> = {
             entryDescription:
                 "查看 Genos 回答你时参考的内容，删除你的对话，并决定与团队共享什么。",
             entryOpen: "打开",
+            appsHeading: "已连接的 AI 应用",
+            appsDescription:
+                "以你的身份在 Genos 中工作的 Claude 等应用。可以更改其权限或断开连接。",
+            appsOpen: "打开",
             backToSettings: "Genos 设置",
             title: "Genos 记住了什么",
             intro: "Genos 并没有单独保存一份“记忆”。下面列出它回答你时会参考的内容，以及它为你保存的一份私人活动记录。你可以在这里查看每一类，并删除不想保留的内容。",
@@ -8536,7 +8540,12 @@ export const zh: DeepPartial<FullMessages> = {
                 mcpHintNamed: "通过你已连接的应用“{name}”（MCP）完成，并非在 Genos 中直接输入",
                 apiKeyHint: "使用 API 密钥完成，并非在 Genos 中直接输入",
                 apiKeyHintNamed: "使用你的 API 密钥“{name}”完成，并非在 Genos 中直接输入",
-                apps: { claude: "Claude", chatgpt: "ChatGPT" },
+                apps: {
+                    claude: "Claude",
+                    chatgpt: "ChatGPT",
+                    cursor: "Cursor",
+                    windsurf: "Windsurf",
+                },
                 viaApp: "通过 {app}",
                 // TODO(copy): MIP-3284 draft wording for a native reader.
                 presence: {
@@ -8708,6 +8717,7 @@ export const zh: DeepPartial<FullMessages> = {
             deleteFileLabel: "删除“{name}”",
             // TODO(copy): MIP-1777 draft wording, to be read by a native speaker. The empty comment list and the attachment drop zone of the task / milestone panel.
             noComments: "暂无评论",
+            olderComments: "更早的评论（{count}）",
             dropFilesHere: "将文件拖放到此处",
             dropFilesBrowse: "或使用下方按钮浏览",
         },

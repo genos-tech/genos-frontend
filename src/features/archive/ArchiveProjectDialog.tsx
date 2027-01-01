@@ -5,7 +5,8 @@ import { useTranslation } from "../../i18n";
 
 type Props = {
     projectName: string;
-    onConfirm: () => void;
+    /** Returns the archive call: the dialog shows progress until it ends, then closes. */
+    onConfirm: () => Promise<unknown>;
     onClose: () => void;
 };
 
@@ -23,6 +24,7 @@ export const ArchiveProjectDialog = ({ projectName, onConfirm, onClose }: Props)
             entityName={projectName}
             icon={<ArchiveOutlinedIcon />}
             title={t.common.archive.archiveProjectTitle}
+            closeOnConfirm
             focusCancel
             open
             onClose={onClose}

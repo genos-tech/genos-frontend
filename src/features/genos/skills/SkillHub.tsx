@@ -20,6 +20,7 @@ import { useAuth } from "../../../context/authState";
 import { useTokenSession } from "../../../hooks/common/useTokenSession";
 import { fmt, useTranslation } from "../../../i18n";
 import { withSettings } from "../../../i18n/sections/settings";
+import { beginPending } from "../../../services/pending/pendingStore";
 import { relativeTimeLabel } from "../../spotlight/SpotlightContent";
 import { ProjectTagChip } from "../../tasks/components/ProjectTagChip";
 import {
@@ -170,9 +171,12 @@ export const SkillHub = ({ onOpen, onCopy, onReport }: Props) => {
         if (busy.current.has(skill.id)) return;
         busy.current.add(skill.id);
         const installing = skill.installedVersionNo == null;
+        // A menu item has no control to spin: the top bar shows the wait.
+        const end = beginPending();
         const res = installing
             ? await installSkill(accessToken, skill.id)
             : await uninstallSkill(accessToken, skill.id);
+        end();
         busy.current.delete(skill.id);
         if (!res.ok) {
             toast.error(res.message || (installing ? h.installFailed : h.uninstallFailed));

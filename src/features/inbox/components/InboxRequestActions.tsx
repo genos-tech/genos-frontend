@@ -10,6 +10,8 @@ import { g } from "../../../theme/tokens";
 import type { InboxItemProps } from "../../../types/common";
 
 type Props = {
+    /** The answer still on its way, if any. */
+    busy?: "approve" | "reject" | null;
     status: InboxItemProps["requestStatus"];
     onApprove: () => void;
     onReject: () => void;
@@ -22,7 +24,7 @@ type Props = {
  * quiet. Once answered, the buttons give way to a quiet status line, so a settled request reads
  * as history, not as a disabled control. Both stay left-aligned with the text and wrap on a phone.
  */
-export const InboxRequestActions = ({ status, onApprove, onReject, error }: Props) => {
+export const InboxRequestActions = ({ status, onApprove, onReject, error, busy }: Props) => {
     const { t } = useTranslation(withInbox);
     const handled = status === "approved" || status === "rejected";
     const approved = status === "approved";
@@ -77,6 +79,8 @@ export const InboxRequestActions = ({ status, onApprove, onReject, error }: Prop
                     }}
                 >
                     <Button
+                        disabled={busy === "reject"}
+                        loading={busy === "approve"}
                         size="sm"
                         startDecorator={<CheckRoundedIcon sx={{ fontSize: 16 }} />}
                         variant="solid"
@@ -86,6 +90,8 @@ export const InboxRequestActions = ({ status, onApprove, onReject, error }: Prop
                     </Button>
                     <Button
                         color="neutral"
+                        disabled={busy === "approve"}
+                        loading={busy === "reject"}
                         size="sm"
                         startDecorator={<CloseRoundedIcon sx={{ fontSize: 16 }} />}
                         variant="plain"
