@@ -186,6 +186,7 @@ export const ModalManageTodoTags = ({
                                 ariaLabel={t.chat.todoPane.tags.manageTitle}
                                 editing={renamingId === category.categoryId}
                                 maxLength={MAX_NAME_LENGTH}
+                                readOnly={tagCalls.isBusy(category.categoryId)}
                                 sx={{ flex: 1, minWidth: 0 }}
                                 value={category.name}
                                 renderValue={(name) => (

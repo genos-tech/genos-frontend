@@ -939,19 +939,6 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
 
     // Handle row update
     const handleRowUpdate = async (updatedRow: TaskTableProps): Promise<TaskTableProps> => {
-        // The cell shows the new value at once, not the old one until the server answers
-        // (MIP-4239). The row as it was says what the edit changed, and is what comes back
-        // if the save fails.
-        const before = latestForRowUpdate.current.displaying.find(
-            (t) => String(t.id) === String(updatedRow.id)
-        );
-        const putBack = () => {
-            if (!before) return;
-            setCurrentDisplayingTasks((prev) => prev.map((t) => (t === updatedRow ? before : t)));
-        };
-        if (before) {
-            setCurrentDisplayingTasks((prev) => prev.map((t) => (t === before ? updatedRow : t)));
-        }
         try {
             // Milestone rows are persisted through the milestone API
             // (PATCH /api/v2/milestone/<id>/), not the task API. Without
@@ -1024,10 +1011,7 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
                     undefined,
                     { refusal: { onNotSaved: (_retry, error) => reportTaskNotSaved(error) } }
                 );
-                if (!updated) {
-                    putBack();
-                    return prevRow ?? updatedRow;
-                }
+                if (!updated) return prevRow ?? updatedRow;
 
                 // Mirror the milestone shape back onto the table-row
                 // shape so the table + sprint board (which read
@@ -1086,7 +1070,9 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
                 // The row before this edit: only what the edit changed is saved (MIP-2917).
                 // Read from the ref (a memoised row's handler holds an older render), and from
                 // all tasks for a row shown only as an ancestor of a filtered match.
-                before ?? useTM.allTasks.find((t) => String(t.id) === String(updatedRow.id))
+                latestForRowUpdate.current.displaying.find(
+                    (t) => String(t.id) === String(updatedRow.id)
+                ) ?? useTM.allTasks.find((t) => String(t.id) === String(updatedRow.id))
             );
 
             // Update local state
@@ -1138,10 +1124,15 @@ export const DraggableTaskTable = (props: DraggableTaskTableProps) => {
             return result;
         } catch (error) {
             console.error("Error updating row:", error);
-            // A failed save stored nothing: put the row back, and hand back the row as it
-            // was, not the edited copy.
-            putBack();
-            if (error instanceof TaskNotSavedError) return before ?? updatedRow;
+            // A failed save stored nothing, and every state write above comes
+            // after the await, so nothing optimistic landed: hand back the row
+            // as the table still holds it, not the edited copy.
+            if (error instanceof TaskNotSavedError) {
+                return (
+                    latestForRowUpdate.current.displaying.find((t) => t.id === updatedRow.id) ??
+                    updatedRow
+                );
+            }
             return updatedRow;
         }
     };

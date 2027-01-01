@@ -167,6 +167,7 @@ export const ModalManageSkillTags = ({
                             ariaLabel={f.tagsRename}
                             editing={renamingId === tag.tagId}
                             maxLength={SKILL_LIMITS.tagMax}
+                            readOnly={tagCalls.isBusy(tag.tagId)}
                             sx={{ flex: 1, minWidth: 0 }}
                             value={tag.name}
                             renderValue={(name) => (

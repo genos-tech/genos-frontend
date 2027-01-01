@@ -13,6 +13,9 @@ const listeners = new Set<() => void>();
 
 const emit = () => listeners.forEach((listener) => listener());
 
+/** A call that never answers gives its key back after this, so its button works again. */
+export const IN_FLIGHT_FAILSAFE_MS = 30_000;
+
 const subscribe = (listener: () => void) => {
     listeners.add(listener);
     return () => {
@@ -23,10 +26,14 @@ const subscribe = (listener: () => void) => {
 export const trackOnce = <T>(key: string, start: () => Promise<T>): Promise<T> => {
     const already = running.get(key);
     if (already) return already as Promise<T>;
-    const call = trackPending(start()).finally(() => {
+    const release = () => {
+        clearTimeout(failsafe);
+        if (running.get(key) !== call) return;
         running.delete(key);
         emit();
-    });
+    };
+    const call: Promise<T> = trackPending(start()).finally(release);
+    const failsafe = setTimeout(release, IN_FLIGHT_FAILSAFE_MS);
     running.set(key, call);
     emit();
     return call;

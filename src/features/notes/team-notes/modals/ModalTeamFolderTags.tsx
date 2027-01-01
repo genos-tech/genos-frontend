@@ -232,7 +232,10 @@ export const ModalTeamFolderTags = (props: Props) => {
                                     autoFocus
                                     onChange={(e) => setEditName(e.target.value)}
                                     onKeyDown={(e) => {
-                                        if (e.key === "Enter") void commitRename(tag.tagId);
+                                        if (e.key === "Enter")
+                                            void tagCalls.run(tag.tagId, () =>
+                                                commitRename(tag.tagId)
+                                            );
                                         if (e.key === "Escape") setEditingTagId(null);
                                     }}
                                 />

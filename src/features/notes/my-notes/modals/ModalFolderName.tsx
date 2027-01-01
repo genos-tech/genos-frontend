@@ -54,7 +54,12 @@ export const ModalFolderName = (props: ModalFolderNameProps) => {
             title={mode === "create" ? t.notes.folders.createTitle : t.notes.folders.renameTitle}
             actions={
                 <>
-                    <Button color="neutral" variant="plain" onClick={onClose}>
+                    <Button
+                        color="neutral"
+                        disabled={creating.busy}
+                        variant="plain"
+                        onClick={onClose}
+                    >
                         {t.notes.folders.cancel}
                     </Button>
                     <Button disabled={!canSubmit} loading={creating.busy} onClick={submit}>
@@ -62,7 +67,9 @@ export const ModalFolderName = (props: ModalFolderNameProps) => {
                     </Button>
                 </>
             }
-            onClose={onClose}
+            onClose={() => {
+                if (!creating.busy) onClose();
+            }}
         >
             <Input
                 placeholder={t.notes.folders.folderNamePlaceholder}

@@ -232,7 +232,8 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                                     autoFocus
                                     onChange={(e) => setEditName(e.target.value)}
                                     onKeyDown={(e) => {
-                                        if (e.key === "Enter") void commitRename(tag);
+                                        if (e.key === "Enter")
+                                            void tagCalls.run(tag.tagId, () => commitRename(tag));
                                         if (e.key === "Escape") setEditingTagId(null);
                                     }}
                                 />

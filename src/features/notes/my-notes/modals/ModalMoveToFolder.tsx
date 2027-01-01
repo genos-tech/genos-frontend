@@ -106,7 +106,12 @@ export const ModalMoveToFolder = (props: ModalMoveToFolderProps) => {
             title={t.notes.folders.moveTitle}
             actions={
                 <>
-                    <Button color="neutral" variant="plain" onClick={onClose}>
+                    <Button
+                        color="neutral"
+                        disabled={saving.busy}
+                        variant="plain"
+                        onClick={onClose}
+                    >
                         {t.notes.folders.cancel}
                     </Button>
                     <Button
@@ -126,7 +131,9 @@ export const ModalMoveToFolder = (props: ModalMoveToFolderProps) => {
                 </>
             }
             ownsListboxPopups
-            onClose={onClose}
+            onClose={() => {
+                if (!saving.busy) onClose();
+            }}
         >
             {showDetachHint && (
                 <Typography level="body-xs" sx={{ mb: 1, color: g.text.secondary }}>

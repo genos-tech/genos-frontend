@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModalDeleteNote } from "../features/notes/common/components/ModalDeleteNote";
 import { NodeIconButton } from "../features/tasks/diagram/components/nodeParts";
 import { useBusyKeys } from "../hooks/common/useBusyKeys";
-import { trackOnce, useInFlight } from "../services/pending/inFlightStore";
+import { IN_FLIGHT_FAILSAFE_MS, trackOnce, useInFlight } from "../services/pending/inFlightStore";
 import { resetPendingForTests } from "../services/pending/pendingStore";
 
 afterEach(() => resetPendingForTests());
@@ -94,5 +94,17 @@ describe("the controls", () => {
         expect(button).toBeDisabled();
         await act(async () => gate.resolve());
         await waitFor(() => expect(button).toBeEnabled());
+    });
+});
+
+describe("trackOnce with a call that never answers", () => {
+    it("gives the key back after the failsafe", () => {
+        vi.useFakeTimers();
+        const start = vi.fn(() => new Promise<void>(() => {}));
+        void trackOnce("stuck", start);
+        vi.advanceTimersByTime(IN_FLIGHT_FAILSAFE_MS);
+        void trackOnce("stuck", start);
+        expect(start).toHaveBeenCalledTimes(2);
+        vi.useRealTimers();
     });
 });

@@ -123,7 +123,12 @@ export const ModalTeamFolderName = (props: Props) => {
             zIndex={theme.zIndex.modal}
             actions={
                 <>
-                    <Button color="neutral" variant="plain" onClick={onClose}>
+                    <Button
+                        color="neutral"
+                        disabled={creating.busy}
+                        variant="plain"
+                        onClick={onClose}
+                    >
                         {t.notes.folders.cancel}
                     </Button>
                     <Button disabled={!isValid} loading={creating.busy} onClick={submit}>
@@ -132,7 +137,9 @@ export const ModalTeamFolderName = (props: Props) => {
                 </>
             }
             ownsListboxPopups
-            onClose={onClose}
+            onClose={() => {
+                if (!creating.busy) onClose();
+            }}
         >
             <Stack spacing={2}>
                 <Input
