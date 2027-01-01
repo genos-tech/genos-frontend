@@ -21,6 +21,14 @@ export const SHOT_ALT: Record<Lang, Record<ShotName, string>> = {
         board: "Genosのスプリントボード",
         todo: "Genosの今日のTo-Do",
         "tasks-dark": "ダークモードのタスク一覧",
+        "agent-work":
+            "Genosの受信箱の「エージェントの作業」タブ。対応待ちの質問、作業中のタスク、今日完了したタスクが並んでいる",
+        "agent-work-dark":
+            "ダークモードの「エージェントの作業」タブ。対応待ちの質問、作業中と完了のタスクが並んでいる",
+        "agent-work-phone":
+            "スマートフォンで見た「エージェントの作業」タブ。対応待ちの質問、作業中と完了のタスクが並んでいる",
+        "agent-work-phone-dark":
+            "ダークモードのスマートフォンで見た「エージェントの作業」タブ。対応待ちの質問、作業中と完了のタスクが並んでいる",
         "phone-chat": "スマートフォンで見たチャット",
         "phone-tasks": "スマートフォンで見たタスク",
     },
@@ -42,6 +50,14 @@ export const SHOT_ALT: Record<Lang, Record<ShotName, string>> = {
         board: "The Genos sprint board",
         todo: "Today's to-dos in Genos",
         "tasks-dark": "The task table in dark mode",
+        "agent-work":
+            'The "Agent work" tab of the Genos Inbox: a question waiting for you, tasks in progress and tasks finished today',
+        "agent-work-dark":
+            'The "Agent work" tab in dark mode: a question waiting for you, tasks in progress and finished',
+        "agent-work-phone":
+            'The "Agent work" tab on a phone: a question waiting for you, tasks in progress and finished',
+        "agent-work-phone-dark":
+            'The "Agent work" tab on a phone in dark mode: a question waiting for you, tasks in progress and finished',
         "phone-chat": "Chat on a phone",
         "phone-tasks": "Tasks on a phone",
     },

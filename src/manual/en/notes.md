@@ -13,6 +13,16 @@ settings: []
 - **Chat notes**: attached to a chat or thread, for shared minutes and decisions. People in the chat can read and edit them.
 - Star notes and folders to add them to **Favorites**.
 
+## Decisions
+
+**Decisions**, at the top of the Notes sidebar, lists the notes tagged **Decision**: what was chosen, why, who chose it, the project and the task.
+
+- It opens on what people decided. Switch to what AI decided, or to all, and filter by project or search.
+- Press a row to read the note's own words, open the note, or open its task.
+- A decision that a newer one replaces says **Replaced by**, with a link to the newer one.
+- You see only the decisions in notes you can open.
+- An AI app that writes a decision for you can also note who decided and which decision it replaces. Older notes do not say who decided, and the list does not guess.
+
 ## Editing
 
 - The editor is a block editor. It has headings, bulleted and numbered lists, checkboxes, code blocks, tables and images. You can @-mention people and leave comments on text.

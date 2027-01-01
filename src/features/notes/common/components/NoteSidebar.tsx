@@ -66,6 +66,7 @@ import { relayCrossTeamRequest } from "../../../admin/services/crossTeamNotice";
 import { offerExternalShare } from "../../../admin/services/teamConnections";
 import { formatTaskDisplayId } from "../../../tasks/utils/taskDisplayId";
 import { ChildNoteCreator } from "../../chat-notes/components/ChildNoteCreator";
+import { DecisionsRow } from "../../decisions/DecisionsRow";
 import {
     FolderActionHandlers,
     MyNoteFolderTree,
@@ -2108,6 +2109,8 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                         >
                             {/* Pinned above the workspaces: headings you can fold, not places
                             you can be (MIP-1429). */}
+                            <DecisionsRow myself={myself} />
+
                             <NotePinnedSection id="favorites" title={t.notes.sidebar.favorites}>
                                 {renderFavoriteNotes()}
                             </NotePinnedSection>
