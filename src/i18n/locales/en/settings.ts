@@ -450,6 +450,11 @@ export const settings = {
             // A key Genos paused after unusual activity (MIP-2259).
             paused: "Paused",
             reEnable: "Re-enable",
+            rename: "Rename",
+            renameNamed: "Rename {name}",
+            renameSave: "Save",
+            renameCancel: "Cancel",
+            renameFailed: "Couldn't rename the key. Try again.",
             reEnableNamed: "Re-enable {name}",
             reEnableFailed: "Couldn't re-enable that key. Try again.",
             revokeDialog: {

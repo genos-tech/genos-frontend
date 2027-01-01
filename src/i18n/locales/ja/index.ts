@@ -5434,6 +5434,11 @@ export const ja: DeepPartial<FullMessages> = {
                 // A key Genos paused after unusual activity (MIP-2259).
                 paused: "一時停止中",
                 reEnable: "再有効化",
+                rename: "名前を変更",
+                renameNamed: "{name} の名前を変更",
+                renameSave: "保存",
+                renameCancel: "キャンセル",
+                renameFailed: "キーの名前を変更できませんでした。もう一度お試しください。",
                 reEnableNamed: "{name} を再有効化",
                 reEnableFailed: "このキーを再有効化できませんでした。もう一度お試しください。",
                 revokeDialog: {

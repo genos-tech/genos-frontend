@@ -5219,6 +5219,11 @@ export const zh: DeepPartial<FullMessages> = {
                 // A key Genos paused after unusual activity (MIP-2259).
                 paused: "已暂停",
                 reEnable: "重新启用",
+                rename: "重命名",
+                renameNamed: "重命名 {name}",
+                renameSave: "保存",
+                renameCancel: "取消",
+                renameFailed: "无法重命名密钥。请重试。",
                 reEnableNamed: "重新启用 {name}",
                 reEnableFailed: "无法重新启用该密钥，请重试。",
                 revokeDialog: {

@@ -2684,6 +2684,11 @@ export const ar: DeepPartial<FullMessages> = {
                 // A key Genos paused after unusual activity (MIP-2259).
                 paused: "متوقف مؤقتًا",
                 reEnable: "إعادة التفعيل",
+                rename: "إعادة التسمية",
+                renameNamed: "إعادة تسمية {name}",
+                renameSave: "حفظ",
+                renameCancel: "إلغاء",
+                renameFailed: "تعذّرت إعادة تسمية المفتاح. حاول مرة أخرى.",
                 reEnableNamed: "إعادة تفعيل {name}",
                 reEnableFailed: "تعذّرت إعادة تفعيل هذا المفتاح. حاول مرة أخرى.",
                 revokeDialog: {
