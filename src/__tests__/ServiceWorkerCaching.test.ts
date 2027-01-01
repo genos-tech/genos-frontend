@@ -1160,6 +1160,29 @@ describe("sw.js — a huddle's notification", () => {
         expect(await kept.json()).toEqual({ channelId: "c1", at: expect.any(Number) });
     });
 
+    // MIP-4172: the page changes to the huddle's team, so the tap says which.
+    it("names the huddle's team in the address and keeps it for the join", async () => {
+        const { listeners, self } = loadWorker(vi.fn());
+        let waited: Promise<unknown> = Promise.resolve();
+        listeners.get("notificationclick")!({
+            action: "join",
+            notification: {
+                close: vi.fn(),
+                data: { url: "/workspace/chat/gm/c1", huddle: HUDDLE, team: "t2" },
+            },
+            waitUntil: (p: Promise<unknown>) => {
+                waited = p;
+            },
+        });
+        await waited;
+
+        expect(self.clients.openWindow).toHaveBeenCalledWith(
+            `${ORIGIN}/workspace/chat/gm/c1?team=t2#from-notification`
+        );
+        const kept = harness.stores.get("huddle-join")?.get("/__huddle-join") as Response;
+        expect(await kept.json()).toMatchObject({ channelId: "c1", team: "t2" });
+    });
+
     it("a public page is not the app: Join opens a window", async () => {
         const { listeners, self } = loadWorker(vi.fn());
         const page = makeClient(`${ORIGIN}/manual/huddles`);

@@ -14,6 +14,8 @@ export interface TeamPage {
     teamId: string;
     /** Without the team. */
     path: string;
+    /** Never load the page again: a call runs in it. */
+    inPlace?: boolean;
 }
 
 /** The team in an address of the app, or null. */
