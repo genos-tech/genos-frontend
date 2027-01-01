@@ -16,7 +16,8 @@ type Props = {
      */
     hasChildren: boolean;
     onClose: () => void;
-    onConfirm: () => void;
+    /** Returns the delete, so the dialog shows progress until the server answers. */
+    onConfirm: () => Promise<unknown>;
 };
 
 // Shared confirm dialog for deleting a note straight from the sidebar
@@ -35,7 +36,7 @@ export const ModalDeleteNote: React.FC<Props> = ({
 
     const handleConfirm = () => {
         if (hasChildren) return;
-        onConfirm();
+        return onConfirm();
     };
 
     // Child-note guard: the same message the note-header delete shows after

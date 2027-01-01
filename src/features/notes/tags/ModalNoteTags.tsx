@@ -23,6 +23,8 @@ import {
 import { noteTagChipSx } from "./noteTagChipSx";
 import { MAX_NOTE_TAG_NAME, MAX_TAGS_PER_NOTE } from "./noteTagLimits";
 import { useNoteTags } from "./noteTagsStore";
+import { useBusyAction } from "../../../hooks/common/useBusyAction";
+import { useBusyKeys } from "../../../hooks/common/useBusyKeys";
 
 type Props = {
     open: boolean;
@@ -112,6 +114,10 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
         [trimmed, noteTags.tags]
     );
 
+    // One call at a time per tag, and one create: each control spins while its call runs.
+    const tagCalls = useBusyKeys();
+    const creating = useBusyAction();
+
     const addNew = async () => {
         if (!canCreate) return;
         setError(null);
@@ -149,7 +155,7 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
 
     const askRemoveTag = (tag: NoteTagWithUsage) => {
         if (tag.noteCount > 0) setPendingDelete(tag);
-        else void removeTag(tag);
+        else void tagCalls.run(tag.tagId, () => removeTag(tag));
     };
 
     const removeTag = async (tag: NoteTagWithUsage) => {
@@ -312,8 +318,9 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                                     <IconButton
                                         size="sm"
                                         variant="plain"
+                                        loading={tagCalls.isBusy(tag.tagId)}
                                         onClick={() => {
-                                            if (isEditing) void commitRename(tag);
+                                            if (isEditing) void tagCalls.run(tag.tagId, () => commitRename(tag));
                                             else {
                                                 setEditName(tag.name);
                                                 setEditingTagId(tag.tagId);
@@ -333,6 +340,7 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                                             color="danger"
                                             size="sm"
                                             variant="plain"
+                                            loading={tagCalls.isBusy(tag.tagId)}
                                             onClick={() => askRemoveTag(tag)}
                                         >
                                             <DeleteOutlineRoundedIcon sx={{ fontSize: 16 }} />
@@ -374,7 +382,7 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     onKeyDown={(e) => {
-                        if (e.key === "Enter") void addNew();
+                        if (e.key === "Enter") void creating.run(addNew);
                     }}
                 />
                 <Button
@@ -383,7 +391,8 @@ export const ModalNoteTags = ({ open, note, myself, onClose }: Props) => {
                     startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
                     sx={{ flexShrink: 0 }}
                     variant="soft"
-                    onClick={() => void addNew()}
+                    loading={creating.busy}
+                    onClick={() => void creating.run(addNew)}
                 >
                     {t.notes.folders.create}
                 </Button>

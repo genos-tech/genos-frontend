@@ -131,10 +131,6 @@ export const ModalDeleteMessage: React.FC<Props> = ({
                 return;
             }
 
-            setOpenDeleteMessage(false);
-
-            // Remove from flagged messages if flagged
-            cleanupFlaggedMessage(message.chatType, message.chatId, 0, message.messageId);
             setErrorMessage(null);
 
             // v3 channelService.deleteMessage handles BOTH the
@@ -157,8 +153,10 @@ export const ModalDeleteMessage: React.FC<Props> = ({
             // bubble. The v3 ack-then-broadcast roundtrip is fast
             // enough that the subscription-driven update is
             // imperceptible in practice.
+            // The dialog stays open, busy, until the server has answered: the
+            // bubble only leaves then, so closing first showed nothing (MIP-4239).
             try {
-                await deleteMessage(
+                const deleted = await deleteMessage(
                     accessToken,
                     message.chatType,
                     message.chatId as unknown as string,
@@ -167,6 +165,9 @@ export const ModalDeleteMessage: React.FC<Props> = ({
                     (message as MessageProps).messageIdWithChatId ?? "",
                     setErrorMessage
                 );
+                if (!deleted) return;
+                setOpenDeleteMessage(false);
+                cleanupFlaggedMessage(message.chatType, message.chatId, 0, message.messageId);
             } catch (err) {
                 console.error("Failed to delete message from backend/IndexedDB:", err);
             }

@@ -27,6 +27,8 @@ import {
     updateNoteFolderTag,
 } from "../services/teamNoteFolderTags";
 import { DEFAULT_COLOR, DEFAULT_TEXT_COLOR, folderTagChipSx } from "./modalTeamFolderTagsHelpers";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
+import { useBusyKeys } from "../../../../hooks/common/useBusyKeys";
 
 type Props = {
     open: boolean;
@@ -111,6 +113,10 @@ export const ModalTeamFolderTags = (props: Props) => {
         [trimmed, allTags]
     );
 
+    // One call at a time per tag, and one create: each control spins while its call runs.
+    const tagCalls = useBusyKeys();
+    const creating = useBusyAction();
+
     const addNew = async () => {
         if (!canCreate) return;
         const created = await createNoteFolderTag(
@@ -150,7 +156,7 @@ export const ModalTeamFolderTags = (props: Props) => {
 
     const askRemoveTag = (tag: NoteFolderTagWithUsage) => {
         if (tag.folderCount > 0) setPendingDelete(tag);
-        else void removeTag(tag);
+        else void tagCalls.run(tag.tagId, () => removeTag(tag));
     };
 
     const removeTag = async (tag: NoteFolderTagWithUsage) => {
@@ -295,8 +301,9 @@ export const ModalTeamFolderTags = (props: Props) => {
                                 <IconButton
                                     size="sm"
                                     variant="plain"
+                                    loading={tagCalls.isBusy(tag.tagId)}
                                     onClick={() => {
-                                        if (isEditing) void commitRename(tag.tagId);
+                                        if (isEditing) void tagCalls.run(tag.tagId, () => commitRename(tag.tagId));
                                         else {
                                             setEditName(tag.name);
                                             setEditingTagId(tag.tagId);
@@ -314,6 +321,7 @@ export const ModalTeamFolderTags = (props: Props) => {
                                     color="danger"
                                     size="sm"
                                     variant="plain"
+                                    loading={tagCalls.isBusy(tag.tagId)}
                                     onClick={() => askRemoveTag(tag)}
                                 >
                                     <DeleteOutlineRoundedIcon sx={{ fontSize: 16 }} />
@@ -349,7 +357,7 @@ export const ModalTeamFolderTags = (props: Props) => {
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     onKeyDown={(e) => {
-                        if (e.key === "Enter") void addNew();
+                        if (e.key === "Enter") void creating.run(addNew);
                     }}
                 />
                 <Button
@@ -357,7 +365,8 @@ export const ModalTeamFolderTags = (props: Props) => {
                     size="sm"
                     startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
                     variant="soft"
-                    onClick={() => void addNew()}
+                    loading={creating.busy}
+                    onClick={() => void creating.run(addNew)}
                 >
                     {t.notes.folders.create}
                 </Button>

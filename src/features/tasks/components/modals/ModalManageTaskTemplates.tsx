@@ -15,6 +15,7 @@ import { ModalFrame } from "../../../../components/ui/modal/ModalFrame";
 import { useAuth } from "../../../../context/authState";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
+import { useBusyAction } from "../../../../hooks/common/useBusyAction";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
@@ -66,6 +67,7 @@ export const ModalManageTaskTemplates: React.FC<Props> = ({
     const [draft, setDraft] = useState<Draft>(null);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+    const deleting = useBusyAction();
     const [isSaving, setIsSaving] = useState(false);
     // Latest editor document. A ref (not state) so per-keystroke edits don't
     // re-render the modal / remount the editor.
@@ -327,7 +329,10 @@ export const ModalManageTaskTemplates: React.FC<Props> = ({
                                             size="sm"
                                             sx={{ minHeight: 26, fontSize: "0.7rem" }}
                                             variant="soft"
-                                            onClick={() => deleteTemplate(tpl.id)}
+                                            loading={deleting.busy}
+                                            onClick={() =>
+                                                void deleting.run(() => deleteTemplate(tpl.id))
+                                            }
                                         >
                                             {tt.yes}
                                         </Button>
@@ -339,6 +344,7 @@ export const ModalManageTaskTemplates: React.FC<Props> = ({
                                                 fontSize: "0.7rem",
                                                 color: g.text.secondary,
                                             }}
+                                            disabled={deleting.busy}
                                             onClick={() => setConfirmDeleteId(null)}
                                         >
                                             {tt.no}

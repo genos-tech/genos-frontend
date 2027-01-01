@@ -8,7 +8,8 @@ type ModalDeleteFolderProps = {
     open: boolean;
     folderName: string;
     onClose: () => void;
-    onConfirm: () => void;
+    /** Returns the delete, so the dialog shows progress until the server answers. */
+    onConfirm: () => Promise<unknown>;
 };
 
 // Confirm dialog for folder deletion. DESTRUCTIVE (product spec): the
@@ -30,9 +31,7 @@ export const ModalDeleteFolder = (props: ModalDeleteFolderProps) => {
             closeOnConfirm
             destructive
             onClose={onClose}
-            onConfirm={() => {
-                onConfirm();
-            }}
+            onConfirm={onConfirm}
         />
     );
 };

@@ -20,9 +20,11 @@
  */
 
 import { useState, type CSSProperties } from "react";
+import { CircularProgress } from "@mui/joy";
 
 import { AppTooltip } from "../../../components/ui/AppTooltip";
 import { useProtectedMediaSrc } from "../../../hooks/common/useProtectedMediaSrc";
+import { useInFlight } from "../../../services/pending/inFlightStore";
 import { g, rem } from "../../../theme/tokens";
 import type { MessageAttachment } from "../../../types/channel";
 import { downloadFile } from "../../../utils/downloadUtils";
@@ -108,6 +110,7 @@ function AttachmentChip({ messageId, attachment, onImportAsNote }: AttachmentChi
         !isUndrawableImage(attachment.fileUrl, filename) &&
         failedUrl !== attachment.fileUrl;
     const sizeLabel = formatSize(attachment.sizeBytes);
+    const downloading = useInFlight(`download:${attachment.fileUrl}`);
     // `/media/` attachments are gated per file, and an <img> can only offer
     // the browser's cookie — which has proven to be the wrong user's, or
     // blocked outright. Resolve to a blob fetched as the signed-in session.
@@ -133,6 +136,7 @@ function AttachmentChip({ messageId, attachment, onImportAsNote }: AttachmentChi
             >
                 <AppTooltip title={`${filename} — ${sizeLabel}`}>
                     <a
+                        aria-busy={downloading}
                         data-testid={`message-attachment-link-${attachment.id}`}
                         download={filename}
                         href={attachment.fileUrl}
@@ -148,7 +152,15 @@ function AttachmentChip({ messageId, attachment, onImportAsNote }: AttachmentChi
                             void downloadFile(attachment.fileUrl, filename);
                         }}
                     >
-                        <span aria-hidden="true">{isImage ? "🖼️" : "📎"}</span>
+                        <span aria-hidden="true">
+                            {downloading ? (
+                                <CircularProgress size="sm" sx={{ "--CircularProgress-size": "14px" }} />
+                            ) : isImage ? (
+                                "🖼️"
+                            ) : (
+                                "📎"
+                            )}
+                        </span>
                         <span
                             style={{
                                 overflow: "hidden",

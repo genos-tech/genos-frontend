@@ -65,6 +65,7 @@ import { ModalNoteHistory } from "./ModalNoteHistory";
 import { ModalNoteSharing } from "./ModalNoteSharing";
 import { NoteEditedTime } from "./NoteEditedTime";
 import { NoteFocusButton } from "./NoteFocusButton";
+import { useInFlight } from "../../../../services/pending/inFlightStore";
 
 /** The phone app's symbol for each item of the "…" menu. Reporting and blocking share one. */
 const BAR_ICONS: Record<string, BarIcon> = {
@@ -141,6 +142,7 @@ export const NoteHeaderActions = ({
     const styles = isDark ? NoteHeaderActionsStyles.dark : NoteHeaderActionsStyles.light;
     const navigate = useNavigate();
     const { t } = useTranslation();
+    const creating = useInFlight("note-create:");
     const isMobile = useIsMobile();
     // Per-note notification mute (in the ⋮ menu, not a header icon).
     const notifCtx = useNotificationsContext();
@@ -638,6 +640,7 @@ export const NoteHeaderActions = ({
                         color="primary"
                         size="sm"
                         variant="solid"
+                        loading={creating}
                         onClick={onCreateNewNote}
                     >
                         <NoteAddRoundedIcon sx={{ fontSize: 18 }} />

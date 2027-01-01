@@ -13,6 +13,7 @@ import DownloadIcon from "@mui/icons-material/Download";
 import { IconButton } from "@mui/joy";
 
 import { inWebPart, sourceOf } from "../../features/webPart/webPart";
+import { useBusyAction } from "../../hooks/common/useBusyAction";
 import { useProtectedMediaSrc } from "../../hooks/common/useProtectedMediaSrc";
 import { useTranslation } from "../../i18n";
 import { focusRing, g } from "../../theme/tokens";
@@ -52,6 +53,7 @@ export const ImageZoomModal = ({
     // A picture clicked in an editor hands over the address it is shown from (MIP-3744).
     const source = src === null ? null : sourceOf(src);
     const shown = useProtectedMediaSrc(source);
+    const saving = useBusyAction();
 
     const handleDownload = async (url: string) => {
         if (onDownload) {
@@ -84,7 +86,8 @@ export const ImageZoomModal = ({
                                 "&:focus:not(:focus-visible)": { outline: "none" },
                                 "&:focus-visible": focusRing,
                             }}
-                            onClick={() => void handleDownload(source)}
+                            loading={saving.busy}
+                            onClick={() => void saving.run(() => handleDownload(source))}
                         >
                             <DownloadIcon />
                         </IconButton>

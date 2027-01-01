@@ -8,6 +8,7 @@ import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { useTranslation } from "../../../../i18n";
 import { useShortcut } from "../../../../shortcuts";
 import { focusRing, g } from "../../../../theme/tokens";
+import { useInFlight } from "../../../../services/pending/inFlightStore";
 
 /**
  * The notes sidebar's filter field and its "New note" button (MIP-1431).
@@ -35,6 +36,7 @@ export const NoteSearchBar = ({
     filterAction?: ReactNode;
 }) => {
     const { t } = useTranslation();
+    const creating = useInFlight("note-create:");
     const input = useRef<HTMLInputElement | null>(null);
 
     // "/" from anywhere that is not a place you type (the registry skips text fields and the
@@ -98,6 +100,7 @@ export const NoteSearchBar = ({
                         size="sm"
                         sx={{ flexShrink: 0 }}
                         variant="soft"
+                        loading={creating}
                         onClick={onNewNote}
                     >
                         <NoteAddRoundedIcon sx={{ fontSize: 18 }} />

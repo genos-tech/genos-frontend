@@ -17,6 +17,7 @@ import { ColorPickerMenu } from "../../../tasks/components/contents/base/sub/Tag
 import { ProjectTagChip } from "../../../tasks/components/ProjectTagChip";
 import { useTodoDialogLayer } from "./todoHostLayerHooks";
 import { todoTagColor } from "./todoTagColor";
+import { useBusyKeys } from "../../../../hooks/common/useBusyKeys";
 
 // Matches `ToDoCategory.name` (max_length=64) on the server.
 const MAX_NAME_LENGTH = 64;
@@ -92,6 +93,9 @@ export const ModalManageTodoTags = ({
 
     // The inline rename is the shared InlineTitleEdit: it hands over trimmed, non-empty,
     // changed text; this refuses a duplicate or an over-long name with the message.
+    // Rename, recolour and delete: one at a time per tag, with a spinner on its button.
+    const tagCalls = useBusyKeys();
+
     const commitRename = async (category: TodoCategoryProps, next: string) => {
         const valid = validateName(next, categories, category.categoryId);
         if (!valid) {
@@ -114,6 +118,7 @@ export const ModalManageTodoTags = ({
     };
 
     const handleCreate = async () => {
+        if (busy) return;
         const valid = validateName(newName, categories);
         if (!valid) {
             setError(t.chat.todoPane.tags.invalidName);
@@ -190,7 +195,11 @@ export const ModalManageTodoTags = ({
                                         tagColor={todoTagColor(category)}
                                     />
                                 )}
-                                onCommit={(next) => void commitRename(category, next)}
+                                onCommit={(next) =>
+                                    void tagCalls.run(category.categoryId, () =>
+                                        commitRename(category, next)
+                                    )
+                                }
                                 onEditingChange={(editing) =>
                                     setRenamingId(editing ? category.categoryId : null)
                                 }
@@ -200,6 +209,7 @@ export const ModalManageTodoTags = ({
                                     aria-label={`${t.chat.todoPane.tags.renameTag}: ${category.name}`}
                                     size="sm"
                                     variant="plain"
+                                    loading={tagCalls.isBusy(category.categoryId)}
                                     onClick={() => setRenamingId(category.categoryId)}
                                 >
                                     <EditRoundedIcon sx={{ fontSize: 16 }} />
@@ -210,10 +220,13 @@ export const ModalManageTodoTags = ({
                                     color="danger"
                                     size="sm"
                                     variant="solid"
-                                    onClick={() => {
-                                        setArmedDeleteId(null);
-                                        void onDelete(category.categoryId);
-                                    }}
+                                    loading={tagCalls.isBusy(category.categoryId)}
+                                    onClick={() =>
+                                        void tagCalls.run(category.categoryId, async () => {
+                                            await onDelete(category.categoryId);
+                                            setArmedDeleteId(null);
+                                        })
+                                    }
                                 >
                                     {t.chat.todoPane.tags.deleteConfirm}
                                 </Button>
@@ -262,7 +275,8 @@ export const ModalManageTodoTags = ({
                     }}
                 />
                 <Button
-                    disabled={busy || newName.trim().length === 0}
+                    disabled={newName.trim().length === 0}
+                    loading={busy}
                     size="sm"
                     variant="soft"
                     onClick={() => void handleCreate()}

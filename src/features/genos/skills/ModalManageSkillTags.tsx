@@ -17,6 +17,7 @@ import { ProjectTagChip } from "../../tasks/components/ProjectTagChip";
 import { GENOS_MEMORY_CONFIRM_Z_INDEX } from "../memory/confirmLayer";
 import { SKILL_LIMITS, type SkillTag } from "./skillsApi";
 import { normalizeTag, tagProblem } from "./skillText";
+import { useBusyKeys } from "../../../hooks/common/useBusyKeys";
 
 /** A name this dialog may send: the skill tag rules, and one the member doesn't have yet. The
  *  server checks both again (the rules are shared with the SKILL.md file and the directory). */
@@ -80,6 +81,9 @@ export const ModalManageSkillTags = ({
         setError(null);
     };
 
+    // Rename, recolour and delete: one at a time per tag, with a spinner on its button.
+    const tagCalls = useBusyKeys();
+
     const commitRename = async (tag: SkillTag, next: string) => {
         const valid = validName(next, tags, tag.tagId);
         if (!valid) {
@@ -99,6 +103,7 @@ export const ModalManageSkillTags = ({
     };
 
     const create = async () => {
+        if (busy) return;
         const valid = validName(newName, tags);
         if (!valid) {
             setError(invalidName);
@@ -120,9 +125,9 @@ export const ModalManageSkillTags = ({
     };
 
     const remove = async (tag: SkillTag) => {
-        setArmedDeleteId(null);
         setError(null);
         if (!(await onDelete(tag.tagId))) setError(f.tagsDeleteFailed);
+        setArmedDeleteId(null);
     };
 
     return (
@@ -167,7 +172,9 @@ export const ModalManageSkillTags = ({
                             renderValue={(name) => (
                                 <ProjectTagChip label={name} tagColor={tag.color} />
                             )}
-                            onCommit={(next) => void commitRename(tag, next)}
+                            onCommit={(next) =>
+                                void tagCalls.run(tag.tagId, () => commitRename(tag, next))
+                            }
                             onEditingChange={(editing) =>
                                 setRenamingId(editing ? tag.tagId : null)
                             }
@@ -177,6 +184,7 @@ export const ModalManageSkillTags = ({
                                 aria-label={`${f.tagsRename}: ${tag.name}`}
                                 size="sm"
                                 variant="plain"
+                                loading={tagCalls.isBusy(tag.tagId)}
                                 onClick={() => setRenamingId(tag.tagId)}
                             >
                                 <EditRoundedIcon sx={{ fontSize: 16 }} />
@@ -187,7 +195,8 @@ export const ModalManageSkillTags = ({
                                 color="danger"
                                 size="sm"
                                 variant="solid"
-                                onClick={() => void remove(tag)}
+                                loading={tagCalls.isBusy(tag.tagId)}
+                                onClick={() => void tagCalls.run(tag.tagId, () => remove(tag))}
                             >
                                 {f.tagsDeleteConfirm}
                             </Button>
@@ -245,7 +254,8 @@ export const ModalManageSkillTags = ({
                     }}
                 />
                 <Button
-                    disabled={busy || newName.trim().length === 0}
+                    disabled={newName.trim().length === 0}
+                    loading={busy}
                     size="sm"
                     variant="soft"
                     onClick={() => void create()}

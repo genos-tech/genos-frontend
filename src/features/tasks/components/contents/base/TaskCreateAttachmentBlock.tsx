@@ -18,6 +18,7 @@ import { fmt, useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
 import { AttachmentFileProps, TaskProps } from "../../../../../types/tasks";
 import { getLocalCurrentTimestamp } from "../../../../../utils/dateUtils";
+import { DownloadingIcon } from "../../../../../components/ui/misc/DownloadingIcon";
 import { downloadFile } from "../../../../../utils/downloadUtils";
 import { useAttachmentClientIds } from "../../../hooks/useAttachmentClientIds";
 import { useAttachmentPreviews } from "../../../hooks/useAttachmentPreviews";
@@ -256,14 +257,16 @@ export const TaskCreateAttachmentBlock = (props: TaskCreateAttachmentBlockProps)
                                     sx={{ display: "block", width: "100%" }}
                                     onClick={() => downloadFile(preview.url, name)}
                                 >
-                                    <InsertDriveFileRoundedIcon
-                                        sx={{
-                                            fontSize: 32,
-                                            color: isDark
-                                                ? "rgba(255,255,255,0.5)"
-                                                : "rgba(0,0,0,0.4)",
-                                        }}
-                                    />
+                                    <DownloadingIcon url={preview.url}>
+                                        <InsertDriveFileRoundedIcon
+                                            sx={{
+                                                fontSize: 32,
+                                                color: isDark
+                                                    ? "rgba(255,255,255,0.5)"
+                                                    : "rgba(0,0,0,0.4)",
+                                            }}
+                                        />
+                                    </DownloadingIcon>
                                 </PlainButton>
                             </AppTooltip>
                             <Typography

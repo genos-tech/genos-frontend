@@ -11,6 +11,7 @@ import UploadFileRoundedIcon from "@mui/icons-material/UploadFileRounded";
 import {
     Box,
     Button,
+    CircularProgress,
     IconButton,
     List,
     ListItem,
@@ -52,7 +53,9 @@ import {
     TaskCommentProps,
     TaskProps,
 } from "../../../../../types/tasks";
+import { DownloadingIcon } from "../../../../../components/ui/misc/DownloadingIcon";
 import { downloadFile } from "../../../../../utils/downloadUtils";
+import { useBusyKeys } from "../../../../../hooks/common/useBusyKeys";
 import { taskNotePath } from "../../../../../utils/note";
 import { AttachmentActionsMenu } from "../../../../notes/common/components/AttachmentActionsMenu";
 import { HtmlNoteChipFor } from "../../../../notes/common/components/HtmlNoteChip";
@@ -80,6 +83,7 @@ import { TaskActivityFeed } from "./sub/TaskActivityFeed";
 import { TaskCommentEditorBlock } from "./sub/TaskCommentEditorBlock";
 import { TaskCommentList } from "./sub/TaskCommentList";
 import { TaskProgressFeed } from "./sub/TaskProgressFeed";
+import { useInFlight } from "../../../../../services/pending/inFlightStore";
 
 const NO_ATTACHMENTS: AttachmentFileProps[] = [];
 
@@ -341,6 +345,8 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
     const [pendingCommentFiles, setPendingCommentFiles] = useState<File[]>([]);
     const clearPendingCommentFiles = useCallback(() => setPendingCommentFiles([]), []);
 
+    const deletingFiles = useBusyKeys();
+    const creatingNote = useInFlight("note-create:Task:");
     const handleDelete = async (attachmentId: number) => {
         // Negative ids haven't reached the server yet — just drop them
         // locally. We rely on the parent's tmp/upload reconciliation in
@@ -354,8 +360,12 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
             return;
         }
         if (taskContent.id) {
-            // The delete icon has no spinner of its own: the top bar shows the wait (MIP-2919).
-            await trackPending(deleteTaskAttachment(taskContent.id, attachmentId, accessToken));
+            const taskId = taskContent.id;
+            await deletingFiles.run(attachmentId, async () => {
+                await trackPending(deleteTaskAttachment(taskId, attachmentId, accessToken));
+                onAttachmentDeleted(attachmentId);
+            });
+            return;
         }
         onAttachmentDeleted(attachmentId);
     };
@@ -849,6 +859,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                         color="primary"
                                         sx={addNoteButtonSx}
                                         variant="soft"
+                                        disabled={creatingNote}
                                         onClick={async () => {
                                             if (!taskContent.project) return;
                                             if (isModalHosted && urlLinkModal) {
@@ -883,7 +894,11 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                             }
                                         }}
                                     >
-                                        <AddRoundedIcon sx={{ fontSize: 18, flexShrink: 0 }} />
+                                        {creatingNote ? (
+                                            <CircularProgress size="sm" />
+                                        ) : (
+                                            <AddRoundedIcon sx={{ fontSize: 18, flexShrink: 0 }} />
+                                        )}
                                         <Typography
                                             level="body-sm"
                                             sx={{ fontWeight: 600 }}
@@ -1072,6 +1087,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                                     opacity: 0.4,
                                                 },
                                             }}
+                                            loading={deletingFiles.isBusy(item.attachment_id)}
                                             onClick={() => handleDelete(item.attachment_id)}
                                         >
                                             <CloseRoundedIcon
@@ -1091,14 +1107,16 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                                 })}
                                                 onClick={() => downloadFile(preview.url, name)}
                                             >
-                                                <InsertDriveFileRoundedIcon
-                                                    sx={{
-                                                        fontSize: 32,
-                                                        color: isDark
-                                                            ? "rgba(255,255,255,0.5)"
-                                                            : "rgba(0,0,0,0.4)",
-                                                    }}
-                                                />
+                                                <DownloadingIcon url={preview.url}>
+                                                    <InsertDriveFileRoundedIcon
+                                                        sx={{
+                                                            fontSize: 32,
+                                                            color: isDark
+                                                                ? "rgba(255,255,255,0.5)"
+                                                                : "rgba(0,0,0,0.4)",
+                                                        }}
+                                                    />
+                                                </DownloadingIcon>
                                             </PlainButton>
                                         </AppTooltip>
                                         <Typography
@@ -1189,6 +1207,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                                     opacity: 0.4,
                                                 },
                                             }}
+                                            loading={deletingFiles.isBusy(item.attachment_id)}
                                             onClick={() => handleDelete(item.attachment_id)}
                                         >
                                             <CloseRoundedIcon

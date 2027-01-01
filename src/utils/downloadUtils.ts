@@ -1,3 +1,4 @@
+import { trackOnce } from "../services/pending/inFlightStore";
 import { inWebPart, openInApp } from "../features/webPart/webPart";
 import { decodeTextBytes } from "./decodeText";
 import { mediaRequestInit, resolveProtectedMediaUrl } from "./mediaAuth";
@@ -53,11 +54,17 @@ export const resolveInsecureFileUrl = (url: string): Promise<string> =>
  * Downloads a file from a URL using blob to ensure proper local download
  * instead of opening in a new tab
  */
-const saveFile = async (
+const saveFile = (
     rawUrl: string,
     nameFor: (type: string) => string | undefined
+): Promise<void> =>
+    // Keyed by the address as the caller holds it, which is what its button asks about.
+    trackOnce(`download:${rawUrl}`, () => fetchAndSave(upgradeInsecureUrl(rawUrl), nameFor));
+
+const fetchAndSave = async (
+    url: string,
+    nameFor: (type: string) => string | undefined
 ): Promise<void> => {
-    const url = upgradeInsecureUrl(rawUrl);
     // The phone app has its own viewer, which can also save and share (MIP-3500).
     if (inWebPart()) return openInApp(url);
     try {
