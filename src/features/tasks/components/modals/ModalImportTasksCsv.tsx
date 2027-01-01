@@ -101,6 +101,8 @@ export const ModalImportTasksCsv = ({
     const [createTags, setCreateTags] = useState(true);
     const [encoding, setEncoding] = useState("");
     const [dateOrder, setDateOrder] = useState<ImportDateOrder | "">("");
+    // The person's own pick outlives a change of columns; what the file showed does not.
+    const dateOrderPicked = useRef(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [run, setRun] = useState<ImportRun | null>(null);
@@ -119,6 +121,7 @@ export const ModalImportTasksCsv = ({
         setCreateTags(true);
         setEncoding("");
         setDateOrder("");
+        dateOrderPicked.current = false;
         setBusy(false);
         setError(null);
         setRun(null);
@@ -167,6 +170,7 @@ export const ModalImportTasksCsv = ({
             });
             setEncoding(p.encoding?.value ?? "");
             setDateOrder(p.date_order?.value ?? "");
+            dateOrderPicked.current = false;
             setFile(picked);
             setPreview(p);
             setMapping(p.mapping);
@@ -204,6 +208,7 @@ export const ModalImportTasksCsv = ({
             setStatusMap({});
             setPriorityMap({});
             setDateOrder(p.date_order?.value ?? "");
+            dateOrderPicked.current = false;
         } catch (e) {
             setEncoding(preview?.encoding?.value ?? "");
             setError(errorText(e));
@@ -225,7 +230,7 @@ export const ModalImportTasksCsv = ({
                 encoding: encoding || ASK_ENCODING,
             });
             setPreview(p);
-            setDateOrder((chosen) => chosen || (p.date_order?.value ?? ""));
+            if (!dateOrderPicked.current) setDateOrder(p.date_order?.value ?? "");
         } catch (e) {
             setError(errorText(e));
         } finally {
@@ -444,7 +449,11 @@ export const ModalImportTasksCsv = ({
                         placeholder={c.dateOrderEmpty}
                         slotProps={{ button: { "aria-label": c.dateOrderLabel } }}
                         value={dateOrder || null}
-                        onChange={(_, v) => v && setDateOrder(v)}
+                        onChange={(_, v) => {
+                            if (!v) return;
+                            dateOrderPicked.current = true;
+                            setDateOrder(v);
+                        }}
                     >
                         <Option value="dmy">{c.dateOrderDmy}</Option>
                         <Option value="mdy">{c.dateOrderMdy}</Option>
