@@ -5193,7 +5193,7 @@ export const zh: DeepPartial<FullMessages> = {
                 claudeCodeAutoUpdate:
                     "安装插件后，请开启一次自动更新：/plugin → Marketplaces → genos → auto-update。如果看不到该选项，请先更新 Claude Code。",
                 claudeCodeCommandLabel: "在 Claude Code 聊天中运行的命令",
-                claudeCodeCommandAria: "复制两条插件命令",
+                claudeCodeThen: "按 Enter 键，然后粘贴第二条命令：",
                 claudeCodeAloneLabel:
                     "不用插件？改为在终端运行这一条命令，然后运行 /mcp。它只连接 Genos，不带技能。",
                 // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
@@ -10401,7 +10401,6 @@ export const zh: DeepPartial<FullMessages> = {
         codeSignInTitle: "2. 登录",
         codeSignInNote: "选择 Genos，然后在浏览器中点击“允许”。删除保持关闭。",
         codeSetupTitle: "3. 让它学习规则，然后开始新会话",
-        copyPluginAria: "复制两条插件命令",
         copySignInAria: "复制登录命令",
         copySetupAria: "复制设置命令",
         waitingConnect: "正在等待 Claude。",

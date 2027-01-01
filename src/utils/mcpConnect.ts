@@ -69,11 +69,14 @@ export const GLAMA_CONNECTOR_URL = "https://glama.ai/mcp/connectors/dev.genosai/
  */
 export const CLAUDE_PLUGIN_DIRECTORY_URL =
     "https://claude.ai/customize/plugins/id/b148d850-07a6-453e-9d75-ac961d86c1fa%40anthropic-plugin-directory?via=directory";
-/** The two Claude Code commands, one per line, typed in a chat. */
+/**
+ * The two Claude Code commands, typed in a chat. Each is shown and copied by itself: pasted
+ * together, Claude Code reads them as one command and neither runs (MIP-4262).
+ */
 export const PLUGIN_COMMANDS = [
     "/plugin marketplace add genos-tech/genos-claude-plugin",
     "/plugin install genos@genos",
-].join("\n");
+] as const;
 /** Typed in a Claude Code chat after the plugin: sign in to Genos. */
 export const CLAUDE_CODE_SIGN_IN_COMMAND = "/mcp";
 /** Typed in a Claude Code chat after signing in: saves the Genos rules (after a yes). */

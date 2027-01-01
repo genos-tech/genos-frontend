@@ -2689,7 +2689,7 @@ export const es: DeepPartial<FullMessages> = {
                 claudeCodeAutoUpdate:
                     "Después de instalar el plugin, activa una vez la actualización automática: /plugin → Marketplaces → genos → auto-update. Si no la ves, actualiza primero Claude Code.",
                 claudeCodeCommandLabel: "Comandos para el chat de Claude Code",
-                claudeCodeCommandAria: "Copiar los dos comandos del plugin",
+                claudeCodeThen: "Pulsa Intro y después pega el segundo comando:",
                 claudeCodeAloneLabel:
                     "¿Sin plugin? Ejecuta en su lugar este comando en tu terminal y luego /mcp. Conecta Genos sin las habilidades.",
                 // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
@@ -10950,7 +10950,6 @@ export const es: DeepPartial<FullMessages> = {
         codeSignInTitle: "2. Inicia sesión",
         codeSignInNote: "Elige Genos y pulsa Permitir en el navegador. Borrar sigue desactivado.",
         codeSetupTitle: "3. Deja que aprenda las reglas y empieza una sesión nueva",
-        copyPluginAria: "Copiar los dos comandos del plugin",
         copySignInAria: "Copiar el comando de inicio de sesión",
         copySetupAria: "Copiar el comando de configuración",
         waitingConnect: "Esperando a Claude.",

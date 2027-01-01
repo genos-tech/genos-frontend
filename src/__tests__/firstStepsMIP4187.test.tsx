@@ -181,7 +181,7 @@ describe("the steps", () => {
         await heading(s.connectTitle);
         const commands = [...document.querySelectorAll("pre")];
         expect(commands.map((c) => c.textContent)).toEqual([
-            PLUGIN_COMMANDS,
+            ...PLUGIN_COMMANDS,
             "/mcp",
             "/genos:setup",
         ]);
