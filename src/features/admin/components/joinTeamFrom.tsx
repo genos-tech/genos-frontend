@@ -50,7 +50,12 @@ import { loadMyTeams, membershipTeams } from "../services/loadMyTeams";
 import { startFirstWorkspace } from "../services/startFirstWorkspace";
 import type { TeamCreateFailure } from "../services/teamCreateFailure";
 import { acceptInvite, previewInvite } from "../services/teamInvite";
-import { firstWorkspaceName, shouldStartFirstWorkspace } from "../utils/firstWorkspace";
+import {
+    firstWorkspaceName,
+    shouldStartFirstWorkspace,
+    takeJustSignedIn,
+    teamToOpenAfterSignIn,
+} from "../utils/firstWorkspace";
 import { LanguageSwitchButton } from "./LanguageSwitchButton";
 import { TeamSetupFields } from "./TeamSetupFields";
 
@@ -348,7 +353,20 @@ export const JoinTeam = () => {
                     const loadedTeams: Team[] | undefined = await loadMyTeams(accessToken, userId);
                     const teams = Array.isArray(loadedTeams) ? membershipTeams(loadedTeams) : null;
                     if (teams) setJoinedTeams(teams);
-                    if (
+                    const only = teamToOpenAfterSignIn({
+                        teams,
+                        hasPendingInvite: !!localStorage.getItem("pendingInviteToken"),
+                        choose,
+                        justSignedIn: takeJustSignedIn(),
+                    });
+                    if (only && !signingOutRef.current) {
+                        // "Joining team…" with its time limit; a refusal or a failure shows
+                        // the page as before.
+                        setRedeemingInvite(true);
+                        void runPending({ kind: "team", teamId: only.teamId }, () =>
+                            moveToTeam(only.teamId, only.teamName)
+                        ).finally(() => setRedeemingInvite(false));
+                    } else if (
                         !startedRef.current &&
                         !signingOutRef.current &&
                         shouldStartFirstWorkspace({
