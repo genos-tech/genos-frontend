@@ -125,6 +125,13 @@ export const MCP_TOOLS: McpTool[] = [
         meaning:
             "How to use Genos itself: where a setting is, who can change it, which plan it needs, shortcuts, connecting an app. Searches the user manual in English or Japanese, free, no AI is run; returns the best matches and a link that opens that Settings tab. Not for your own data: that is search_workspace.",
     },
+    {
+        name: "get_pictures",
+        type: "read",
+        taskRef: true,
+        meaning:
+            "The pictures in a task, its comments or a note, as images the app can look at: screenshots and diagrams, by the same access rule as the text. Made smaller, a few at a time; a picture on another site is never fetched.",
+    },
     { name: "get_team_members", type: "read", meaning: "Who is in the team, for assigning." },
     { name: "list_project_members", type: "read", meaning: "Who is in one project." },
     {
