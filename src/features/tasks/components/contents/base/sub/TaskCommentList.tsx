@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import CommentRoundedIcon from "@mui/icons-material/CommentRounded";
-import { Box, Typography } from "@mui/joy";
+import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
+import { Box, Button, Typography } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { useNavigate } from "react-router-dom";
 import { Virtuoso, VirtuosoHandle } from "react-virtuoso";
@@ -12,7 +13,7 @@ import { TeamManagementState } from "../../../../../../hooks/common/useTeamManag
 import { UIStateManagementState } from "../../../../../../hooks/common/useUIStateManagement";
 import { useUndoHidden } from "../../../../../../hooks/common/useUndoableAction";
 import { TaskManagementState } from "../../../../../../hooks/tasks/useTaskManagement";
-import { useTranslation } from "../../../../../../i18n";
+import { fmt, useTranslation } from "../../../../../../i18n";
 import { withTasks } from "../../../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../../../types/admin";
 import { MessageProps, ThreadMessageProps } from "../../../../../../types/chat";
@@ -26,6 +27,7 @@ import {
 } from "../../../../hooks/taskCommentHooks";
 import { useTaskQuestions } from "../../../../hooks/useTaskQuestions";
 import { taskCommentKey } from "../../../../services/deleteTaskComment";
+import { latestComments } from "../../../../utils/latestComments";
 import { viaSourceOfComment } from "../../../../utils/viaSource";
 import { TaskCommentBubble } from "./TaskCommentBubble";
 
@@ -158,7 +160,7 @@ export const TaskCommentList = ({
     // delete must not hang on a component that is about to disappear. Returns
     // the SAME array when nothing is hidden, so Virtuoso sees no change.
     const hiddenKeys = useUndoHidden();
-    const taskComments = useMemo(
+    const heldComments = useMemo(
         () =>
             allTaskComments.some((c) => hiddenKeys.has(taskCommentKey(c.taskId, c.commentId)))
                 ? allTaskComments.filter(
@@ -166,6 +168,45 @@ export const TaskCommentList = ({
                   )
                 : allTaskComments,
         [allTaskComments, hiddenKeys]
+    );
+
+    // Only the latest comments until the reader asks for the older ones (MIP-4181). A link to
+    // an older one shows them all. Per task: this list is reused across tasks.
+    const shownTaskId = heldComments[0]?.taskId;
+    const [view, setView] = useState(() => ({
+        taskId: shownTaskId,
+        openedAt: Date.now(),
+        showAll: false,
+    }));
+    if (view.taskId !== shownTaskId) {
+        setView({ taskId: shownTaskId, openedAt: Date.now(), showAll: false });
+    }
+    const latest = useMemo(
+        () => latestComments(heldComments, view.openedAt),
+        [heldComments, view.openedAt]
+    );
+    const linkedIsOlder =
+        focusedCommentId != null &&
+        latest !== heldComments &&
+        !latest.some((c) => c.commentId === focusedCommentId) &&
+        heldComments.some((c) => c.commentId === focusedCommentId);
+    if (linkedIsOlder && !view.showAll) setView({ ...view, showAll: true });
+    const taskComments = view.showAll ? heldComments : latest;
+    const olderCount = heldComments.length - taskComments.length;
+    const olderButton = olderCount > 0 && (
+        <Box sx={{ display: "flex", justifyContent: "center", flexShrink: 0, py: 0.5 }}>
+            <Button
+                color="neutral"
+                data-testid="task-comments-older"
+                size="sm"
+                startDecorator={<ExpandLessRoundedIcon />}
+                sx={{ "@media (pointer: coarse)": { minHeight: 44 } }}
+                variant="outlined"
+                onClick={() => setView({ ...view, showAll: true })}
+            >
+                {fmt(t.tasks.tabs.olderComments, { count: olderCount })}
+            </Button>
+        </Box>
     );
 
     // Scroll-time hover suppression (bubbles sliding under a stationary
@@ -414,8 +455,9 @@ export const TaskCommentList = ({
     if (fillContainer) {
         return (
             <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+                {olderButton}
                 <Virtuoso
-                    key={bubbleStyle}
+                    key={`${bubbleStyle}-${view.showAll}`}
                     ref={virtuosoRef}
                     atBottomThreshold={128}
                     atTopThreshold={64}
@@ -424,7 +466,7 @@ export const TaskCommentList = ({
                     defaultItemHeight={defaultItemHeight}
                     followOutput={followOutput}
                     increaseViewportBy={VIEWPORT_EXTENSION}
-                    initialTopMostItemIndex={taskComments.length - 1}
+                    initialTopMostItemIndex={view.showAll ? 0 : taskComments.length - 1}
                     isScrolling={handleIsScrolling}
                     itemContent={itemContent}
                     scrollerRef={handleScrollerRef}
@@ -439,8 +481,9 @@ export const TaskCommentList = ({
 
     return (
         <Box sx={{ mb: 2 }}>
+            {olderButton}
             <Virtuoso
-                key={bubbleStyle}
+                key={`${bubbleStyle}-${view.showAll}`}
                 ref={virtuosoRef}
                 atBottomThreshold={128}
                 atTopThreshold={64}
@@ -449,7 +492,7 @@ export const TaskCommentList = ({
                 defaultItemHeight={defaultItemHeight}
                 followOutput={followOutput}
                 increaseViewportBy={VIEWPORT_EXTENSION}
-                initialTopMostItemIndex={taskComments.length - 1}
+                initialTopMostItemIndex={view.showAll ? 0 : taskComments.length - 1}
                 isScrolling={handleIsScrolling}
                 itemContent={itemContent}
                 scrollerRef={handleScrollerRef}

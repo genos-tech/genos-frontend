@@ -8708,6 +8708,7 @@ export const zh: DeepPartial<FullMessages> = {
             deleteFileLabel: "删除“{name}”",
             // TODO(copy): MIP-1777 draft wording, to be read by a native speaker. The empty comment list and the attachment drop zone of the task / milestone panel.
             noComments: "暂无评论",
+            olderComments: "更早的评论（{count}）",
             dropFilesHere: "将文件拖放到此处",
             dropFilesBrowse: "或使用下方按钮浏览",
         },

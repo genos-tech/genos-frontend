@@ -9257,6 +9257,7 @@ export const fr: DeepPartial<FullMessages> = {
             deleteFileLabel: 'Supprimer "{name}"',
             // TODO(copy): MIP-1777 draft wording, to be read by a native speaker. The empty comment list and the attachment drop zone of the task / milestone panel.
             noComments: "Aucun commentaire pour l'instant",
+            olderComments: "Commentaires précédents ({count})",
             dropFilesHere: "Glissez-déposez des fichiers ici",
             dropFilesBrowse: "ou utilisez le bouton ci-dessous pour parcourir",
         },
