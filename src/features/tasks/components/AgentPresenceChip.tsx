@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import HubRoundedIcon from "@mui/icons-material/HubRounded";
 import { Box, Typography } from "@mui/joy";
 
@@ -36,6 +36,17 @@ export const AgentPresenceChip = ({ taskId, fallback, size = 16 }: AgentPresence
     const raw = useTaskAgentPresence(Number(taskId), useOptionalAccessToken(), fallback);
     const { agents, nowMs } = useAgentPresence(raw);
     const [open, setOpen] = useState(false);
+    const mark = useRef<HTMLElement>(null);
+    // A finger has no hover to leave, and Safari sends no mouse events for a tap on plain text:
+    // a press anywhere else closes the explanation (MIP-4257).
+    useEffect(() => {
+        if (!open) return;
+        const close = (e: PointerEvent) => {
+            if (!mark.current?.contains(e.target as Node)) setOpen(false);
+        };
+        document.addEventListener("pointerdown", close, true);
+        return () => document.removeEventListener("pointerdown", close, true);
+    }, [open]);
     if (agents.length === 0) return null;
 
     const appName = (a: AgentPresence) => (a.app === "other" ? p.otherApp : apps[a.app]);
@@ -69,8 +80,11 @@ export const AgentPresenceChip = ({ taskId, fallback, size = 16 }: AgentPresence
     };
 
     return (
-        <AppTooltip open={open} size="sm" title={tip} onOpenChange={setOpen}>
+        // Joy's own touch timer shuts a tooltip 1.5 s after the finger lifts, so a tapped
+        // explanation was gone before it was read (MIP-4257).
+        <AppTooltip open={open} size="sm" title={tip} disableTouchListener onOpenChange={setOpen}>
             <Box
+                ref={mark}
                 aria-expanded={open}
                 aria-label={fmt(p.aria, { app: appName(agents[0]), ago: ago(agents[0]) })}
                 component="span"

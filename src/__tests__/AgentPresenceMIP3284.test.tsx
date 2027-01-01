@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AgentPresenceChip } from "../features/tasks/components/AgentPresenceChip";
@@ -113,5 +113,32 @@ describe("agent presence (MIP-3284)", () => {
             await vi.advanceTimersByTimeAsync(300);
         });
         expect(container.querySelector("[data-agent-presence]")).toBeNull();
+    });
+
+    it("a tap keeps the explanation open until the next tap, here or elsewhere (MIP-4257)", () => {
+        const { container } = render(
+            <I18nProvider>
+                <AgentPresenceChip fallback={[entry(2)]} taskId={7} />
+            </I18nProvider>
+        );
+        const mark = container.querySelector("[data-agent-presence]") as HTMLElement;
+        const tap = (el: Element) => {
+            fireEvent.pointerDown(el);
+            fireEvent.touchStart(el);
+            fireEvent.touchEnd(el);
+            fireEvent.click(el);
+        };
+        const pass = () => act(() => void vi.advanceTimersByTime(5000));
+
+        tap(mark);
+        pass();
+        expect(mark.getAttribute("aria-expanded")).toBe("true");
+        tap(mark);
+        pass();
+        expect(mark.getAttribute("aria-expanded")).toBe("false");
+        tap(mark);
+        tap(document.body);
+        pass();
+        expect(mark.getAttribute("aria-expanded")).toBe("false");
     });
 });
