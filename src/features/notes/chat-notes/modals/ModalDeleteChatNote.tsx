@@ -31,11 +31,13 @@ export const ModalDeleteChatNote: React.FC<Props> = ({
             setErrorMessage(t.notes.deleteModal.childExistsError);
             return;
         }
-        if (await useNM.deleteChatNoteById(noteId)) {
+        let why: string = t.notes.deleteModal.failed;
+        const hasSubNotes = () => (why = t.notes.deleteModal.childExistsError);
+        if (await useNM.deleteChatNoteById(noteId, hasSubNotes)) {
             setOpenDeleteNote(false);
             setErrorMessage(null);
         } else {
-            setErrorMessage(t.notes.deleteModal.failed);
+            setErrorMessage(why);
         }
     };
 

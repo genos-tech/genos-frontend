@@ -4963,6 +4963,21 @@ export const ja: DeepPartial<FullMessages> = {
                 project: "プロジェクト更新",
                 fallback: "チャット {chatType}",
             },
+            media: {
+                photo: "写真",
+                photos: "写真{n}枚",
+                gif: "GIF",
+                gifs: "GIF {n}件",
+                video: "動画",
+                videos: "動画{n}本",
+                audio: "音声",
+                audios: "音声{n}件",
+                file: "ファイル",
+                files: "ファイル{n}件",
+                attachment: "添付ファイル",
+                fileNamed: "{word}：{name}",
+                listComma: "、",
+            },
             router: {
                 someone: "誰か",
                 chatTitleWithLabel: "{senderName} • {chatLabel}",
@@ -7929,6 +7944,21 @@ export const ja: DeepPartial<FullMessages> = {
         projects: {
             sharedByTeam: "{team} によってチームと共有されました",
             sharedByAnotherTeam: "別のチームによってあなたのチームと共有されました",
+        },
+        // Somebody outside the project, picked as assignee (MIP-4177).
+        outsider: {
+            mark: "このプロジェクトに未参加",
+            addAndAssignTitle: "{name}さんを{project}に追加して担当にしますか？",
+            addTitle: "{name}さんを{project}に追加しますか？",
+            addBody: "プロジェクトのタスク、ノート、チャットが見られるようになります。",
+            addAndAssign: "追加して担当にする",
+            add: "追加",
+            addToProject: "プロジェクトに追加",
+            cannotAddTitle: "{name}さんは{project}に参加していません",
+            cannotAddBody: "プロジェクトのメンバーに追加を依頼してください。",
+            ok: "OK",
+            addFailed:
+                "追加できませんでした。もう一度試すか、プロジェクトのメンバーに依頼してください。",
         },
         picker: {
             noSprintLabel: "スプリントなし",

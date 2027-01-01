@@ -4764,6 +4764,21 @@ export const zh: DeepPartial<FullMessages> = {
                 project: "项目动态",
                 fallback: "聊天 {chatType}",
             },
+            media: {
+                photo: "照片",
+                photos: "{n}张照片",
+                gif: "GIF",
+                gifs: "{n}个GIF",
+                video: "视频",
+                videos: "{n}个视频",
+                audio: "音频",
+                audios: "{n}个音频",
+                file: "文件",
+                files: "{n}个文件",
+                attachment: "附件",
+                fileNamed: "{word}：{name}",
+                listComma: "、",
+            },
             router: {
                 someone: "某人",
                 chatTitleWithLabel: "{senderName} • {chatLabel}",
@@ -7611,6 +7626,20 @@ export const zh: DeepPartial<FullMessages> = {
         projects: {
             sharedByTeam: "由 {team} 与你的团队共享",
             sharedByAnotherTeam: "由其他团队与你的团队共享",
+        },
+        // Somebody outside the project, picked as assignee (MIP-4177).
+        outsider: {
+            mark: "不在此项目中",
+            addAndAssignTitle: "将 {name} 添加到 {project} 并指派？",
+            addTitle: "将 {name} 添加到 {project}？",
+            addBody: "对方将能看到该项目的任务、笔记和聊天。",
+            addAndAssign: "添加并指派",
+            add: "添加",
+            addToProject: "添加到项目",
+            cannotAddTitle: "{name} 不在 {project} 中",
+            cannotAddBody: "请让项目成员添加此人。",
+            ok: "好",
+            addFailed: "无法添加。请重试，或请项目成员帮忙。",
         },
         picker: {
             noSprintLabel: "无冲刺",

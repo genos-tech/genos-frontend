@@ -79,7 +79,19 @@ describe.each(CASES)("$name", ({ by, children, modal }) => {
         shell(modal(useNM, setOpen));
         confirm();
         await waitFor(() => expect(setOpen).toHaveBeenCalledWith(false));
-        expect(useNM[by]).toHaveBeenCalledWith(7);
+        expect(useNM[by]).toHaveBeenCalledWith(7, expect.any(Function));
+    });
+
+    it("names the sub-notes when the server refuses over one these lists do not show", async () => {
+        const useNM = makeUseNM({
+            [by]: vi.fn(async (_id: number, onHasSubNotes: () => void) => {
+                onHasSubNotes();
+                return false;
+            }),
+        });
+        shell(modal(useNM));
+        confirm();
+        expect(await screen.findByText(en.notes.deleteModal.childExistsError)).toBeTruthy();
     });
 
     it("says so and stays open when the note was not deleted", async () => {

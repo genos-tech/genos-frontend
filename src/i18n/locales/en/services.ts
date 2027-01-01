@@ -353,6 +353,21 @@ export const services = {
         },
         // Strings used to construct notification title/body lines in
         // `notificationRouter.ts`.
+        media: {
+            photo: "Photo",
+            photos: "{n} photos",
+            gif: "GIF",
+            gifs: "{n} GIFs",
+            video: "Video",
+            videos: "{n} videos",
+            audio: "Audio",
+            audios: "{n} audio files",
+            file: "File",
+            files: "{n} files",
+            attachment: "Attachment",
+            fileNamed: "{word}: {name}",
+            listComma: ", ",
+        },
         router: {
             someone: "Someone",
             chatTitleWithLabel: "{senderName} • {chatLabel}",

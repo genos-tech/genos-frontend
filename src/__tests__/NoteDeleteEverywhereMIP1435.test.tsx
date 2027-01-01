@@ -264,7 +264,7 @@ describe("deleting a note by id (the sidebar menu and the note header)", () => {
             });
 
             expect(ok).toBe(true);
-            expect(server).toHaveBeenCalledWith(myself, 7, TOKEN);
+            expect(server).toHaveBeenCalledWith(myself, 7, TOKEN, undefined);
             expect(metaOf(hook, family)).toEqual([8]);
             expect(everyRecent(hook)).toEqual([8]);
             expect(everyFavorite(hook)).toEqual([8]);

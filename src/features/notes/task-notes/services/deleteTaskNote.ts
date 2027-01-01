@@ -2,6 +2,7 @@ import axios from "axios";
 
 import { authApi } from "../../../../services/api";
 import { UserProps } from "../../../../types/admin";
+import { isHasSubNotes } from "../../common/services/isHasSubNotes";
 
 /**
  * Deletes the note on the server. Resolves true when it is gone and false when it was not
@@ -13,7 +14,8 @@ import { UserProps } from "../../../../types/admin";
 export const deleteTaskNote = async (
     myself: UserProps,
     noteId: number,
-    accessToken: string | null
+    accessToken: string | null,
+    onHasSubNotes?: () => void
 ): Promise<boolean> => {
     try {
         const api = authApi(accessToken);
@@ -29,6 +31,7 @@ export const deleteTaskNote = async (
         if (axios.isAxiosError(error)) {
             // Already gone (deleted in another tab or by someone else): the client should let go.
             if (error.response?.status === 404) return true;
+            if (isHasSubNotes(error)) onHasSubNotes?.();
             console.error("API error:", error.response?.status, error.response?.data);
         } else {
             console.error("Unexpected error:", error);

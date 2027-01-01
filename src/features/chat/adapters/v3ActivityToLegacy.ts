@@ -16,6 +16,7 @@
 
 import { rememberPeople } from "../../../components/ui/avatars/userDirectory";
 import { channelService } from "../../../services/channel/channelService";
+import { mediaMessageWords } from "../../../services/notifications/messageWords";
 import type { UserProps } from "../../../types/admin";
 import type { ActivityMessageProps } from "../../../types/chat";
 import { viaSourceFromVia, type ViaApp } from "../../tasks/utils/viaSource";
@@ -317,6 +318,8 @@ export function v3ActivityToLegacy(a: V3ActivityWire, myself: UserProps): Activi
         projectId: undefined,
         projectName: undefined,
         firstLineContent: msg.bodyText ?? "",
+        // For a notification's card: the feed labels such a row by itself, below.
+        mediaWords: mediaMessageWords(msg),
         // A GIF / image message stores no preview text, so the feed row
         // would render empty. Carry the media kind so it can be
         // labelled instead — `msg.body` is on the wire (see above).

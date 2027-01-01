@@ -29,11 +29,11 @@ A project holds tasks, milestones and sprints, and it has its own chat. Create o
 
 ## Tasks
 
-- A task has a status (Open, WIP, Pending, Blocked, Closed or Rejected, shown under the project's own names where it set statuses up), a priority, an effort level, an assignee, optional collaborators, start and due dates, tags and a description. Collaborators must be members of the project.
+- A task has a status (Open, WIP, Pending, Blocked, Closed or Rejected, shown under the project's own names where it set statuses up), a priority, an effort level, an assignee, optional collaborators, start and due dates, tags and a description. Collaborators must be members of the project. The assignee list shows the project's people first, then the rest of the team marked **Not in this project**. Picking one of those asks to add them to the project first; only a project member can add people.
 - **Rejected** means a task will not be done. It is finished but not completed: it leaves the progress bar, its sub-tasks read as rejected unless they are already closed, and it no longer blocks other tasks.
 - A task has four tabs: Comments, Notes, Attachments and Activity. Activity records every change to the task, and you can restore an earlier description from it.
 - **Sub-tasks:** break work down with sub-tasks. A task's page shows the sub-tasks under it.
-- **Dependencies:** under Dependencies, mark which tasks a task is **Blocked by** and which it is **Blocking**. Tasks in other projects of the same team can be linked too. While a task has an open blocker, Genos sets it to Blocked. When the last blocker closes, it returns to Open. This only happens if its status is still Blocked; if you set another status yourself, Genos leaves it alone.
+- **Dependencies:** under Dependencies, mark which tasks a task is **Blocked by** and which it is **Blocking**. Tasks in other projects of the same team can be linked too. While a task has an open blocker, Genos sets it to Blocked. When the last blocker closes, it returns to Open, or to Pending (with the project's own status name) if it was Pending before. This only happens if its status is still Blocked; if you set another status yourself, Genos leaves it alone.
 - **Task graph:** shows the task tree and its dependencies, and when the work will finish. See the page “Task graph: Graph, Line map, Workload and Runway”.
 - **Task Weight (1–25):** combines priority with time pressure, and a bigger effort level starts the pressure earlier. It drives the **By weight** order in Up Next and **Top by Weight**. Team Capacity and Pace show the load on the project and how fast its work moves.
 - **Comments:** comments support @-mentions and reactions.

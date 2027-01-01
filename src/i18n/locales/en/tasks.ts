@@ -422,6 +422,20 @@ export const tasks = {
         unfiled: "Not in a folder",
     },
 
+    // Somebody outside the project, picked as assignee (MIP-4177).
+    outsider: {
+        mark: "Not in this project",
+        addAndAssignTitle: "Add {name} to {project} and assign?",
+        addTitle: "Add {name} to {project}?",
+        addBody: "They will see the project's tasks, notes and chat.",
+        addAndAssign: "Add and assign",
+        add: "Add",
+        addToProject: "Add to project",
+        cannotAddTitle: "{name} is not in {project}",
+        cannotAddBody: "Ask a project member to add them.",
+        ok: "OK",
+        addFailed: "Could not add them. Try again, or ask a project member.",
+    },
     picker: {
         noSprintLabel: "No sprint",
         noMilestoneLabel: "No milestone",

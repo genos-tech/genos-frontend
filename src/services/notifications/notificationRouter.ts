@@ -367,7 +367,7 @@ const buildReactionIntent = (
     const routerMessages = getMessages().services.notifications.router;
     const taskLink = taskLinkOf(activity, useCM);
     return {
-        body: truncate(activity.firstLineContent || ""),
+        body: truncate(activity.mediaWords ?? activity.firstLineContent ?? ""),
         category: "reactions",
         icon: buildAvatarSrc(
             useTEM.teamMemberProfiles[sender.userId]?.avatarImgPath || sender.avatarImgPath
@@ -568,7 +568,7 @@ export const buildActivityIntent = (
 
     // Keys sorted per `sort-keys`.
     return {
-        body: truncate(activity.firstLineContent || ""),
+        body: truncate(activity.mediaWords ?? activity.firstLineContent ?? ""),
         category,
         icon,
         id: `activity:${category}:${activity.activityId}`,
@@ -617,7 +617,7 @@ export const buildMissedReplyIntent = (
     const routerMessages = getMessages().services.notifications.router;
     const senderName = activity.senderName || routerMessages.someone;
     return {
-        body: truncate(activity.firstLineContent || ""),
+        body: truncate(activity.mediaWords ?? activity.firstLineContent ?? ""),
         category: "thread_replies",
         icon: resolveChatIcon(
             activity.chatType,

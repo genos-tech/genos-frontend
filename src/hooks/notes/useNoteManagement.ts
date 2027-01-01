@@ -301,10 +301,10 @@ export interface NoteManagementState {
 
     // Note deletion by id: the sidebar "⋯" row menu and the note header both use these.
     // Resolves to false when blocked because the note still has child notes, or when the
-    // server did not delete it.
-    deleteMyNoteById: (noteId: number) => Promise<boolean>;
-    deleteTaskNoteById: (noteId: number) => Promise<boolean>;
-    deleteChatNoteById: (noteId: number) => Promise<boolean>;
+    // server did not delete it. `onHasSubNotes` is called when the server says it has sub-notes.
+    deleteMyNoteById: (noteId: number, onHasSubNotes?: () => void) => Promise<boolean>;
+    deleteTaskNoteById: (noteId: number, onHasSubNotes?: () => void) => Promise<boolean>;
+    deleteChatNoteById: (noteId: number, onHasSubNotes?: () => void) => Promise<boolean>;
     /** "Delete permanently" (MIP-1584/1937): the owner's real delete, no recovery. Rejects with
      *  `ForceDeleteError` (403 not the owner, 409 `has_children`) so the dialog can say why. */
     forceDeleteNoteById: (family: AgentWrittenNoteType, noteId: number) => Promise<void>;
@@ -1872,26 +1872,35 @@ export const useNoteManagement = (
     // false when it has children or the server did not delete it (then nothing local changes).
     // `closeTab` + the active-tab sync effect own `currentXNote`: a stray null-write here
     // would blank the pane over a surviving neighbour tab (see dropDeletedNotesLocally).
-    const deleteMyNoteById = async (noteId: number): Promise<boolean> => {
+    const deleteMyNoteById = async (
+        noteId: number,
+        onHasSubNotes?: () => void
+    ): Promise<boolean> => {
         if (!accessToken) return false;
         if (personalNoteHasChildren(noteId)) return false;
-        if (!(await deleteMyNote(myself, noteId, accessToken))) return false;
+        if (!(await deleteMyNote(myself, noteId, accessToken, onHasSubNotes))) return false;
         await dropDeletedNotesLocally("personal", [noteId]);
         return true;
     };
 
-    const deleteTaskNoteById = async (noteId: number): Promise<boolean> => {
+    const deleteTaskNoteById = async (
+        noteId: number,
+        onHasSubNotes?: () => void
+    ): Promise<boolean> => {
         if (!accessToken) return false;
         if (taskNoteMeta.some((n) => n.parentNoteId === noteId)) return false;
-        if (!(await deleteTaskNote(myself, noteId, accessToken))) return false;
+        if (!(await deleteTaskNote(myself, noteId, accessToken, onHasSubNotes))) return false;
         await dropDeletedNotesLocally("task", [noteId]);
         return true;
     };
 
-    const deleteChatNoteById = async (noteId: number): Promise<boolean> => {
+    const deleteChatNoteById = async (
+        noteId: number,
+        onHasSubNotes?: () => void
+    ): Promise<boolean> => {
         if (!accessToken) return false;
         if (chatNoteMeta.some((n) => n.parentNoteId === noteId)) return false;
-        if (!(await deleteChatNote(myself, noteId, accessToken))) return false;
+        if (!(await deleteChatNote(myself, noteId, accessToken, onHasSubNotes))) return false;
         await dropDeletedNotesLocally("chat", [noteId]);
         return true;
     };

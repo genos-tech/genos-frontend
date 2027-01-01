@@ -164,6 +164,7 @@ const TaskTableRowsImpl = (props: TaskTableRowsProps) => {
                             mode={mode}
                             parentTask={task}
                             projectTags={quickAddProjectTags}
+                            teamId={myself.teamId}
                             teamMembers={teamMembers}
                             onClose={onQuickAddClose}
                             onDirtyChange={onQuickAddDirtyChange}

@@ -18,6 +18,7 @@
 import type { PartialBlock } from "@blocknote/core";
 
 import { channelService } from "../../../services/channel/channelService";
+import { mediaMessageWords } from "../../../services/notifications/messageWords";
 import type { UserProps } from "../../../types/admin";
 import { ChannelKind, type Message } from "../../../types/channel";
 import type { NewMessageProps, NewThreadMessageProps } from "../../../types/chat";
@@ -111,7 +112,7 @@ export function v3MessageToLegacyChatPayload(m: Message, myself: UserProps): New
         chatName: chatType === 1 ? dmPartner.userName : resolveChannelTitle(m.channelId),
         chatType,
         content: (Array.isArray(m.body) ? m.body : []) as PartialBlock[],
-        contentText: m.bodyText ?? "",
+        contentText: mediaMessageWords(m) ?? m.bodyText ?? "",
         displayId: m.displayId ?? null,
         dmPartnerUser: dmPartner,
         isEdited: false,
@@ -154,7 +155,7 @@ export function v3MessageToLegacyThreadPayload(
         chatName: chatType === 1 ? dmPartner.userName : resolveChannelTitle(m.channelId),
         chatType,
         content: (Array.isArray(m.body) ? m.body : []) as PartialBlock[],
-        contentText: m.bodyText ?? "",
+        contentText: mediaMessageWords(m) ?? m.bodyText ?? "",
         dmPartnerUser: dmPartner,
         isEdited: false,
         isReactionUpdated: false,

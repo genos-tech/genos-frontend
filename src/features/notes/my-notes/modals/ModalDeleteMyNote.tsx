@@ -35,11 +35,13 @@ export const ModalDeleteMyNote: React.FC<Props> = ({
             setErrorMessage(t.notes.deleteModal.childExistsError);
             return;
         }
-        if (await useNM.deleteMyNoteById(currentMyNote.noteId)) {
+        let why: string = t.notes.deleteModal.failed;
+        const hasSubNotes = () => (why = t.notes.deleteModal.childExistsError);
+        if (await useNM.deleteMyNoteById(currentMyNote.noteId, hasSubNotes)) {
             setOpenDeleteNote(false);
             setErrorMessage(null);
         } else {
-            setErrorMessage(t.notes.deleteModal.failed);
+            setErrorMessage(why);
         }
     };
 
