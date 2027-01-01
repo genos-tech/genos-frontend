@@ -89,7 +89,6 @@ export const EmptyState = ({
                     <Link
                         component="button"
                         level="body-xs"
-                        loading={action.loading}
                         sx={{ color: g.accent.text, "&:focus-visible": focusRing }}
                         underline="hover"
                         onClick={action.onClick}
