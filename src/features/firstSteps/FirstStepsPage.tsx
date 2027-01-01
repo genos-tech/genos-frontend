@@ -96,14 +96,15 @@ const FirstSteps = ({ teamId }: { teamId: string }) => {
         if (!asked) return;
         if (step === null) {
             // From a link: someone with a record is past this; someone connected gives a job.
-            if (record) leave("/workspace");
+            // Not `leave`: nothing was shown, so there is nothing to keep "back" away from.
+            if (record) navigate("/workspace", { replace: true });
             else go({ step: connected ? "job" : "where" }, true);
         } else if (record && (step === "where" || step === "connect" || step === "job")) {
             go({ step: "done" }, true);
         } else if (step === "done" && state && !record) {
             go({ step: "job" }, true);
         }
-    }, [asked, step, record, connected, state, go, leave]);
+    }, [asked, step, record, connected, state, go, navigate]);
 
     // What the plan says about this person: the free month, or no connector on Free.
     const [features, setFeatures] = useState<AgentFeatures | null>(null);
