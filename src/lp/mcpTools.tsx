@@ -31,6 +31,13 @@ export const MCP_TOOLS: McpTool[] = [
         ),
     },
     {
+        name: "get_pictures",
+        type: "read",
+        taskRef: true,
+        meaning:
+            "The pictures in a task, its comments or a note, as images the app can look at: screenshots and diagrams, by the same access rule as the text. Made smaller, a few at a time; a picture on another site is never fetched.",
+    },
+    {
         name: "list_my_tasks",
         type: "read",
         meaning: (
