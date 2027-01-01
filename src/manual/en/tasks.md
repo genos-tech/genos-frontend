@@ -97,7 +97,7 @@ What happens when you answer (in the web app; the iPhone app shows the lines wit
 
 - The result shows on the line, with **Undo**. If nothing could be done, the line says why. A task that changed after the report was made is left as it is.
 - Genos asks first when the task is someone else's, or when closing it would leave open sub-tasks under a finished task. Only members of a project can change its milestone's date.
-- **Keep** leaves the task as it is and it is not asked about again until it changes. It is the same answer as **Not important** in other reports. If you have turned off remembering answers, the next report asks again.
+- **Keep** leaves the task as it is, and no report brings it up again until it changes. It stays in your top items and suggestions: only **Not important**, in other reports, takes it out of those. Settings → Genos → What Genos remembers lists it, and you can clear it there. If you have turned off remembering answers, the next report asks again.
 - A due date that is already past is not offered: you pick the new date.
 - **Compare** shows the two tasks, and **Mark as the same** keeps one of them. It gets the other's open sub-tasks, blockers and pull requests, both get a comment with a link, and the other is rejected. It is not a merge. When something would be left behind, the two are only linked. **Different** means Genos will not pair those two again.
 - **Look deeper (uses AI credits)**, under the report, opens Genos with the question filled in. No credits are used until you send it, and nothing changes until you approve.

@@ -3568,7 +3568,7 @@ export const zh: DeepPartial<FullMessages> = {
             tidyAskDate: "将日期改为 {date} 吗？",
             tidyPlacesMove: "移动",
             tidyPlacesChoose: "选择位置",
-            tidyPlacesSearch: "搜索里程碑和任务",
+            tidyPlacesSearch: "搜索里程碑和任务…",
             tidyPlacesNone: "不属于任何父任务或里程碑",
             tidyPlacesMilestone: "里程碑",
             tidyPlacesEmpty: "未找到。",

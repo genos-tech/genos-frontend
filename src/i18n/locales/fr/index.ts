@@ -3772,7 +3772,7 @@ export const fr: DeepPartial<FullMessages> = {
             tidyAskDate: "Déplacer sa date au {date} ?",
             tidyPlacesMove: "Déplacer",
             tidyPlacesChoose: "Choisir où",
-            tidyPlacesSearch: "Rechercher des jalons et des tâches",
+            tidyPlacesSearch: "Rechercher des jalons et des tâches…",
             tidyPlacesNone: "Sans tâche parente ni jalon",
             tidyPlacesMilestone: "Jalon",
             tidyPlacesEmpty: "Aucun résultat.",

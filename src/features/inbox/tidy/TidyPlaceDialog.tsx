@@ -102,7 +102,8 @@ export const TidyPlaceDialog = ({
                 {owner ? fmt(c.tidyTheirs, { task, name: owner }) : task}
             </Typography>
             <SearchField
-                autoFocus
+                // Not under a finger: the keyboard would open over the list.
+                autoFocus={!window.matchMedia?.("(pointer: coarse)").matches}
                 loading={read !== null && read.query !== query}
                 placeholder={c.tidyPlacesSearch}
                 value={query}

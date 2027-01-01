@@ -141,7 +141,14 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
     const on = useTidyReportOn();
     const fix = item.fix;
     const taskId = item.taskId!;
-    const key = fixKey(userId ?? "", taskId, fix?.seen ?? "");
+    // A date answer can move the other task only, which leaves this one's `seen` as it was: the
+    // days it names then tell a later report's line from the answered one.
+    const moves = fix?.moves.map((m) => `${m.taskId}=${m.to}`) ?? [];
+    const key = fixKey(
+        userId ?? "",
+        taskId,
+        moves.length ? [fix!.seen, fix!.code, ...moves].join(",") : (fix?.seen ?? "")
+    );
     const read = () => getFix(key);
     const entry = useSyncExternalStore(subscribeFix, read, read);
     const other = item.other;
@@ -212,12 +219,17 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
             kind: "parent",
             place,
         }));
-    const moveDate = (move: ReportMove, to: string, picked: boolean) =>
-        press(
-            "tidy-date",
-            { code: fix!.code, seen, task_id: move.taskId, field: move.field, date: to, picked },
-            (data) => ({ kind: "date", date: to, still: data.still === true })
-        );
+    const moveDate = (move: ReportMove, to: string, picked: boolean) => {
+        // The other answer names the day this date held when the report was made: a picked day
+        // is not written over one that somebody has changed since.
+        const was = picked ? fix!.moves.find((m) => m !== move)?.to : undefined;
+        const body = { code: fix!.code, seen, task_id: move.taskId, field: move.field, date: to };
+        press("tidy-date", { ...body, picked, ...(was ? { was } : {}) }, (data) => ({
+            kind: "date",
+            date: to,
+            still: data.still === true,
+        }));
+    };
     /** A report is a week old at times: a due day that has passed since is picked anew. */
     const named = (move: ReportMove) =>
         move.to !== "" && (move.field !== "due_date" || move.to >= todayIso) ? move.to : "";
@@ -232,7 +244,7 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
         }[move.who];
         const values = { task: move.displayId, date: to ? day(to) : "" };
         return {
-            id: `${move.who}`,
+            id: `${move.taskId}.${move.field}`,
             label: fmt(words[to ? 0 : 1], values),
             dialog: !to,
             // The dialog says whose it is, so only a named day asks on the row.
@@ -365,10 +377,14 @@ export const TidyRow = memo(({ item, userId, teamId, todayIso, onOpen }: Props) 
                 ? c.answerUndoFailed
                 : "");
     // After these a press would only be refused again.
-    const closed = ["gone", "changed", "undo-changed", "archived", "members", "view-only"];
+    // A refusal of one date is about that date: the other answer stays.
+    const refused = entry?.refused ?? [];
+    const closed = ["gone", "changed", "undo-changed", "archived"].concat(
+        refused.length ? [] : ["members", "view-only"]
+    );
     const offers =
         on && Boolean(userId && teamId) && !answered && !closed.includes(phase ?? "")
-            ? answers()
+            ? answers().filter((answer) => !refused.includes(answer.id))
             : [];
     const chosen = offers.find((answer) => answer.id === asking);
     const saving = phase === "saving" || apart === "saving";

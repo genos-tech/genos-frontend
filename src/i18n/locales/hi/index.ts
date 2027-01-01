@@ -7804,7 +7804,7 @@ export const hi: DeepPartial<FullMessages> = {
             tidyAskDate: "इसकी तारीख {date} करें?",
             tidyPlacesMove: "ले जाएँ",
             tidyPlacesChoose: "जगह चुनें",
-            tidyPlacesSearch: "माइलस्टोन और टास्क खोजें",
+            tidyPlacesSearch: "माइलस्टोन और टास्क खोजें…",
             tidyPlacesNone: "कोई पैरेंट या माइलस्टोन नहीं",
             tidyPlacesMilestone: "माइलस्टोन",
             tidyPlacesEmpty: "कुछ नहीं मिला।",

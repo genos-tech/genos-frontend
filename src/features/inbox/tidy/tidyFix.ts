@@ -40,6 +40,8 @@ export type TidyEntry = {
     undo?: string;
     /** What each task looks like after an Undo, by id: the report's own `seen` is stale then. */
     seen?: Record<string, string>;
+    /** The date answers ("task.field") this person was refused: the other one stays. */
+    refused?: string[];
     at: number;
 };
 
@@ -130,15 +132,18 @@ export const pressFix = async (
 ) => {
     if (busy(key)) return; // a double tap sends once
     const api = authApi(accessToken);
-    const seen = getFix(key)?.seen;
-    if (!api) return set(key, { phase: "failed", seen });
-    set(key, { phase: "saving", seen });
+    const { seen, refused = [] } = getFix(key) ?? {};
+    if (!api) return set(key, { phase: "failed", seen, refused });
+    set(key, { phase: "saving", seen, refused });
     try {
         const res = await api.post(url, body);
         set(key, { phase: "done", done: done(res.data), undo: res.data.undo });
         tell(touched);
     } catch (error) {
-        set(key, { phase: phaseOf(error), seen });
+        const phase = phaseOf(error);
+        const notMine = phase === "members" || phase === "view-only";
+        const date = notMine && body.field ? [`${body.task_id}.${body.field}`] : [];
+        set(key, { phase, seen, refused: [...refused, ...date] });
     }
 };
 
@@ -161,8 +166,9 @@ export const undoFix = async (accessToken: string | null, key: string, touched: 
 };
 
 /** "Keep": the line is answered and nothing about the task changes. It is the reports' "Not
- *  important" mark, so the next report does not ask again until the task changes. With the
- *  member's recording off nothing can be kept: the line says so, and is still done with. */
+ *  important" mark, so the next report does not ask again until the task changes; its source
+ *  "tidy" keeps the task in the top items and suggestions. With the member's recording off
+ *  nothing can be kept: the line says so, and is still done with. */
 export const pressKeep = async (
     accessToken: string | null,
     key: string,
@@ -172,7 +178,7 @@ export const pressKeep = async (
     if (busy(key)) return;
     const seen = getFix(key)?.seen;
     set(key, { phase: "saving", seen });
-    const res = await writeMark(accessToken, teamId, taskId, "not_important", "report");
+    const res = await writeMark(accessToken, teamId, taskId, "not_important", "tidy");
     if (res.ok) {
         const done: TidyDone = { kind: "keep", remembered: true, previous: res.data.previous };
         set(key, { phase: "done", done, seen });
@@ -198,7 +204,7 @@ export const undoKeep = async (
     const { remembered, previous } = now.done;
     if (!remembered) return set(key, null);
     set(key, { ...now, phase: "undoing" });
-    const res = await writeMark(accessToken, teamId, taskId, previous, "report");
+    const res = await writeMark(accessToken, teamId, taskId, previous, "tidy");
     // The seen of an earlier Undo stays: the task did not change, only the answer.
     if (res.ok) set(key, now.seen ? { phase: "undone", seen: now.seen } : null);
     else set(key, { ...now, phase: "undo-failed" });

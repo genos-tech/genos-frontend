@@ -7725,7 +7725,7 @@ export const ar: DeepPartial<FullMessages> = {
             tidyAskDate: "نقل تاريخها إلى {date}؟",
             tidyPlacesMove: "نقلها",
             tidyPlacesChoose: "اختيار مكان",
-            tidyPlacesSearch: "ابحث في المعالم والمهام",
+            tidyPlacesSearch: "ابحث في المعالم والمهام…",
             tidyPlacesNone: "بلا مهمة أم ولا معلم",
             tidyPlacesMilestone: "معلم",
             tidyPlacesEmpty: "لا نتائج.",

@@ -230,9 +230,10 @@ describe("a press", () => {
         show(group("still_needed", [row(7, { code: "still_needed", to: "Rejected" })]));
         await press("Keep: DEMO-7 Task 7");
         expect(api.post).not.toHaveBeenCalled();
+        // "tidy", so the server keeps the task among the top items.
         expect(api.put.mock.calls[0].slice(0, 2)).toEqual([
             "/user/memory/marks/7/",
-            { mark: "not_important", source: "report" },
+            { mark: "not_important", source: "tidy" },
         ]);
         expect(screen.getByRole("status").textContent).toBe(
             "Kept. Not asked again until it changes."
@@ -313,9 +314,37 @@ describe("a press", () => {
             field: "due_date",
             date: LATER,
             picked: true,
+            was: "2001-01-10",
         });
         expect(screen.getByRole("status").textContent).toBe(
             "Date moved to Jan 18, 2999. The dates still don't fit."
+        );
+    });
+
+    it("keeps the other date when one is not the reader's to change", async () => {
+        api.post.mockRejectedValue({ response: { status: 403, data: { code: "members_only" } } });
+        const moves = [
+            move("task", 7, "due_date", FUTURE),
+            move("milestone", 2, "due_date", LATER),
+        ];
+        show(group("due_after_milestone", [row(7, { code: "due_after_milestone", moves })]));
+        await press("Milestone → Jan 18, 2999: DEMO-7 Task 7");
+        expect(screen.getByRole("alert")).toBeTruthy();
+        expect(buttonsOf(7)).toEqual(["Task → Jan 10, 2999"]);
+    });
+
+    it("does not take a due date that is over", async () => {
+        const moves = [
+            move("start", 7, "start_date", "2001-01-10"),
+            move("due", 7, "due_date", ""),
+        ];
+        show(group("dates", [row(7, { code: "due_before_start", moves })]));
+        await press("Change due date…: DEMO-7 Task 7");
+        const input = document.querySelector<HTMLInputElement>('input[type="date"]')!;
+        fireEvent.change(input, { target: { value: "2001-02-01" } });
+        expect(screen.getByRole("button", { name: "Change date" })).toHaveProperty(
+            "disabled",
+            true
         );
     });
 

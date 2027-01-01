@@ -183,7 +183,7 @@ export const inbox = {
         tidyAskDate: "Move its date to {date}?",
         tidyPlacesMove: "Move it",
         tidyPlacesChoose: "Choose a place",
-        tidyPlacesSearch: "Search milestones and tasks",
+        tidyPlacesSearch: "Search milestones and tasks…",
         tidyPlacesNone: "No parent or milestone",
         tidyPlacesMilestone: "Milestone",
         tidyPlacesEmpty: "Nothing found.",

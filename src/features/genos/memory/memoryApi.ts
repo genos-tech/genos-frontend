@@ -320,7 +320,7 @@ export const writeMark = async (
     taskId: number,
     mark: MarkKey | null,
     /** Where the answer came from (`report`: a report row's button), kept with the mark. */
-    source?: "report" | "settings"
+    source?: "report" | "settings" | "tidy"
 ): Promise<Result<{ previous: MarkKey | null }>> => {
     const api = authApi(accessToken);
     if (!api) return { ok: false, reason: "error" };

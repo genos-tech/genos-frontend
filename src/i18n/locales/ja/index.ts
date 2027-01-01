@@ -3717,7 +3717,7 @@ export const ja: DeepPartial<FullMessages> = {
             tidyAskDate: "日付を{date}に変更しますか？",
             tidyPlacesMove: "移動する",
             tidyPlacesChoose: "場所を選ぶ",
-            tidyPlacesSearch: "マイルストーンとタスクを検索",
+            tidyPlacesSearch: "マイルストーンとタスクを検索…",
             tidyPlacesNone: "親タスクもマイルストーンもなし",
             tidyPlacesMilestone: "マイルストーン",
             tidyPlacesEmpty: "見つかりません。",

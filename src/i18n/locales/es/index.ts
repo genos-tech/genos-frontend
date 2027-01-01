@@ -7896,7 +7896,7 @@ export const es: DeepPartial<FullMessages> = {
             tidyAskDate: "¿Mover su fecha al {date}?",
             tidyPlacesMove: "Mover",
             tidyPlacesChoose: "Elegir lugar",
-            tidyPlacesSearch: "Buscar hitos y tareas",
+            tidyPlacesSearch: "Buscar hitos y tareas…",
             tidyPlacesNone: "Sin tarea superior ni hito",
             tidyPlacesMilestone: "Hito",
             tidyPlacesEmpty: "No se encontró nada.",

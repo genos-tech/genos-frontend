@@ -24,6 +24,8 @@ export const TidyDateDialog = ({ move, task, reason, todayIso, onClose, onPick }
     const { t } = useTranslation(withInbox);
     const c = t.inbox.report;
     const [day, setDay] = useState("");
+    // A typed day gets past the picker's `min`: a due date that is over is not one to move to.
+    const over = move.field === "due_date" && day !== "" && day < todayIso;
     return (
         <ModalFrame
             open
@@ -32,7 +34,7 @@ export const TidyDateDialog = ({ move, task, reason, todayIso, onClose, onPick }
                     <Button color="neutral" size="sm" variant="plain" onClick={onClose}>
                         {c.tidyFixCancel}
                     </Button>
-                    <Button disabled={!day} size="sm" onClick={() => onPick(day)}>
+                    <Button disabled={!day || over} size="sm" onClick={() => onPick(day)}>
                         {c.tidyDateSave}
                     </Button>
                 </Box>
