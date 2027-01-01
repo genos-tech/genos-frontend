@@ -20,6 +20,7 @@ import {
 import { EmptyState } from "../../../../../components/ui/feedback/EmptyState";
 import { useTranslation } from "../../../../../i18n";
 import { withTasks } from "../../../../../i18n/sections/tasks";
+import { BAR_STATUSES, inBarOrder } from "../../../../chat/taskCards/barStatuses";
 import { EFFORT_TONE, PRIORITY_TONE, STATUS_TONE, type Tone } from "../../../meta/taskTone";
 import { taskMetaLabel } from "../../../utils/taskMeta";
 import { ProjectTagChip } from "../../ProjectTagChip";
@@ -83,13 +84,16 @@ export const ProjectAnalytics = ({
     );
 
     const nf = useNumberFormat();
-    const statusSegments: ProportionSegment[] = [
-        { key: "Open", n: stats.openCount },
-        { key: "WIP", n: stats.wipCount },
-        { key: "Blocked", n: stats.blockedCount },
-        { key: "Pending", n: stats.pendingCount },
-        { key: "Closed", n: stats.closedCount },
-    ].map(({ key, n }) => ({
+    const statusSegments: ProportionSegment[] = inBarOrder(
+        [
+            { key: "Open", n: stats.openCount },
+            { key: "WIP", n: stats.wipCount },
+            { key: "Blocked", n: stats.blockedCount },
+            { key: "Pending", n: stats.pendingCount },
+            { key: "Closed", n: stats.closedCount },
+        ],
+        (x) => x.key
+    ).map(({ key, n }) => ({
         key,
         label: taskMetaLabel(key, t.tasks.filters) || key,
         value: n,
@@ -285,32 +289,25 @@ export const ProjectAnalytics = ({
                             <Typography level="body-xs" sx={{ color: textMuted, fontWeight: 600 }}>
                                 {t.tasks.dashboard.tags.status}
                             </Typography>
-                            {(["Open", "WIP", "Blocked", "Pending", "Closed"] as const).map(
-                                (s) => (
-                                    <Stack
-                                        key={s}
-                                        alignItems="center"
-                                        direction="row"
-                                        spacing={0.5}
-                                    >
-                                        <Box
-                                            sx={{
-                                                width: 10,
-                                                height: 10,
-                                                borderRadius: "3px",
-                                                backgroundColor: statusColor(s),
-                                            }}
-                                        />
-                                        <Typography level="body-xs" sx={{ color: textSecondary }}>
-                                            {
-                                                t.tasks.dashboard.statusLabels[
-                                                    STATUS_LABEL_KEYS[s] ?? "open"
-                                                ]
-                                            }
-                                        </Typography>
-                                    </Stack>
-                                )
-                            )}
+                            {BAR_STATUSES.map((s) => (
+                                <Stack key={s} alignItems="center" direction="row" spacing={0.5}>
+                                    <Box
+                                        sx={{
+                                            width: 10,
+                                            height: 10,
+                                            borderRadius: "3px",
+                                            backgroundColor: statusColor(s),
+                                        }}
+                                    />
+                                    <Typography level="body-xs" sx={{ color: textSecondary }}>
+                                        {
+                                            t.tasks.dashboard.statusLabels[
+                                                STATUS_LABEL_KEYS[s] ?? "open"
+                                            ]
+                                        }
+                                    </Typography>
+                                </Stack>
+                            ))}
                         </Stack>
 
                         {/* Per-tag breakdown table */}
@@ -421,8 +418,8 @@ export const ProjectAnalytics = ({
                                                     {renderStackedBar(
                                                         [
                                                             {
-                                                                color: statusColor("Open"),
-                                                                value: row.open,
+                                                                color: statusColor("Closed"),
+                                                                value: row.closed,
                                                             },
                                                             {
                                                                 color: statusColor("WIP"),
@@ -437,8 +434,8 @@ export const ProjectAnalytics = ({
                                                                 value: row.pending,
                                                             },
                                                             {
-                                                                color: statusColor("Closed"),
-                                                                value: row.closed,
+                                                                color: statusColor("Open"),
+                                                                value: row.open,
                                                             },
                                                         ],
                                                         row.total

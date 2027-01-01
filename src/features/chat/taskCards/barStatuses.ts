@@ -19,3 +19,13 @@ export const BAR_STATUSES = [
     STATUS_PENDING,
     STATUS_OPEN,
 ] as const;
+
+const barRank = (status: string): number => {
+    const at = (BAR_STATUSES as readonly string[]).indexOf(status);
+    return at < 0 ? BAR_STATUSES.length : at;
+};
+
+/** `items` in the order every status bar draws them: what is finished first, so a bar fills from
+ *  its start (MIP-4174). A status with no place in the lifecycle stays at the end. */
+export const inBarOrder = <T>(items: readonly T[], statusOf: (item: T) => string): T[] =>
+    [...items].sort((a, b) => barRank(statusOf(a)) - barRank(statusOf(b)));
