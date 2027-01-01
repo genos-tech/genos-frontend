@@ -153,7 +153,7 @@ describe("Run now after the dialog was closed", () => {
         expect(await screen.findByText("Report ready: Morning plan")).toBeTruthy();
 
         await userEvent.setup().click(screen.getByRole("button", { name: "Open inbox" }));
-        expect(nav.paths).toEqual(["/workspace/inbox"]);
+        expect(nav.paths).toEqual(["/workspace/inbox/activities"]);
         // One sync request per run, not one per row.
         expect(resync.asked).toHaveLength(1);
     });

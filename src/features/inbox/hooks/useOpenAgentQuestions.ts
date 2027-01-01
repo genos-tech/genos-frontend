@@ -18,7 +18,12 @@ import {
  *  terminal or a chat closes the question; this is how the card notices. */
 export const QUESTIONS_REFRESH_MS = 60_000;
 
-export type QuestionCard = { question: AgentQuestion; outcome?: QuestionOutcome };
+export type QuestionCard = {
+    question: AgentQuestion;
+    outcome?: QuestionOutcome;
+    /** When this device learned the answer (epoch ms), for a card answered here. */
+    answeredAt?: number;
+};
 
 /**
  * The agent questions for the Requests tab (MIP-3286): what to draw, and the one-tap answer.
@@ -45,6 +50,7 @@ export const useOpenAgentQuestions = (teamId: string, refreshKey: unknown) => {
     const [outcomes, setOutcomes] = useState<Record<string, QuestionOutcome>>({});
     // Questions answered here, so their cards stay (and keep their place) once closed.
     const kept = useRef<Map<string, AgentQuestion>>(new Map());
+    const settledAt = useRef<Map<string, number>>(new Map());
     const latest = useRef(0);
 
     const refresh = useCallback(async () => {
@@ -61,6 +67,7 @@ export const useOpenAgentQuestions = (teamId: string, refreshKey: unknown) => {
     useEffect(() => {
         latest.current += 1;
         kept.current.clear();
+        settledAt.current.clear();
         setQuestions([]);
         setAnswered([]);
         setOutcomes({});
@@ -116,6 +123,7 @@ export const useOpenAgentQuestions = (teamId: string, refreshKey: unknown) => {
             }
             // Not there for this person any more ("gone"): let the card go quietly.
             if (outcome === null) kept.current.delete(key);
+            if (outcome !== null) settledAt.current.set(key, Date.now());
             set(outcome);
             // The open task shows the answer, and the "Answer" comment the server posted (MIP-3352).
             announceQuestionsChanged({ taskId: q.taskId, source: "inbox" });
@@ -129,11 +137,12 @@ export const useOpenAgentQuestions = (teamId: string, refreshKey: unknown) => {
     const cards: QuestionCard[] = questions.map((question) => ({
         question,
         outcome: outcomes[questionKey(question)],
+        answeredAt: settledAt.current.get(questionKey(question)),
     }));
     for (const [key, question] of kept.current) {
         const outcome = outcomes[key];
         if (!open.has(key) && (outcome?.kind === "saved" || outcome?.kind === "already")) {
-            cards.push({ question, outcome });
+            cards.push({ question, outcome, answeredAt: settledAt.current.get(key) });
         }
     }
     // The quiet history: answered anywhere in the last 14 days, newest first. A card answered on

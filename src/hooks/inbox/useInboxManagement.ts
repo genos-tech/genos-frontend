@@ -33,7 +33,7 @@ export interface InboxManagementState {
  *  worth reading again. The rows already there are covered by the read at start, however late the
  *  local store or the server hands them over, and a list replaced by an equal one is no news. So a
  *  start reads the questions once, not once per list (MIP-3845). */
-const arrivedSince = (items: InboxItemProps[], since: number): string =>
+export const arrivedSince = (items: InboxItemProps[], since: number): string =>
     items
         .filter((item) => Date.parse(item.tsSent) > since)
         .map((item) => `${item.itemId}:${item.tsSent}`)

@@ -33,6 +33,7 @@ export const inbox = {
     },
     tabs: {
         ariaLabel: "Inbox sections",
+        agentWork: "Agent work",
         requests: "Requests",
         questionsWaiting:
             "{count, plural, one {# question waiting for your answer} other {# questions waiting for your answer}}",
@@ -205,6 +206,38 @@ export const inbox = {
         // because the consequence of ignoring THIS request is losing the
         // team — the one inbox item where doing nothing is the decision.
         respondBy: "Respond by {date}, or they can take ownership",
+    },
+    // The "Agent work" tab (MIP-4201): the person's own AI apps' work.
+    agentWork: {
+        counts: "Agent work at a glance",
+        needsYou: "Needs you",
+        activeNow: "Active now",
+        finished: "Finished",
+        finishedToday: "Finished today",
+        planned: "Planned",
+        notConfirmed: "Not confirmed",
+        justNow: "Just now",
+        minutesAgo: "{count} min ago",
+        reportedDone: "Reported done {time}",
+        dueToday: "Due today",
+        due: "Due {date}",
+        ready: "Ready",
+        notStarted: "Not started",
+        lastSign: "Last sign {time}",
+        apiKey: "API key",
+        otherApp: "AI app",
+        showMore: "Show {count} more",
+        notListed: "{count} more are not listed here.",
+        status: "Status: {status}",
+        saved: "Saved: {answer}. Your AI app finds it the next time it opens the task.",
+        quiet: "No agent work to show right now.",
+        loadFailed: "Couldn't load agent work.",
+        retry: "Try again",
+        introTitle: "See what Claude works on, without asking",
+        introBody:
+            "Connect Claude once. Then work with it as usual: the tasks, progress and decisions it records show up here.",
+        introButton: "Connect Claude",
+        introTrial: "Free until {date}. No card needed.",
     },
     agentQuestion: {
         hintLabel: "About this question",

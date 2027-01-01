@@ -7681,6 +7681,7 @@ export const es: DeepPartial<FullMessages> = {
         },
         tabs: {
             ariaLabel: "Secciones de la bandeja",
+            agentWork: "Trabajo del agente",
             requests: "Solicitudes",
             // TODO(copy): MIP-3311 draft wording for a native reader.
             questionsWaiting: "{count} preguntas esperan tu respuesta",
@@ -7819,6 +7820,39 @@ export const es: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "Responde antes del {date} o podrán tomar la propiedad",
+        },
+        // The "Agent work" tab (MIP-4201): the person's own AI apps' work.
+        // TODO(copy): MIP-4201 draft wording for a native reader.
+        agentWork: {
+            counts: "Resumen del trabajo del agente",
+            needsYou: "Te necesitan",
+            activeNow: "Activas ahora",
+            finished: "Terminadas",
+            finishedToday: "Terminadas hoy",
+            planned: "Planificadas",
+            notConfirmed: "Sin confirmar",
+            justNow: "Ahora mismo",
+            minutesAgo: "hace {count} min",
+            reportedDone: "Marcada como hecha a las {time}",
+            dueToday: "Vence hoy",
+            due: "Vence el {date}",
+            ready: "Lista",
+            notStarted: "Sin empezar",
+            lastSign: "Última señal: {time}",
+            apiKey: "Clave de API",
+            otherApp: "Aplicación de IA",
+            showMore: "Mostrar {count} más",
+            notListed: "Hay {count} más que no se muestran aquí.",
+            status: "Estado: {status}",
+            saved: "Guardado: {answer}. Tu aplicación de IA lo verá la próxima vez que abra la tarea.",
+            quiet: "Ahora no hay trabajo del agente que mostrar.",
+            loadFailed: "No se pudo cargar el trabajo del agente.",
+            retry: "Reintentar",
+            introTitle: "Mira en qué trabaja Claude, sin preguntar",
+            introBody:
+                "Conecta Claude una vez. Después úsalo como siempre: las tareas, el progreso y las decisiones que registre aparecerán aquí.",
+            introButton: "Conectar Claude",
+            introTrial: "Gratis hasta el {date}. No hace falta tarjeta.",
         },
         // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {

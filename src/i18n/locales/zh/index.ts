@@ -3422,6 +3422,7 @@ export const zh: DeepPartial<FullMessages> = {
         },
         tabs: {
             ariaLabel: "收件箱分区",
+            agentWork: "代理工作",
             requests: "申请",
             // TODO(copy): MIP-3311 draft wording for a native reader.
             questionsWaiting: "{count} 个问题等待你回答",
@@ -3569,6 +3570,39 @@ export const zh: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "请在 {date} 前回复，否则对方可以取得所有权",
+        },
+        // The "Agent work" tab (MIP-4201): the person's own AI apps' work.
+        // TODO(copy): MIP-4201 draft wording for a native reader.
+        agentWork: {
+            counts: "代理工作概览",
+            needsYou: "需要你处理",
+            activeNow: "正在进行",
+            finished: "已完成",
+            finishedToday: "今天完成",
+            planned: "计划中",
+            notConfirmed: "未确认",
+            justNow: "刚刚",
+            minutesAgo: "{count} 分钟前",
+            reportedDone: "{time} 报告已完成",
+            dueToday: "今天到期",
+            due: "到期日 {date}",
+            ready: "就绪",
+            notStarted: "未开始",
+            lastSign: "最后动态 {time}",
+            apiKey: "API 密钥",
+            otherApp: "AI 应用",
+            showMore: "再显示 {count} 项",
+            notListed: "还有 {count} 项未在此列出。",
+            status: "状态：{status}",
+            saved: "已保存：{answer}。你的 AI 应用下次打开该任务时会看到。",
+            quiet: "目前没有可显示的代理工作。",
+            loadFailed: "无法加载代理工作。",
+            retry: "重试",
+            introTitle: "不用问，就能看到 Claude 在做什么",
+            introBody:
+                "只需连接一次 Claude。之后照常使用即可：它记录的任务、进展和决定都会显示在这里。",
+            introButton: "连接 Claude",
+            introTrial: "{date} 前免费。无需银行卡。",
         },
         // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {

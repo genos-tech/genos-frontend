@@ -3622,6 +3622,7 @@ export const fr: DeepPartial<FullMessages> = {
         },
         tabs: {
             ariaLabel: "Sections de la boîte de réception",
+            agentWork: "Travail des agents",
             requests: "Demandes",
             // TODO(copy): MIP-3311 draft wording for a native reader.
             questionsWaiting: "{count} questions attendent votre réponse",
@@ -3774,6 +3775,39 @@ export const fr: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "Répondez avant le {date}, sinon la propriété pourra leur être transférée",
+        },
+        // The "Agent work" tab (MIP-4201): the person's own AI apps' work.
+        // TODO(copy): MIP-4201 draft wording for a native reader.
+        agentWork: {
+            counts: "Aperçu du travail des agents",
+            needsYou: "Pour vous",
+            activeNow: "En cours",
+            finished: "Terminées",
+            finishedToday: "Terminées aujourd'hui",
+            planned: "Prévues",
+            notConfirmed: "Non confirmées",
+            justNow: "À l'instant",
+            minutesAgo: "il y a {count} min",
+            reportedDone: "Signalée terminée à {time}",
+            dueToday: "Échéance aujourd'hui",
+            due: "Échéance le {date}",
+            ready: "Prête",
+            notStarted: "Pas commencée",
+            lastSign: "Dernier signe : {time}",
+            apiKey: "Clé d'API",
+            otherApp: "Application d'IA",
+            showMore: "Afficher {count} de plus",
+            notListed: "{count} autres ne sont pas listées ici.",
+            status: "Statut : {status}",
+            saved: "Enregistré : {answer}. Votre application d'IA le verra à la prochaine ouverture de la tâche.",
+            quiet: "Aucun travail d'agent à afficher pour le moment.",
+            loadFailed: "Impossible de charger le travail des agents.",
+            retry: "Réessayer",
+            introTitle: "Voyez sur quoi Claude travaille, sans demander",
+            introBody:
+                "Connectez Claude une seule fois. Utilisez-le ensuite comme d'habitude : les tâches, l'avancement et les décisions qu'il enregistre apparaissent ici.",
+            introButton: "Connecter Claude",
+            introTrial: "Gratuit jusqu'au {date}. Aucune carte requise.",
         },
         // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {

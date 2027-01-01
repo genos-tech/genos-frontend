@@ -7514,6 +7514,7 @@ export const ar: DeepPartial<FullMessages> = {
         },
         tabs: {
             ariaLabel: "أقسام صندوق الوارد",
+            agentWork: "عمل الوكيل",
             requests: "الطلبات",
             // TODO(copy): MIP-3311 draft wording for a native reader.
             questionsWaiting: "{count} أسئلة بانتظار إجابتك",
@@ -7650,6 +7651,39 @@ export const ar: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "يُرجى الرد قبل {date}، وإلا أصبح بإمكانهم الحصول على الملكية",
+        },
+        // The "Agent work" tab (MIP-4201): the person's own AI apps' work.
+        // TODO(copy): MIP-4201 draft wording for a native reader.
+        agentWork: {
+            counts: "ملخص عمل الوكيل",
+            needsYou: "بانتظارك",
+            activeNow: "نشطة الآن",
+            finished: "المنتهية",
+            finishedToday: "انتهت اليوم",
+            planned: "المخطط لها",
+            notConfirmed: "غير مؤكدة",
+            justNow: "الآن",
+            minutesAgo: "قبل {count} د",
+            reportedDone: "أُبلغ عن إنجازها {time}",
+            dueToday: "مستحقة اليوم",
+            due: "الاستحقاق {date}",
+            ready: "جاهزة",
+            notStarted: "لم تبدأ",
+            lastSign: "آخر إشارة {time}",
+            apiKey: "مفتاح API",
+            otherApp: "تطبيق ذكاء اصطناعي",
+            showMore: "عرض {count} إضافية",
+            notListed: "هناك {count} أخرى غير مدرجة هنا.",
+            status: "الحالة: {status}",
+            saved: "تم الحفظ: {answer}. سيجدها تطبيق الذكاء الاصطناعي عند فتح المهمة في المرة القادمة.",
+            quiet: "لا يوجد عمل للوكيل لعرضه الآن.",
+            loadFailed: "تعذّر تحميل عمل الوكيل.",
+            retry: "إعادة المحاولة",
+            introTitle: "اطّلع على ما يعمل عليه Claude دون أن تسأل",
+            introBody:
+                "اربط Claude مرة واحدة. ثم اعمل معه كالمعتاد: ستظهر هنا المهام والتقدّم والقرارات التي يسجّلها.",
+            introButton: "ربط Claude",
+            introTrial: "مجانًا حتى {date}. لا حاجة إلى بطاقة.",
         },
         // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {

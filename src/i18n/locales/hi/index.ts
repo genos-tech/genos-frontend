@@ -7592,6 +7592,7 @@ export const hi: DeepPartial<FullMessages> = {
         },
         tabs: {
             ariaLabel: "इनबॉक्स के खंड",
+            agentWork: "एजेंट का काम",
             requests: "अनुरोध",
             // TODO(copy): MIP-3311 draft wording for a native reader.
             questionsWaiting: "{count} प्रश्न आपके उत्तर की प्रतीक्षा में",
@@ -7742,6 +7743,39 @@ export const hi: DeepPartial<FullMessages> = {
         },
         ownershipClaim: {
             respondBy: "{date} तक उत्तर दें, अन्यथा वे स्वामित्व ले सकते हैं",
+        },
+        // The "Agent work" tab (MIP-4201): the person's own AI apps' work.
+        // TODO(copy): MIP-4201 draft wording for a native reader.
+        agentWork: {
+            counts: "एजेंट के काम की झलक",
+            needsYou: "आपका इंतज़ार",
+            activeNow: "अभी चालू",
+            finished: "पूरे हुए",
+            finishedToday: "आज पूरे हुए",
+            planned: "नियोजित",
+            notConfirmed: "अपुष्ट",
+            justNow: "अभी-अभी",
+            minutesAgo: "{count} मिनट पहले",
+            reportedDone: "{time} पर पूरा बताया गया",
+            dueToday: "आज देय",
+            due: "{date} को देय",
+            ready: "तैयार",
+            notStarted: "शुरू नहीं हुआ",
+            lastSign: "आख़िरी संकेत: {time}",
+            apiKey: "API कुंजी",
+            otherApp: "AI ऐप",
+            showMore: "{count} और दिखाएँ",
+            notListed: "{count} और यहाँ सूचीबद्ध नहीं हैं।",
+            status: "स्थिति: {status}",
+            saved: "सहेजा गया: {answer}। आपका AI ऐप अगली बार कार्य खोलने पर इसे देखेगा।",
+            quiet: "अभी दिखाने के लिए एजेंट का कोई काम नहीं है।",
+            loadFailed: "एजेंट का काम लोड नहीं हो सका।",
+            retry: "फिर कोशिश करें",
+            introTitle: "बिना पूछे देखें कि Claude किस पर काम कर रहा है",
+            introBody:
+                "Claude को एक बार जोड़ें। फिर हमेशा की तरह उसके साथ काम करें: उसके दर्ज किए कार्य, प्रगति और निर्णय यहाँ दिखेंगे।",
+            introButton: "Claude जोड़ें",
+            introTrial: "{date} तक मुफ़्त। कार्ड की ज़रूरत नहीं।",
         },
         // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {

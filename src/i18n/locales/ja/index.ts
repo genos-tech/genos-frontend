@@ -3568,6 +3568,7 @@ export const ja: DeepPartial<FullMessages> = {
         },
         tabs: {
             ariaLabel: "受信箱のセクション",
+            agentWork: "エージェントの作業",
             requests: "リクエスト",
             // TODO(copy): MIP-3311 draft wording for a native reader.
             questionsWaiting: "回答待ちの質問 {count} 件",
@@ -3718,6 +3719,39 @@ export const ja: DeepPartial<FullMessages> = {
         ownershipClaim: {
             respondBy:
                 "{date} までに返信してください。返信がない場合、相手がオーナー権限を取得できます",
+        },
+        // The "Agent work" tab (MIP-4201): the person's own AI apps' work.
+        // TODO(copy): MIP-4201 draft wording for a native reader.
+        agentWork: {
+            counts: "エージェントの作業の概要",
+            needsYou: "対応待ち",
+            activeNow: "作業中",
+            finished: "完了",
+            finishedToday: "今日の完了",
+            planned: "予定",
+            notConfirmed: "未確認",
+            justNow: "たった今",
+            minutesAgo: "{count}分前",
+            reportedDone: "{time}に完了と報告",
+            dueToday: "今日が期限",
+            due: "期限: {date}",
+            ready: "準備完了",
+            notStarted: "未着手",
+            lastSign: "最後の記録 {time}",
+            apiKey: "APIキー",
+            otherApp: "AIアプリ",
+            showMore: "あと{count}件を表示",
+            notListed: "ほかに{count}件はここに表示していません。",
+            status: "ステータス: {status}",
+            saved: "保存しました: {answer}。AIアプリが次にこのタスクを開いたときに確認できます。",
+            quiet: "今表示できるエージェントの作業はありません。",
+            loadFailed: "エージェントの作業を読み込めませんでした。",
+            retry: "再試行",
+            introTitle: "聞かなくても、Claudeの作業がわかります",
+            introBody:
+                "Claudeを一度接続するだけです。あとはいつもどおり使えば、Claudeが記録したタスク、進捗、決定がここに表示されます。",
+            introButton: "Claudeを接続",
+            introTrial: "{date}まで無料です。カードは不要です。",
         },
         // TODO(copy): MIP-3286 / MIP-3310 draft wording for a native reader.
         agentQuestion: {
