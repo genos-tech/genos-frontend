@@ -89,12 +89,14 @@ export const MobileNoteHome = (props: MobileNoteHomeProps) => {
     }, [webPart, useNM.tabsApi.tabs.length]);
 
     // Leaving the Decisions list for a note shows that note, also the one that was open already
-    // (no `openTick` then).
+    // (no `openTick` then). Leaving it for the notes themselves shows their list.
     const onDecisions = !!decisions?.open;
     const noteInUrl = !!decisions?.noteInUrl;
     const wasOnDecisions = useRef(onDecisions);
     useEffect(() => {
-        if (wasOnDecisions.current && !onDecisions && noteInUrl) setMobileViewMode("content");
+        if (wasOnDecisions.current && !onDecisions) {
+            setMobileViewMode(noteInUrl ? "content" : "sidebar");
+        }
         wasOnDecisions.current = onDecisions;
     }, [onDecisions, noteInUrl]);
 

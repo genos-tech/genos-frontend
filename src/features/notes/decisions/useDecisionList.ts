@@ -46,19 +46,37 @@ export const useDecisionList = (
         if (!active || !accessToken) return;
         const n = ++seq.current;
         setLoadingMore(false);
+        setFailed(false);
         // A read of the same question keeps as many rows as are shown ("Load more").
         const shown = pageRef.current?.filterKey === filterKey ? pageRef.current.items.length : 0;
         void (async () => {
-            const result = await loadDecisions(myself, accessToken, {
+            let result = await loadDecisions(myself, accessToken, {
                 ...filters,
                 limit: Math.min(MAX_PAGE, Math.max(PAGE, shown)),
             });
+            // More rows were loaded than one answer holds: read on, so none drop off the list.
+            while (
+                n === seq.current &&
+                result &&
+                result !== "absent" &&
+                result.nextOffset !== null &&
+                result.items.length < shown
+            ) {
+                const more = await loadDecisions(myself, accessToken, {
+                    ...filters,
+                    offset: result.nextOffset,
+                    limit: MAX_PAGE,
+                });
+                result =
+                    more && more !== "absent"
+                        ? { ...more, items: [...result.items, ...more.items] }
+                        : more;
+            }
             if (n !== seq.current) return;
             if (!result || result === "absent") {
                 setFailed(true);
                 return;
             }
-            setFailed(false);
             setPage({ ...result, filterKey });
             noteDecisionsTotal(myself.teamId, result.peopleTotal);
         })();
@@ -67,7 +85,8 @@ export const useDecisionList = (
 
     const loadMore = useCallback(async () => {
         const current = pageRef.current;
-        if (!current || current.nextOffset === null) return;
+        // Rows that answer other filters than these have no "more" to ask for.
+        if (!current || current.nextOffset === null || current.filterKey !== filterKey) return;
         const n = ++seq.current;
         setLoadingMore(true);
         const result = await loadDecisions(myself, accessToken, {
@@ -83,7 +102,7 @@ export const useDecisionList = (
             items: [...current.items, ...result.items],
             filterKey: current.filterKey,
         });
-    }, [myself, accessToken, filters]);
+    }, [myself, accessToken, filters, filterKey]);
 
     return {
         page,

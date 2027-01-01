@@ -19,6 +19,8 @@ const EMPTY: DecisionsSummary = { teamId: null, state: "unknown", peopleTotal: 0
 
 let snapshot: DecisionsSummary = EMPTY;
 const listeners = new Set<() => void>();
+/** The first read of the open team failed: asked again when the row or the page next looks. */
+let missed = false;
 
 const publish = (next: DecisionsSummary) => {
     snapshot = next;
@@ -34,8 +36,11 @@ const subscribe = (listener: () => void) => {
 
 const getSnapshot = () => snapshot;
 
-/** Forget everything (a test). */
-export const resetDecisions = () => publish(EMPTY);
+/** Forget everything: the next person to sign in here has their own count. */
+export const resetDecisions = () => {
+    missed = false;
+    publish(EMPTY);
+};
 
 /** Read the count again. `false` when the read failed (what was known is kept). */
 const refreshSummary = async (myself: UserProps, accessToken: string): Promise<boolean> => {
@@ -43,7 +48,10 @@ const refreshSummary = async (myself: UserProps, accessToken: string): Promise<b
     const page = await loadDecisions(myself, accessToken, { limit: 1 }, { quiet: true });
     // A read that was for another team is not this team's.
     if (snapshot.teamId !== teamId) return true;
-    if (!page) return false;
+    if (!page) {
+        missed = snapshot.state === "unknown";
+        return false;
+    }
     publish(
         page === "absent"
             ? { ...snapshot, state: "absent", peopleTotal: 0 }
@@ -78,8 +86,9 @@ export const useDecisionsSummary = (myself: UserProps): DecisionsSummary => {
     const { teamId } = myself;
 
     useEffect(() => {
-        if (!teamId || !accessToken || snapshot.teamId === teamId) return;
-        publish({ ...EMPTY, teamId });
+        if (!teamId || !accessToken || (snapshot.teamId === teamId && !missed)) return;
+        if (snapshot.teamId !== teamId) publish({ ...EMPTY, teamId });
+        missed = false;
         void refreshSummary(myself, accessToken);
         // `myself` is a new object on many renders; the team is what the read is about.
     }, [teamId, accessToken]); // eslint-disable-line react-hooks/exhaustive-deps

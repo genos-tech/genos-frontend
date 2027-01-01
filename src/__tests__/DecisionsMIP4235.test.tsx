@@ -25,12 +25,13 @@ import {
 import { DecisionsView } from "../features/notes/decisions/DecisionsView";
 import type { NoteManagementState } from "../hooks/notes/useNoteManagement";
 import type { UserProps } from "../types/admin";
+import { forgetPersonsRows } from "../utils/forgetPersonsRows";
 
 const auth = vi.hoisted(() => ({ accessToken: "token-1" }));
 vi.mock("../context/authState", () => ({ useAuth: () => auth }));
 
 const get = vi.hoisted(() => vi.fn());
-vi.mock("../services/api", () => ({ authApi: () => ({ get }) }));
+vi.mock("../services/api", () => ({ authApi: () => ({ get }), forgetApiWaiting: () => {} }));
 
 vi.mock("../components/ui/avatars/UserAvatar", () => ({ UserAvatar: () => <span /> }));
 
@@ -299,6 +300,64 @@ describe("the list", () => {
         await screen.findByText("Decision number 2");
         expect(asked().offset).toBe(1);
         expect(screen.getByText("Decision number 1")).toBeTruthy();
+    });
+
+    it("shows no older rows under filters whose read failed", async () => {
+        answer(page([decision(1)], { nextOffset: 1 }));
+        inApp(view());
+        await screen.findByText("Decision number 1");
+        get.mockRejectedValue(new Error("offline"));
+        fireEvent.click(screen.getByRole("radio", { name: "AI decided 2" }));
+        // Until the answer is in, "Load more" would ask the new filters at the old offset.
+        expect(screen.getByRole("button", { name: "Load more" }).hasAttribute("disabled")).toBe(
+            true
+        );
+        expect(await screen.findByRole("button", { name: /Retry|Try again/ })).toBeTruthy();
+        expect(screen.queryByText("Decision number 1")).toBeNull();
+    });
+
+    it("keeps more than a hundred loaded rows when the notes change", async () => {
+        const many = (from: number, count: number) =>
+            Array.from({ length: count }, (_, i) => decision(from + i));
+        get.mockImplementation(async (_url, { params }) => {
+            const offset = params.offset ?? 0;
+            const count = Math.min(params.limit, 150 - offset);
+            return {
+                data: page(many(offset, count), {
+                    nextOffset: offset + count < 150 ? offset + count : null,
+                }),
+            };
+        });
+        const tree = (version: number) => (
+            <CssVarsProvider>
+                <MemoryRouter>{view(version)}</MemoryRouter>
+            </CssVarsProvider>
+        );
+        const { rerender } = render(tree(0));
+        await screen.findByText("Decision number 0");
+        for (const shown of [100, 150]) {
+            fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+            await waitFor(() =>
+                expect(document.querySelectorAll("[data-decision]")).toHaveLength(shown)
+            );
+        }
+        const reads = get.mock.calls.length;
+        rerender(tree(1));
+        await waitFor(() => expect(get.mock.calls.length).toBe(reads + 2));
+        await act(async () => {});
+        expect(document.querySelectorAll("[data-decision]")).toHaveLength(150);
+    }, 30000);
+
+    it("reads the count again for the next person after a sign-out", async () => {
+        answer(page([decision(1), decision(2)]));
+        const first = inApp(<DecisionsRow myself={me} />, "/workspace/notes");
+        await screen.findByRole("button", { name: /Decisions/ });
+        first.unmount();
+        forgetPersonsRows();
+        answer(page([decision(3)]));
+        inApp(<DecisionsRow myself={me} />, "/workspace/notes");
+        const row = await screen.findByRole("button", { name: /Decisions/ });
+        expect(row.textContent).toContain("1");
     });
 });
 

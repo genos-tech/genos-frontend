@@ -124,12 +124,9 @@ export const DecisionsView = ({ myself, active, version, onBack }: Props) => {
     const filtered = projectId !== null || query.trim() !== "";
 
     const renderRows = () => {
-        if (!page) {
-            if (failed) {
-                return <ErrorState title={d.loadFailed} onRetry={retry} />;
-            }
-            return <SkeletonRows count={4} twoLines />;
-        }
+        // Also over older rows: they do not answer the filters that are selected.
+        if (failed && !current) return <ErrorState title={d.loadFailed} onRetry={retry} />;
+        if (!page) return <SkeletonRows count={4} twoLines />;
         if (page.total === 0) {
             return (
                 <EmptyState
@@ -199,6 +196,7 @@ export const DecisionsView = ({ myself, active, version, onBack }: Props) => {
                     <Box sx={{ display: "flex", justifyContent: "center", py: 1.5 }}>
                         <Button
                             color="neutral"
+                            disabled={!current}
                             loading={loadingMore}
                             size="sm"
                             variant="outlined"
