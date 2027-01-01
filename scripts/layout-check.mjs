@@ -277,6 +277,8 @@ const run = async () => {
             if (page.url().includes("/jointeam")) {
                 await page.waitForFunction(
                     (t) =>
+                        // With one workspace the page opens it by itself (MIP-4255).
+                        location.pathname.startsWith("/workspace") ||
                         [...document.querySelectorAll("*")].some(
                             (e) => e.children.length === 0 && e.textContent.trim() === t
                         ),
@@ -286,7 +288,7 @@ const run = async () => {
                 await page.evaluate((t) => {
                     [...document.querySelectorAll("*")]
                         .find((e) => e.children.length === 0 && e.textContent.trim() === t)
-                        .click();
+                        ?.click();
                 }, TEAM);
             }
             await page.waitForFunction(() => location.pathname.startsWith("/workspace"), {
