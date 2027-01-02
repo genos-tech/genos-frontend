@@ -11030,11 +11030,15 @@ export const fr: DeepPartial<FullMessages> = {
         whereTitle: "Où utilisez-vous Claude ?",
         whereLead: "Genos fonctionne avec le Claude que vous avez déjà.",
         whereApp: "Dans l'application Claude ou sur claude.ai",
-        whereAppNote: "Aucune commande : juste Connect et Autoriser",
-        whereCode: "Dans Claude Code",
-        whereCodeNote: "Quatre courtes commandes à copier",
+        whereAppNote: "Vous discutez avec Claude. Aucune commande",
+        whereCode: "Dans Claude Code, dans un terminal",
+        whereCodeNote:
+            "Claude travaille sur les fichiers de votre projet. Quatre commandes à copier",
         whereNone: "Je n'utilise pas Claude",
         whereNoneNote: "Regardez d'abord, connectez plus tard",
+        whereUnsure:
+            "Vous hésitez, ou vous utilisez Claude Code sans terminal ? Choisissez la première.",
+        whereCodeAbout: "Qu'est-ce que Claude Code ?",
         connectTitle: "Connecter Claude",
         connectLead: "Une seule fois.",
         connectTrial: "Gratuit pendant 30 jours, sans carte (jusqu'au {date}).",

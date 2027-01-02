@@ -19,7 +19,7 @@ import {
 } from "../features/firstSteps/useFirstStepsState";
 import { enFull as en } from "../i18n/locales/en/full";
 import { firstStepsPath, readFirstStepsPlace } from "../utils/firstSteps";
-import { CLAUDE_DIRECTORY_URL, PLUGIN_COMMANDS } from "../utils/mcpConnect";
+import { CLAUDE_CODE_ABOUT_URL, CLAUDE_DIRECTORY_URL, PLUGIN_COMMANDS } from "../utils/mcpConnect";
 
 vi.mock("../context/authState", async (original) => ({
     ...(await original<typeof import("../context/authState")>()),
@@ -154,6 +154,16 @@ describe("the steps", () => {
         expect(link.getAttribute("rel")).toContain("noopener");
         await user.click(screen.getByRole("button", { name: s.back }));
         await heading(s.whereTitle);
+    });
+
+    it("the question has a way out for someone who does not know the names", async () => {
+        open("/first-steps?step=where");
+        await heading(s.whereTitle);
+        expect(screen.getByText(s.whereUnsure, { exact: false })).toBeTruthy();
+        const link = screen.getByRole("link", { name: s.whereCodeAbout });
+        expect(link.getAttribute("href")).toBe(CLAUDE_CODE_ABOUT_URL);
+        expect(link.getAttribute("target")).toBe("_blank");
+        expect(link.getAttribute("rel")).toContain("noopener");
     });
 
     it("the app way adds the line to paste, the one Settings shows (MIP-4200)", async () => {
