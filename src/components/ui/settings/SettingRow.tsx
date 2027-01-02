@@ -2,7 +2,7 @@ import type { MouseEvent } from "react";
 import { Stack, StackProps } from "@mui/joy";
 
 import type { SettingGuideId } from "../../../manual/settingsMap";
-import { SETTING_ROW_CLASS, settingRowSx } from "./settingRowStyles";
+import { SETTING_ROW_CLASS, SETTING_ROW_LARGE_TEXT, settingRowSx } from "./settingRowStyles";
 import { toggleRowSwitch } from "./toggleRowSwitch";
 
 type SettingRowProps = StackProps & {
@@ -32,7 +32,11 @@ export const SettingRow = ({
     <Stack
         className={className ? `${SETTING_ROW_CLASS} ${className}` : SETTING_ROW_CLASS}
         data-guide-id={guideId}
-        sx={[settingRowSx({ disabled, filled }), ...(Array.isArray(sx) ? sx : [sx])]}
+        sx={[
+            settingRowSx({ disabled, filled }),
+            rest.direction === "row" && SETTING_ROW_LARGE_TEXT,
+            ...(Array.isArray(sx) ? sx : [sx]),
+        ]}
         onClick={(event: MouseEvent<HTMLDivElement>) => {
             onClick?.(event);
             if (!disabled) toggleRowSwitch(event);
