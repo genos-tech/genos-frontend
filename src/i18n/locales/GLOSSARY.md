@@ -16,7 +16,7 @@ reason is in the notes below the table.
 | Backlog (no sprint)  | Backlog   | バックログ     | 待办清单 | Backlog         | Backlog       | बैकलॉग     | الأعمال المتراكمة                      |
 | Status               | Status    | ステータス     | 状态     | Estado          | Statut        | स्थिति     | الحالة                                 |
 | Priority             | Priority  | 優先度         | 优先级   | Prioridad       | Priorité      | प्राथमिकता | الأولوية                               |
-| Effort (task)        | Effort    | Effort         | 工作量   | Esfuerzo        | Effort        | प्रयास     | الجهد                                  |
+| Effort (task)        | Effort    | 作業量レベル   | 工作量   | Esfuerzo        | Effort        | प्रयास     | الجهد                                  |
 | Inbox                | Inbox     | 受信箱         | 收件箱   | Bandeja         | Réception     | इनबॉक्स    | الوارد                                 |
 | Schedule (recurring) | Schedule  | スケジュール   | 定时任务 | Programación    | Planification | शेड्यूल    | جدول زمني                              |
 | To-Do (feature)      | To-Do     | To-Do          | 待办事项 | Por hacer       | À faire       | टू-डू      | مهام اليوم (rail), قائمة المهام (pane) |
@@ -55,8 +55,8 @@ script). `localeGlossary.test.ts` checks every string whose English names it.
   (not `स्टेटस`), effort `प्रयास` (not `मेहनत`). `टिप्पणी` is a comment, everywhere (`कमेंट` was retired);
   a **note** is `नोट` (never `टिप्पणी`).
 - **Japanese note is `ノート`** (the sidebar's word); `メモ` is kept only for "meeting notes"
-  and for the task's own notes field. Inbox is `受信箱` (not `受信トレイ`). Effort stays
-  `Effortレベル`, as the table column and the form already show it.
+  and for the task's own notes field. Inbox is `受信箱` (not `受信トレイ`). Task effort is
+  `作業量レベル`, not `Effortレベル` (Ken, 2027-01-02); the AI's own effort setting keeps `Effort`.
 - **Spanish To-Do is `Por hacer`** (an item is a `pendiente`). Sprint is never `carrera`. The rail says `Bandeja` for the inbox (its width budget);
   sentences say `bandeja de entrada`.
   A recurring schedule is a `programación`; `horario` is only for hours of the day (quiet
