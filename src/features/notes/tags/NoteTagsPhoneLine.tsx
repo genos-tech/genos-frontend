@@ -64,7 +64,8 @@ export const NoteTagsPhoneLine = ({ myself, noteType, useNM }: Props) => {
                     "@media (pointer: coarse)": { minHeight: canEdit ? 44 : undefined },
                     minWidth: 0,
                     overflow: "hidden",
-                    px: 0.5,
+                    // Where the title of an HTML note starts: at 4px the chips stuck to the edge.
+                    px: 1.5,
                     cursor: canEdit ? "pointer" : "default",
                     "& [data-note-tag]": { flexShrink: 1, minWidth: 0, maxWidth: "45%" },
                 }}
