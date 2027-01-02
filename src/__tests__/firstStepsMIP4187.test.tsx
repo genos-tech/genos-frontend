@@ -192,6 +192,8 @@ describe("the steps", () => {
         const commands = [...document.querySelectorAll("pre")];
         expect(commands.map((c) => c.textContent)).toEqual([
             ...PLUGIN_COMMANDS,
+            // For VS Code, which has no `/plugin` (MIP-4297): the name to add in its window.
+            "genos-tech/genos-claude-plugin",
             "/mcp",
             "/genos:setup",
         ]);

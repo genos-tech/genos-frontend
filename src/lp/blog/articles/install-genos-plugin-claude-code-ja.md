@@ -21,11 +21,11 @@ Genos プラグインは、Claude Code のチャットで実行する 2 行の�
 更新して /genos:sync
 ```
 
-1. `/plugin marketplace add genos-tech/genos-claude-plugin` を実行し、続けて `/plugin install genos@genos` を実行します。
+1. `/plugin marketplace add genos-tech/genos-claude-plugin` を実行し、続けて `/plugin install genos@genos` を実行します。VS Code では代わりに `/plugins` と入力し、Marketplaces で `genos-tech/genos-claude-plugin` を追加してから、Plugins で genos（from genos）をインストールします。
 2. `/mcp` を実行して、自分の Genos アカウントでサインインします。チームと、Claude に許可する内容を選びます。API キーは使いません。
 3. `/genos:setup` を実行します。接続を確認し、「はい」と答えた場合だけ、Genos のルールを選んだメモリーファイルに保存します。
 
-最新に保つには、一度だけスイッチを入れます。**/plugin → Marketplaces → genos → auto-update** です。オンにすると、セッションの開始後に Claude Code がプラグインの新しい版を取り込みます。`/reload-plugins` を実行するか、新しいセッションを始めて読み込み、`/genos:sync` を実行します。ルールの変更点を見せたうえで、「はい」と答えた場合だけ Genos の部分を置き換えます。自分で書いた行は残ります。
+ターミナルでは、最新に保つために一度だけスイッチを入れます。**/plugin → Marketplaces → genos → auto-update** です。オンにすると、セッションの開始後に Claude Code がプラグインの新しい版を取り込みます。`/reload-plugins` を実行するか、新しいセッションを始めて読み込み、`/genos:sync` を実行します。ルールの変更点を見せたうえで、「はい」と答えた場合だけ Genos の部分を置き換えます。自分で書いた行は残ります。
 
 新しい版が公開されると、フックが 1 日に 1 回までお知らせします。`GENOS_HOOKS=off` で止められます。
 
@@ -42,7 +42,7 @@ claude.ai と Claude Desktop では、**AI を接続する** のパネルが Cla
 ## 始め方
 
 1. **設定 → Developer → 接続済みアプリ → AI を接続する** を開き、**Claude Code** を選びます。
-2. 2 つのコマンド、`/mcp`、`/genos:setup` の順に実行し、自動更新を一度オンにします。
+2. 上の方法でプラグインを追加し、`/mcp`、`/genos:setup` の順に実行します。ターミナルでは自動更新を一度オンにします。
 3. `/genos:catchup` と入力してみます。
 
 接続には Core プラン以上が必要です。キーなしのサインインは英語の記事 [Connect Claude without an API key](/blog/connect-claude-without-an-api-key) を、Genos の中で自分で書くスキルは英語の記事 [Type / to repeat what works](/blog/run-a-skill-with-slash) をご覧ください。

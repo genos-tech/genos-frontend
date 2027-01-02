@@ -2637,9 +2637,11 @@ export const es: DeepPartial<FullMessages> = {
                 ],
                 claudeCodeTitle: "Claude Code",
                 claudeCodeSteps: [
-                    "Ejecuta los dos comandos del plugin de abajo en el chat de Claude Code (si pregunta dónde instalarlo, elige Install for you). Después ejecuta /mcp, inicia sesión en Genos, elige el equipo y lo que Claude puede hacer, y pulsa Permitir.",
+                    "En Claude Code, en una terminal, ejecuta los dos comandos del plugin de abajo (si pregunta dónde instalarlo, elige Install for you). Después ejecuta /mcp, inicia sesión en Genos, elige el equipo y lo que Claude puede hacer, y pulsa Permitir.",
                     "Ejecuta /genos:setup y empieza una sesión nueva. Comprueba la conexión y, si dices que sí, guarda las reglas de Genos en tu archivo de memoria.",
                 ],
+                claudeCodeVsCode:
+                    "En VS Code, en cambio: escribe {command}, añade esto en Marketplaces y después, en Plugins, instala genos (from genos) y elige Install for you.",
                 claudeCodeNoPlugin:
                     "¿Sin plugin? Ejecuta en su lugar este comando en tu terminal y luego /mcp en Claude Code. Conecta Genos sin las habilidades.",
                 claudeCodeNoBrowser:
@@ -2687,13 +2689,13 @@ export const es: DeepPartial<FullMessages> = {
                 tabClaudeDesktop: "claude.ai y Desktop",
                 tabChatgpt: "ChatGPT",
                 claudeCodeSteps: [
-                    "Ejecuta estos dos comandos en el chat de Claude Code (si pregunta dónde instalarlo, elige Install for you). Después ejecuta /mcp, inicia sesión en Genos y elige el equipo y lo que Claude puede hacer. Genos puede pedirte la contraseña otra vez.",
+                    "En Claude Code, en una terminal, ejecuta estos dos comandos (si pregunta dónde instalarlo, elige Install for you). Después ejecuta /mcp, inicia sesión en Genos y elige el equipo y lo que Claude puede hacer. Genos puede pedirte la contraseña otra vez.",
                     "Ejecuta /genos:setup y empieza una sesión nueva. Comprueba la conexión, guarda las reglas de Genos en tu archivo de memoria si dices que sí y sugiere un paquete de habilidades opcional para tu trabajo.",
                 ],
                 // TODO(copy): MIP-3128 draft wording for a native reader.
                 claudeCodeAutoUpdate:
-                    "Después de instalar el plugin, activa una vez la actualización automática: /plugin → Marketplaces → genos → auto-update. Si no la ves, actualiza primero Claude Code.",
-                claudeCodeCommandLabel: "Comandos para el chat de Claude Code",
+                    "En una terminal, después de instalar el plugin, activa una vez la actualización automática: /plugin → Marketplaces → genos → auto-update. Si no la ves, actualiza primero Claude Code.",
+                claudeCodeCommandLabel: "Comandos para Claude Code en una terminal",
                 claudeCodeThen: "Pulsa Intro y después pega el segundo comando:",
                 claudeCodeAloneLabel:
                     "¿Sin plugin? Ejecuta en su lugar este comando en tu terminal y luego /mcp. Conecta Genos sin las habilidades.",
@@ -2948,6 +2950,8 @@ export const es: DeepPartial<FullMessages> = {
                 paused: "En pausa",
                 pausedWhy:
                     "La persona que lo añadió ya no administra este equipo. Vuelve a añadirlo si aún lo necesitas.",
+                pausedBySupport:
+                    "El soporte de Genos lo desactivó. Antes de volver a añadirlo, escribe a genos.support@genosai.dev.",
                 projectScopeAll:
                     "Proyectos: todos en los que participas (selecciona algunos para limitarlos)",
                 projectScopeSome: "Proyectos: sólo los seleccionados",
@@ -10954,7 +10958,7 @@ export const es: DeepPartial<FullMessages> = {
         appAllowTitle: "2. Pulsa Permitir",
         appAllowNote: "Claude puede leer y escribir tareas y notas. Borrar sigue desactivado.",
         appPasteTitle: "3. Pega una línea en Claude",
-        codePasteTitle: "1. Pega en el chat de Claude Code",
+        codePasteTitle: "1. Pega en Claude Code, en una terminal",
         codeSignInTitle: "2. Inicia sesión",
         codeSignInNote: "Elige Genos y pulsa Permitir en el navegador. Borrar sigue desactivado.",
         codeSetupTitle: "3. Deja que aprenda las reglas y empieza una sesión nueva",

@@ -59,6 +59,10 @@ export interface WebhookEndpoint {
     isActive: boolean;
     consecutiveFailures: number;
     disabledAt: string | null;
+    /** Who paused it, by the team's security log: Genos support, or the server when its maker
+     *  stopped managing the team. `null`: nothing recorded it, so no reason is shown.
+     *  Absent: an API that does not send it. */
+    pausedBy?: "support" | "maker" | null;
     createdAt: string;
 }
 
@@ -72,6 +76,7 @@ interface WebhookWire {
     is_active: boolean;
     consecutive_failures: number;
     disabled_at: string | null;
+    paused_by?: "support" | "maker" | null;
     created_at: string;
 }
 
@@ -102,6 +107,7 @@ const toWebhook = (w: WebhookWire): WebhookEndpoint => ({
     isActive: w.is_active,
     consecutiveFailures: w.consecutive_failures,
     disabledAt: w.disabled_at,
+    pausedBy: w.paused_by,
     createdAt: w.created_at,
 });
 

@@ -5462,9 +5462,11 @@ export const fr: DeepPartial<FullMessages> = {
                 ],
                 claudeCodeTitle: "Claude Code",
                 claudeCodeSteps: [
-                    "Exécutez les deux commandes du plugin ci-dessous dans le chat de Claude Code (si on vous demande où l'installer, choisissez Install for you). Lancez ensuite /mcp, connectez-vous à Genos, choisissez l'équipe et ce que Claude peut faire, puis appuyez sur Autoriser.",
+                    "Dans Claude Code, dans un terminal, exécutez les deux commandes du plugin ci-dessous (si on vous demande où l'installer, choisissez Install for you). Lancez ensuite /mcp, connectez-vous à Genos, choisissez l'équipe et ce que Claude peut faire, puis appuyez sur Autoriser.",
                     "Lancez /genos:setup, puis démarrez une nouvelle session. Il vérifie la connexion et, après votre accord, enregistre les règles de Genos dans votre fichier de mémoire.",
                 ],
+                claudeCodeVsCode:
+                    "Dans VS Code, à la place : tapez {command}, ajoutez ceci sous Marketplaces, puis, sous Plugins, installez genos (from genos) et choisissez Install for you.",
                 claudeCodeNoPlugin:
                     "Sans plugin ? Exécutez plutôt cette commande dans votre terminal, puis /mcp dans Claude Code. Elle connecte Genos sans les compétences.",
                 claudeCodeNoBrowser:
@@ -5514,13 +5516,13 @@ export const fr: DeepPartial<FullMessages> = {
                 tabClaudeDesktop: "claude.ai et Desktop",
                 tabChatgpt: "ChatGPT",
                 claudeCodeSteps: [
-                    "Exécutez ces deux commandes dans le chat de Claude Code (si on vous demande où l'installer, choisissez Install for you). Lancez ensuite /mcp, connectez-vous à Genos et choisissez l'équipe et ce que Claude peut faire. Genos peut redemander votre mot de passe.",
+                    "Dans Claude Code, dans un terminal, exécutez ces deux commandes (si on vous demande où l'installer, choisissez Install for you). Lancez ensuite /mcp, connectez-vous à Genos et choisissez l'équipe et ce que Claude peut faire. Genos peut redemander votre mot de passe.",
                     "Lancez /genos:setup, puis démarrez une nouvelle session. Il vérifie la connexion, enregistre les règles de Genos dans votre fichier de mémoire après votre accord et propose un pack de compétences facultatif pour votre travail.",
                 ],
                 // TODO(copy): MIP-3128 draft wording for a native reader.
                 claudeCodeAutoUpdate:
-                    "Après avoir installé le plugin, activez une fois la mise à jour automatique : /plugin → Marketplaces → genos → auto-update. Si vous ne la voyez pas, mettez d'abord Claude Code à jour.",
-                claudeCodeCommandLabel: "Commandes pour le chat de Claude Code",
+                    "Dans un terminal, après avoir installé le plugin, activez une fois la mise à jour automatique : /plugin → Marketplaces → genos → auto-update. Si vous ne la voyez pas, mettez d'abord Claude Code à jour.",
+                claudeCodeCommandLabel: "Commandes pour Claude Code dans un terminal",
                 claudeCodeThen: "Appuyez sur Entrée, puis collez la deuxième commande :",
                 claudeCodeAloneLabel:
                     "Sans plugin ? Exécutez plutôt cette commande dans votre terminal, puis /mcp. Elle connecte Genos sans les compétences.",
@@ -5778,6 +5780,8 @@ export const fr: DeepPartial<FullMessages> = {
                 paused: "En pause",
                 pausedWhy:
                     "La personne qui l'a ajouté ne gère plus cette équipe. Ajoutez-le à nouveau si vous en avez encore besoin.",
+                pausedBySupport:
+                    "Le support de Genos l'a désactivé. Avant de l'ajouter à nouveau, écrivez à genos.support@genosai.dev.",
                 projectScopeAll:
                     "Projets : tous ceux dont vous êtes membre (sélectionnez-en pour affiner)",
                 projectScopeSome: "Projets : uniquement",
@@ -11049,7 +11053,7 @@ export const fr: DeepPartial<FullMessages> = {
         appAllowNote:
             "Claude peut lire et écrire des tâches et des notes. La suppression reste désactivée.",
         appPasteTitle: "3. Collez une ligne dans Claude",
-        codePasteTitle: "1. Collez dans le chat de Claude Code",
+        codePasteTitle: "1. Collez dans Claude Code, dans un terminal",
         codeSignInTitle: "2. Connectez-vous",
         codeSignInNote:
             "Choisissez Genos, puis appuyez sur Autoriser dans le navigateur. La suppression reste désactivée.",

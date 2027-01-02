@@ -15,12 +15,7 @@ import { describe, expect, it } from "vitest";
 
 import PrivacyPage from "../lp/PrivacyPage";
 import { PROCESSORS } from "../lp/privacyProcessors";
-import {
-    IN_FORCE_ON_EN,
-    IN_FORCE_ON_JA,
-    PUBLISHED_ON_EN,
-    PUBLISHED_ON_JA,
-} from "../lp/reportTextsDates";
+import { IN_FORCE_ON_EN, IN_FORCE_ON_JA } from "../lp/reportTextsDates";
 
 const EXPECTED_PROCESSORS = [
     "Railway",
@@ -73,11 +68,9 @@ describe("PrivacyPage", () => {
 
     it("says when it was last updated, in both languages, under the title", () => {
         renderPage();
-        const ja = screen.getByText(
-            new RegExp(`^最終更新日：${PUBLISHED_ON_JA}.*${IN_FORCE_ON_JA}`)
-        );
+        const ja = screen.getByText(new RegExp(`^最終更新日：2027年1月2日.*${IN_FORCE_ON_JA}`));
         const en = screen.getByText(
-            new RegExp(`^Last updated: ${PUBLISHED_ON_EN}.*${IN_FORCE_ON_EN}`)
+            new RegExp(`^Last updated: January 2, 2027.*${IN_FORCE_ON_EN}`)
         );
         const header = screen.getByRole("heading", { level: 1 }).closest("header");
         expect(header).toContainElement(ja);
@@ -125,6 +118,80 @@ describe("PrivacyPage", () => {
             "It does not say whether someone reported or blocked you.",
         ])
             expect(text).toContain(sentence);
+    });
+
+    // MIP-4307: what a connected AI app receives, who gets it and how to end it.
+    it("says what a connected AI app receives and how to disconnect it, in both languages", () => {
+        const { container } = renderPage();
+        const { ja, en } = splitText(container.textContent ?? "");
+        for (const [text, sentences] of [
+            [
+                ja,
+                [
+                    "4. 接続した AI アプリ",
+                    "ダイレクトメッセージを含みます",
+                    "メンバーの名前とメールアドレス",
+                    "その事業者の利用規約とプライバシーポリシーに従って扱われます",
+                    "「設定 → Developer → 接続済みアプリ」で「取り消す」",
+                    "未送信のチャットの下書きは削除されます",
+                    "接続を解除してから 90 日後",
+                    "チームのオーナーと編集者は",
+                ],
+            ],
+            [
+                en,
+                [
+                    "Connected AI apps",
+                    "including direct messages",
+                    "your teammates’ names and email addresses",
+                    "handled under that company’s terms and privacy policy",
+                    "Settings → Developer → Connected apps → Revoke",
+                    "except chat drafts you have not sent",
+                    "deleted 90 days after you disconnect the app",
+                    "the owner and editors of a team you chose",
+                ],
+            ],
+        ] as const)
+            for (const sentence of sentences) expect(text).toContain(sentence);
+    });
+
+    // MIP-4318: the record of what AI apps opened or changed, and the notices of what they did.
+    // The periods and the defaults are genos-api's (`member_events`, `item_activity`,
+    // `ai_app_switches`, `ai_app_notice_retention`).
+    it("says what is kept about what an AI app opened, and what it is told about", () => {
+        const { container } = renderPage();
+        const { ja, en } = splitText(container.textContent ?? "");
+        for (const [text, sentences] of [
+            [
+                ja,
+                [
+                    "タイトルや本文、アプリが送った内容や受け取った内容は記録しません",
+                    "AI アプリを使っていない場合も含め",
+                    "記録は 180 日後、件数は 365 日後に削除されます",
+                    "「設定 → Genos → Genosが記憶していること」",
+                    "「自分の作業を記録する」をオフにすると、記録と件数に加えて、あなたが設定した重要度",
+                    "この設定にかかわらず届きます",
+                    "コメント・ノート・マイルストーン・To-Do の削除",
+                    "「設定 → 通知」の「AI アプリの操作」",
+                    "お知らせは 90 日後に削除されます",
+                ],
+            ],
+            [
+                en,
+                [
+                    "It holds no title or text, and nothing the app sent or received.",
+                    "Whether or not you use an AI app",
+                    "The record is deleted after 180 days and the counts after 365.",
+                    "Settings → Genos → What Genos remembers",
+                    "together with the importance settings you made",
+                    "it is always sent",
+                    "deleting a comment, note, milestone or to-do",
+                    "Settings → Notifications → What my AI apps do",
+                    "Notices are deleted after 90 days",
+                ],
+            ],
+        ] as const)
+            for (const sentence of sentences) expect(text).toContain(sentence);
     });
 
     it("lists exactly the expected processors, in both languages", () => {

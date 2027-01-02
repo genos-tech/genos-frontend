@@ -275,7 +275,7 @@ function Show({
                 </>
             );
         case "command":
-            return <CopyText c={c.copy} text={item.text} />;
+            return <CopyText c={c.copy} label={item.label} name={item.text} text={item.text} />;
         case "address":
             return <CopyText c={c.copy} label={c.copy.address} text={SUPPORT_MCP_ADDRESS} />;
         case "preference":

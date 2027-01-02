@@ -651,6 +651,8 @@ export const settings = {
             paused: "Paused",
             pausedWhy:
                 "The person who added it no longer manages this team. Add it again if you still need it.",
+            pausedBySupport:
+                "Genos support switched this off. Before you add it again, write to genos.support@genosai.dev.",
             projectScopeAll: "Projects: all you are in (select some to narrow)",
             projectScopeSome: "Projects: only the selected",
             channelScopeRequired:

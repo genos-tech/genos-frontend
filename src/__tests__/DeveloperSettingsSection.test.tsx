@@ -259,6 +259,42 @@ describe("DeveloperSettingsSection", () => {
         expect(await screen.findByText(/Disabled after repeated failures/i)).toBeInTheDocument();
     });
 
+    // Why a webhook is paused (MIP-4309): support's switch-off must not read as the maker leaving.
+    const paused = (pausedBy: "support" | "maker" | null) => ({
+        id: "w1",
+        url: "https://x.example/h",
+        description: "",
+        events: ["task.created"],
+        isActive: false,
+        consecutiveFailures: 0,
+        disabledAt: "2027-01-02T00:00:00Z",
+        pausedBy,
+        createdAt: "2027-01-01T00:00:00Z",
+    });
+
+    it.each([
+        ["support", /Genos support switched this off/, /no longer manages this team/],
+        ["maker", /no longer manages this team/, /Genos support switched this off/],
+    ] as const)("says why a webhook paused by %s is off, on a tap", async (by, shown, other) => {
+        const user = userEvent.setup();
+        listWebhooks.mockResolvedValue([paused(by)]);
+        render(<DeveloperSettingsSection teamId="t1" />);
+        await user.pointer({
+            keys: "[TouchA]",
+            target: await screen.findByRole("button", { name: /Paused|switched|no longer/ }),
+        });
+        expect(await screen.findByRole("tooltip")).toHaveTextContent(shown);
+        expect(screen.queryByText(other)).not.toBeInTheDocument();
+    });
+
+    it("gives no reason when nothing recorded one", async () => {
+        listWebhooks.mockResolvedValue([paused(null)]);
+        render(<DeveloperSettingsSection teamId="t1" />);
+        const chip = await screen.findByText("Paused");
+        expect(chip.closest("button")).toBeNull();
+        expect(screen.queryByText(/no longer manages this team/)).not.toBeInTheDocument();
+    });
+
     // MIP-4313: the server refuses a member's webhook list with a 403.
     it("shows a member who can add a webhook, and no form they cannot use", async () => {
         listWebhooks.mockResolvedValue("forbidden");

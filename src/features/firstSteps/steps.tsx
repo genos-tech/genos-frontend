@@ -17,6 +17,8 @@ import {
     CLAUDE_CODE_SIGN_IN_COMMAND,
     CLAUDE_DIRECTORY_URL,
     PLUGIN_COMMANDS,
+    PLUGIN_MARKETPLACE,
+    VS_CODE_PLUGINS_COMMAND,
 } from "../../utils/mcpConnect";
 import { formatRelativeAge } from "../tasks/utils/relativeAge";
 import type { FirstRecord, FirstStepsApp } from "./firstStepsApi";
@@ -122,6 +124,9 @@ export const ConnectStep = ({
     const { t } = useTranslation(withFirstSteps, withSettings);
     const s = t.firstSteps;
     const ai = t.settings.connectedApps.connectAi;
+    const vsCode = fmt(t.settings.connectedApps.connect.claudeCodeVsCode, {
+        command: VS_CODE_PLUGINS_COMMAND,
+    });
     return (
         <>
             <StepHeading ref={headingRef}>{s.connectTitle}</StepHeading>
@@ -173,6 +178,22 @@ export const ConnectStep = ({
                         <CopyBlock
                             ariaLabel={`${s.copy}: ${PLUGIN_COMMANDS[1]}`}
                             text={PLUGIN_COMMANDS[1]}
+                        />
+                        <Typography
+                            level="body-sm"
+                            sx={{
+                                borderTop: `1px solid ${g.border.subtle}`,
+                                color: g.text.secondary,
+                                mt: 1.75,
+                                mb: 1.25,
+                                pt: 1.5,
+                            }}
+                        >
+                            {vsCode}
+                        </Typography>
+                        <CopyBlock
+                            ariaLabel={`${s.copy}: ${PLUGIN_MARKETPLACE}`}
+                            text={PLUGIN_MARKETPLACE}
                         />
                     </Card>
                     <Card title={s.codeSignInTitle}>

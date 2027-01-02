@@ -5144,9 +5144,11 @@ export const zh: DeepPartial<FullMessages> = {
                 ],
                 claudeCodeTitle: "Claude Code",
                 claudeCodeSteps: [
-                    "在 Claude Code 聊天中运行下面两条插件命令（如果询问安装到哪里，请选择 Install for you）。然后运行 /mcp，登录 Genos，选择团队以及 Claude 可以做什么，并点击“允许”。",
+                    "在终端里的 Claude Code 中运行下面两条插件命令（如果询问安装到哪里，请选择 Install for you）。然后运行 /mcp，登录 Genos，选择团队以及 Claude 可以做什么，并点击“允许”。",
                     "运行 /genos:setup，然后开始一个新会话。它会检查连接，并在你确认后把 Genos 的规则保存到你的记忆文件中。",
                 ],
+                claudeCodeVsCode:
+                    "在 VS Code 中则改为：输入 {command}，在 Marketplaces 中添加下面这一项，然后在 Plugins 中安装 genos（from genos），并选择 Install for you。",
                 claudeCodeNoPlugin:
                     "不用插件？改为在终端运行这条命令，然后在 Claude Code 中运行 /mcp。它只连接 Genos，不带技能。",
                 claudeCodeNoBrowser:
@@ -5191,13 +5193,13 @@ export const zh: DeepPartial<FullMessages> = {
                 tabClaudeDesktop: "claude.ai 和 Desktop",
                 tabChatgpt: "ChatGPT",
                 claudeCodeSteps: [
-                    "在 Claude Code 聊天中运行这两条命令（如果询问安装到哪里，请选择 Install for you）。然后运行 /mcp，登录 Genos，并选择团队以及 Claude 可以做什么。Genos 可能会再次要求输入密码。",
+                    "在终端里的 Claude Code 中运行这两条命令（如果询问安装到哪里，请选择 Install for you）。然后运行 /mcp，登录 Genos，并选择团队以及 Claude 可以做什么。Genos 可能会再次要求输入密码。",
                     "运行 /genos:setup，然后开始一个新会话。它会检查连接，在你确认后把 Genos 的规则保存到记忆文件中，并推荐一个适合你工作的可选技能包。",
                 ],
                 // TODO(copy): MIP-3128 draft wording for a native reader.
                 claudeCodeAutoUpdate:
-                    "安装插件后，请开启一次自动更新：/plugin → Marketplaces → genos → auto-update。如果看不到该选项，请先更新 Claude Code。",
-                claudeCodeCommandLabel: "在 Claude Code 聊天中运行的命令",
+                    "在终端中安装插件后，请开启一次自动更新：/plugin → Marketplaces → genos → auto-update。如果看不到该选项，请先更新 Claude Code。",
+                claudeCodeCommandLabel: "在终端里的 Claude Code 中运行的命令",
                 claudeCodeThen: "按 Enter 键，然后粘贴第二条命令：",
                 claudeCodeAloneLabel:
                     "不用插件？改为在终端运行这一条命令，然后运行 /mcp。它只连接 Genos，不带技能。",
@@ -5444,6 +5446,8 @@ export const zh: DeepPartial<FullMessages> = {
                 planLimitFree: "你团队的套餐不包含 webhook。升级团队套餐后即可添加。",
                 paused: "已暂停",
                 pausedWhy: "添加它的人已不再管理此团队。如仍需要，请重新添加。",
+                pausedBySupport:
+                    "Genos 支持团队已将其停用。重新添加前，请发邮件至 genos.support@genosai.dev。",
                 projectScopeAll: "项目：你参与的全部项目（选择一些以缩小范围）",
                 projectScopeSome: "项目：仅选定的项目",
                 channelScopeRequired:
@@ -10404,7 +10408,7 @@ export const zh: DeepPartial<FullMessages> = {
         appAllowTitle: "2. 点击“允许”",
         appAllowNote: "Claude 可以读写任务和笔记。删除保持关闭。",
         appPasteTitle: "3. 把一行文字粘贴到 Claude",
-        codePasteTitle: "1. 粘贴到 Claude Code 对话中",
+        codePasteTitle: "1. 粘贴到终端里的 Claude Code 中",
         codeSignInTitle: "2. 登录",
         codeSignInNote: "选择 Genos，然后在浏览器中点击“允许”。删除保持关闭。",
         codeSetupTitle: "3. 让它学习规则，然后开始新会话",

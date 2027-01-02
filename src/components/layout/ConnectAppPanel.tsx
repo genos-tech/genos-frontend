@@ -37,8 +37,10 @@ import {
     CLAUDE_PLUGIN_DIRECTORY_URL,
     claudeCodeAddCommand,
     PLUGIN_COMMANDS,
+    PLUGIN_MARKETPLACE,
     PLUGIN_REPO_URL,
     PLUGIN_ZIP_URL,
+    VS_CODE_PLUGINS_COMMAND,
 } from "../../utils/mcpConnect";
 import { smoothScrollBehavior } from "../../utils/motion";
 import { AgentQuietNotice } from "./AgentQuietNotice";
@@ -501,6 +503,23 @@ export const ConnectAppPanel = ({
                                                     >
                                                         {ai.claudeCodeAutoUpdate}
                                                     </Typography>
+                                                    <Box
+                                                        sx={{
+                                                            borderTop: `1px solid ${g.border.subtle}`,
+                                                            mt: 0.5,
+                                                            pt: 1,
+                                                        }}
+                                                    >
+                                                        <CopyBox
+                                                            copyAria={`${c.copy}: ${PLUGIN_MARKETPLACE}`}
+                                                            testId="mcp-plugin-marketplace"
+                                                            text={PLUGIN_MARKETPLACE}
+                                                            label={fmt(c.claudeCodeVsCode, {
+                                                                command: VS_CODE_PLUGINS_COMMAND,
+                                                            })}
+                                                            block
+                                                        />
+                                                    </Box>
                                                 </Stack>
                                             ),
                                         }}
