@@ -1336,6 +1336,8 @@ export const hi: DeepPartial<FullMessages> = {
                 paused: "रोका गया",
                 pausedWhy:
                     "जिसने इसे जोड़ा था, वह अब इस टीम को मैनेज नहीं करता। अब भी ज़रूरत हो तो इसे फिर से जोड़ें।",
+                pausedBySupport:
+                    "Genos सपोर्ट ने इसे बंद किया है। दोबारा जोड़ने से पहले genos.support@genosai.dev पर लिखें।",
                 projectScopeAll: "परियोजनाएँ: जिनमें आप हैं, वे सभी (सीमित करने के लिए कुछ चुनें)",
                 projectScopeSome: "परियोजनाएँ: केवल चयनित",
                 channelScopeRequired:

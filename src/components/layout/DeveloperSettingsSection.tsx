@@ -48,11 +48,14 @@ import {
     WEBHOOK_EVENTS,
     WebhookEndpoint,
 } from "../../services/developerApi";
+import { focusRing } from "../../theme/tokens";
 import { AppTooltip } from "../ui/AppTooltip";
 import { CopyIconButton } from "../ui/CopyIconButton";
 import { EmptyState } from "../ui/feedback/EmptyState";
+import { InfoTip } from "../ui/InfoTip";
 import { ConfirmDialog } from "../ui/modal/ConfirmDialog";
 import { useRecentAuthPrompt } from "../ui/modal/RecentAuthDialog";
+import { invisibleHitAreaSx } from "../ui/touchTargets";
 import { AgentUseSection } from "./AgentUseSection";
 import { openConnectAppPanel } from "./connectAppPanelHelpers";
 import { SecurityLogSection } from "./SecurityLogSection";
@@ -73,6 +76,41 @@ type Props = {
     /** Team the webhook half operates on. API keys are per-user, so the
      *  two halves deliberately have different scopes. */
     teamId: string | null;
+};
+
+/** "Paused", with why on hover, focus or a tap. No reason is shown when nothing recorded one. */
+const PausedChip = ({ label, why }: { label: string; why: string | null }) => {
+    const chip = (
+        <Chip color="warning" component="span" size="sm" variant="soft">
+            {label}
+        </Chip>
+    );
+    if (!why) return chip;
+    return (
+        <InfoTip
+            title={why}
+            control={
+                <Box
+                    component="button"
+                    type="button"
+                    sx={{
+                        ...invisibleHitAreaSx(),
+                        appearance: "none",
+                        bgcolor: "transparent",
+                        border: 0,
+                        p: 0,
+                        flexShrink: 0,
+                        borderRadius: 16,
+                        cursor: "help",
+                        touchAction: "manipulation",
+                        "&:focus-visible": focusRing,
+                    }}
+                >
+                    {chip}
+                </Box>
+            }
+        />
+    );
 };
 
 /**
@@ -902,20 +940,26 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
                             </Box>
                             {/* The server disables an endpoint after 10
                                 consecutive failures, and pauses one whose
-                                maker no longer manages the team. Saying so
-                                is the difference between "our webhooks
-                                stopped" and a support ticket. */}
+                                maker no longer manages the team; support can
+                                switch one off too. Saying so is the difference
+                                between "our webhooks stopped" and a support
+                                ticket. */}
                             {!h.isActive &&
                                 (h.consecutiveFailures >= MAX_WEBHOOK_FAILURES ? (
                                     <Chip color="danger" size="sm" variant="soft">
                                         {d.webhooks.disabled}
                                     </Chip>
                                 ) : (
-                                    <AppTooltip title={d.webhooks.pausedWhy}>
-                                        <Chip color="warning" size="sm" variant="soft">
-                                            {d.webhooks.paused}
-                                        </Chip>
-                                    </AppTooltip>
+                                    <PausedChip
+                                        label={d.webhooks.paused}
+                                        why={
+                                            h.pausedBy === "support"
+                                                ? d.webhooks.pausedBySupport
+                                                : h.pausedBy === null
+                                                  ? null
+                                                  : d.webhooks.pausedWhy
+                                        }
+                                    />
                                 ))}
                             <CopyIconButton thing={d.oneShot.thingUrl} value={h.url} />
                             <AppTooltip title={d.webhooks.delete}>

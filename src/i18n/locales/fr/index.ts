@@ -5778,6 +5778,8 @@ export const fr: DeepPartial<FullMessages> = {
                 paused: "En pause",
                 pausedWhy:
                     "La personne qui l'a ajouté ne gère plus cette équipe. Ajoutez-le à nouveau si vous en avez encore besoin.",
+                pausedBySupport:
+                    "Le support de Genos l'a désactivé. Avant de l'ajouter à nouveau, écrivez à genos.support@genosai.dev.",
                 projectScopeAll:
                     "Projets : tous ceux dont vous êtes membre (sélectionnez-en pour affiner)",
                 projectScopeSome: "Projets : uniquement",
