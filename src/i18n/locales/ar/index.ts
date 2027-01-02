@@ -10805,6 +10805,7 @@ export const ar: DeepPartial<FullMessages> = {
         cancel: "إلغاء",
         write: "اكتب أول مهمة أو ملاحظة",
         writeNote: "مساحة عملك جاهزة",
+        firstProjectName: "عملي",
         useClaude: "أستخدم Claude",
     },
     decisions: {

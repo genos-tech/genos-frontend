@@ -10954,6 +10954,7 @@ export const ja: DeepPartial<FullMessages> = {
         cancel: "キャンセル",
         write: "最初のタスクかノートを書く",
         writeNote: "ワークスペースは準備できています",
+        firstProjectName: "自分の仕事",
         useClaude: "Claude を使っている",
     },
     decisions: {

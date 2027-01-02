@@ -426,12 +426,17 @@ export const LookStep = ({
     onDemo,
     onWrite,
     onUseClaude,
-}: HeadingProps & { onDemo: () => void; onWrite: () => void; onUseClaude: () => void }) => {
+}: HeadingProps & {
+    onDemo: () => void;
+    onWrite: () => Promise<void>;
+    onUseClaude: () => void;
+}) => {
     const { t } = useTranslation(withFirstSteps);
     const s = t.firstSteps;
     // The demo is another account: opening it ends this sign-in, so the page says so first.
     const [asking, setAsking] = useState(false);
     const [leaving, setLeaving] = useState(false);
+    const [opening, setOpening] = useState(false);
     return (
         <>
             <StepHeading ref={headingRef}>{s.lookTitle}</StepHeading>
@@ -462,7 +467,15 @@ export const LookStep = ({
                 ) : (
                     <Choice note={s.demoNote} title={s.demo} onClick={() => setAsking(true)} />
                 )}
-                <Choice note={s.writeNote} title={s.write} onClick={onWrite} />
+                <Choice
+                    loading={opening}
+                    note={s.writeNote}
+                    title={s.write}
+                    onClick={() => {
+                        setOpening(true);
+                        void onWrite();
+                    }}
+                />
             </Stack>
             <Actions>
                 <QuietButton onClick={onUseClaude}>{s.useClaude}</QuietButton>

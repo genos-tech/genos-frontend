@@ -72,20 +72,26 @@ export const Note = ({ children }: { children: ReactNode }) => (
 export const Choice = ({
     title,
     note,
+    loading,
     onClick,
 }: {
     title: string;
     note: string;
+    loading?: boolean;
     onClick: () => void;
 }) => (
     <Button
         color="neutral"
+        loading={loading}
+        loadingPosition="end"
         variant="outlined"
         sx={{
             bgcolor: g.surface.default,
             borderColor: g.border.default,
             borderRadius: g.radius.lg,
-            display: "block",
+            display: "flex",
+            gap: 1.5,
+            justifyContent: "space-between",
             px: 2,
             py: 1.75,
             textAlign: "start",
@@ -94,16 +100,18 @@ export const Choice = ({
         }}
         onClick={onClick}
     >
-        <Typography component="span" level="title-md" sx={{ display: "block" }}>
-            {title}
-        </Typography>
-        <Typography
-            component="span"
-            level="body-sm"
-            sx={{ color: g.text.secondary, display: "block", fontWeight: 400 }}
-        >
-            {note}
-        </Typography>
+        <Box component="span" sx={{ display: "block", minWidth: 0 }}>
+            <Typography component="span" level="title-md" sx={{ display: "block" }}>
+                {title}
+            </Typography>
+            <Typography
+                component="span"
+                level="body-sm"
+                sx={{ color: g.text.secondary, display: "block", fontWeight: 400 }}
+            >
+                {note}
+            </Typography>
+        </Box>
     </Button>
 );
 

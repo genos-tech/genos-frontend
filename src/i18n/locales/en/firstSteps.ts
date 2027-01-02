@@ -111,5 +111,7 @@ export const firstSteps = {
     cancel: "Cancel",
     write: "Write your first task or note",
     writeNote: "Your workspace is ready",
+    // The name of the project made on that press.
+    firstProjectName: "My work",
     useClaude: "I do use Claude",
 };

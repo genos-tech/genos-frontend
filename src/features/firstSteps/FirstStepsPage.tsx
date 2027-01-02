@@ -33,6 +33,7 @@ import {
     readFirstStepsPlace,
 } from "../../utils/firstSteps";
 import { canBuyHere } from "../webPart/webPart";
+import { ensureFirstProject } from "./firstProjectApi";
 import { recordHref } from "./recordHref";
 import { ConnectStep, DoneStep, JobStep, LookStep, WhereStep } from "./steps";
 import { DONE_POLLS_MS, HELP_AFTER_MS, useFirstStepsState } from "./useFirstStepsState";
@@ -165,6 +166,14 @@ const FirstSteps = ({ teamId }: { teamId: string }) => {
         await clearSignedOutSession();
         // A full load: the demo is another account, and nothing of this one may stay.
         window.location.assign(armDemoSignInPath());
+    };
+
+    // Their own plain project, made on this press and only if they have none (MIP-4355).
+    const writeFirst = async () => {
+        const project = await ensureFirstProject(getToken(), teamId, s.firstProjectName);
+        if (project === null) return leave("/workspace/tasks");
+        localStorage.setItem("lastProjectId", String(project));
+        leave(`/workspace/tasks/project/${project}?new=task`);
     };
 
     const number = step ? NUMBER[step] : 1;
@@ -311,7 +320,7 @@ const FirstSteps = ({ teamId }: { teamId: string }) => {
                             headingRef={focusHeading}
                             onDemo={() => void openDemo()}
                             onUseClaude={() => go({ step: "where" })}
-                            onWrite={() => leave("/workspace/tasks")}
+                            onWrite={writeFirst}
                         />
                     )}
                 </Box>

@@ -10925,6 +10925,7 @@ export const hi: DeepPartial<FullMessages> = {
         cancel: "रद्द करें",
         write: "अपना पहला टास्क या नोट लिखें",
         writeNote: "आपका वर्कस्पेस तैयार है",
+        firstProjectName: "मेरा काम",
         useClaude: "मैं Claude इस्तेमाल करता/करती हूँ",
     },
     decisions: {

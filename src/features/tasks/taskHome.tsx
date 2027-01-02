@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Box, Sheet } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 
 import { DASHBOARD_VIEW_PARAM, parseDashboardTab } from "./components/dashboard/dashboardTab";
 import { TaskHomeLayout } from "./components/layout/TaskHomeLayout";
 import { TaskHomeModals } from "./components/modals/TaskHomeModals";
+import { useNewTaskFromLink } from "./hooks/useNewTaskFromLink";
 import { useTaskRouting } from "./hooks/useTaskRouting";
 import { loadProjectTaskFieldRules } from "./services/projectTaskFieldRules";
 import { TaskHomeProps } from "./types/TaskHomeTypes";
@@ -50,6 +51,14 @@ export const TaskHome = (props: TaskHomeProps) => {
         // Only arriving on the link counts, not later flag changes.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isActiveRoute, requestedView]);
+
+    // The first steps' "write your first task" link.
+    useNewTaskFromLink({
+        isActiveRoute,
+        pathname: useLocation().pathname,
+        currentProjectId: usePM.currentProject?.projectId,
+        openNewTask: useTM.handleCreateTask,
+    });
 
     // Keep the focused project's task-field rules (owner-configured
     // required metadata + defaults) cached in useTM for the header's

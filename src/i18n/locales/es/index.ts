@@ -11058,6 +11058,7 @@ export const es: DeepPartial<FullMessages> = {
         cancel: "Cancelar",
         write: "Escribe tu primera tarea o nota",
         writeNote: "Tu espacio de trabajo está listo",
+        firstProjectName: "Mi trabajo",
         useClaude: "Sí uso Claude",
     },
     decisions: {

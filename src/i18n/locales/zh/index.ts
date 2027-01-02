@@ -10495,6 +10495,7 @@ export const zh: DeepPartial<FullMessages> = {
         cancel: "取消",
         write: "写下第一个任务或笔记",
         writeNote: "你的工作区已准备好",
+        firstProjectName: "我的工作",
         useClaude: "我使用 Claude",
     },
     decisions: {

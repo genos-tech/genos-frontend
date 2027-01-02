@@ -31,6 +31,11 @@ vi.mock("../features/firstSteps/firstStepsApi", () => ({
     fetchFirstSteps: (...a: unknown[]) => fetchFirstSteps(...a),
 }));
 
+const ensureFirstProject = vi.fn();
+vi.mock("../features/firstSteps/firstProjectApi", () => ({
+    ensureFirstProject: (...a: unknown[]) => ensureFirstProject(...a),
+}));
+
 const fetchAgentFeatures = vi.fn();
 vi.mock("../services/agentApi", () => ({
     fetchAgentFeatures: (...a: unknown[]) => fetchAgentFeatures(...a),
@@ -86,6 +91,8 @@ beforeEach(() => {
     fetchFirstSteps.mockResolvedValue(NOTHING);
     fetchAgentFeatures.mockReset();
     fetchAgentFeatures.mockResolvedValue({ tier: "core", trial_ends_at: null });
+    ensureFirstProject.mockReset();
+    ensureFirstProject.mockResolvedValue(9);
 });
 
 afterEach(() => {
@@ -376,7 +383,19 @@ describe("the steps", () => {
         await user.click(screen.getByRole("button", { name: s.cancel }));
         expect(screen.queryByRole("alert")).toBeNull();
         await user.click(screen.getByRole("button", { name: new RegExp(s.write) }));
-        expect(address()).toBe("/workspace/tasks");
+        await waitFor(() => expect(address()).toBe("/workspace/tasks/project/9?new=task"));
+        expect(ensureFirstProject).toHaveBeenCalledTimes(1);
+        expect(ensureFirstProject).toHaveBeenCalledWith("tok", "team-1", s.firstProjectName);
+        expect(localStorage.getItem("lastProjectId")).toBe("9");
+    });
+
+    it("opens the Tasks page when no project can be had", async () => {
+        ensureFirstProject.mockResolvedValue(null);
+        const user = userEvent.setup();
+        open("/first-steps?step=look");
+        await heading(s.lookTitle);
+        await user.click(screen.getByRole("button", { name: new RegExp(s.write) }));
+        await waitFor(() => expect(address()).toBe("/workspace/tasks"));
     });
 });
 
