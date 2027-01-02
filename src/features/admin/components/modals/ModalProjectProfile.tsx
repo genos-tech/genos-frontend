@@ -30,6 +30,7 @@ import { Socket } from "socket.io-client";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { AvatarWithStatus } from "../../../../components/ui/avatars/avatarWithStatus";
 import { BaseAvatar } from "../../../../components/ui/avatars/BaseAvatar";
+import { rememberPeople } from "../../../../components/ui/avatars/userDirectory";
 import { FileSizeRejectionSnackbar } from "../../../../components/ui/feedback/FileSizeRejectionSnackbar";
 import { ImageUploading } from "../../../../components/ui/feedback/ImageUploading";
 import { useFileSizeGuard } from "../../../../components/ui/feedback/useFileSizeGuard";
@@ -206,6 +207,8 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
     const hostTeamId = projectProfile?.teamId ? String(projectProfile.teamId) : myself.teamId;
     const isExternalProject = hostTeamId !== myself.teamId;
 
+    const [sharesReloadKey, setSharesReloadKey] = useState(0);
+
     // Removing someone else (MIP-1371): owner removes anyone, an editor only viewers and guests.
     // The server cleans up that person's open work in THIS project when asked.
     const removal = useMemberRemoval({
@@ -223,12 +226,14 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
             removeMember(accessToken, "project", projectProfile?.projectId ?? 0, userId, unassign),
         onRemoved: (userId) => {
             if (!projectProfile) return;
+            const stays = (m: { userId: string }) => String(m.userId) !== String(userId);
             setProjectProfile({
                 ...projectProfile,
-                projectMembers: projectProfile.projectMembers.filter(
-                    (m) => String(m.userId) !== String(userId)
-                ),
+                projectMembers: projectProfile.projectMembers.filter(stays),
+                projectGuests: projectProfile.projectGuests?.filter(stays),
             });
+            // A person a share admitted is listed under the share too.
+            setSharesReloadKey((key) => key + 1);
         },
     });
 
@@ -358,6 +363,18 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
         [projectProfile?.projectMembers]
     );
 
+    // Everyone in the project: the team's people, then the guests (MIP-4320). Ownership
+    // can only be handed on from `visibleMembers`.
+    const visibleGuests = useMemo(
+        () => withoutDeletedUsers(projectProfile?.projectGuests ?? []),
+        [projectProfile?.projectGuests]
+    );
+    const listedMembers = useMemo(
+        () => [...visibleMembers, ...visibleGuests],
+        [visibleMembers, visibleGuests]
+    );
+    const guestIds = useMemo(() => new Set(visibleGuests.map((g) => g.userId)), [visibleGuests]);
+
     const transferCandidates = useMemo(
         () =>
             visibleMembers
@@ -443,15 +460,15 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
     // Filter members based on search query
     const filteredMembers = useMemo(() => {
         if (!memberSearchQuery.trim()) {
-            return visibleMembers;
+            return listedMembers;
         }
         const query = memberSearchQuery.toLowerCase();
-        return visibleMembers.filter(
+        return listedMembers.filter(
             (member) =>
                 member.userName.toLowerCase().includes(query) ||
                 member.userEmail.toLowerCase().includes(query)
         );
-    }, [visibleMembers, memberSearchQuery]);
+    }, [listedMembers, memberSearchQuery]);
 
     // Profile image file upload manager
     const inputRef = useRef<HTMLInputElement | null>(null);
@@ -548,7 +565,13 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
             pmChatIdLegacy,
             accessToken
         );
-        setProjectProfile(projectProfile);
+        // An invited guest is on no team, so the people directory the rows draw from does not
+        // hold them: this answer is what names them.
+        rememberPeople(projectProfile?.projectGuests);
+        // A re-read that fails keeps what this project's panel already shows.
+        setProjectProfile(
+            (current) => projectProfile ?? (current?.projectId === pmChatIdLegacy ? current : null)
+        );
     };
 
     // Team-scoped labels on THIS project (the chips also shown in the
@@ -1007,7 +1030,7 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                     >
                                                         {fmt(t.admin.projectProfile.members, {
                                                             filtered: filteredMembers.length,
-                                                            total: visibleMembers.length,
+                                                            total: listedMembers.length,
                                                         })}
                                                     </FormLabel>
                                                     {/* The two buttons wrap between themselves when the
@@ -1182,7 +1205,11 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                                 name: member.userName,
                                                             })}
                                                             <MemberRoleControl
-                                                                canManage={canManage}
+                                                                // A guest stays Guest.
+                                                                canManage={
+                                                                    canManage &&
+                                                                    !guestIds.has(member.userId)
+                                                                }
                                                                 isSelf={
                                                                     member.userId === myself.userId
                                                                 }
@@ -1237,8 +1264,10 @@ export const ModalProjectProfile = (props: ModalProjectProfileProps) => {
                                                 : undefined
                                         }
                                         objectType="project"
+                                        reloadKey={sharesReloadKey}
                                         socket={socket}
                                         valueColor={g.text.primary}
+                                        onChanged={() => void loadProjectProfileData()}
                                     />
 
                                     {/* Metadata row. `flexWrap` because this row now

@@ -1863,6 +1863,7 @@ export const fr: DeepPartial<FullMessages> = {
                 statusMilestone: "a mis le jalon {name} sur {status}",
                 commented: "a commenté {name}",
                 deletedComment: "a supprimé un commentaire sur {name}",
+                deletedTask: "a supprimé la tâche {name}",
                 deletedNote: "a supprimé la note {name}",
                 deletedMilestone: "a supprimé le jalon {name}",
                 deletedTodo: "a supprimé la tâche à faire {name}",
@@ -4975,6 +4976,7 @@ export const fr: DeepPartial<FullMessages> = {
                 aiAppTaskStatus: "Statut de tâche modifié",
                 aiAppTaskCommented: "Tâche commentée",
                 aiAppCommentDeleted: "Commentaire de tâche supprimé",
+                aiAppTaskDeleted: "Tâche supprimée",
                 aiAppMilestoneCreated: "Jalon créé",
                 aiAppMilestoneStatus: "Statut de jalon modifié",
                 aiAppMilestoneDeleted: "Jalon supprimé",
@@ -7090,12 +7092,12 @@ export const fr: DeepPartial<FullMessages> = {
                 heading: "Ce que Genos note de votre travail",
                 switchLabel: "Noter mon activité",
                 switchHelper:
-                    "Genos note quelles tâches, notes et quels projets vos apps d'IA connectées ouvrent ou modifient, et quand vous ajoutez ou retirez un collaborateur ou une dépendance d'une tâche, modifiez ou supprimez une tâche à faire, ou partagez une note (jamais leur texte). Vous seul pouvez le voir et c'est conservé 180 jours. Si vous le désactivez, tout ce qui a été noté est supprimé.",
+                    "Genos note quelles tâches, notes et quels projets vos apps d'IA connectées ouvrent ou modifient, et quand vous ajoutez ou retirez un collaborateur ou une dépendance d'une tâche, modifiez ou supprimez une tâche à faire, ou partagez une note (jamais leur texte). Vous seul pouvez le voir et c'est conservé 180 jours. Si vous le désactivez, tout ce qui a été noté est supprimé, ainsi que vos résumés quotidiens et vos réglages d'importance.",
                 toggleFailed: "Impossible de modifier ce réglage. Veuillez réessayer.",
                 loadFailed: "Impossible de charger ce réglage.",
                 offTitle: "Arrêter de noter et supprimer ce qui a été noté ?",
                 offBody:
-                    "Tout ce que Genos a noté sur les éléments ouverts ou modifiés par vos apps d'IA, et sur les collaborateurs, dépendances, tâches à faire et partages de notes que vous avez modifiés, est supprimé maintenant, et plus rien de nouveau n'est noté. Vos tâches, notes et messages ne sont pas touchés. Si vous le réactivez, cela repart de zéro.",
+                    "Tout ce que Genos a noté sur les éléments ouverts ou modifiés par vos apps d'IA, et sur les collaborateurs, dépendances, tâches à faire et partages de notes que vous avez modifiés, est supprimé maintenant, et plus rien de nouveau n'est noté. Vos résumés quotidiens et vos réglages d'importance (les tâches que vous avez marquées et les niveaux réglés) sont aussi supprimés, dans toutes vos équipes, et ne reviennent pas. Vos tâches, notes et messages ne sont pas touchés. Si vous le réactivez, cela repart de zéro.",
                 offConfirm: "Désactiver et supprimer",
             },
             control: {

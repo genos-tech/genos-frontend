@@ -397,6 +397,7 @@ export const MilestonesListItem = memo(function MilestonesListItem({
                             sx={{ minWidth: 0, overflow: "hidden" }}
                         >
                             <Typography
+                                className="g-written-line"
                                 level="body-sm"
                                 sx={{
                                     flex: 1,

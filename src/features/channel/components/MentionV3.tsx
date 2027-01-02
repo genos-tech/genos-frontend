@@ -94,6 +94,7 @@ export const createMentionGroupSpecV3 = () =>
                             borderRadius: 4,
                             fontWeight: 500,
                             display: "inline",
+                            unicodeBidi: "isolate",
                         }}
                     >
                         @{groupName}

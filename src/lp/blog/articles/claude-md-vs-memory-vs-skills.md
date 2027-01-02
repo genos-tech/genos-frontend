@@ -11,7 +11,7 @@ You told Claude Code to use pnpm. Last week you told it again. Meanwhile your CL
 
 Claude Code has five places for instructions and knowledge, and it is easy to use one of them for everything. Here is a way to decide, one line at a time, and a short script that finds the lines that belong in none of them.
 
-Facts about Claude Code come from Anthropic's page [How Claude remembers your project](https://code.claude.com/docs/en/memory), read on 2026-12-19.
+Facts about Claude Code come from Anthropic's page [How Claude remembers your project](https://code.claude.com/docs/en/memory), read on 2026-12-19. Updated on 2027-01-02 after readers' comments, with facts from the [skills](https://code.claude.com/docs/en/skills) and [permissions](https://code.claude.com/docs/en/permissions) pages.
 
 ## The five places
 
@@ -19,7 +19,7 @@ Facts about Claude Code come from Anthropic's page [How Claude remembers your pr
 | -------------------- | ------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | `CLAUDE.md`          | You           | Every session                                                                         | Build and test commands, conventions, project layout            |
 | `.claude/rules/*.md` | You           | Every session, or only when Claude works with files matching the `paths:` you set     | Rules for one part of the code                                  |
-| Skills               | You           | On demand                                                                             | Procedures with steps: how we release, how we write a migration |
+| Skills               | You           | Name and description every session, the rest on demand                                | Procedures with steps: how we release, how we write a migration |
 | Auto memory          | Claude        | The first 200 lines or 25 KB of `MEMORY.md` at session start, other files when needed | Your corrections and preferences                                |
 | Hooks                | You           | Not loaded like the others: they run as commands at fixed points                      | Things that must always, or never, happen                       |
 
@@ -47,6 +47,12 @@ The docs' target is under 200 lines per CLAUDE.md, because longer files use more
 - **`/context all` shows what loaded.** Run it first when Claude seems not to know something you wrote down.
 
 If your repository already has an `AGENTS.md`, Claude reads it by default only when there is no `CLAUDE.md` or `CLAUDE.local.md` in your working directory or above it. This needs Claude Code 2.1.277 or later. To use both, put `@AGENTS.md` on a line in your `CLAUDE.md`.
+
+## Skills take context too
+
+A skill's body loads only when it is used. Its name and description do not wait: Claude Code lists them so Claude knows what is available. By default that listing has a budget of 1% of the context window. When it overflows, descriptions are dropped, starting with the skills you invoke least, and the names stay. A release procedure you run once a month is an early candidate to lose its description.
+
+For a skill you always start yourself, set `disable-model-invocation: true`. Its description leaves the context, you type `/name`, and Claude no longer starts it on its own. `/doctor` estimates what the listing costs, and the Skills row in `/context` shows its size.
 
 ## What to keep out: anything that changes every few days
 
@@ -118,6 +124,20 @@ lines:       20
 
 It matches patterns, so it can be wrong in both directions. Read each line before you move it. We tested the script on macOS and did not measure how Claude behaves before and after a cleanup.
 
+A second pass finds another kind of line, the absolute ones:
+
+```bash
+grep -n -i -E '\b(never|always|must not)\b' CLAUDE.md
+```
+
+On the made-up file it prints one line:
+
+```text
+6:- Never use npm or yarn
+```
+
+Each hit is a candidate for a `PreToolUse` hook or a [permission deny rule](https://code.claude.com/docs/en/permissions).
+
 Claude Code has its own check too. From version 2.1.283, `/doctor prompt-audit` asks Claude to look for outdated or conflicting instructions, and it changes nothing until you say so. The script is quicker and only looks for state; the audit reads for meaning. Use both.
 
 ## Where the state goes instead
@@ -139,9 +159,10 @@ We build Genos, which is the third row: tasks, comments and notes that people an
 1. Run `/context all` and note which files load.
 2. Run the script on each CLAUDE.md and read every hit.
 3. Move decisions to a decisions folder, open work to your tracker, and procedures to skills.
-4. Still over 200 lines? Find the rules that matter for one folder and give them a path.
-5. Turn one "never do this" line into a hook.
-6. Add a line at the top that says where state lives, so the next TODO goes there.
+4. After each move, delete the old line, and look in `CLAUDE.md`, your rules, skills and `MEMORY.md` (`/memory` shows it) for an older wording of it. When two instructions contradict each other, Claude may pick one arbitrarily.
+5. Still over 200 lines? Find the rules that matter for one folder and give them a path.
+6. Turn one "never do this" line into a hook or a deny rule.
+7. Add a line at the top that says where state lives, so the next TODO goes there.
 
 Next: [what `/compact`, `/clear` and a new session each keep](/blog/claude-code-compact-vs-clear), and [keeping tasks and decisions across Claude Code sessions](/blog/claude-code-memory).
 

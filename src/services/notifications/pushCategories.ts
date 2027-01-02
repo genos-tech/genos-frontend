@@ -35,6 +35,7 @@ export const SERVER_PUSH_CATEGORY: Record<NotificationCategory, string | null> =
     ai_app_task_status: "ai_app_task_status",
     ai_app_task_commented: "ai_app_task_commented",
     ai_app_comment_deleted: "ai_app_comment_deleted",
+    ai_app_task_deleted: "ai_app_task_deleted",
     ai_app_milestone_created: "ai_app_milestone_created",
     ai_app_milestone_status: "ai_app_milestone_status",
     ai_app_milestone_deleted: "ai_app_milestone_deleted",

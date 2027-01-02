@@ -44,7 +44,9 @@ export const AnsweredQuestionLine = ({ question }: { question: AnsweredQuestion 
             <Box sx={{ minWidth: 0, flex: 1 }}>
                 <Typography
                     component="p"
+                    dir="auto"
                     sx={{
+                        textAlign: "left",
                         ...type("body-sm"),
                         color: g.text.secondary,
                         m: 0,

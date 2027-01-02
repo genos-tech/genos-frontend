@@ -221,6 +221,10 @@ export const ObjectSharesPanel = ({
                                         color="danger"
                                         disabled={busy}
                                         size="sm"
+                                        // Joy gives a chip's end decorator no pointer
+                                        // events, so without this no click or tap
+                                        // reaches the button (MIP-4328).
+                                        sx={{ pointerEvents: "auto" }}
                                         variant="plain"
                                         aria-label={fmt(strings.removeParticipant, {
                                             name: p.userName,

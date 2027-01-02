@@ -6,6 +6,7 @@ import { Box } from "@mui/joy";
 import { fmt, useTranslation } from "../../../i18n";
 import { withInbox } from "../../../i18n/sections/inbox";
 import { g, type } from "../../../theme/tokens";
+import { isolateText } from "../../../utils/bidi";
 import { parseServerTime } from "../../tasks/utils/relativeAge";
 import { VIA_APP_NAMES } from "../../tasks/utils/viaSource";
 import type { PickedUp } from "../services/agentQuestions";
@@ -73,7 +74,7 @@ export const AnswerStatusTime = ({
     const when = ts === null ? "" : new Date(ts).toLocaleString(locale, dateAndTime);
     const status = facts.closedWithTask
         ? t.inbox.agentQuestion.closedWithTask
-        : fmt(t.inbox.agentQuestion.answered, { answer: facts.answer });
+        : fmt(t.inbox.agentQuestion.answered, { answer: isolateText(facts.answer, locale) });
     const by = facts.by ? fmt(t.inbox.agentQuestion.answeredBy, { name: facts.by }) : "";
     const meta = facts.closedWithTask ? [when] : [by, facts.where ?? "", when];
     const picked = facts.closedWithTask ? null : (facts.pickedUp ?? null);

@@ -528,7 +528,13 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                                 }}
                                 onClick={() => setProfileProjectId(pmChat.project!.projectId)}
                             >
-                                <Typography component="span" level="title-sm" sx={titleSx} noWrap>
+                                <Typography
+                                    className="g-written-line"
+                                    component="span"
+                                    level="title-sm"
+                                    sx={titleSx}
+                                    noWrap
+                                >
                                     {projectName}
                                 </Typography>
                                 <KeyboardArrowRightRoundedIcon
@@ -541,7 +547,12 @@ export const MobileTaskHome = (props: MobileTaskHomeProps) => {
                                 />
                             </PlainButton>
                         ) : (
-                            <Typography level="title-sm" sx={titleSx} noWrap>
+                            <Typography
+                                className="g-written-line"
+                                level="title-sm"
+                                sx={titleSx}
+                                noWrap
+                            >
                                 {showDashboard && !hasProject ? t.tasks.mobile.home : projectName}
                             </Typography>
                         )}

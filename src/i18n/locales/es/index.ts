@@ -2174,12 +2174,12 @@ export const es: DeepPartial<FullMessages> = {
                 heading: "Lo que Genos anota de tu trabajo",
                 switchLabel: "Anotar mi actividad",
                 switchHelper:
-                    "Genos anota qué tareas, notas y proyectos abren o cambian tus apps de IA conectadas, y cuándo añades o quitas un colaborador o una dependencia de una tarea, editas o borras un pendiente o compartes una nota (nunca su texto). Solo tú puedes verlo y se conserva 180 días. Si lo desactivas, se borra todo lo anotado.",
+                    "Genos anota qué tareas, notas y proyectos abren o cambian tus apps de IA conectadas, y cuándo añades o quitas un colaborador o una dependencia de una tarea, editas o borras un pendiente o compartes una nota (nunca su texto). Solo tú puedes verlo y se conserva 180 días. Si lo desactivas, se borra todo lo anotado, además de tus resúmenes diarios y tus ajustes de importancia.",
                 toggleFailed: "No se pudo cambiar este ajuste. Inténtalo de nuevo.",
                 loadFailed: "No se pudo cargar este ajuste.",
                 offTitle: "¿Dejar de registrar y borrar lo anotado?",
                 offBody:
-                    "Todo lo que Genos ha anotado sobre qué elementos abrieron o cambiaron tus apps de IA, y sobre los colaboradores, dependencias, pendientes y notas compartidas que cambiaste, se borra ahora y no se anota nada nuevo. Tus tareas, notas y mensajes no se ven afectados. Si lo vuelves a activar, empieza de cero.",
+                    "Todo lo que Genos ha anotado sobre qué elementos abrieron o cambiaron tus apps de IA, y sobre los colaboradores, dependencias, pendientes y notas compartidas que cambiaste, se borra ahora y no se anota nada nuevo. También se borran, en todos tus equipos, tus resúmenes diarios y tus ajustes de importancia (las tareas que marcaste y los niveles que fijaste), y no se recuperan. Tus tareas, notas y mensajes no se ven afectados. Si lo vuelves a activar, empieza de cero.",
                 offConfirm: "Desactivar y borrar",
             },
             control: {
@@ -3529,6 +3529,7 @@ export const es: DeepPartial<FullMessages> = {
                 statusMilestone: "puso el hito {name} en {status}",
                 commented: "comentó en {name}",
                 deletedComment: "eliminó un comentario en {name}",
+                deletedTask: "eliminó la tarea {name}",
                 deletedNote: "eliminó la nota {name}",
                 deletedMilestone: "eliminó el hito {name}",
                 deletedTodo: "eliminó la tarea pendiente {name}",
@@ -8444,6 +8445,7 @@ export const es: DeepPartial<FullMessages> = {
                 aiAppTaskStatus: "Estado de tarea cambiado",
                 aiAppTaskCommented: "Tarea comentada",
                 aiAppCommentDeleted: "Comentario de tarea eliminado",
+                aiAppTaskDeleted: "Tarea eliminada",
                 aiAppMilestoneCreated: "Hito creado",
                 aiAppMilestoneStatus: "Estado de hito cambiado",
                 aiAppMilestoneDeleted: "Hito eliminado",

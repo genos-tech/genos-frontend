@@ -94,6 +94,30 @@ input[type="checkbox"] {
 }
 
 /* ==========================================================================
+   Text people wrote, in the other direction (MIP-4329)
+   ========================================================================== */
+
+/* A title or a name on its own line takes its direction from its own words, so English in
+ * the Arabic view keeps its full stop at its end and is cut off at its end. `match-parent`
+ * keeps it on the side the view reads from. */
+.g-written-line {
+    unicode-bidi: plaintext;
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+}
+
+/* Rich text (messages, descriptions, notes, comments): each paragraph takes its direction
+ * from its own words and stays on the view's side, short or wrapped, so a list item stays
+ * beside its marker. A chosen alignment (center, right) is inherited and kept. Code keeps
+ * the rule for code below. */
+.bn-inline-content:not(code),
+.bn-editor :is(td, th) p {
+    unicode-bidi: plaintext;
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+}
+
+/* ==========================================================================
    Scrollbar Styles
    ========================================================================== */
 

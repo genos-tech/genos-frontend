@@ -816,6 +816,7 @@ export const TaskTabBlock = (props: TaskTabBlockProps) => {
                                                 }}
                                             />
                                             <Typography
+                                                className="g-written-line"
                                                 level="body-sm"
                                                 sx={{
                                                     fontWeight: 500,

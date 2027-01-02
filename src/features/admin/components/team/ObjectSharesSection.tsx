@@ -13,7 +13,7 @@
  * are gated by the server's `canAdmit` instead, never by anything computed
  * here.
  */
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import type { Socket } from "socket.io-client";
 
 import { ObjectSharesPanel } from "../../../../components/ui/sharing/ObjectSharesPanel";
@@ -42,6 +42,10 @@ type Props = {
     labelColor: string;
     valueColor: string;
     borderColor: string;
+    /** Changes when the host removed someone elsewhere, so the shares are read again. */
+    reloadKey?: number;
+    /** After people were added or removed here: the host's own member list reads again. */
+    onChanged?: () => void;
 };
 
 export const ObjectSharesSection = ({
@@ -54,6 +58,8 @@ export const ObjectSharesSection = ({
     labelColor,
     valueColor,
     borderColor,
+    reloadKey = 0,
+    onChanged,
 }: Props) => {
     const shares = useObjectShares(objectType, objectId, hostTeamId, socket);
     // Guests have no business listing the host team's connections, and the
@@ -72,6 +78,16 @@ export const ObjectSharesSection = ({
             .map((c) => ({ teamId: c.teamId, teamName: c.teamName }));
     }, [canOffer, connections.active, shares.shares]);
 
+    const { refresh } = shares;
+    useEffect(() => {
+        if (reloadKey) void refresh();
+    }, [reloadKey, refresh]);
+    const told = <T,>(change: Promise<T>): Promise<T> =>
+        change.then((result) => {
+            onChanged?.();
+            return result;
+        });
+
     if (shares.loading) return null;
 
     return (
@@ -85,10 +101,10 @@ export const ObjectSharesSection = ({
             rosterFor={shares.rosterFor}
             shares={shares.shares}
             valueColor={valueColor}
-            onAdmit={(share, userId) => shares.admit(share.grantId, [userId])}
-            onRevoke={(share) => shares.revoke(share.grantId)}
+            onAdmit={(share, userId) => told(shares.admit(share.grantId, [userId]))}
+            onRevoke={(share) => told(shares.revoke(share.grantId))}
             onSetCeiling={(share, roleCeiling) => shares.setCeiling(share.grantId, roleCeiling)}
-            onWithdraw={(share, userId) => shares.withdraw(share.grantId, [userId])}
+            onWithdraw={(share, userId) => told(shares.withdraw(share.grantId, [userId]))}
             onOffer={
                 canOffer ? (teamId, roleCeiling) => shares.offer(teamId, roleCeiling) : undefined
             }

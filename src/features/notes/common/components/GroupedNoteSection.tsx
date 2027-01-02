@@ -142,6 +142,8 @@ function GroupedNoteSectionComponent({
                                 fontVariantNumeric: "tabular-nums",
                                 mr: 0.75,
                                 px: 0.5,
+                                // The row takes its direction from the title (MIP-4329).
+                                unicodeBidi: "isolate",
                                 whiteSpace: "nowrap",
                             }}
                         >

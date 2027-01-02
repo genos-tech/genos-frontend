@@ -4,6 +4,7 @@ import { Box } from "@mui/joy";
 import { plainButtonSx } from "../../../components/ui/plainButtonStyles";
 import { invisibleHitAreaSx } from "../../../components/ui/touchTargets";
 import { focusRing, g, type } from "../../../theme/tokens";
+import { labelDirection } from "../../../utils/bidi";
 
 type Props = {
     Icon?: ElementType;
@@ -55,7 +56,7 @@ export const InboxLinkChip = ({ Icon, label, onClick }: Props) => (
                 WebkitLineClamp: 2,
             }}
         >
-            {label}
+            <bdi dir={labelDirection(label)}>{label}</bdi>
         </Box>
     </Box>
 );
@@ -79,6 +80,6 @@ export const InboxTargetText = ({ label }: { label: string }) => (
         }}
         data-inbox-target
     >
-        {label}
+        <bdi dir={labelDirection(label)}>{label}</bdi>
     </Box>
 );

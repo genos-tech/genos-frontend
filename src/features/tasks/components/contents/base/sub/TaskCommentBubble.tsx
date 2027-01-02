@@ -654,7 +654,12 @@ const TaskCommentBubbleImpl = (props: TaskCommentBubbleProps) => {
     );
 
     const commentBody = (
-        <Box className={previewWrapClassName || undefined}>
+        // Each paragraph takes its direction from its own words, so English in the Arabic view
+        // keeps its question mark at its end (MIP-4322).
+        <Box
+            className={previewWrapClassName || undefined}
+            sx={{ "& p, & li": { unicodeBidi: "plaintext" } }}
+        >
             <MessageBody
                 key={`${comment.taskId}-${comment.commentId}-${comment.tsSent}`}
                 content={comment.commentBody}

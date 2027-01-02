@@ -106,6 +106,7 @@ export const PageHeader = ({
                 }}
             >
                 <Typography
+                    className="g-written-line"
                     component="h1"
                     sx={{ ...type("title-lg"), color: g.text.primary }}
                     noWrap
@@ -114,6 +115,7 @@ export const PageHeader = ({
                 </Typography>
                 {has(subtitle) && (
                     <Typography
+                        className="g-written-line"
                         sx={{
                             ...type("body-xs"),
                             color: g.text.secondary,

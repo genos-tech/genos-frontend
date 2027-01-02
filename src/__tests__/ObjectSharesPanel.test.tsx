@@ -75,6 +75,14 @@ const renderPanel = (props: Partial<Parameters<typeof ObjectSharesPanel>[0]> = {
 };
 
 describe("ObjectSharesPanel", () => {
+    // user-event refuses to click what has `pointer-events: none`, which a Joy chip's end
+    // decorator has (MIP-4328). `fireEvent.click` would not see it.
+    it("a click on a participant's remove button reaches it", async () => {
+        const handlers = renderPanel();
+        await userEvent.click(screen.getByRole("button", { name: /Zoe/ }));
+        expect(handlers.onWithdraw).toHaveBeenCalledWith(expect.anything(), "u9");
+    });
+
     it("renders nothing when there is neither a share nor a team to offer", () => {
         const { container } = render(
             <CssVarsProvider>

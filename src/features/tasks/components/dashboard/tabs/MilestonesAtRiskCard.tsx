@@ -99,6 +99,7 @@ export const MilestonesAtRiskCard = ({
                                 onClick={() => onOpenMilestone(milestone.milestoneId)}
                             >
                                 <Box
+                                    className="g-written-line"
                                     component="span"
                                     sx={{
                                         overflow: "hidden",

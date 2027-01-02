@@ -1835,6 +1835,7 @@ export const ja: DeepPartial<FullMessages> = {
                 statusMilestone: "マイルストーン {name} を {status} にしました",
                 commented: "{name} にコメントしました",
                 deletedComment: "{name} のコメントを削除しました",
+                deletedTask: "タスク {name} を削除しました",
                 deletedNote: "ノート {name} を削除しました",
                 deletedMilestone: "マイルストーン {name} を削除しました",
                 deletedTodo: "To-Do {name} を削除しました",
@@ -4884,6 +4885,7 @@ export const ja: DeepPartial<FullMessages> = {
                 aiAppTaskStatus: "タスクのステータス変更",
                 aiAppTaskCommented: "タスクへのコメント",
                 aiAppCommentDeleted: "タスクコメントの削除",
+                aiAppTaskDeleted: "タスクの削除",
                 aiAppMilestoneCreated: "マイルストーンの作成",
                 aiAppMilestoneStatus: "マイルストーンのステータス変更",
                 aiAppMilestoneDeleted: "マイルストーンの削除",
@@ -6943,12 +6945,12 @@ export const ja: DeepPartial<FullMessages> = {
                 heading: "Genosが記録するあなたの作業",
                 switchLabel: "自分の作業を記録する",
                 switchHelper:
-                    "接続したAIアプリが開いたり変更したりしたタスク、ノート、プロジェクトと、あなたがタスクの共同作業者や依存関係を追加・削除したこと、To-Doを編集・削除したこと、ノートを共有したことを、Genosが記録します(本文は記録しません)。見られるのはあなただけで、180日間保存されます。オフにすると、記録されたものはすべて削除されます。",
+                    "接続したAIアプリが開いたり変更したりしたタスク、ノート、プロジェクトと、あなたがタスクの共同作業者や依存関係を追加・削除したこと、To-Doを編集・削除したこと、ノートを共有したことを、Genosが記録します(本文は記録しません)。見られるのはあなただけで、180日間保存されます。オフにすると、日ごとのまとめと重要度の設定も含めて、記録されたものはすべて削除されます。",
                 toggleFailed: "この設定を変更できませんでした。もう一度お試しください。",
                 loadFailed: "この設定を読み込めませんでした。",
                 offTitle: "記録をやめて、記録済みの内容を削除しますか?",
                 offBody:
-                    "AIアプリが開いたり変更したりした項目、およびあなたが変更した共同作業者、依存関係、To-Do、ノートの共有についてGenosが記録した内容は、今すぐすべて削除され、新たな記録もされません。タスク、ノート、メッセージには影響しません。再びオンにすると、記録は最初から始まります。",
+                    "AIアプリが開いたり変更したりした項目、およびあなたが変更した共同作業者、依存関係、To-Do、ノートの共有についてGenosが記録した内容は、今すぐすべて削除され、新たな記録もされません。日ごとのまとめと重要度の設定(印を付けたタスクと、設定した重み)も、すべてのチームで削除され、元に戻りません。タスク、ノート、メッセージには影響しません。再びオンにすると、記録は最初から始まります。",
                 offConfirm: "オフにして削除",
             },
             control: {
