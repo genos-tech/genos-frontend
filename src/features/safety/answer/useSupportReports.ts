@@ -95,7 +95,7 @@ export const useSupportReports = (inInbox: ReadonlySet<string>) => {
         () => current.rows.filter((row) => !inInbox.has(row.id)),
         [current.rows, inInbox]
     );
-    const waiting = shown.filter((row) => !settled.has(row.id)).length;
+    const waiting = shown.filter((row) => !settled.has(`${sessionKey}:${row.id}`)).length;
 
     // Somebody else may have answered it meanwhile. Only a support account ever has one waiting.
     const watch = waiting > 0 && !current.paged;
@@ -108,9 +108,13 @@ export const useSupportReports = (inInbox: ReadonlySet<string>) => {
         return () => document.removeEventListener("visibilitychange", look);
     }, [watch, refresh]);
 
+    // Per account: what one may not read says nothing about the next one's list.
     const settle = useCallback(
-        (id: string) => setSettled((prev) => (prev.has(id) ? prev : new Set(prev).add(id))),
-        []
+        (id: string) => {
+            const key = `${sessionKey}:${id}`;
+            setSettled((prev) => (prev.has(key) ? prev : new Set(prev).add(key)));
+        },
+        [sessionKey]
     );
 
     const hasMore = current.before !== null;
