@@ -283,6 +283,13 @@ export const NOTIFICATION_CATEGORIES = [
         defaultEnabled: true,
     },
     {
+        key: "ai_app_task_deleted",
+        group: "ai_apps",
+        labelKey: "aiAppTaskDeleted",
+        descriptionKey: "aiAppTaskDeleted",
+        defaultEnabled: true,
+    },
+    {
         key: "ai_app_milestone_created",
         group: "ai_apps",
         labelKey: "aiAppMilestoneCreated",
