@@ -5,6 +5,8 @@ import type { MentionPalette } from "./mentionPalettes";
 export const hashMentionTextSx = (palette: MentionPalette) =>
     ({
         display: "inline",
+        // A line takes its direction from its own words, not from a chip's (MIP-4329).
+        unicodeBidi: "isolate",
         color: palette.text,
         fontWeight: 600,
         cursor: "pointer",

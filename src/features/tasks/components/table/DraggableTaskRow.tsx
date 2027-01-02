@@ -958,7 +958,7 @@ const DraggableTaskRowImpl = (props: DraggableTaskRowProps) => {
                             />
                         )}
                         <Typography
-                            className="task-row-title"
+                            className="task-row-title g-written-line"
                             level="body-sm"
                             sx={{
                                 fontWeight: isMilestoneRow ? 600 : depth > 0 ? 400 : 500,

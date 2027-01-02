@@ -16,15 +16,16 @@ type Props = {
     teamId: string;
 };
 
-// On a phone the line wraps: the address is what the reader is asked to check
-// (MIP-2612). From `md` up it stays one line.
-const DETAIL_LINE_SX = {
-    opacity: 0.7,
+// On a phone both lines of a row wrap: the key or app named on the first (MIP-4321) and the
+// address on the second (MIP-2612) are what the reader has to read. From `md` up each stays
+// one line.
+const ROW_LINE_SX = {
     whiteSpace: { xs: "normal", md: "nowrap" },
     overflow: "hidden",
     textOverflow: "ellipsis",
     overflowWrap: "anywhere",
 } as const;
+const DETAIL_LINE_SX = { ...ROW_LINE_SX, opacity: 0.7 } as const;
 const IP_SX = { display: "inline-block", maxWidth: "100%", fontFamily: "monospace" } as const;
 
 /** An own entry of `table` for a value read from a row's metadata, else nothing: a stray string
@@ -108,7 +109,7 @@ export const SecurityEventRow = ({
         >
             <Stack alignItems="center" direction="row" spacing={1} sx={{ minWidth: 0 }}>
                 <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography level="title-sm" noWrap>
+                    <Typography level="title-sm" sx={ROW_LINE_SX}>
                         {actionLabel}
                         {(e.targetLabel || targetName) && (
                             <Typography component="span" level="body-sm" sx={{ opacity: 0.8 }}>

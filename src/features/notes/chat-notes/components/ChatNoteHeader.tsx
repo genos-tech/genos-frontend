@@ -546,6 +546,7 @@ export const ChatNoteHeader = ({
                 >
                     {isMobile ? (
                         <Typography
+                            className="g-written-line"
                             level="title-sm"
                             sx={{ flex: 1, minWidth: 0, fontWeight: 700 }}
                             noWrap

@@ -73,7 +73,12 @@ export const TeamNoteHeader = ({ useNM }: TeamNoteHeaderProps) => {
     if (isMobile) {
         return (
             <Stack alignItems="center" direction="row" spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
-                <Typography level="title-sm" sx={{ flex: 1, minWidth: 0, fontWeight: 700 }} noWrap>
+                <Typography
+                    className="g-written-line"
+                    level="title-sm"
+                    sx={{ flex: 1, minWidth: 0, fontWeight: 700 }}
+                    noWrap
+                >
                     {currentMyNote?.title || t.notes.labels.teamNotes}
                 </Typography>
                 {visibility && (

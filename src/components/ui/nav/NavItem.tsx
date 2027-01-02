@@ -293,7 +293,7 @@ export const NavItem = ({
                         }}
                     >
                         <Box
-                            className="NavItem-label"
+                            className="NavItem-label g-written-line"
                             sx={[
                                 {
                                     minWidth: 0,

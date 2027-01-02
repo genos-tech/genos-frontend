@@ -140,6 +140,7 @@ export const RecentProjectGroup = ({
                                             <TaskIdText task={task} />
                                             <StatusLabel status={task.status.status} iconOnly />
                                             <Box
+                                                className="g-written-line"
                                                 component="span"
                                                 sx={{
                                                     minWidth: 0,

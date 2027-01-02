@@ -49,7 +49,12 @@ export const MyNoteHeader = ({ useNM }: MyNoteHeaderProps) => {
     // row with back + actions.
     if (isMobile) {
         return (
-            <Typography level="title-sm" sx={{ flex: 1, minWidth: 0, fontWeight: 700 }} noWrap>
+            <Typography
+                className="g-written-line"
+                level="title-sm"
+                sx={{ flex: 1, minWidth: 0, fontWeight: 700 }}
+                noWrap
+            >
                 {currentMyNote?.title || t.notes.header.myNotesLabel}
             </Typography>
         );

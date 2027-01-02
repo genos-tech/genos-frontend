@@ -61,7 +61,12 @@ describe("the AI-app activity switch", () => {
         expect(m.switchHelper).toMatch(/share a note/);
         expect(m.offBody).toMatch(/collaborators, dependencies, to-dos and note shares/);
         expect(m.switchHelper).toMatch(/180 days/);
+        // Turning it off deletes three things, and both texts name them (MIP-4325).
         expect(m.switchHelper).toMatch(/everything noted is deleted/);
+        expect(m.switchHelper).toMatch(/daily summaries and importance settings/);
+        expect(m.offBody).toMatch(/daily summaries/);
+        expect(m.offBody).toMatch(/tasks you marked and the levels you set/);
+        expect(m.offBody).toMatch(/do not come back/);
         expect(api.get).toHaveBeenCalledWith(URL, expect.anything());
     });
 

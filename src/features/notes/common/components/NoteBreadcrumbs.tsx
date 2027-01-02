@@ -472,7 +472,7 @@ export const NoteBreadcrumbs = ({
                                 onClick={() => onNodeClick(item.node.noteId)}
                             >
                                 <span style={{ position: "relative", zIndex: 1 }}>
-                                    {truncateTitle(item.node.title)}
+                                    <bdi>{truncateTitle(item.node.title)}</bdi>
                                 </span>
                             </Typography>
                         )}

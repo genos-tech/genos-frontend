@@ -108,6 +108,7 @@ const DependencyRow = ({
             <TaskIdText text={ref_.displayId ?? `#${ref_.otherTaskId}`} />
             <StatusChip isDark={isDark} meta={ref_.status} />
             <Typography
+                className="g-written-line"
                 level="body-md"
                 noWrap={false}
                 sx={{
@@ -139,7 +140,7 @@ const DependencyRow = ({
                             color: g.text.primary,
                         }}
                     >
-                        {ref_.projectName}
+                        <bdi>{ref_.projectName}</bdi>
                     </Chip>
                 </AppTooltip>
             )}

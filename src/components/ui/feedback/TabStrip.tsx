@@ -357,6 +357,7 @@ export const TabStrip = ({
                                 </Box>
                             )}
                             <Box
+                                className="g-written-line"
                                 component="span"
                                 sx={{
                                     minWidth: 0,

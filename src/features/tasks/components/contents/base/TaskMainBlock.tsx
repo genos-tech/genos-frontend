@@ -1449,6 +1449,7 @@ export const TaskMainBlock = (props: TaskMainBlockProps) => {
                             <TaskIdText task={parentTask} focusable />
                             <StatusChip isDark={isDark} meta={parentTask.status} />
                             <Typography
+                                className="g-written-line"
                                 level="body-sm"
                                 sx={{
                                     fontWeight: 500,
