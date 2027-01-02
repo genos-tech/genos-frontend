@@ -2571,9 +2571,11 @@ export const ar: DeepPartial<FullMessages> = {
                 ],
                 claudeCodeTitle: "Claude Code",
                 claudeCodeSteps: [
-                    "شغّل أمرَي الإضافة أدناه في محادثة Claude Code (إذا سُئلت أين تُثبَّت، فاختر Install for you). ثم شغّل \u2066/mcp\u2069 وسجّل الدخول إلى Genos، واختر الفريق وما يُسمح لـ Claude بفعله، واضغط «سماح».",
+                    "في Claude Code داخل الطرفية، شغّل أمرَي الإضافة أدناه (إذا سُئلت أين تُثبَّت، فاختر Install for you). ثم شغّل \u2066/mcp\u2069 وسجّل الدخول إلى Genos، واختر الفريق وما يُسمح لـ Claude بفعله، واضغط «سماح».",
                     "شغّل \u2066/genos:setup\u2069 ثم ابدأ جلسة جديدة. يتحقق من الاتصال، وبعد موافقتك يحفظ قواعد Genos في ملف الذاكرة الخاص بك.",
                 ],
+                claudeCodeVsCode:
+                    "في VS Code بدلًا من ذلك: اكتب \u2066{command}\u2069، وأضف هذا ضمن Marketplaces، ثم ثبّت genos (from genos) ضمن Plugins واختر Install for you.",
                 claudeCodeNoPlugin:
                     "بدون الإضافة؟ شغّل هذا الأمر في الطرفية بدلًا من ذلك، ثم شغّل \u2066/mcp\u2069 في Claude Code. يربط Genos من دون المهارات.",
                 claudeCodeNoBrowser:
@@ -2620,13 +2622,13 @@ export const ar: DeepPartial<FullMessages> = {
                 tabClaudeDesktop: "claude.ai وDesktop",
                 tabChatgpt: "ChatGPT",
                 claudeCodeSteps: [
-                    "شغّل هذين الأمرين في محادثة Claude Code (إذا سُئلت أين تُثبَّت، فاختر Install for you). ثم شغّل \u2066/mcp\u2069 وسجّل الدخول إلى Genos، واختر الفريق وما يُسمح لـ Claude بفعله. قد يطلب Genos كلمة المرور مرة أخرى.",
+                    "في Claude Code داخل الطرفية، شغّل هذين الأمرين (إذا سُئلت أين تُثبَّت، فاختر Install for you). ثم شغّل \u2066/mcp\u2069 وسجّل الدخول إلى Genos، واختر الفريق وما يُسمح لـ Claude بفعله. قد يطلب Genos كلمة المرور مرة أخرى.",
                     "شغّل \u2066/genos:setup\u2069 ثم ابدأ جلسة جديدة. يتحقق من الاتصال، ويحفظ قواعد Genos في ملف الذاكرة بعد موافقتك، ويقترح حزمة مهارات اختيارية لعملك.",
                 ],
                 // TODO(copy): MIP-3128 draft wording for a native reader.
                 claudeCodeAutoUpdate:
-                    "بعد تثبيت الإضافة، فعّل التحديث التلقائي مرة واحدة: \u2066/plugin → Marketplaces → genos → auto-update\u2069. إذا لم تجده، فحدّث Claude Code أولًا.",
-                claudeCodeCommandLabel: "أوامر محادثة Claude Code",
+                    "في الطرفية، بعد تثبيت الإضافة، فعّل التحديث التلقائي مرة واحدة: \u2066/plugin → Marketplaces → genos → auto-update\u2069. إذا لم تجده، فحدّث Claude Code أولًا.",
+                claudeCodeCommandLabel: "أوامر Claude Code في الطرفية",
                 claudeCodeThen: "اضغط Enter، ثم الصق الأمر الثاني:",
                 claudeCodeAloneLabel:
                     "بدون الإضافة؟ شغّل هذا الأمر الواحد في الطرفية بدلًا من ذلك، ثم شغّل \u2066/mcp\u2069. يربط Genos من دون المهارات.",
@@ -10707,7 +10709,7 @@ export const ar: DeepPartial<FullMessages> = {
         appAllowTitle: "2. اضغط «سماح»",
         appAllowNote: "يمكن لـ Claude قراءة المهام والملاحظات وكتابتها. يبقى الحذف متوقفًا.",
         appPasteTitle: "3. الصق سطرًا واحدًا في Claude",
-        codePasteTitle: "1. الصق في محادثة Claude Code",
+        codePasteTitle: "1. الصق في Claude Code داخل الطرفية",
         codeSignInTitle: "2. سجّل الدخول",
         codeSignInNote: "اختر Genos ثم اضغط «سماح» في المتصفح. يبقى الحذف متوقفًا.",
         codeSetupTitle: "3. دعه يتعلّم القواعد، ثم ابدأ جلسة جديدة",
