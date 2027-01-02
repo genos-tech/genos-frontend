@@ -11,7 +11,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PartialBlock } from "@blocknote/core";
 import { BlockNoteView } from "@blocknote/mantine";
 import { BlockNoteViewEditor, createReactInlineContentSpec } from "@blocknote/react";
-import { Box, FormControl } from "@mui/joy";
+import { Box } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 
 import { useBlockNoteDictionary } from "../../components/editors/blockNoteI18n";
@@ -23,9 +23,8 @@ import { USER_OTHER_PALETTE } from "../../components/editors/mentionPalettes";
 import { PersonChipName } from "../../components/editors/PersonChipName";
 import { MENTION_SPEC_CONFIG } from "../../components/editors/schemaSpecConfigs";
 import { Spinner } from "../../components/ui/feedback/Skeleton";
-import { InlineTitleEdit } from "../../components/ui/fields/InlineTitleEdit";
-import { useIsMobile } from "../../hooks/common/useIsMobile";
 import { useTranslation } from "../../i18n";
+import { NoteTitleField } from "../notes/common/components/NoteTitleField";
 import type { NoteCopy } from "./storedNote";
 import { withoutProtectedFiles } from "./storedNoteBlocks";
 import { whenDrawn } from "./tellWhenDrawn";
@@ -70,7 +69,6 @@ export const StoredNote = ({ copy, onDone }: { copy: NoteCopy; onDone: () => voi
     const { setMode } = useColorScheme();
     const [scheme] = useState(pageScheme);
     useLayoutEffect(() => setMode(scheme), [scheme, setMode]);
-    const isMobile = useIsMobile();
     const titleRef = useRef<HTMLInputElement>(null);
     const [waited, setWaited] = useState(false);
     const [body] = useState(() => withoutProtectedFiles(copy.body) as PartialBlock[]);
@@ -156,17 +154,14 @@ export const StoredNote = ({ copy, onDone }: { copy: NoteCopy; onDone: () => voi
                         }}
                     >
                         {/* The page's own field, so that it looks the same; `inert`: not to type in. */}
-                        <FormControl sx={{ flex: 1, minWidth: 0, justifyContent: "center" }} inert>
-                            <InlineTitleEdit
-                                ariaLabel={t.notes.editor.titlePlaceholder}
+                        <Box inert sx={{ display: "flex", flex: 1, minWidth: 0 }}>
+                            <NoteTitleField
                                 inputRef={titleRef}
-                                level={isMobile ? "h3" : "h2"}
-                                placeholder={t.notes.editor.titlePlaceholder}
                                 value={copy.title}
-                                variant="field"
                                 onCommit={() => {}}
+                                onDraftChange={() => {}}
                             />
-                        </FormControl>
+                        </Box>
                         {waited && <Spinner label={t.notes.editor.loadingNote} />}
                     </Box>
                     <BlockNoteView
