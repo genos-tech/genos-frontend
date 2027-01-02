@@ -69,12 +69,13 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * GIPHY line. Reports, blocks and the check before sending (MIP-3634). The same day: the Genos
  * for Mac paragraph (MIP-3503).
  *
- * The section on connected AI apps (MIP-4307), drafted on 2027-01-02, not yet seen by counsel.
+ * Ken approved on 2027-01-02 (not yet seen by counsel): the section on connected AI apps
+ * (MIP-4307) and its last four paragraphs (MIP-4318).
  * Its facts are those of genos-api: the consent page and the tools of `origin/views/public/mcp`,
  * `services/mcp_connections.py` (disconnecting), `services/credential_revocation.py` (password
  * reset), `services/account_deletion.py`, `services/housekeeping_prune.py` (the 90 days),
  * `views/common/mcp_connection_views.py` and `security_event_views.py` (what a team sees). Change it when one of them changes.
- * Its last four paragraphs (MIP-4318, 2027-01-02, drafted for Ken's approval): what an AI app opened
+ * Its last four paragraphs (MIP-4318): what an AI app opened
  * or changed, and what else that record holds (`services/member_events.py`, 180 days;
  * `services/item_activity.py`, the daily counts, 365 days; the switch in `views/common/user_views.py`),
  * and the notices of what an app did (`services/mcp_notice.py`, `services/ai_app_switches.py` for
