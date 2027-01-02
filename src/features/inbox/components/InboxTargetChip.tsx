@@ -28,6 +28,7 @@ import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import { Socket } from "socket.io-client";
 
+import { rememberedPerson } from "../../../components/ui/avatars/userDirectory";
 import { ModalLoadingFallback } from "../../../components/ui/modal/ModalLoadingFallback";
 import { PROFILE_MODAL_Z_INDEX } from "../../../components/ui/styles/commonStyle";
 import { useAuth } from "../../../context/authState";
@@ -182,8 +183,11 @@ export const InboxTargetChip = (props: InboxTargetChipProps) => {
                     setOpenUserProfile={setOpenUserProfile}
                     socket={socket}
                     useCM={useCM}
-                    user={useTEM.teamMemberProfiles[avatarUserId]}
                     useUISM={useUISM}
+                    user={
+                        // An invited guest is on no team's roster: the panel's own rows name them.
+                        useTEM.teamMemberProfiles[avatarUserId] ?? rememberedPerson(avatarUserId)
+                    }
                 />
             )}
         </>

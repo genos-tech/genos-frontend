@@ -8,6 +8,7 @@ import { invisibleHitAreaSx } from "../../../components/ui/touchTargets";
 import { fmt, useTranslation } from "../../../i18n";
 import { withInbox } from "../../../i18n/sections/inbox";
 import { g } from "../../../theme/tokens";
+import { isolateText } from "../../../utils/bidi";
 import { FilterLineView } from "../../safety/filterLine/FilterLine";
 import {
     recommendedOption,
@@ -34,7 +35,7 @@ type Props = {
  * card or the comment bubble.
  */
 export const QuestionAnswerControls = ({ question, outcome, onAnswer, savedText }: Props) => {
-    const { t } = useTranslation(withInbox);
+    const { t, locale } = useTranslation(withInbox);
     const recommended = recommendedOption(question);
     // The words under the buttons say why, or recommend something else: shown unless the solid
     // button already says all of it.
@@ -90,12 +91,15 @@ export const QuestionAnswerControls = ({ question, outcome, onAnswer, savedText 
                               settled.where
                                   ? t.inbox.agentQuestion.alreadyWhere
                                   : t.inbox.agentQuestion.already,
-                              { answer: settled.answer, where: settled.where ?? "" }
+                              {
+                                  answer: isolateText(settled.answer, locale),
+                                  where: settled.where ?? "",
+                              }
                           )
                         : fmt(
                               (settled.kind === "saved" && savedText) ||
                                   t.inbox.agentQuestion.answered,
-                              { answer: settled.answer }
+                              { answer: isolateText(settled.answer, locale) }
                           )}
                 </Typography>
             ) : (
@@ -132,6 +136,8 @@ export const QuestionAnswerControls = ({ question, outcome, onAnswer, savedText 
                             }
                             slotProps={{
                                 input: {
+                                    // Empty, it follows the page, so the placeholder does too.
+                                    dir: typed ? "auto" : undefined,
                                     autoComplete: "off",
                                     enterKeyHint: "send",
                                     maxLength: 1000,
@@ -174,7 +180,7 @@ export const QuestionAnswerControls = ({ question, outcome, onAnswer, savedText 
                                 }
                                 onClick={() => onAnswer(option)}
                             >
-                                {option}
+                                <bdi>{option}</bdi>
                             </Button>
                         );
                     })}
@@ -184,7 +190,7 @@ export const QuestionAnswerControls = ({ question, outcome, onAnswer, savedText 
                             startDecorator={<StarRoundedIcon sx={{ fontSize: 14 }} />}
                             sx={{ color: g.text.secondary, overflowWrap: "anywhere" }}
                         >
-                            {question.recommendation}
+                            <bdi>{question.recommendation}</bdi>
                         </Typography>
                     )}
                 </Stack>

@@ -60,9 +60,13 @@ const Card = ({ question, outcome, onAnswer, savedText }: Props) => {
             }
             header={
                 <Stack alignItems="flex-start" direction="row" spacing={1.5}>
+                    {/* The question reads in its own direction (MIP-4322). `left` is mirrored
+                        in Arabic: both stay on the card's starting side. */}
                     <Typography
                         component="p"
+                        dir="auto"
                         sx={{
+                            textAlign: "left",
                             ...type("body-md"),
                             color: g.text.primary,
                             m: 0,

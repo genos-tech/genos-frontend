@@ -183,6 +183,9 @@ export type ProjectProfileProps = {
     ownerUserId: string;
     profileImagePath: string;
     projectMembers: UserProps[];
+    /** People from outside the team who are in this project: invited guests, and people admitted
+     *  by a share. Same rows as `projectMembers`. Absent on an older server. */
+    projectGuests?: UserProps[];
     isPrivate: boolean;
     isHidden?: boolean;
     /** The weekdays the project works, 1 = Monday ... 7 = Sunday (MIP-3182). */

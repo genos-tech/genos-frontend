@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Socket } from "socket.io-client";
 
+import { rememberedPerson } from "../../../../components/ui/avatars/userDirectory";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
 import { UIStateManagementState } from "../../../../hooks/common/useUIStateManagement";
@@ -57,9 +58,12 @@ export const ProjectProfileDialogs = (props: ProjectProfileDialogsProps) => {
                     setOpenUserProfile={setOpenUserProfile}
                     socket={socket}
                     useCM={useCM}
-                    user={useTEM.teamMemberProfiles[avatarUserId]}
                     useUISM={useUISM}
                     zIndex={zIndex}
+                    user={
+                        // An invited guest is on no team's roster: the panel's own rows name them.
+                        useTEM.teamMemberProfiles[avatarUserId] ?? rememberedPerson(avatarUserId)
+                    }
                 />
             )}
         </>
