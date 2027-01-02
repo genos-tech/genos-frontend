@@ -2664,6 +2664,7 @@ export const zh: DeepPartial<FullMessages> = {
             aiAppName: "AI 应用",
             aiAppHint: "你的任一 AI 应用打开此任务时处理",
             aiAppHintNote: "你的任一 AI 应用打开此笔记时处理",
+            aiAppHintChat: "你的任一 AI 应用读到此聊天时处理",
             aiAppNotAsked: "未能向你的 AI 应用提出请求。请回复并 @AI 应用后重试。",
             mentionYou: "你",
             mentionMemberCount: "{count, plural, one {# 名成员} other {# 名成员}}",

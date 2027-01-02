@@ -621,6 +621,7 @@ export const common = {
         aiAppName: "AI app",
         aiAppHint: "Whichever of yours opens this task",
         aiAppHintNote: "Whichever of yours opens this note",
+        aiAppHintChat: "Whichever of yours reads this chat",
         aiAppNotAsked: "Your AI app was not asked. Reply with @AI app to try again.",
         mentionYou: "You",
         mentionMemberCount: "{count, plural, one {# member} other {# members}}",

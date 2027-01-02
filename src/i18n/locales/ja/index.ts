@@ -2787,6 +2787,7 @@ export const ja: DeepPartial<FullMessages> = {
             aiAppName: "AIアプリ",
             aiAppHint: "このタスクを開いたあなたのAIアプリ",
             aiAppHintNote: "このノートを開いたあなたのAIアプリ",
+            aiAppHintChat: "このチャットを読んだあなたのAIアプリ",
             aiAppNotAsked:
                 "AIアプリに依頼できませんでした。もう一度「@AIアプリ」を付けて返信してください。",
             mentionYou: "あなた",

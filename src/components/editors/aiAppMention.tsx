@@ -12,8 +12,8 @@ const AI_PALETTE = { bg: g.accent.subtle, bgHover: g.accent.subtle, text: g.acce
 
 export const aiAppMentionItem = (
     editor: { insertInlineContent: (content: never) => void },
-    /** Where the comment is, when it is not on a task. */
-    on: "task" | "note" = "task"
+    /** Where it is typed, when that is not a task's comment. */
+    on: "task" | "note" | "chat" = "task"
 ): DefaultReactSuggestionItem => {
     const copy = getMessages().common.editor;
     return {
@@ -31,10 +31,14 @@ export const aiAppMentionItem = (
         icon: (
             <MentionMenuRow
                 label={copy.aiAppName}
-                subtitle={on === "note" ? copy.aiAppHintNote : copy.aiAppHint}
                 trigger="@"
                 identity={
                     <MentionIconDisc icon={MENTION_ICONS.ai} palette={AI_PALETTE} shape="circle" />
+                }
+                subtitle={
+                    { task: copy.aiAppHint, note: copy.aiAppHintNote, chat: copy.aiAppHintChat }[
+                        on
+                    ]
                 }
             />
         ),

@@ -42,6 +42,7 @@ import { BubbleAttachmentSheet } from "./BubbleAttachmentSheet";
 import { BubbleMoreMenu } from "./BubbleMoreMenu";
 import { BubbleUnderBar } from "./BubbleUnderBar";
 import { BubbleUserName } from "./BubbleUserName";
+import { ChatAiAskLine } from "./ChatAiAskLine";
 import { RepliedToThreadLine } from "./RepliedToThreadLine";
 import { useBubbleToolbar } from "./useBubbleToolbar";
 
@@ -631,6 +632,15 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
         </AppTooltip>
     ) : null;
 
+    const askLine = isSent && !isTaskCard && (
+        <ChatAiAskLine
+            channelId={String(chat.chatId)}
+            content={message.content}
+            messageId={message.messageIdWithChatId ?? ""}
+            version={String(message.tsUpdated)}
+        />
+    );
+
     const body = isTaskCard ? (
         <AppTooltip
             enterDelay={1000}
@@ -783,6 +793,7 @@ const MessageBubbleImpl = (props: MessageBubbleProps) => {
             ) : (
                 body
             )}
+            {askLine}
             {showEditedAfterText && (
                 // In line with the text: the body is inset by this much.
                 <BubbleMeta sx={{ display: "block", paddingInline: "var(--bn-preview-box-px)" }}>

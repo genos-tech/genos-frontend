@@ -357,6 +357,7 @@ export const es: DeepPartial<FullMessages> = {
             aiAppName: "App de IA",
             aiAppHint: "La tuya que abra esta tarea",
             aiAppHintNote: "La tuya que abra esta nota",
+            aiAppHintChat: "La tuya que lea este chat",
             aiAppNotAsked:
                 "No se pidió a tu app de IA. Responde con @AI app para volver a intentarlo.",
             mentionYou: "Tú",

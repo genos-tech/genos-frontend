@@ -588,6 +588,7 @@ export const hi: DeepPartial<FullMessages> = {
             aiAppName: "AI ऐप",
             aiAppHint: "आपका जो भी AI ऐप यह टास्क खोले",
             aiAppHintNote: "आपका जो भी AI ऐप यह नोट खोले",
+            aiAppHintChat: "आपका जो भी AI ऐप यह चैट पढ़े",
             aiAppNotAsked:
                 "आपके AI ऐप से अनुरोध नहीं हो सका। दोबारा कोशिश के लिए @AI app लिखकर जवाब दें।",
             mentionYou: "आप",

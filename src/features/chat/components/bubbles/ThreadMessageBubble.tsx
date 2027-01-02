@@ -35,6 +35,7 @@ import { BubbleAttachmentSheet } from "./BubbleAttachmentSheet";
 import { BubbleThreadMoreMenu } from "./BubbleThreadMoreMenu";
 import { BubbleUnderBar } from "./BubbleUnderBar";
 import { BubbleUserName } from "./BubbleUserName";
+import { ChatAiAskLine } from "./ChatAiAskLine";
 import { useBubbleToolbar } from "./useBubbleToolbar";
 
 // Chat type → URL path segment. Module constant so it isn't rebuilt on
@@ -433,6 +434,15 @@ const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
             </Box>
         ) : null);
 
+    const askLine = isSent && !isTaskCard && (
+        <ChatAiAskLine
+            channelId={String(thread.chatId)}
+            content={message.content}
+            messageId={message.messageIdWithChatIdAndThreadId}
+            version={String(message.tsUpdated)}
+        />
+    );
+
     const body = isTaskCard ? (
         <Box {...askMessageProps(message.messageIdWithChatIdAndThreadId)}>
             <TaskMessageCard
@@ -560,6 +570,7 @@ const ThreadMessageBubbleImpl = (props: threadMessageBubbleProps) => {
             ) : (
                 body
             )}
+            {askLine}
             {showEditedAfterText && (
                 // In line with the text: the body is inset by this much.
                 <BubbleMeta sx={{ display: "block", paddingInline: "var(--bn-preview-box-px)" }}>

@@ -352,6 +352,7 @@ export const ar: DeepPartial<FullMessages> = {
             aiAppName: "تطبيق الذكاء الاصطناعي",
             aiAppHint: "أيّ تطبيق من تطبيقاتك يفتح هذه المهمة",
             aiAppHintNote: "أيّ تطبيق من تطبيقاتك يفتح هذه الملاحظة",
+            aiAppHintChat: "أيّ تطبيق من تطبيقاتك يقرأ هذه المحادثة",
             aiAppNotAsked:
                 "لم يصل الطلب إلى تطبيق الذكاء الاصطناعي. أعد الرد مع @AI app للمحاولة مجددًا.",
             mentionYou: "أنت",

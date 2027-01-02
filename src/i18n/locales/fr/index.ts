@@ -2838,6 +2838,7 @@ export const fr: DeepPartial<FullMessages> = {
             aiAppName: "Appli IA",
             aiAppHint: "La vôtre qui ouvrira cette tâche",
             aiAppHintNote: "La vôtre qui ouvrira cette note",
+            aiAppHintChat: "La vôtre qui lira cette discussion",
             aiAppNotAsked:
                 "Votre application d’IA n’a pas reçu la demande. Répondez avec @AI app pour réessayer.",
             mentionYou: "Vous",

@@ -670,6 +670,12 @@ export const MCP_TOOLS: McpTool[] = [
             "Record the answer to a question asked on a task, wherever the person gave it. It changes no task status.",
     },
     {
+        name: "finish_ask",
+        type: "write",
+        meaning:
+            "Mark done something you asked your AI app in a chat message, with a short result only you see. Nothing is posted to the chat.",
+    },
+    {
         name: "set_item_importance",
         type: "write",
         taskRef: true,
