@@ -1,6 +1,7 @@
 /**
  * Answer a report from the Inbox (MIP-3631): the card, its three answers, and support's own list.
  */
+import { useState } from "react";
 import { CssVarsProvider } from "@mui/joy/styles";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
@@ -20,7 +21,10 @@ const stored = vi.hoisted(() => ({ resyncs: 0, rows: [] as unknown[] }));
 vi.mock("../features/inbox/inboxResyncEvent", () => ({
     requestInboxResync: async () => void (stored.resyncs += 1),
 }));
-vi.mock("../context/authState", () => ({ useAuth: () => ({ accessToken: "tok" }) }));
+vi.mock("../context/authState", () => ({
+    useAuth: () => ({ accessToken: "tok" }),
+    useOptionalAccessToken: () => "tok",
+}));
 vi.mock("../features/admin/services/addInboxItem", () => ({
     addInboxItem: async (row: unknown) => {
         stored.rows.push(row);
@@ -307,8 +311,9 @@ describe("the time to answer by", () => {
 
 describe("the list for Genos support", () => {
     const Home = ({ inInbox = [] }: { inInbox?: string[] }) => {
-        const support = useSupportReports(new Set(inInbox));
-        return support ? <SupportReports {...support} /> : <p>none</p>;
+        const [inbox] = useState(() => new Set(inInbox));
+        const { list } = useSupportReports(inbox);
+        return list ? <SupportReports {...list} /> : <p>none</p>;
     };
     const renderHome = (props = {}) =>
         render(
