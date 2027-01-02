@@ -48,6 +48,7 @@ const HOW_TO = new Set([
     "where-agent-tasks-live",
     "claude-for-project-management",
     "decision-log-template",
+    "how-i-keep-track-of-claude",
 ]);
 
 describe("visual blog", () => {

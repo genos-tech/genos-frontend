@@ -1,5 +1,16 @@
 [
     {
+        "slug": "how-i-keep-track-of-claude",
+        "source": "blog/how-i-keep-track-of-claude.md",
+        "bodyHeading": "## Article body",
+        "title": "I build an app with Claude. Here is how I keep track of it",
+        "excerpt": "3,789 tasks and 587 written decisions from building one app with Claude Code: one request from start to end, the rules that came from failures, and five lines to copy.",
+        "language": "en",
+        "category": "With your tools",
+        "publishedAt": "2027-01-07",
+        "coverFlow": ["One request", "A decision with its reason", "Still there tomorrow"]
+    },
+    {
         "slug": "kanban-board-for-ai-agents",
         "source": "blog/kanban-board-for-ai-agents.md",
         "bodyHeading": "## Article body",
