@@ -86,7 +86,7 @@ export const settingsCore = {
             editorNote:
                 "On Windows and Linux, the Ctrl+Alt letter shortcuts do nothing while you type in an editor or a text field, so the editor keeps its own Ctrl+Alt keys (Ctrl+Alt+C is a code block).",
             rows: {
-                spotlight: "Open Spotlight search",
+                spotlight: "Open Genos quick ask",
                 tasksNew: "Open Tasks and start a new task",
                 notesNew: "Open Notes and create a new My Note",
                 filterNotes: "Filter the notes list (on Notes)",

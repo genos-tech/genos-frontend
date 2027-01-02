@@ -1521,7 +1521,7 @@ export const fr: DeepPartial<FullMessages> = {
             complete: "Terminer",
             filter: "Filtrer",
             empty: "Aucune tâche à faire",
-            myTodos: "Mes tâches à faire",
+            myTodos: "À faire",
             completedOfTotal: "{completed} sur {total} terminées",
             newTodo: "Nouvelle tâche",
             startToday: "Commencez aujourd'hui",
@@ -5101,7 +5101,7 @@ export const fr: DeepPartial<FullMessages> = {
                     mentionNoteChat:
                         "Quand quelqu'un vous @mentionne dans une note de discussion.",
                     agentRunDone:
-                        "Lorsqu'une réponse AI se termine après avoir fermé la fenêtre Spotlight, le fil de discussion ou la note.",
+                        "Lorsqu'une réponse AI se termine après avoir fermé la fenêtre de demande rapide, le fil de discussion ou la note.",
                     messageReminder:
                         "Lorsqu'un rappel que vous avez défini sur un message arrive à échéance. En désactivant cette option, le rappel reste dans votre boîte de réception sans notification.",
                     todoReminder:
@@ -5120,7 +5120,7 @@ export const fr: DeepPartial<FullMessages> = {
                 failedTitle: "Votre réponse IA n'est pas terminée",
                 body: "{query}",
                 bodyNoQuery: "Rouvrez pour lire la réponse complète.",
-                surfaceSpotlight: "Spotlight",
+                surfaceSpotlight: "Genos",
                 surfaceThread: "Renseignez-vous sur ce fil",
                 surfaceNote: "Renseignez-vous sur cette note",
                 surfaceTask: "Renseignez-vous sur cette tâche",
@@ -6201,10 +6201,10 @@ export const fr: DeepPartial<FullMessages> = {
         spotlight: {
             heading: "Réponses de Genos",
             description:
-                "La recherche Spotlight parcourt toujours vos conversations, tâches et notes. Les options ci-dessous déterminent si Genos peut rédiger des réponses IA et naviguer sur le web.",
+                "La recherche Genos parcourt toujours vos conversations, tâches et notes. Les options ci-dessous déterminent si Genos peut rédiger des réponses IA et naviguer sur le web.",
             aiAnswersLabel: "Réponses IA",
             aiAnswersHelper:
-                "Permet au bouton « Demander » d'envoyer votre question à Genos. Désactivé, Spotlight n'affiche que des résultats de recherche.",
+                "Permet au bouton « Demander » d'envoyer votre question à Genos. Désactivé, Genos n'affiche que des résultats de recherche.",
             webSearchLabel: "Recherche web",
             webSearchHelper:
                 "Autoriser l'agent à naviguer sur le web pour répondre. Nécessite l'activation des réponses IA.",
@@ -6359,7 +6359,7 @@ export const fr: DeepPartial<FullMessages> = {
                 run_skill: {
                     title: "Exécuter une compétence",
                     description:
-                        "Exécute l'une de vos compétences selon ce calendrier et dépose le résultat dans votre boîte de réception, ou le publie dans une discussion où vous êtes seul. Elle ne fait que lire (rien n'est modifié), utilise vos crédits IA comme une question dans Spotlight et exécute la version publiée que vous avez choisie.",
+                        "Exécute l'une de vos compétences selon ce calendrier et dépose le résultat dans votre boîte de réception, ou le publie dans une discussion où vous êtes seul. Elle ne fait que lire (rien n'est modifié), utilise vos crédits IA comme une question dans Genos et exécute la version publiée que vous avez choisie.",
                 },
             },
             options: "Options",
@@ -6523,7 +6523,7 @@ export const fr: DeepPartial<FullMessages> = {
                 "{name} (partagez-la d'abord avec votre équipe pour publier une version)",
             errorSkill: "Choisissez une compétence.",
             effortHintNoEstimate:
-                "L'effort que l'IA fournit pour cette exécution. Elle consomme vos crédits d'IA comme une question dans Spotlight ; le coût réel n'est montré qu'à vous, dans votre boîte de réception.",
+                "L'effort que l'IA fournit pour cette exécution. Elle consomme vos crédits d'IA comme une question dans Genos ; le coût réel n'est montré qu'à vous, dans votre boîte de réception.",
             scheduleModeLabel: "Mode",
             scheduleModePlain: "Tâche planifiée",
             scheduleModeAi: "Tâche planifiée par Genos AI",
@@ -7317,14 +7317,17 @@ export const fr: DeepPartial<FullMessages> = {
             creditsResets: "Réinitialise {when}",
             creditsResetsToday: "Réinitialisation aujourd'hui",
             creditsResetsTomorrow: "Réinitialisation demain",
-            creditsResetsInDays: "Réinitialisations dans les jours {days}",
+            creditsResetsInDays: "Réinitialisation dans {days} jours",
+            creditsWhenToday: "aujourd’hui",
+            creditsWhenTomorrow: "demain",
+            creditsWhenInDays: "dans {days} jours",
             creditsPurchased: "+{n} crédits achetés — ceux-ci n'expirent pas",
             // TODO(copy): MIP-1965 draft wording for a native reader.
             creditsMcpSearch: "Dont {n} pour les recherches IA des applications connectées",
             creditsLowWarning:
-                "Faible niveau — une requête longue peut s'arrêter à mi-chemin. Vos crédits IA réinitialisent {when}.",
+                "Faible niveau — une requête longue peut s'arrêter à mi-chemin. Vos crédits IA sont réinitialisés {when}.",
             creditsEmptyWarning:
-                "Vous n'avez plus de crédits IA. Ils réinitialisent {when} ou mettent à niveau votre forfait pour continuer.",
+                "Vous n'avez plus de crédits IA. Ils sont réinitialisés {when}, ou changez de forfait pour continuer.",
             creditsUpgradeNote: "Mettez à niveau pour obtenir plus de crédits IA chaque mois.",
             noModelsConfigured: "Aucun modèle n'est configuré pour votre compte.",
             effortLabel: "Effort",
@@ -7456,7 +7459,7 @@ export const fr: DeepPartial<FullMessages> = {
                 editorNote:
                     "Sous Windows et Linux, les raccourcis par lettre Ctrl+Alt ne font rien pendant que vous saisissez dans un éditeur ou un champ de texte : l'éditeur garde ses propres touches Ctrl+Alt (Ctrl+Alt+C est un bloc de code).",
                 rows: {
-                    spotlight: "Ouvrir la recherche Spotlight",
+                    spotlight: "Ouvrir la demande rapide Genos",
                     tasksNew: "Ouvrir Tâches et créer une nouvelle tâche",
                     notesNew: "Ouvrir Notes et créer une nouvelle note personnelle",
                     filterNotes: "Filtrer la liste des notes (dans Notes)",
@@ -7577,7 +7580,7 @@ export const fr: DeepPartial<FullMessages> = {
             settings: "Paramètres",
             signOut: "Se déconnecter",
             openProfile: "Ouvrir mon profil",
-            switchService: "Maintenir {hold} + appuyer sur {tap}",
+            switchService: "{name} · Maintenir {hold} + appuyer sur {tap}",
             spotlightShortcut: "Genos demande rapide · {shortcut}",
             tasksShortcut: "Tâches · {shortcut}",
             notesShortcut: "Remarques · {shortcut}",

@@ -185,10 +185,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             //
             // /oauth/app is a question from a Genos app (MIP-3495): a browser that is
             // signed out must be able to answer it.
+            //
+            // /verify-email is the link in the sign-up email, opened signed out: "Your email
+            // is verified" stays until the person presses "Sign in".
             if (
                 window.location.pathname === "/signin" ||
                 window.location.pathname === "/signup" ||
                 window.location.pathname === "/reset-password" ||
+                window.location.pathname === "/verify-email" ||
                 window.location.pathname === "/oauth/success" ||
                 window.location.pathname === "/oauth/app" ||
                 window.location.pathname === "/oauth/app/return" ||

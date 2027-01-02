@@ -317,7 +317,7 @@ export const SETTINGS_MAP = {
     shortcuts: {
         ...SELF,
         labelPath: "settings.tabs.shortcuts",
-        default: "Built-in keys (Spotlight and the letter shortcuts can be changed)",
+        default: "Built-in keys (quick ask and the letter shortcuts can be changed)",
         items: {},
     },
     security: {

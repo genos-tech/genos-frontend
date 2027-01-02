@@ -121,11 +121,11 @@ describe("Genos settings dialog (the gear on the Genos bar)", () => {
         renderGearDialog();
         expect(screen.getByText("Genos settings")).toBeTruthy();
         expect(screen.queryByText(/Spotlight settings/)).toBeNull();
-        // The stale copy that named the old daily quota is gone, and the
-        // search feature is still called Spotlight where it IS the search.
+        // The stale copy that named the old daily quota is gone, and the search is
+        // called Genos too: nobody meets the name "Spotlight" in the app (MIP-4347).
         expect(screen.getByText("Genos answers")).toBeTruthy();
         expect(screen.queryByText(/daily ask quota/)).toBeNull();
-        expect(screen.getByText(/Spotlight search always looks through/)).toBeTruthy();
+        expect(screen.getByText(/Genos search always looks through/)).toBeTruthy();
     });
 
     it("opens What Genos remembers from a card, and comes back", async () => {

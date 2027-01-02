@@ -32,7 +32,7 @@ export const sidebar = {
         settings: "Settings",
         signOut: "Sign out",
         openProfile: "Open My Profile",
-        switchService: "Switch service · Hold {hold} + tap {tap}",
+        switchService: "{name} · Hold {hold} + tap {tap}",
         // Per-service letter shortcuts surfaced in sidebar tooltips.
         // Split per platform so the consumer can pick via `isMac()`.
         // Mirrors bindings in `useGlobalServiceShortcut`. Inbox/Chats

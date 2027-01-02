@@ -227,7 +227,7 @@ export const settings = {
             run_skill: {
                 title: "Run a skill",
                 description:
-                    "Runs one of your skills on this schedule and files what it finds in your Inbox, or posts it in a chat only you are in. It only reads (it changes nothing), uses your AI credits like a question in Spotlight, and runs the published version you picked.",
+                    "Runs one of your skills on this schedule and files what it finds in your Inbox, or posts it in a chat only you are in. It only reads (it changes nothing), uses your AI credits like a question to Genos, and runs the published version you picked.",
             },
         },
         options: "Options",
@@ -384,7 +384,7 @@ export const settings = {
         skillNotPublished: "{name} (share it with your team to publish a version first)",
         errorSkill: "Choose a skill.",
         effortHintNoEstimate:
-            "How hard the AI works on this run. It spends your AI credits like a question in Spotlight; the real cost is shown only to you, in your Inbox.",
+            "How hard the AI works on this run. It spends your AI credits like a question to Genos; the real cost is shown only to you, in your Inbox.",
         scheduleModeLabel: "Mode",
         scheduleModePlain: "Scheduled job",
         scheduleModeAi: "Scheduled job by Genos AI",
@@ -699,7 +699,7 @@ export const settings = {
     account: {
         exportHeading: "Export your data",
         exportDescription:
-            "Download everything you've created here — your profile, notes, todos, tasks, messages and comments — as a JSON file. Team content written by other people isn't included.",
+            "Download everything you've created here — your profile, notes, to-dos, tasks, messages and comments — as a JSON file. Team content written by other people isn't included.",
         exportButton: "Download my data",
         exportConfirm:
             "For your security, enter your password before downloading your data. You won't be asked again for a few minutes.",
@@ -728,7 +728,7 @@ export const settings = {
         confirmBullet1:
             "Your name, email and profile are erased, and you're signed out everywhere immediately.",
         confirmBullet2:
-            "Your private notes, todos and AI history are deleted; teams where you were the last member are closed.",
+            "Your private notes, to-dos and AI history are deleted; teams where you were the last member are closed.",
         confirmBullet3:
             "Work you did with teammates stays in their workspace, attributed to “Deleted user”.",
         confirmBulletPaidPlan:
@@ -1087,10 +1087,10 @@ export const settings = {
     spotlight: {
         heading: "Genos answers",
         description:
-            "Spotlight search always looks through your chats, tasks, and notes. The switches below control whether Genos can write AI answers and browse the web.",
+            "Genos search always looks through your chats, tasks, and notes. The switches below control whether Genos can write AI answers and browse the web.",
         aiAnswersLabel: "AI answers",
         aiAnswersHelper:
-            "Lets the “Ask” button send your question to Genos. When off, Spotlight shows search results only.",
+            "Lets the “Ask” button send your question to Genos. When off, Genos shows search results only.",
         webSearchLabel: "Web search",
         webSearchHelper:
             "Allow the agent to browse the web when answering. Requires AI answers to be on.",
@@ -1846,6 +1846,9 @@ export const settings = {
         creditsResetsToday: "Resets today",
         creditsResetsTomorrow: "Resets tomorrow",
         creditsResetsInDays: "Resets in {days} days",
+        creditsWhenToday: "today",
+        creditsWhenTomorrow: "tomorrow",
+        creditsWhenInDays: "in {days} days",
         // Two distinct states, because the server now treats them
         // differently. Below one request's maximum you can still ask —
         // the run just stops partway if it turns out to be expensive.

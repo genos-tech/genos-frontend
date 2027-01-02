@@ -6,7 +6,7 @@ settings: [shortcuts, notifications.master, notifications.quietHours]
 
 ## Fast moves
 
-- **Cmd+K (Ctrl+K)** opens Spotlight from anywhere, to search or ask Genos.
+- **Cmd+K (Ctrl+K)** opens quick ask from anywhere, to search or ask Genos.
 - The letter shortcuts are Ctrl+Cmd+letter on a Mac and Ctrl+Alt+letter on Windows and Linux:
     - **T**: open Tasks and start a new task
     - **N**: create a new My Note
@@ -23,7 +23,7 @@ settings: [shortcuts, notifications.master, notifications.quietHours]
 - **/** on the Notes page jumps to the filter box of the notes list.
 - **Cmd+Enter or Ctrl+Enter** sends a message or comment, and creates the task in the new-task form.
 - The task table, the sprint board and the calendar work from the keyboard. Tab moves into them, and the arrow keys move inside.
-- Settings → Shortcuts lists every shortcut. You can change Spotlight and the letter shortcuts there.
+- Settings → Shortcuts lists every shortcut. You can change quick ask and the letter shortcuts there.
 - Paste a Genos link into a message, and clicking it opens a preview over the page, so you never lose your place.
 - In a thread, **Thread task** in the thread's menu turns a "we should do this" conversation into tracked work. A thread can have several tasks: the button in its header lists them, and the new-task form shows the ones already there.
 - The sprint board, the task table and the task graph are three views of the same tasks. Use the one that fits the moment.

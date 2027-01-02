@@ -284,7 +284,7 @@ export const services = {
                 mentionNoteTask: "When someone @-mentions you in a task note.",
                 mentionNoteChat: "When someone @-mentions you in a chat note.",
                 agentRunDone:
-                    "When an AI answer finishes after you've closed the Spotlight, thread, or note window.",
+                    "When an AI answer finishes after you've closed the quick ask, thread, or note window.",
                 messageReminder:
                     "When a reminder you set on a message comes due. Turning this off keeps the reminder in your inbox without a notification.",
                 todoReminder:
@@ -305,7 +305,7 @@ export const services = {
             failedTitle: "Your AI answer didn't finish",
             body: "{query}",
             bodyNoQuery: "Reopen to read the full answer.",
-            surfaceSpotlight: "Spotlight",
+            surfaceSpotlight: "Genos",
             surfaceThread: "Ask about this thread",
             surfaceNote: "Ask about this note",
             surfaceTask: "Ask about this task",

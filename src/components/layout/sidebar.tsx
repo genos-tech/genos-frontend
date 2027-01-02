@@ -423,6 +423,7 @@ export const Sidebar = (props: SidebarProps) => {
                                 });
                             } else {
                                 tooltipText = fmt(t.sidebar.tooltips.switchService, {
+                                    name: t.sidebar.nav[item.labelKey],
                                     hold: cycle.hold,
                                     tap: cycle.tap,
                                 });

@@ -39,7 +39,7 @@ Turn on **Unread** in the Inbox header to see only what you haven't read, on Act
 
 ## Works everywhere
 
-- Press Cmd+K on a Mac (Ctrl+K on Windows and Linux) anywhere to open Spotlight. Spotlight is the quick-ask box: type to search your chats, tasks and notes, or press Enter to ask Genos.
+- Press Cmd+K on a Mac (Ctrl+K on Windows and Linux) anywhere to open quick ask. Quick ask is a small box: type to search your chats, tasks and notes, or press Enter to ask Genos.
 - On a phone, you can install Genos as an app. In Safari, tap Share, then **Add to Home Screen**. On an iPhone, notifications only work in the installed app.
 - Choose the app language in Settings → General → Language: English, 日本語, Español, Français, 中文, हिन्दी or العربية. Some translations may be incomplete. Anything missing shows in English.
 - Choose Light, Dark or System under Settings → General → Appearance. System follows your device. You can also choose a color theme (the accent color) and a density (row height in lists and tables).

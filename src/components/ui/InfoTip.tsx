@@ -25,7 +25,8 @@ type Props = {
     /** Said instead of `title` when the keyboard opens it: a row's one Tab stop says what the
      *  other marks of the row would. */
     focusTitle?: ReactNode;
-    /** For a trigger with no words of its own (a bar, a square): what it is, read out. */
+    /** For a trigger with no words of its own (a bar, a square, an icon button): what it is,
+     *  read out. */
     label?: string;
     /** Text that needs explaining: drawn as a dotted-underlined trigger. */
     children?: ReactNode;
@@ -178,7 +179,7 @@ export const InfoTip = ({
             onOpenChange={fromHover}
         >
             {control ? (
-                cloneElement(control, handlers)
+                cloneElement(control, label ? { ...handlers, "aria-label": label } : handlers)
             ) : (
                 <Box
                     aria-label={label}

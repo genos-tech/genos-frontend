@@ -71,7 +71,7 @@ Only when your Genos has huddles turned on. Not in the phone app.
 
 ## Shortcuts
 
-A list of the keyboard shortcuts. You can change Spotlight, the seven letter shortcuts and closing a note tab: select a shortcut's keys, press Ctrl and Cmd (Ctrl and Alt on Windows/Linux) with a letter or number, and reset it any time. The rest are fixed. See the Keyboard shortcuts page of this manual.
+A list of the keyboard shortcuts. You can change quick ask, the seven letter shortcuts and closing a note tab: select a shortcut's keys, press Ctrl and Cmd (Ctrl and Alt on Windows/Linux) with a letter or number, and reset it any time. The rest are fixed. See the Keyboard shortcuts page of this manual.
 
 ## Security
 

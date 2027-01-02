@@ -44,7 +44,7 @@ Before Genos creates or changes anything for you in the app, it shows you what i
 When your Genos uses AI credits, the monthly credits are your AI limit instead of the daily asks and web searches. Plan & Usage then shows a credit meter instead of the daily counts.
 
 - Monthly credits: Free 5, Core 30, Pro 70, Max 150, Enterprise unlimited. They reset on the 1st of each month (UTC). Unused monthly credits do not carry over.
-- These use credits: asking Genos (including running a skill), summaries of threads and notes, the AI sentences in scheduled reports, and AI searches run by your connected apps (Claude, ChatGPT or an API key). A simple question uses fewer credits; deeper work uses more. Searching in Spotlight without asking Genos uses none.
+- These use credits: asking Genos (including running a skill), summaries of threads and notes, the AI sentences in scheduled reports, and AI searches run by your connected apps (Claude, ChatGPT or an API key). A simple question uses fewer credits; deeper work uses more. Searching in quick ask without asking Genos uses none.
 - One request costs at most 5 credits.
 - Skills have an effort level (Low, Medium, High). When your balance is low, a skill run starts one level lower and says so.
 - Settings > **AI credit usage** shows credits left, what you used this month by job, and recent charges.
