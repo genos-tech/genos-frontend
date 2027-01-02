@@ -136,6 +136,9 @@ describe("aiAppNotice wording", () => {
         expect(
             headline(meta({ verb: "commented", kind: "note", items: [item({ displayId: null })] }))
         ).toBe("Claude Code commented on note Fix login");
+        expect(headline(meta({ verb: "deleted" }))).toBe(
+            "Claude Code deleted task QR-7 Fix login"
+        );
         expect(headline(meta({ verb: "deleted", kind: "comment" }))).toBe(
             "Claude Code deleted a comment on QR-7"
         );
@@ -333,6 +336,7 @@ describe("notification", () => {
             "ai_app_task_status",
             "ai_app_task_commented",
             "ai_app_comment_deleted",
+            "ai_app_task_deleted",
             "ai_app_milestone_created",
             "ai_app_milestone_status",
             "ai_app_milestone_deleted",
@@ -352,6 +356,7 @@ describe("notification", () => {
         expect(entries.filter((e) => e.defaultEnabled).map((e) => e.key)).toEqual([
             "ai_apps",
             "ai_app_comment_deleted",
+            "ai_app_task_deleted",
             "ai_app_milestone_deleted",
             "ai_app_note_deleted",
             "ai_app_todo_deleted",
@@ -360,8 +365,8 @@ describe("notification", () => {
             "ai_app_refusal_burst",
             "ai_app_app_connected",
         ]);
-        // The lead only titles the group; the seventeen below it are the switches.
-        expect(entries.filter((e) => !("hideSubToggle" in e && e.hideSubToggle))).toHaveLength(17);
+        // The lead only titles the group; the eighteen below it are the switches.
+        expect(entries.filter((e) => !("hideSubToggle" in e && e.hideSubToggle))).toHaveLength(18);
         // And the old single and per-kind keys are gone.
         const keys = new Set<string>(NOTIFICATION_CATEGORIES.map((c) => c.key));
         for (const gone of ["ai_app", "ai_app_tasks", "ai_app_notes", "ai_app_todos"]) {
@@ -375,6 +380,7 @@ describe("notification", () => {
             ["status", "task", "ai_app_task_status"],
             ["commented", "comment", "ai_app_task_commented"],
             ["deleted", "comment", "ai_app_comment_deleted"],
+            ["deleted", "task", "ai_app_task_deleted"],
             ["created", "milestone", "ai_app_milestone_created"],
             ["status", "milestone", "ai_app_milestone_status"],
             ["deleted", "milestone", "ai_app_milestone_deleted"],
@@ -457,6 +463,13 @@ describe("notification", () => {
             categorySettings: { ai_app_task_created: true },
         });
         expect(on.notify(intent)).toBe("toast");
+    });
+
+    it("names no task for a large change that counts as one thing (a new milestone)", () => {
+        const plan = meta({ kind: "milestone", bulk: true, taskCount: 12 });
+        const intent = buildActivityIntent(rowOf(plan), myself, useTEM, useCM)!;
+        expect(intent.source?.taskId).toBeUndefined();
+        expect(intent.category).toBe("ai_apps");
     });
 
     // MIP-4170: the notice carries its first task only; muting that one must not hide the rest.
