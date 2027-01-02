@@ -310,6 +310,24 @@ describe("AI-app activity row opens the item in the chat modal (MIP-1755)", () =
         expect(openModalByHrefMock).toHaveBeenCalledWith(href, { fullPageHref: href });
     });
 
+    it("a deleted task still opens: its row is kept (MIP-4324)", () => {
+        const href = "/workspace/tasks/project/3/task/7";
+        renderRow(
+            row({
+                verb: "deleted",
+                kind: "task",
+                count: 1,
+                url: href,
+                items: [{ kind: "task", id: 7, taskId: 7, projectId: 3, url: href }],
+            })
+        );
+
+        fireEvent.click(rowButton());
+
+        expect(navigateMock).not.toHaveBeenCalled();
+        expect(openModalByHrefMock).toHaveBeenCalledWith(href, { fullPageHref: href });
+    });
+
     it("a comment on a note opens the note modal on its thread", () => {
         const url = "/workspace/notes/my/5?comment=th-1";
         renderRow(

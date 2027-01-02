@@ -400,6 +400,7 @@ describe("NotificationManager", () => {
             // Today card. Mirrors genos-api `ai_app_switches.ON_BY_DEFAULT`.
             const aiAppOn = new Set([
                 "ai_app_comment_deleted",
+                "ai_app_task_deleted",
                 "ai_app_milestone_deleted",
                 "ai_app_note_deleted",
                 "ai_app_todo_deleted",
