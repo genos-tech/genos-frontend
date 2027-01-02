@@ -238,6 +238,7 @@ export const TagStrip = ({
 /** A title: body-sm medium, one line (rows) or clamped to two (cards). */
 export const TaskTitle = ({ children, lines = 1 }: { children: ReactNode; lines?: 1 | 2 }) => (
     <Box
+        className="g-written-line"
         component="span"
         data-testid="task-title"
         sx={{

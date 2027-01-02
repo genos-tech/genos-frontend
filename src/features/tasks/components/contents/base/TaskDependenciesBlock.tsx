@@ -373,6 +373,7 @@ const DependencyChip = ({
                 <TaskIdText copyable={false} text={ref_.displayId ?? `#${ref_.otherTaskId}`} />
                 <StatusChip isDark={isDark} meta={ref_.status} />
                 <Typography
+                    className="g-written-line"
                     level="body-sm"
                     sx={{
                         fontWeight: 500,

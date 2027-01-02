@@ -130,6 +130,7 @@ export const ProjectIdentityRow = (props: ProjectIdentityRowProps) => {
             {project.isExternal === true && <ExternalMark hostTeamName={project.hostTeamName} />}
 
             <Typography
+                className="g-written-line"
                 level="body-sm"
                 sx={{
                     overflow: "hidden",

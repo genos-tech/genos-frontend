@@ -83,6 +83,7 @@ const RowTitle = ({ title, opened }: { title: string; opened: string }) => {
             }
         >
             <Box
+                className="g-written-line"
                 component="span"
                 sx={{ display: "block", overflow: "hidden", textOverflow: "ellipsis" }}
                 onPointerEnter={measure}

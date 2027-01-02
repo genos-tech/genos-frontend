@@ -475,6 +475,7 @@ const SpotlightResultItemInner = ({
                 </Box>
                 {snippet && (
                     <Typography
+                        className="g-written-line"
                         level="body-sm"
                         sx={{
                             mt: 0.25,

@@ -634,7 +634,7 @@ const MilestoneCard = ({
                                                                 textDecoration: "none",
                                                             }}
                                                         >
-                                                            {t.title}
+                                                            <bdi>{t.title}</bdi>
                                                         </Link>
                                                     </Typography>
                                                 </AppTooltip>

@@ -1177,12 +1177,12 @@ export const settings = {
             heading: "What Genos notes about your work",
             switchLabel: "Note my activity",
             switchHelper:
-                "Genos notes which tasks, notes and projects your connected AI apps open or change, and when you add or remove a task collaborator or dependency, edit or delete a to-do, or share a note (never their text). Only you can see it, and it is kept 180 days. Turn it off and everything noted is deleted.",
+                "Genos notes which tasks, notes and projects your connected AI apps open or change, and when you add or remove a task collaborator or dependency, edit or delete a to-do, or share a note (never their text). Only you can see it, and it is kept 180 days. Turn it off and everything noted is deleted, with your daily summaries and importance settings.",
             toggleFailed: "Couldn't change this setting. Please try again.",
             loadFailed: "Couldn't load this setting.",
             offTitle: "Stop noticing and delete what was noted?",
             offBody:
-                "Everything Genos has noted about which items your AI apps opened or changed, and about the collaborators, dependencies, to-dos and note shares you changed, is deleted now, and nothing new is noted. Your tasks, notes and messages are not affected. If you turn this on again, it starts fresh.",
+                "Everything Genos has noted about which items your AI apps opened or changed, and about the collaborators, dependencies, to-dos and note shares you changed, is deleted now, and nothing new is noted. Your daily summaries and your importance settings (the tasks you marked and the levels you set) are deleted too, in all your teams, and do not come back. Your tasks, notes and messages are not affected. If you turn this on again, it starts fresh.",
             offConfirm: "Turn off and delete",
         },
         control: {
