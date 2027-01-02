@@ -106,7 +106,7 @@ export const RailAccountMenu = ({
                         {t.sidebar.actions.history}
                     </MenuRow>
                     <MenuDivider />
-                    <MenuRow danger icon={<LogoutRoundedIcon />} onClick={onSignOut}>
+                    <MenuRow icon={<LogoutRoundedIcon />} danger onClick={onSignOut}>
                         {t.sidebar.actions.signOut}
                     </MenuRow>
                 </MenuSurface>

@@ -31,8 +31,8 @@ const mount = () => {
                 socket={null}
                 useCM={{} as never}
                 useUISM={{} as never}
-                onOpenSettings={onOpenSettings}
                 onOpenHistory={onOpenHistory}
+                onOpenSettings={onOpenSettings}
                 onSignOut={onSignOut}
             />
         </CssVarsProvider>
