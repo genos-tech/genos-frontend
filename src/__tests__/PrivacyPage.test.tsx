@@ -155,6 +155,43 @@ describe("PrivacyPage", () => {
             for (const sentence of sentences) expect(text).toContain(sentence);
     });
 
+    // MIP-4318: the record of what AI apps opened or changed, and the notices of what they did.
+    // The periods and the defaults are genos-api's (`member_events`, `item_activity`,
+    // `ai_app_switches`, `ai_app_notice_retention`).
+    it("says what is kept about what an AI app opened, and what it is told about", () => {
+        const { container } = renderPage();
+        const { ja, en } = splitText(container.textContent ?? "");
+        for (const [text, sentences] of [
+            [
+                ja,
+                [
+                    "タイトルや本文、アプリが送った内容や受け取った内容は記録しません",
+                    "AI アプリを使っていない場合も含め",
+                    "記録は 180 日後、件数は 365 日後に削除されます",
+                    "「設定 → Genos → Genosが記憶していること」",
+                    "「自分の作業を記録する」をオフにすると、記録と件数は直ちにすべて削除され",
+                    "コメント・ノート・マイルストーン・To-Do の削除",
+                    "「設定 → 通知」の「AI アプリの操作」",
+                    "お知らせは 90 日後に削除されます",
+                ],
+            ],
+            [
+                en,
+                [
+                    "It holds no title or text, and nothing the app sent or received.",
+                    "Whether or not you use an AI app",
+                    "The record is deleted after 180 days and the counts after 365.",
+                    "Settings → Genos → What Genos remembers",
+                    "Turning off “Note my activity” there deletes both at once",
+                    "deleting a comment, note, milestone or to-do",
+                    "Settings → Notifications → What my AI apps do",
+                    "Notices are deleted after 90 days",
+                ],
+            ],
+        ] as const)
+            for (const sentence of sentences) expect(text).toContain(sentence);
+    });
+
     it("lists exactly the expected processors, in both languages", () => {
         const { container } = renderPage();
         expect(PROCESSORS.map((p) => p.name)).toEqual(EXPECTED_PROCESSORS);
