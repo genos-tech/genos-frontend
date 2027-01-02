@@ -14,6 +14,7 @@ import { useInsertSelectedEmoji } from "./utils/useInsertSelectedEmoji";
 import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { FilterLine } from "../../features/safety/filterLine/FilterLine";
 import { refusalFrom } from "../../features/safety/filterLine/textRefusal";
+import { useAiAskSupported } from "../../features/tasks/hooks/useTaskAiAsks";
 import { emitTaskTouched } from "../../features/tasks/services/taskEvents";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../hooks/common/UrlLinkModalContext";
@@ -120,6 +121,7 @@ export const BnTaskCommentEditor = (props: BnTaskCommentEditorProps) => {
     );
 
     const dictionary = useBlockNoteDictionary();
+    const offerAiApp = useAiAskSupported(task?.id ?? undefined);
 
     const [numEditorLines, setNumEditorLines] = useState<number>(0);
 
@@ -419,6 +421,7 @@ export const BnTaskCommentEditor = (props: BnTaskCommentEditorProps) => {
                             teamMembers: useTEM.teamMembers,
                             myselfUserId: myself.userId,
                             mentionGroups,
+                            offerAiApp,
                         })}
                     />
                 </BlockNoteView>

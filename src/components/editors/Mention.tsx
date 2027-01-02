@@ -18,6 +18,7 @@ import { MentionGroup } from "../../services/mentionGroupsApi";
 import { UserProps } from "../../types/admin";
 import { useResolvedUserName } from "../ui/avatars/AvatarContext";
 import { UserAvatar } from "../ui/avatars/UserAvatar";
+import { AI_APP_MENTION_ID, AiAppChip } from "./aiAppMention";
 import { mentionChipSx, sortMembersMyselfFirst } from "./mentionHelpers";
 import { MENTION_ICONS } from "./mentionIcons";
 import {
@@ -44,6 +45,7 @@ export const CreateMentionSpec = (
         render: (props) => {
             const userName = props.inlineContent.props.userName;
             const userId = props.inlineContent.props.userId;
+            if (userId === AI_APP_MENTION_ID) return <AiAppChip />;
             // Resolve the mentioned user's CURRENT name (the name baked
             // into the mention when it was typed goes stale on rename).
             const displayName = useResolvedUserName(userId, userName);

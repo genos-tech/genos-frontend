@@ -19,6 +19,7 @@ import { useMentionGroupsContext } from "../../context/MentionGroupsContext";
 import { FilterLine } from "../../features/safety/filterLine/FilterLine";
 import { refusalFrom } from "../../features/safety/filterLine/textRefusal";
 import { isSafetyOn } from "../../features/safety/safetySwitch";
+import { useAiAskSupported } from "../../features/tasks/hooks/useTaskAiAsks";
 import { emitTaskTouched } from "../../features/tasks/services/taskEvents";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
 import { useUrlLinkModal } from "../../hooks/common/UrlLinkModalContext";
@@ -92,6 +93,7 @@ export const BnUpdateTaskCommentEditor = (props: BnUpdateTaskCommentEditorProps)
     } = props;
     const { mode } = useColorScheme();
     const { t } = useTranslation();
+    const offerAiApp = useAiAskSupported(taskId);
     const isMobile = useIsMobile();
     const urlLinkModal = useUrlLinkModal();
     const editorBoxRef = useRef<HTMLDivElement>(null);
@@ -376,6 +378,7 @@ export const BnUpdateTaskCommentEditor = (props: BnUpdateTaskCommentEditorProps)
                             teamMembers: useTEM.teamMembers,
                             myselfUserId: myself.userId,
                             mentionGroups,
+                            offerAiApp,
                         })}
                     />
                 </BlockNoteView>

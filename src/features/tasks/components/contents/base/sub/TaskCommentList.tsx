@@ -25,6 +25,7 @@ import {
     useRevealFocusedComment,
     useScrollToTaskCommentByCommentId,
 } from "../../../../hooks/taskCommentHooks";
+import { useTaskAiAsks } from "../../../../hooks/useTaskAiAsks";
 import { useTaskQuestions } from "../../../../hooks/useTaskQuestions";
 import { taskCommentKey } from "../../../../services/deleteTaskComment";
 import { latestComments } from "../../../../utils/latestComments";
@@ -152,6 +153,12 @@ export const TaskCommentList = ({
         myself.teamId,
         firstTaskId == null ? undefined : Number(firstTaskId),
         allTaskComments.length
+    );
+    // The asks of an AI app among them (MIP-4336). The list itself is the signal to read again:
+    // the server announces "edited" on a comment whose ask was seen or done.
+    const asks = useTaskAiAsks(
+        firstTaskId == null ? undefined : Number(firstTaskId),
+        allTaskComments
     );
 
     // A comment being deleted leaves the list at once while its Undo window is
@@ -332,6 +339,23 @@ export const TaskCommentList = ({
     // shared by both layout branches — Virtuoso re-renders every visible
     // row whenever `itemContent` changes identity, so an inline arrow
     // re-rendered the whole window on every list render.
+    // "See reply": the comment that finished an ask, brought into view and marked for a moment.
+    const [replyShown, setReplyShown] = useState<number | null>(null);
+    const seeReply = useCallback(
+        (commentId: number) => {
+            const index = taskComments.findIndex((c) => Number(c.commentId) === commentId);
+            if (index < 0) return;
+            setReplyShown(commentId);
+            virtuosoRef.current?.scrollToIndex({ index, align: "center", behavior: "smooth" });
+        },
+        [taskComments]
+    );
+    useEffect(() => {
+        if (replyShown === null) return;
+        const timer = setTimeout(() => setReplyShown(null), 2500);
+        return () => clearTimeout(timer);
+    }, [replyShown]);
+
     const itemContent = useCallback(
         (index: number) => {
             const comment = taskComments[index];
@@ -369,7 +393,17 @@ export const TaskCommentList = ({
                             currentProjectName={currentProjectName ?? undefined}
                             currentTaskDisplayId={currentTaskDisplayId ?? undefined}
                             hostZIndex={hostZIndex}
-                            isFocused={comment.commentId === focusedCommentId}
+                            aiAsk={asks.byComment.get(Number(comment.commentId))}
+                            aiAskFailed={
+                                asks.failedId !== null &&
+                                asks.byComment.get(Number(comment.commentId))?.askId ===
+                                    asks.failedId
+                            }
+                            isFocused={
+                                replyShown !== null
+                                    ? Number(comment.commentId) === replyShown
+                                    : comment.commentId === focusedCommentId
+                            }
                             myself={myself}
                             question={questions.byComment.get(Number(comment.commentId))}
                             questionOutcome={questions.outcomes[Number(comment.commentId)]}
@@ -384,7 +418,9 @@ export const TaskCommentList = ({
                             viaApp={via?.app}
                             viaKind={via?.kind}
                             viaName={via?.name}
+                            onAiAsk={asks.act}
                             onAnswerQuestion={questions.answer}
+                            onSeeReply={seeReply}
                             onCommentClick={onCommentClick}
                         />
                     )}
@@ -415,6 +451,11 @@ export const TaskCommentList = ({
             questions.byComment,
             questions.outcomes,
             questions.answer,
+            asks.byComment,
+            asks.failedId,
+            asks.act,
+            replyShown,
+            seeReply,
         ]
     );
 
