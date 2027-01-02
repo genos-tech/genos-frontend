@@ -28,6 +28,7 @@ import { SignUpForm } from "./features/admin/components/SignUpForm";
 import { RootGate } from "./features/admin/RootGate";
 import { OAUTH_INTEGRATIONS_ENABLED } from "./features/integrations/featureFlags";
 import { KeptPage } from "./features/webPart/KeptPage";
+import { followPhoneTextSize } from "./features/webPart/phoneTextSize";
 import { preloadWebPartScreen } from "./features/webPart/preloadScreen";
 import { hasApp, WEB_PART_PREFIX } from "./features/webPart/webPart";
 import { ACCOUNT_PAGE } from "./features/webPart/webPartAddress";
@@ -391,6 +392,8 @@ const dropPrerenderedHead = () => {
 
 const mount = () => {
     dropPrerenderedHead();
+    // Only the phone app asks for a text size; in a browser this does nothing.
+    followPhoneTextSize();
     createRoot(document.getElementById("root")!).render(tree);
     // Print the host after every external link in an editor, wherever BlockNote
     // renders one (MIP-737). Started once, with the tree, and never stopped: it

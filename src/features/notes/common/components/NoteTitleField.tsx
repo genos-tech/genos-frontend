@@ -6,7 +6,7 @@ import { useIsMobile } from "../../../../hooks/common/useIsMobile";
 import { useTranslation } from "../../../../i18n";
 
 /** A field of a touch screen is held at 16px (`App.css`); the name is larger than that anyway. */
-const PHONE_NAME = { fontSize: "1.625rem !important", lineHeight: 1.25 };
+const PHONE_NAME = { fontSize: "min(1.625rem, 44px) !important", lineHeight: 1.25 };
 
 type Props = {
     value: string;
