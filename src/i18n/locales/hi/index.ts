@@ -10804,11 +10804,15 @@ export const hi: DeepPartial<FullMessages> = {
         whereTitle: "आप Claude कहाँ इस्तेमाल करते हैं?",
         whereLead: "Genos आपके मौजूदा Claude के साथ काम करता है।",
         whereApp: "Claude ऐप में या claude.ai पर",
-        whereAppNote: "कोई कमांड नहीं, बस Connect और अनुमति दें",
-        whereCode: "Claude Code में",
-        whereCodeNote: "कॉपी करने के लिए चार छोटी कमांड",
+        whereAppNote: "आप Claude से चैट करते हैं। कोई कमांड नहीं",
+        whereCode: "टर्मिनल में Claude Code",
+        whereCodeNote:
+            "Claude आपके प्रोजेक्ट की फ़ाइलों पर काम करता है। कॉपी करने के लिए चार कमांड",
         whereNone: "मैं Claude इस्तेमाल नहीं करता/करती",
         whereNoneNote: "पहले देख लें, बाद में कनेक्ट करें",
+        whereUnsure:
+            "पक्का नहीं, या आप Claude Code को टर्मिनल के बिना इस्तेमाल करते हैं? पहला विकल्प चुनें।",
+        whereCodeAbout: "Claude Code क्या है?",
         connectTitle: "Claude कनेक्ट करें",
         connectLead: "सिर्फ़ एक बार।",
         connectTrial: "30 दिन मुफ़्त, कार्ड नहीं चाहिए ({date} तक)।",

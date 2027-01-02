@@ -12,6 +12,7 @@ import { withTasks } from "../../i18n/sections/tasks";
 import { g } from "../../theme/tokens";
 import { ClaudeUse, JOB_KINDS, JobKind } from "../../utils/firstSteps";
 import {
+    CLAUDE_CODE_ABOUT_URL,
     CLAUDE_CODE_SETUP_COMMAND,
     CLAUDE_CODE_SIGN_IN_COMMAND,
     CLAUDE_DIRECTORY_URL,
@@ -77,6 +78,19 @@ export const WhereStep = ({
                 />
                 <Choice note={s.whereNoneNote} title={s.whereNone} onClick={onNone} />
             </Stack>
+            {/* The way out for someone who does not know these names (Ken, 2027-01-02). The
+                first choice is safe for them: the four commands of the second only all work in
+                a terminal, and a connector added in claude.ai reaches Claude Code everywhere. */}
+            <Typography level="body-sm" sx={{ color: g.text.secondary, mt: 1.5 }}>
+                {s.whereUnsure}{" "}
+                <Link href={CLAUDE_CODE_ABOUT_URL} rel="noopener noreferrer" target="_blank">
+                    {s.whereCodeAbout}
+                    <OpenInNewRoundedIcon
+                        aria-hidden="true"
+                        sx={{ fontSize: 14, ml: 0.25, verticalAlign: "text-bottom" }}
+                    />
+                </Link>
+            </Typography>
             <Actions>
                 <QuietButton onClick={onSkip}>{s.skip}</QuietButton>
             </Actions>
