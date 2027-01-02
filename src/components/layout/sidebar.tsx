@@ -3,11 +3,8 @@ import AllInboxRoundedIcon from "@mui/icons-material/AllInboxRounded";
 import AssignmentRoundedIcon from "@mui/icons-material/AssignmentRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import ChecklistRoundedIcon from "@mui/icons-material/ChecklistRounded";
-import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
-import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import NoteAltRoundedIcon from "@mui/icons-material/NoteAltRounded";
 import QuestionAnswerRoundedIcon from "@mui/icons-material/QuestionAnswerRounded";
-import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import { Badge, Box, Divider, GlobalStyles, List, ListItem, Sheet } from "@mui/joy";
 import ListItemButton from "@mui/joy/ListItemButton";
 import { useNavigate } from "react-router-dom";
@@ -29,31 +26,28 @@ import { cycleKeys, shortcutText, useShortcutsVersion } from "../../shortcuts";
 import { g } from "../../theme/tokens";
 import { UserProps } from "../../types/admin";
 import { AppTooltip } from "../ui/AppTooltip";
-import { AvatarWithStatus } from "../ui/avatars/avatarWithStatus";
 import { ConfirmDialog } from "../ui/modal/ConfirmDialog";
-import { NAV_HOVER_MEDIA, navButtonPlateOffSx, navFocusSx, navToneSx } from "../ui/nav/navStyles";
+import { navButtonPlateOffSx, navFocusSx, navToneSx } from "../ui/nav/navStyles";
 import { LazySettingsModal } from "./LazySettingsModal";
+import { RailAccountMenu } from "./RailAccountMenu";
 import { useOpenSettingsRequest } from "./settingsEvents";
 import type { SettingsTabKey } from "./SettingsModal";
 
 /**
- * Side padding of every rail button. The rail is 68px wide and its labels
- * are 0.65rem; at the old 10px, Geist's wider "Sign out" no longer fit and
- * wrapped onto two lines. Four leaves room for it (and for longer labels in
- * other languages) without moving the icon or shrinking the hit target.
+ * Side padding of every rail button (1px). The rail is 68px wide and the longest labels,
+ * "Réception" and "Por hacer", are 58 and 56px at the label size: four pixels a side no
+ * longer left them room.
  */
-const RAIL_BUTTON_PX = 0.5;
-/** Rail labels are a step below the type scale's smallest level (11px): at
- *  11px Geist's "Sign out" and the longer French and Spanish labels no longer
- *  fit the 68px rail on one line. */
-const RAIL_LABEL_SIZE = "0.65rem";
+const RAIL_BUTTON_PX = 0.125;
+/** 12px (MIP-4353): the labels are read, not decoration. Every locale's labels fit the rail
+ *  on one line at this size; `GlobalRail.test.tsx` holds them to it. */
+const RAIL_LABEL_SIZE = "0.75rem";
 const RAIL_ICON_SIZE = 20;
 /** In a short window the tiles' padding, then the gap between them, give way so
- *  the whole column fits and the last tile (Sign out) is not left under the
- *  avatar (MIP-3526). Full spacing from 814px of `--app-vh`, which already leaves
- *  out the notifications bar; below about 680px the column scrolls. */
-const RAIL_BUTTON_PY = "clamp(2px, calc((var(--app-vh) - 670px) / 18), 8px)";
-const RAIL_GAP = "clamp(2px, calc((var(--app-vh) - 664px) / 7), 6px)";
+ *  the whole column fits and the last tile (To-Do) is not left under the
+ *  picture (MIP-3526). */
+const RAIL_BUTTON_PY = "clamp(2px, calc((var(--app-vh) - 540px) / 10), 8px)";
+const RAIL_GAP = "clamp(2px, calc((var(--app-vh) - 550px) / 10), 6px)";
 
 // Navigation item configuration. The shortcut each item's tooltip prints comes
 // from the registry (`src/shortcuts`), not from this table.
@@ -98,8 +92,6 @@ type RailButtonProps = {
     selected?: boolean;
     /** Unread count; the badge is drawn only when there is something to show. */
     badgeCount?: number;
-    /** `danger` turns the hover red (Sign out). */
-    tone?: "default" | "danger";
 };
 
 /**
@@ -120,7 +112,6 @@ const RailButton = ({
     onClick,
     selected = false,
     badgeCount,
-    tone = "default",
 }: RailButtonProps) => (
     <ListItem
         data-selected={selected ? "true" : undefined}
@@ -137,15 +128,6 @@ const RailButton = ({
                 // Regular at rest, medium when selected (`navToneSx`): the weight is
                 // the non-colour cue, as in the sidebars. The label inherits it.
                 fontWeight: 400,
-            },
-            tone === "danger" && {
-                [NAV_HOVER_MEDIA]: {
-                    "&:hover": {
-                        background: g.danger.subtle,
-                        color: g.danger.text,
-                        "--Icon-color": g.danger.text,
-                    },
-                },
             },
         ]}
     >
@@ -173,7 +155,7 @@ const RailButton = ({
                     borderRadius: "inherit",
                     ...navButtonPlateOffSx,
                     // Joy points a neutral button's icons at its own `text.icon` grey; the
-                    // icon follows the tile's state instead (hover, selected, danger).
+                    // icon follows the tile's state instead (hover, selected).
                     "--Icon-color": "currentColor",
                     ...navFocusSx,
                 }}
@@ -188,7 +170,7 @@ const RailButton = ({
                             background: g.accent.solid,
                             color: g.accent.fg,
                             fontWeight: 600,
-                            fontSize: "0.6rem",
+                            fontSize: "0.75rem",
                             minWidth: 20,
                             height: 20,
                             pt: 0.25,
@@ -281,9 +263,8 @@ export const Sidebar = (props: SidebarProps) => {
         setSettingsTab(tab as SettingsTabKey | undefined);
         setOpenSettings(true);
     });
-    // Sign-out is destructive (clears localStorage, drafts, history) and
-    // visually adjacent to the settings icon — easy to misclick. The
-    // confirmation modal is the safety net.
+    // Sign-out is destructive (clears localStorage, drafts, history) and one
+    // menu row from History: the confirmation modal is the safety net.
     const [openSignOutConfirm, setOpenSignOutConfirm] = useState<boolean>(false);
     const [signOutBusy, setSignOutBusy] = useState<boolean>(false);
 
@@ -449,23 +430,9 @@ export const Sidebar = (props: SidebarProps) => {
                             );
                         }
                     )}
-                </List>
-
-                {/* Bottom Actions */}
-                <List
-                    size="sm"
-                    sx={{
-                        mt: "auto",
-                        flexGrow: 0,
-                        gap: RAIL_GAP,
-                        px: 0.25,
-                        width: "100%",
-                        boxSizing: "border-box",
-                    }}
-                >
                     {/* ToDo — opens the self-DM ToDo pane. A chat sub-pane
-                        (like Genos/History), not a /workspace/* service, so
-                        it's a dedicated button rather than a NAV_ITEMS entry.
+                        (like Genos), not a /workspace/* service, so it's a
+                        dedicated button rather than a NAV_ITEMS entry.
                         Hideable via Settings → General → Sidebar. */}
                     {sidebarVisibility.isVisible("todo") && (
                         <RailButton
@@ -477,74 +444,23 @@ export const Sidebar = (props: SidebarProps) => {
                             onClick={onOpenTodo}
                         />
                     )}
-                    <RailButton
-                        icon={<HistoryRoundedIcon />}
-                        label={t.sidebar.actions.history}
-                        tooltip={fmt(t.sidebar.tooltips.historyShortcut, {
-                            shortcut: shortcutText("global.history"),
-                        })}
-                        onClick={onOpenHistory}
-                    />
-                    <RailButton
-                        icon={<SettingsRoundedIcon />}
-                        label={t.sidebar.actions.settings}
-                        tooltip={t.sidebar.tooltips.settings}
-                        onClick={() => setOpenSettings(true)}
-                    />
-                    <RailButton
-                        icon={<LogoutRoundedIcon />}
-                        label={t.sidebar.actions.signOut}
-                        tone="danger"
-                        tooltip={t.sidebar.tooltips.signOut}
-                        onClick={() => setOpenSignOutConfirm(true)}
-                    />
                 </List>
             </Box>
 
             <Divider sx={{ mx: 1.5, "--Divider-lineColor": g.border.subtle }} />
 
-            {/* User Avatar Section — `<AvatarWithStatus>` delegates to
-                `<UserAvatar>`, which renders its own PulseDot for
-                online/offline state and opens the profile modal on
-                click. The ring around it is the sidebar's signature
-                affordance for "you": green while you are online. */}
-            <Box
-                sx={{
-                    display: "flex",
-                    justifyContent: "center",
-                    py: 1.5,
-                    position: "relative",
-                }}
-            >
-                <AppTooltip placement="right" size="sm" title={t.sidebar.tooltips.openProfile}>
-                    <Box
-                        sx={{
-                            position: "relative",
-                            borderRadius: "50%",
-                            p: 0.25,
-                            background:
-                                myself?.isOfflineForced !== "true"
-                                    ? g.success.solid
-                                    : g.border.strong,
-                            transition: "all 0.3s ease",
-                            "&:hover": {
-                                transform: "scale(1.05)",
-                                boxShadow:
-                                    myself?.isOfflineForced !== "true" ? g.shadow.md : "none",
-                            },
-                        }}
-                    >
-                        <AvatarWithStatus
-                            avatarSize={34}
-                            isYou={true}
-                            myself={myself}
-                            setMyself={setMyself}
-                            socket={socket}
-                            useCM={useCM}
-                            useUISM={useUISM}
-                        />
-                    </Box>
-                </AppTooltip>
+            {/* Your picture, and behind it My profile, Settings, History and Sign out. */}
+            <Box sx={{ display: "flex", justifyContent: "center", py: 1.5 }}>
+                <RailAccountMenu
+                    myself={myself}
+                    setMyself={setMyself}
+                    socket={socket}
+                    useCM={useCM}
+                    useUISM={useUISM}
+                    onOpenHistory={onOpenHistory}
+                    onOpenSettings={() => setOpenSettings(true)}
+                    onSignOut={() => setOpenSignOutConfirm(true)}
+                />
             </Box>
 
             {/* User profile for team members */}

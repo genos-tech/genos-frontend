@@ -185,14 +185,15 @@ async function signInToDemo(browser, lang, viewport, dark = false) {
     return { ctx, page, session };
 }
 
-// The desktop rail: its labels also appear elsewhere on screen, so click where the items are
-// (fixed at 1440x900). The rail is app chrome, so a bigger demo does not move it; but the
-// notification banner does, which is why HIDE hides it, and the chat page's group tab (142, 77)
-// below is the same kind of fixed point. Both were checked against the company demo (MIP-1710).
-const RAIL = { genos: 125, inbox: 197, chat: 268, tasks: 340, notes: 411, todo: 573 };
+// The desktop menu: its labels also appear elsewhere on screen. The chat page's group tab
+// (142, 77) below is a fixed point, checked against the company demo (MIP-1710); the
+// notification banner would move it, which is why HIDE hides it.
+// The menu's tiles, top to bottom. Found by place in the menu, not by a point on the screen.
+const RAIL = ["genos", "inbox", "chat", "tasks", "notes", "todo"];
+const railTile = (page, key) => page.locator(".Sidebar li").nth(RAIL.indexOf(key));
 const rail = async (page, lang, key) => {
     await page.keyboard.press("Escape");
-    await page.mouse.click(33, RAIL[key]);
+    await railTile(page, key).click();
     await settle(page, 3500);
 };
 

@@ -7421,11 +7421,10 @@ export const ja: DeepPartial<FullMessages> = {
             history: "履歴",
             settings: "設定",
             signOut: "ログアウト",
+            myProfile: "マイプロフィール",
         },
         tooltips: {
-            settings: "設定",
-            signOut: "サインアウト",
-            openProfile: "マイプロフィールを開く",
+            accountMenu: "自分のメニュー",
             switchService: "{name} · {hold} を長押し ＋ {tap} をタップ",
             spotlightShortcut: "Genos クイック質問 · {shortcut}",
             tasksShortcut: "タスク · {shortcut}",

@@ -18,10 +18,13 @@ The left sidebar has these entries, top to bottom:
 - **Tasks**: projects, tasks, milestones, sprints, the board and the table.
 - **Notes**: My Notes, Team Notes, notes shared with you, and notes attached to tasks and chats.
 - **To-Do**: your personal to-do list. It opens over the page you are on. Use **Move to page** to open the full list.
-- **History**: the chats, tasks and notes you opened recently, on three tabs.
-- **Settings** and **Sign out**.
 
-Your team is at the top of the sidebar. Click it to switch teams if you belong to more than one. Your avatar at the bottom opens your profile.
+Your team is at the top of the sidebar. Click it to switch teams if you belong to more than one. Your picture at the bottom opens your menu:
+
+- **My profile**: your picture, name, job title and status.
+- **Settings**.
+- **History**: the chats, tasks and notes you opened recently, on three tabs.
+- **Sign out**.
 
 You can hide Inbox, Chats, Tasks, Notes and To-Do in Settings → General → Sidebar. Genos is always shown. The choice syncs across your devices.
 

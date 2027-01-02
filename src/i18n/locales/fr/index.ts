@@ -7577,11 +7577,10 @@ export const fr: DeepPartial<FullMessages> = {
             history: "Archives",
             settings: "Réglages",
             signOut: "Quitter",
+            myProfile: "Mon profil",
         },
         tooltips: {
-            settings: "Paramètres",
-            signOut: "Se déconnecter",
-            openProfile: "Ouvrir mon profil",
+            accountMenu: "Votre menu",
             switchService: "{name} · Maintenir {hold} + appuyer sur {tap}",
             spotlightShortcut: "Genos demande rapide · {shortcut}",
             tasksShortcut: "Tâches · {shortcut}",

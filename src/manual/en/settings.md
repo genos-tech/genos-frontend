@@ -6,7 +6,7 @@ settings: [general, general.theme, general.colorTheme, general.density, general.
 
 ## Opening Settings
 
-Click Settings in the left sidebar. On a phone, tap More, then Settings. Settings opens on top of what you were doing, so you do not lose your place. It has 16 tabs, in this order: General, Plan & Usage, AI apps, AI credit usage, Genos, Chat, Tasks, Notifications, Huddles (only when your Genos has huddles turned on), Mention groups, Custom emoji, Shortcuts, Security, Account, Integrations, Developer. The "Settings A-Z" page of this manual lists every setting with who can change it, the plan it needs and its default.
+Click your picture at the bottom of the left sidebar, then Settings. On a phone, tap More, then Settings. Settings opens on top of what you were doing, so you do not lose your place. It has 16 tabs, in this order: General, Plan & Usage, AI apps, AI credit usage, Genos, Chat, Tasks, Notifications, Huddles (only when your Genos has huddles turned on), Mention groups, Custom emoji, Shortcuts, Security, Account, Integrations, Developer. The "Settings A-Z" page of this manual lists every setting with who can change it, the plan it needs and its default.
 
 ## General
 
@@ -100,7 +100,7 @@ Personal API keys. Creating a key asks for your password again. To connect Claud
 
 ## Your profile (not part of Settings)
 
-Click your avatar and choose My Profile to change your picture, name, job title and status. The status menu on your avatar also lets you pause notifications or choose Set Always Offline.
+Click your picture at the bottom left and choose My profile to change your picture, name, job title and status. The status menu on your picture there also lets you pause notifications or choose Set Always Offline.
 
 ## Things people look for that aren't there
 

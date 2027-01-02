@@ -727,9 +727,7 @@ export const es: DeepPartial<FullMessages> = {
             integrations: "Integraciones",
         },
         tooltips: {
-            settings: "Ajustes",
-            signOut: "Cerrar sesión",
-            openProfile: "Abrir mi perfil",
+            accountMenu: "Tu menú",
             switchService: "{name} · Mantén {hold} + pulsa {tap}",
             spotlightShortcut: "Pregunta rápida Genos · {shortcut}",
             tasksShortcut: "Tareas · {shortcut}",
@@ -742,6 +740,7 @@ export const es: DeepPartial<FullMessages> = {
             history: "Historial",
             settings: "Ajustes",
             signOut: "Salir",
+            myProfile: "Mi perfil",
         },
         signOutConfirm: {
             title: "¿Cerrar sesión en este espacio de trabajo?",

@@ -27,11 +27,10 @@ export const sidebar = {
         history: "History",
         settings: "Settings",
         signOut: "Sign out",
+        myProfile: "My profile",
     },
     tooltips: {
-        settings: "Settings",
-        signOut: "Sign out",
-        openProfile: "Open My Profile",
+        accountMenu: "Your menu",
         switchService: "{name} · Hold {hold} + tap {tap}",
         // Per-service letter shortcuts surfaced in sidebar tooltips.
         // Split per platform so the consumer can pick via `isMac()`.

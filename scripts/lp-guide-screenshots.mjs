@@ -107,7 +107,9 @@ const UI = {
 };
 
 /** Desktop rail items sit at fixed places at 1440x900 (see lp-screenshots.mjs). */
-const RAIL = { genos: 125, inbox: 197, chat: 268, tasks: 340, notes: 411, todo: 573 };
+// The menu's tiles, top to bottom. Found by place in the menu, not by a point on the screen.
+const RAIL = ["genos", "inbox", "chat", "tasks", "notes", "todo"];
+const railTile = (page, key) => page.locator(".Sidebar li").nth(RAIL.indexOf(key));
 const HIDE = `[role="tooltip"], #genos-toast-region, #genos-banner-region, [data-testid="permission-banner"] { display: none !important; }
 :root { --app-banner-h: 0px !important; }`;
 
@@ -526,16 +528,19 @@ const SCENES = {
     overview: async (page, lang) => {
         await go(page, "/workspace/genos");
         const ask = page.getByPlaceholder(UI[lang].ask).first();
-        const rail = (key) => ({ x: 56, y: RAIL[key] - 8 });
+        const rail = async (key) => {
+            const box = await boxOf(railTile(page, key), `menu ${key}`);
+            return { x: 56, y: box.y + box.height / 2 - 8 };
+        };
         return {
             clip: rect(0, 0, 1440, 900),
             pins: [
                 await at(ask, "ask box", -0.02, 0.5),
-                rail("inbox"),
-                rail("chat"),
-                rail("tasks"),
-                rail("notes"),
-                rail("todo"),
+                await rail("inbox"),
+                await rail("chat"),
+                await rail("tasks"),
+                await rail("notes"),
+                await rail("todo"),
             ],
         };
     },
@@ -850,7 +855,7 @@ const SCENES = {
     },
     todo: async (page) => {
         await go(page, "/workspace/genos", 3000);
-        await page.mouse.click(33, RAIL.todo);
+        await railTile(page, "todo").click();
         await wait(page, 3500);
         const dialog = page.getByRole("dialog").filter({ visible: true }).first();
         const b = await boxOf(dialog, "to-do window");

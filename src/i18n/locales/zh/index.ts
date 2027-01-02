@@ -7123,11 +7123,10 @@ export const zh: DeepPartial<FullMessages> = {
             history: "历史",
             settings: "设置",
             signOut: "登出",
+            myProfile: "我的资料",
         },
         tooltips: {
-            settings: "设置",
-            signOut: "退出登录",
-            openProfile: "打开我的资料",
+            accountMenu: "你的菜单",
             switchService: "{name} · 按住 {hold} + 点按 {tap}",
             spotlightShortcut: "Genos 快问 · {shortcut}",
             tasksShortcut: "任务 · {shortcut}",

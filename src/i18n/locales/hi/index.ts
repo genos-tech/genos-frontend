@@ -721,11 +721,10 @@ export const hi: DeepPartial<FullMessages> = {
             history: "इतिहास",
             settings: "सेटिंग्स",
             signOut: "साइन आउट",
+            myProfile: "मेरी प्रोफ़ाइल",
         },
         tooltips: {
-            settings: "सेटिंग्स",
-            signOut: "साइन आउट",
-            openProfile: "मेरी प्रोफाइल खोलें",
+            accountMenu: "आपका मेन्यू",
             switchService: "{name} · {hold} दबाए रखें + {tap} टैप करें",
             spotlightShortcut: "Genos त्वरित प्रश्न · {shortcut}",
             tasksShortcut: "कार्य · {shortcut}",

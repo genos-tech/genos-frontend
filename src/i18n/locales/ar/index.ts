@@ -707,9 +707,7 @@ export const ar: DeepPartial<FullMessages> = {
             integrations: "التكامل",
         },
         tooltips: {
-            settings: "الإعدادات",
-            signOut: "تسجيل الخروج",
-            openProfile: "فتح ملفي الشخصي",
+            accountMenu: "قائمتك",
             switchService: "{name} · استمر بالضغط على {hold} + اضغط على {tap}",
             spotlightShortcut: "Genos سؤال سريع · {shortcut}",
             tasksShortcut: "المهام · {shortcut}",
@@ -722,6 +720,7 @@ export const ar: DeepPartial<FullMessages> = {
             history: "تاريخ",
             settings: "إعدادات",
             signOut: "خروج",
+            myProfile: "ملفي الشخصي",
         },
         signOutConfirm: {
             title: "هل ترغب في تسجيل الخروج من مساحة العمل هذه؟",

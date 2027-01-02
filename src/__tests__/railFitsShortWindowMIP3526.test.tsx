@@ -1,7 +1,7 @@
 /**
- * MIP-3526: the rail's tiles tighten when the window is short, so the last one
- * (Sign out) is not left half under the avatar. At 1280x800 with the
- * notifications bar above the shell, `--app-vh` is 756px.
+ * MIP-3526: the rail's tiles tighten when the window is short, so the last one (To-Do since
+ * MIP-4353) is not left half under your picture. A window 600px high is the shortest looked
+ * at; with the notifications bar above the shell `--app-vh` is less still.
  *
  * jsdom has no layout, so this reads the two `clamp()` rules the rail declares
  * and adds up the column with the sizes measured in Chromium.
@@ -26,15 +26,16 @@ vi.mock("../components/layout/SettingsModal", () => ({ SettingsModal: () => null
 vi.mock("../features/admin/components/modals/ModalUserProfile", () => ({
     UserProfile: () => null,
 }));
-vi.mock("../components/ui/avatars/avatarWithStatus", () => ({ AvatarWithStatus: () => null }));
+vi.mock("../components/ui/avatars/UserAvatar", () => ({ UserAvatar: () => null }));
+vi.mock("../components/ui/avatars/AvatarContext", () => ({ useUserProfile: () => undefined }));
 vi.mock("../hooks/common/useSignOut", () => ({ useSignOut: () => async () => {} }));
 
 afterEach(cleanup);
 
 /** Header, two rules and the avatar row: what the scrolling column does not get. */
 const CHROME = 140;
-/** The column at full spacing (9 tiles, 7 gaps), measured. */
-const COLUMN = 672;
+/** The column at full spacing (6 tiles of 68px, 5 gaps and its padding), measured. */
+const COLUMN = 468;
 
 /** `clamp(Apx, calc((var(--app-vh) - Bpx) / C), Dpx)` at a given `--app-vh`. */
 const resolve = (css: string, property: string, appVh: number): number => {
@@ -68,17 +69,17 @@ const mountRail = () =>
 
 describe("the rail in a short window", () => {
     const column = (appVh: number) => {
-        const button = screen.getByText("Sign out").closest('[role="button"]') as HTMLElement;
+        const button = screen.getByText("To-Do").closest('[role="button"]') as HTMLElement;
         const list = button.closest("ul") as HTMLElement;
         const padding = resolve(cssOf(button), "padding", appVh);
         const gap = resolve(cssOf(list), "gap", appVh);
-        return { padding, gap, height: COLUMN - 18 * (8 - padding) - 7 * (6 - gap) };
+        return { padding, gap, height: COLUMN - 12 * (8 - padding) - 5 * (6 - gap) };
     };
 
     it.each([
         ["800px window", 800],
-        ["800px window under the notifications bar", 800 - PERMISSION_BANNER_HEIGHT],
-        ["720px window under the notifications bar", 720 - PERMISSION_BANNER_HEIGHT],
+        ["600px window", 600],
+        ["600px window under the notifications bar", 600 - PERMISSION_BANNER_HEIGHT],
     ])("holds every tile in a %s", (_name, appVh) => {
         mountRail();
         expect(column(appVh).height).toBeLessThanOrEqual(appVh - CHROME);

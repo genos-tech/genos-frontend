@@ -51,7 +51,8 @@ vi.mock("../components/layout/SettingsModal", () => ({ SettingsModal: () => null
 vi.mock("../features/admin/components/modals/ModalUserProfile", () => ({
     UserProfile: () => null,
 }));
-vi.mock("../components/ui/avatars/avatarWithStatus", () => ({ AvatarWithStatus: () => null }));
+vi.mock("../components/ui/avatars/UserAvatar", () => ({ UserAvatar: () => null }));
+vi.mock("../components/ui/avatars/AvatarContext", () => ({ useUserProfile: () => undefined }));
 vi.mock("../hooks/common/useSignOut", () => ({ useSignOut: () => async () => {} }));
 
 let frames: Array<FrameRequestCallback | null> = [];
