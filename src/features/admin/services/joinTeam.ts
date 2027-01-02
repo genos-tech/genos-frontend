@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import { getMessages } from "../../../i18n";
+import { resolveInitialLocale } from "../../../i18n/localeSource";
 import { authApi } from "../../../services/api";
 
 export const joinTeam = async (
@@ -17,7 +18,8 @@ export const joinTeam = async (
         if (api) {
             const res = await api.post(
                 "/team/join/",
-                { team_id: teamId, attendee_id: attendeeId },
+                // A first join writes the guide in the language the app shows (MIP-4355).
+                { team_id: teamId, attendee_id: attendeeId, language: resolveInitialLocale() },
                 { suppressErrorToast: quiet }
             );
             return res.data;

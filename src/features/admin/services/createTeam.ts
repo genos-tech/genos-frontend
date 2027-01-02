@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import { getMessages } from "../../../i18n";
+import { resolveInitialLocale } from "../../../i18n/localeSource";
 import { authApi } from "../../../services/api";
 import {
     classifyTeamCreateFailure,
@@ -25,6 +26,8 @@ export const createTeam = async (
                 team_name: teamName,
                 team_email: teamEmailFor(teamName),
                 owner_id: userId,
+                // The starter content and the guide are written in it (MIP-4355).
+                language: resolveInitialLocale(),
                 // Backend requires the literal boolean true to seed —
                 // omitted entirely when off.
                 ...(withStarter === true ? { with_starter: true } : {}),

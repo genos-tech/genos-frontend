@@ -104,6 +104,7 @@ describe("createTeam", () => {
             team_name: "New Team",
             team_email: expect.stringMatching(/^new-team-[a-z0-9]{6}@teams\.genosai\.dev$/),
             owner_id: "user1",
+            language: "en",
         });
         expect(result).toEqual(mockData);
     });

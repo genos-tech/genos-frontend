@@ -1,5 +1,6 @@
 import axios from "axios";
 
+import { resolveInitialLocale } from "../../../i18n/localeSource";
 import { authApi } from "../../../services/api";
 import type { Team } from "../../../types/admin";
 
@@ -29,7 +30,8 @@ export const startFirstWorkspace = async (
         // A refusal is an answer, not an error: no toast.
         const res = await api.post(
             "/team/start/",
-            { team_name: teamName, with_starter: true },
+            // The starter content is written in the language the app shows (MIP-4355).
+            { team_name: teamName, with_starter: true, language: resolveInitialLocale() },
             { suppressErrorToast: true }
         );
         const details = res.data?.teamDetails;

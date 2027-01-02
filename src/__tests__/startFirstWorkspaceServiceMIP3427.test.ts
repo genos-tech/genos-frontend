@@ -25,7 +25,7 @@ describe("startFirstWorkspace", () => {
         vi.spyOn(console, "error").mockImplementation(() => {});
     });
 
-    it("sends the name and the sample-data choice, and nothing else, with no error toast", async () => {
+    it("sends the name, the sample-data choice and the language, with no error toast", async () => {
         post.mockResolvedValue({
             data: { created: true, teamDetails: { teamId: "t1", teamName: "Ana's workspace" } },
         });
@@ -34,7 +34,7 @@ describe("startFirstWorkspace", () => {
 
         expect(post).toHaveBeenCalledWith(
             "/team/start/",
-            { team_name: "Ana's workspace", with_starter: true },
+            { team_name: "Ana's workspace", with_starter: true, language: "en" },
             { suppressErrorToast: true }
         );
         expect(result).toEqual({
