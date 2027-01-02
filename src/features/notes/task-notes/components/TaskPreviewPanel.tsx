@@ -13,6 +13,7 @@ import { SprintMilestoneManagementState } from "../../../../hooks/tasks/useSprin
 import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { UserProps } from "../../../../types/admin";
 import { TaskPreview } from "../../../tasks/components/contents/TaskPreview";
+import { isNoteTaskPreviewShown } from "../isNoteTaskPreviewShown";
 
 type TaskPreviewPanelProps = {
     myself: UserProps;
@@ -32,23 +33,7 @@ export const TaskPreviewPanel = (props: TaskPreviewPanelProps) => {
         props;
 
     const maxSize = usePaneMaxSize(85);
-    // A MILESTONE preview leaves `currentPreviewTask` undefined and routes
-    // through `currentPreviewKind` instead — `TaskPreview` has its own
-    // milestone branch for that. Requiring `currentPreviewTask` therefore
-    // unmounted this whole panel the moment the user opened a milestone
-    // from here (e.g. clicking "Parent task" up to a milestone backing
-    // row), which read as "the milestone doesn't open AND the task I was
-    // looking at closes". Accept either shape, matching the gates the task
-    // page and the chat page already use.
-    const hasMilestonePreview =
-        useTM.currentPreviewKind === "milestone" && useTM.currentPreviewMilestoneId != null;
-    if (
-        !useNM.currentTaskNoteChain ||
-        !useNM.isTaskVisibleInNote ||
-        (!useTM.currentPreviewTask && !hasMilestonePreview)
-    ) {
-        return null;
-    }
+    if (!isNoteTaskPreviewShown(useNM, useTM)) return null;
 
     return (
         <>

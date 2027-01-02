@@ -15,7 +15,6 @@ import { TaskManagementState } from "../../../../hooks/tasks/useTaskManagement";
 import { useTranslation } from "../../../../i18n";
 import { useInFlight } from "../../../../services/pending/inFlightStore";
 import { UserProps } from "../../../../types/admin";
-import { TaskPreview } from "../../../tasks/components/contents/TaskPreview";
 import { BarScope } from "../../../webPart/appBar";
 import { ChatNoteEditorPanel } from "../../chat-notes/components/ChatNoteEditorPanel";
 import { ChatNoteMain } from "../../chat-notes/components/ChatNoteMain";
@@ -247,25 +246,6 @@ export const NoteContentRenderer = (props: NoteContentRendererProps) => {
         );
     };
 
-    /* Task preview sidebar — stays a singleton bound to the active task
-       tab, unaffected by the keepalive pool. */
-    const taskPreview = activeNoteType === 2 &&
-        useNM.currentTaskNote &&
-        useNM.isTaskVisibleInNote &&
-        useTM.currentPreviewTask && (
-            <TaskPreview
-                myself={myself}
-                setMyself={setMyself}
-                socket={socket}
-                useCM={useCM}
-                useNM={useNM}
-                usePM={usePM}
-                useTEM={useTEM}
-                useTM={useTM}
-                useUISM={useUISM}
-            />
-        );
-
     if (isMobile) {
         // Split into a pinned header zone and a filling editor zone.
         // There's no room on a phone to let the page itself scroll — it
@@ -289,7 +269,6 @@ export const NoteContentRenderer = (props: NoteContentRendererProps) => {
                     {renderEditorPool()}
                     {useNM.openingNote && <NoteOpeningState overlay />}
                 </Box>
-                {taskPreview}
             </Stack>
         );
     }
@@ -302,7 +281,6 @@ export const NoteContentRenderer = (props: NoteContentRendererProps) => {
                 {renderEditorPool()}
                 {useNM.openingNote && <NoteOpeningState overlay />}
             </Box>
-            {taskPreview}
         </Stack>
     );
 };

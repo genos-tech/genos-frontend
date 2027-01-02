@@ -16,6 +16,7 @@ import { inWebPart, tellApp } from "../webPart/webPart";
 import { NoteContentRenderer } from "./common/components/NoteContentRenderer";
 import { NoteSidebar } from "./common/components/NoteSidebar";
 import { DecisionsPage } from "./decisions/useDecisionsPage";
+import { isNoteTaskPreviewShown } from "./task-notes/isNoteTaskPreviewShown";
 
 type MobileNoteHomeProps = {
     useTEM: TeamManagementState;
@@ -174,27 +175,25 @@ export const MobileNoteHome = (props: MobileNoteHomeProps) => {
                 content. The desktop equivalent (TaskPreviewPanel)
                 slides in as a side panel; mobile replaces with
                 full-screen overlay. */}
-            {useNM.isTaskVisibleInNote &&
-                useTM.currentPreviewTask &&
-                useNM.currentTaskNoteChain && (
-                    // The shared shell, as on the task page: Close in a header row
-                    // (the old local shell floated it over the pane and needed a 40px
-                    // spacer), no padding around the preview, no dead strip below.
-                    <MobileOverlay onClose={() => useNM.setIsTaskVisibleInNote(false)}>
-                        <TaskPreview
-                            myself={myself}
-                            setMyself={setMyself}
-                            socket={socket}
-                            useCM={useCM}
-                            useNM={useNM}
-                            usePM={usePM}
-                            useSM={useSM}
-                            useTEM={useTEM}
-                            useTM={useTM}
-                            useUISM={useUISM}
-                        />
-                    </MobileOverlay>
-                )}
+            {isNoteTaskPreviewShown(useNM, useTM) && (
+                // The shared shell, as on the task page: Close in a header row
+                // (the old local shell floated it over the pane and needed a 40px
+                // spacer), no padding around the preview, no dead strip below.
+                <MobileOverlay onClose={() => useNM.setIsTaskVisibleInNote(false)}>
+                    <TaskPreview
+                        myself={myself}
+                        setMyself={setMyself}
+                        socket={socket}
+                        useCM={useCM}
+                        useNM={useNM}
+                        usePM={usePM}
+                        useSM={useSM}
+                        useTEM={useTEM}
+                        useTM={useTM}
+                        useUISM={useUISM}
+                    />
+                </MobileOverlay>
+            )}
         </Box>
     );
 };
