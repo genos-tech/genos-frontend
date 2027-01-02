@@ -7,6 +7,9 @@ import { createContext, useContext } from "react";
 
 export type ThemePreference = "light" | "dark" | "system";
 
+/** Where this device keeps the choice: read on first paint, before anyone is signed in. */
+export const THEME_PREFERENCE_STORAGE_KEY = "genos-theme-preference";
+
 export interface ThemePreferenceContextValue {
     preference: ThemePreference;
     setPreference: (p: ThemePreference) => void;

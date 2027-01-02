@@ -29,6 +29,8 @@ export type TaskQuestion = {
     options: string[];
     /** The asking agent's recommendation: the text of one option, or free words. */
     recommendation: string;
+    /** As on `AgentQuestion`: the option the server reads in the recommendation. */
+    recommendedOption?: string | null;
     dueDate: string | null;
     decider: { id: string; name: string } | null;
     state: TaskQuestionState;
@@ -52,6 +54,7 @@ type WireQuestion = {
     question?: string;
     options?: unknown;
     recommendation?: string | null;
+    recommended_option?: string | null;
     due_date?: string | null;
     decider?: { id?: string; name?: string } | null;
     state?: string;
@@ -86,6 +89,7 @@ export const mapTaskQuestion = (w: WireQuestion): TaskQuestion | null => {
             ? w.options.filter((o): o is string => typeof o === "string" && o.trim() !== "")
             : [],
         recommendation: (w.recommendation ?? "").trim(),
+        recommendedOption: w.recommended_option ?? null,
         dueDate: w.due_date ?? null,
         decider: w.decider?.id ? { id: w.decider.id, name: w.decider.name ?? "" } : null,
         state,

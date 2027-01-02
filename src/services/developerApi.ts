@@ -399,19 +399,24 @@ export const listTeamAgentUse = async (
 
 // ── Webhooks ─────────────────────────────────────────────────────────
 
+/** `"forbidden"`: the caller is not the team's owner or an editor (the server's 403). `null`: the
+ *  list could not be read. */
 export const listWebhooks = async (
     accessToken: string | null,
     teamId: string
-): Promise<WebhookEndpoint[] | null> => {
+): Promise<WebhookEndpoint[] | "forbidden" | null> => {
     const api = authApi(accessToken);
     if (!api) return null;
     try {
         const res = await api.get<{ webhooks: WebhookWire[] }>("/webhooks/", {
             params: { team_id: teamId },
+            // A member's 403 is the normal answer: the page says who can add one (MIP-4313).
+            quietStatuses: [403],
         });
         return (res.data.webhooks ?? []).map(toWebhook);
-    } catch {
-        return null;
+    } catch (error: unknown) {
+        const status = (error as { response?: { status?: number } }).response?.status;
+        return status === 403 ? "forbidden" : null;
     }
 };
 
