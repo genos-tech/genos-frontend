@@ -23,6 +23,8 @@ import {
 } from "./components/todo/addToTodoStore";
 import { useChatRouting } from "./hooks/useChatRouting";
 
+import { ListPaneFrame } from "../../components/layout/listPane/ListPaneFrame";
+import { useListPane } from "../../components/layout/listPane/useListPane";
 import { ResizeHandle } from "../../components/ui/ResizeHandle";
 import { LayoutStyles } from "../../components/ui/styles/commonStyle";
 import { ChatManagementState } from "../../hooks/chats/useChatManagement";
@@ -312,6 +314,7 @@ export const ChatHome = (props: ChatHomeProps) => {
     }, []);
 
     const ls = mode === "dark" ? LayoutStyles.dark : LayoutStyles.light;
+    const listPane = useListPane("chat");
 
     return (
         <ChatProvider
@@ -355,33 +358,135 @@ export const ChatHome = (props: ChatHomeProps) => {
                             useUISM={useUISM}
                         />
                     ) : (
-                        <PanelGroup
-                            autoSaveId="conditional"
-                            direction="horizontal"
-                            style={{ flex: 1 }}
-                        >
-                            {/* Chat Sidebar pane which is always visible */}
-                            <Panel id={"1"} maxSize={30} minSize={10} order={1}>
-                                <Box sx={ls.sidebarPanel}>
-                                    <Sheet
-                                        sx={{
-                                            position: { xs: "fixed", sm: "sticky" },
-                                            top: 10,
-                                            transform: {
-                                                xs: "translateX(calc(100% * (var(--MessagesPane-slideIn, 0) - 1)))",
-                                                sm: "none",
-                                            },
-                                            transition: "transform 0.4s, width 0.4s",
-                                            zIndex: 100,
-                                        }}
-                                    >
-                                        <ChatSidebar
-                                            chatRouting={chatRouting}
-                                            incompleteTodoCount={incompleteCount}
-                                            isToDoVisible={isToDoVisible}
+                        <ListPaneFrame pane={listPane}>
+                            <PanelGroup
+                                autoSaveId="conditional"
+                                direction="horizontal"
+                                style={{ flex: 1 }}
+                            >
+                                {/* Chat Sidebar pane which is always visible */}
+                                <Panel
+                                    id={"1"}
+                                    maxSize={30}
+                                    minSize={10}
+                                    order={1}
+                                    {...listPane.panelProps}
+                                >
+                                    <Box sx={ls.sidebarPanel}>
+                                        <Sheet
+                                            sx={{
+                                                position: { xs: "fixed", sm: "sticky" },
+                                                top: 10,
+                                                transform: {
+                                                    xs: "translateX(calc(100% * (var(--MessagesPane-slideIn, 0) - 1)))",
+                                                    sm: "none",
+                                                },
+                                                transition: "transform 0.4s, width 0.4s",
+                                                zIndex: 100,
+                                            }}
+                                        >
+                                            <ChatSidebar
+                                                chatRouting={chatRouting}
+                                                incompleteTodoCount={incompleteCount}
+                                                isToDoVisible={isToDoVisible}
+                                                myself={myself}
+                                                setIsToDoVisible={setIsToDoVisible}
+                                                setMyself={setMyself}
+                                                socket={socket}
+                                                useCM={useCM}
+                                                useNM={useNM}
+                                                usePM={usePM}
+                                                useTEM={useTEM}
+                                                useTM={useTM}
+                                                useUISM={useUISM}
+                                            />
+                                        </Sheet>
+                                    </Box>
+                                </Panel>
+
+                                {/* Main Chat and Sub Chat Pane */}
+                                {useCM.isMainChatVisible === true && (
+                                    <>
+                                        <ResizeHandle key="main-chat-resize-handle" />
+                                        <Panel
+                                            id={"2"}
+                                            maxSize={listPane.hidden ? 100 : 85}
+                                            minSize={25}
+                                            order={2}
+                                        >
+                                            <PanelGroup
+                                                autoSaveId="conditional"
+                                                direction="vertical"
+                                            >
+                                                {/* Sub Chat Pane */}
+                                                {useCM.isSubChatVisible === true && (
+                                                    <>
+                                                        <SubChatPanel
+                                                            currentSubChatId={currentSubChatId}
+                                                            incompleteTodoCount={incompleteCount}
+                                                            isToDoVisible={isToDoVisible}
+                                                            myself={myself}
+                                                            setMyself={setMyself}
+                                                            socket={socket}
+                                                            subChatPanelSize={subChatPanelSize}
+                                                            useCM={useCM}
+                                                            usePM={usePM}
+                                                            useTEM={useTEM}
+                                                            useTG={useTG}
+                                                            useTM={useTM}
+                                                            useUISM={useUISM}
+                                                            setSubChatPanelSize={
+                                                                setSubChatPanelSize
+                                                            }
+                                                            setTodoFromMessageBubble={
+                                                                setTodoFromMessageBubble
+                                                            }
+                                                            todoFromMessageBubble={
+                                                                todoFromMessageBubble
+                                                            }
+                                                        />
+                                                        <ResizeHandle key="sub-chat-resize-handle" />
+                                                    </>
+                                                )}
+
+                                                {/* Main Chat Pane */}
+                                                <MainChatPanel
+                                                    currentMainChatId={currentMainChatId}
+                                                    incompleteTodoCount={incompleteCount}
+                                                    isToDoVisible={isToDoVisible}
+                                                    mainChatPanelSize={mainChatPanelSize}
+                                                    myself={myself}
+                                                    setIsToDoVisible={setIsToDoVisible}
+                                                    setMainChatPanelSize={setMainChatPanelSize}
+                                                    setMyself={setMyself}
+                                                    socket={socket}
+                                                    todoFromMessageBubble={todoFromMessageBubble}
+                                                    useCM={useCM}
+                                                    usePM={usePM}
+                                                    useSM={useSM}
+                                                    useTEM={useTEM}
+                                                    useTG={useTG}
+                                                    useTM={useTM}
+                                                    useUISM={useUISM}
+                                                    setTodoFromMessageBubble={
+                                                        setTodoFromMessageBubble
+                                                    }
+                                                />
+                                            </PanelGroup>
+                                        </Panel>
+                                    </>
+                                )}
+
+                                {/* Thread Chat Pane */}
+                                {useCM.isThreadVisible === true && useCM.currentThreadChat && (
+                                    <>
+                                        <ResizeHandle key="thread-chat-resize-handle" />
+                                        <ThreadPanel
+                                            currentThreadChatId={currentThreadChatId}
+                                            currentWindowHeight={height}
                                             myself={myself}
-                                            setIsToDoVisible={setIsToDoVisible}
                                             setMyself={setMyself}
+                                            setTodoFromMessageBubble={setTodoFromMessageBubble}
                                             socket={socket}
                                             useCM={useCM}
                                             useNM={useNM}
@@ -390,118 +495,35 @@ export const ChatHome = (props: ChatHomeProps) => {
                                             useTM={useTM}
                                             useUISM={useUISM}
                                         />
-                                    </Sheet>
-                                </Box>
-                            </Panel>
+                                    </>
+                                )}
 
-                            {/* Main Chat and Sub Chat Pane */}
-                            {useCM.isMainChatVisible === true && (
-                                <>
-                                    <ResizeHandle key="main-chat-resize-handle" />
-                                    <Panel id={"2"} maxSize={85} minSize={25} order={2}>
-                                        <PanelGroup autoSaveId="conditional" direction="vertical">
-                                            {/* Sub Chat Pane */}
-                                            {useCM.isSubChatVisible === true && (
-                                                <>
-                                                    <SubChatPanel
-                                                        currentSubChatId={currentSubChatId}
-                                                        incompleteTodoCount={incompleteCount}
-                                                        isToDoVisible={isToDoVisible}
-                                                        myself={myself}
-                                                        setMyself={setMyself}
-                                                        setSubChatPanelSize={setSubChatPanelSize}
-                                                        socket={socket}
-                                                        subChatPanelSize={subChatPanelSize}
-                                                        useCM={useCM}
-                                                        usePM={usePM}
-                                                        useTEM={useTEM}
-                                                        useTG={useTG}
-                                                        useTM={useTM}
-                                                        useUISM={useUISM}
-                                                        setTodoFromMessageBubble={
-                                                            setTodoFromMessageBubble
-                                                        }
-                                                        todoFromMessageBubble={
-                                                            todoFromMessageBubble
-                                                        }
-                                                    />
-                                                    <ResizeHandle key="sub-chat-resize-handle" />
-                                                </>
-                                            )}
-
-                                            {/* Main Chat Pane */}
-                                            <MainChatPanel
-                                                currentMainChatId={currentMainChatId}
-                                                incompleteTodoCount={incompleteCount}
-                                                isToDoVisible={isToDoVisible}
-                                                mainChatPanelSize={mainChatPanelSize}
-                                                myself={myself}
-                                                setIsToDoVisible={setIsToDoVisible}
-                                                setMainChatPanelSize={setMainChatPanelSize}
-                                                setMyself={setMyself}
-                                                setTodoFromMessageBubble={setTodoFromMessageBubble}
-                                                socket={socket}
-                                                todoFromMessageBubble={todoFromMessageBubble}
-                                                useCM={useCM}
-                                                usePM={usePM}
-                                                useSM={useSM}
-                                                useTEM={useTEM}
-                                                useTG={useTG}
-                                                useTM={useTM}
-                                                useUISM={useUISM}
-                                            />
-                                        </PanelGroup>
-                                    </Panel>
-                                </>
-                            )}
-
-                            {/* Thread Chat Pane */}
-                            {useCM.isThreadVisible === true && useCM.currentThreadChat && (
-                                <>
-                                    <ResizeHandle key="thread-chat-resize-handle" />
-                                    <ThreadPanel
-                                        currentThreadChatId={currentThreadChatId}
-                                        currentWindowHeight={height}
-                                        myself={myself}
-                                        setMyself={setMyself}
-                                        setTodoFromMessageBubble={setTodoFromMessageBubble}
-                                        socket={socket}
-                                        useCM={useCM}
-                                        useNM={useNM}
-                                        usePM={usePM}
-                                        useTEM={useTEM}
-                                        useTM={useTM}
-                                        useUISM={useUISM}
-                                    />
-                                </>
-                            )}
-
-                            {/* Create Task Pane. Gated on isActiveRoute
+                                {/* Create Task Pane. Gated on isActiveRoute
                                 because the Homes are keep-alive: without
                                 it this hidden pane would mount a second
                                 CreateTaskForm while the task page shows
                                 its own, and the two instances race over
                                 the shared `initialEmptyTaskId` — the
                                 loser hangs on "Preparing task…". */}
-                            {createPaneShown && !soloCreate && (
-                                <>
-                                    <ResizeHandle key="create-task-resize-handle" />
-                                    <CreateTaskPanel
-                                        myself={myself}
-                                        setMyself={setMyself}
-                                        socket={socket}
-                                        useCM={useCM}
-                                        useNM={useNM}
-                                        usePM={usePM}
-                                        useSM={useSM}
-                                        useTEM={useTEM}
-                                        useTM={useTM}
-                                        useUISM={useUISM}
-                                    />
-                                </>
-                            )}
+                                {createPaneShown && !soloCreate && (
+                                    <>
+                                        <ResizeHandle key="create-task-resize-handle" />
+                                        <CreateTaskPanel
+                                            myself={myself}
+                                            setMyself={setMyself}
+                                            socket={socket}
+                                            useCM={useCM}
+                                            useNM={useNM}
+                                            usePM={usePM}
+                                            useSM={useSM}
+                                            useTEM={useTEM}
+                                            useTM={useTM}
+                                            useUISM={useUISM}
+                                        />
+                                    </>
+                                )}
 
-                            {/* Task Preview Pane. See `isTaskPreviewPaneVisible`
+                                {/* Task Preview Pane. See `isTaskPreviewPaneVisible`
                         above for the derivation: to OPEN, it asks whether
                         SOMETHING is selected — deliberately NOT whether
                         `currentPreviewTask.id === currentPreviewTaskId`.
@@ -527,79 +549,80 @@ export const ChatHome = (props: ChatHomeProps) => {
                         deselects for a whole round trip, and unmounting across
                         that both flashes and drops the outgoing task's unsaved
                         body (`useTaskPreviewPaneVisible`). */}
-                            {(soloCreate || isTaskPreviewPaneVisible || holdPreviewPane) && (
-                                <>
-                                    <ResizeHandle key="task-preview-resize-handle" />
-                                    <TaskPreviewPanel
-                                        myself={myself}
-                                        setMyself={setMyself}
-                                        setTodoFromMessageBubble={setTodoFromMessageBubble}
-                                        socket={socket}
-                                        useCM={useCM}
-                                        useNM={useNM}
-                                        usePM={usePM}
-                                        useSM={useSM}
-                                        useTEM={useTEM}
-                                        useTM={useTM}
-                                        useUISM={useUISM}
-                                        createForm={
-                                            soloCreate ? (
-                                                <CreateTaskForm
-                                                    myself={myself}
-                                                    setMyself={setMyself}
-                                                    socket={socket}
-                                                    useCM={useCM}
-                                                    useNM={useNM}
-                                                    usePM={usePM}
-                                                    useSM={useSM}
-                                                    useTEM={useTEM}
-                                                    useTM={useTM}
-                                                    useUISM={useUISM}
-                                                />
-                                            ) : undefined
-                                        }
-                                        guardStaleTaskId
-                                    />
-                                </>
-                            )}
-
-                            {/* Chat Note Pane */}
-                            {isChatNotePaneVisible && (
-                                <>
-                                    <ResizeHandle key="chat-note-resize-handle" />
-                                    <ChatNotePanel
-                                        myself={myself}
-                                        setMyself={setMyself}
-                                        socket={socket}
-                                        useCM={useCM}
-                                        useNM={useNM}
-                                        usePM={usePM}
-                                        useTEM={useTEM}
-                                        useTM={useTM}
-                                        useUISM={useUISM}
-                                    />
-                                </>
-                            )}
-
-                            {/* Select Chat Pane if no pane is visible */}
-                            {useCM.isMainChatVisible === false &&
-                                useCM.isThreadVisible === false &&
-                                useTM.isCreatingTask.flag === false &&
-                                // The DERIVED pane state, not the raw flag: with
-                                // the flag true but nothing selected the pane
-                                // above stands down, so this fallback has to
-                                // stand up or the page is left blank.
-                                isTaskPreviewPaneVisible === false &&
-                                holdPreviewPane === false &&
-                                isChatNotePaneVisible === false && (
+                                {(soloCreate || isTaskPreviewPaneVisible || holdPreviewPane) && (
                                     <>
-                                        <ResizeHandle key="select-chat-resize-handle" />
-                                        <SelectChatPanel
-                                            setMainChatPanelSize={setMainChatPanelSize}
+                                        <ResizeHandle key="task-preview-resize-handle" />
+                                        <TaskPreviewPanel
+                                            myself={myself}
+                                            setMyself={setMyself}
+                                            setTodoFromMessageBubble={setTodoFromMessageBubble}
+                                            socket={socket}
+                                            useCM={useCM}
+                                            useNM={useNM}
+                                            usePM={usePM}
+                                            useSM={useSM}
+                                            useTEM={useTEM}
+                                            useTM={useTM}
+                                            useUISM={useUISM}
+                                            createForm={
+                                                soloCreate ? (
+                                                    <CreateTaskForm
+                                                        myself={myself}
+                                                        setMyself={setMyself}
+                                                        socket={socket}
+                                                        useCM={useCM}
+                                                        useNM={useNM}
+                                                        usePM={usePM}
+                                                        useSM={useSM}
+                                                        useTEM={useTEM}
+                                                        useTM={useTM}
+                                                        useUISM={useUISM}
+                                                    />
+                                                ) : undefined
+                                            }
+                                            guardStaleTaskId
                                         />
                                     </>
                                 )}
-                        </PanelGroup>
+
+                                {/* Chat Note Pane */}
+                                {isChatNotePaneVisible && (
+                                    <>
+                                        <ResizeHandle key="chat-note-resize-handle" />
+                                        <ChatNotePanel
+                                            myself={myself}
+                                            setMyself={setMyself}
+                                            socket={socket}
+                                            useCM={useCM}
+                                            useNM={useNM}
+                                            usePM={usePM}
+                                            useTEM={useTEM}
+                                            useTM={useTM}
+                                            useUISM={useUISM}
+                                        />
+                                    </>
+                                )}
+
+                                {/* Select Chat Pane if no pane is visible */}
+                                {useCM.isMainChatVisible === false &&
+                                    useCM.isThreadVisible === false &&
+                                    useTM.isCreatingTask.flag === false &&
+                                    // The DERIVED pane state, not the raw flag: with
+                                    // the flag true but nothing selected the pane
+                                    // above stands down, so this fallback has to
+                                    // stand up or the page is left blank.
+                                    isTaskPreviewPaneVisible === false &&
+                                    holdPreviewPane === false &&
+                                    isChatNotePaneVisible === false && (
+                                        <>
+                                            <ResizeHandle key="select-chat-resize-handle" />
+                                            <SelectChatPanel
+                                                setMainChatPanelSize={setMainChatPanelSize}
+                                            />
+                                        </>
+                                    )}
+                            </PanelGroup>
+                        </ListPaneFrame>
                     )}
 
                     {/* Modal for creating a new project — global flag-gated */}

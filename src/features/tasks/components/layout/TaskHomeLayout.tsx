@@ -5,6 +5,8 @@ import { useColorScheme } from "@mui/joy/styles";
 import { Panel, PanelGroup } from "react-resizable-panels";
 import { Socket } from "socket.io-client";
 
+import { ListPaneFrame } from "../../../../components/layout/listPane/ListPaneFrame";
+import { useListPane } from "../../../../components/layout/listPane/useListPane";
 import { DataState } from "../../../../components/ui/feedback/DataState";
 import { EmptyState } from "../../../../components/ui/feedback/EmptyState";
 import { SkeletonRows } from "../../../../components/ui/feedback/Skeleton";
@@ -131,6 +133,7 @@ export const TaskHomeLayout = ({
 
     const sidebarMin = useSidebarMinPercent(PANEL_GROUP_ID);
     const sidebarPanel = useFollowFloor(sidebarMin);
+    const listPane = useListPane("tasks", sidebarPanel);
     // With the preview AND the create form open, three 30% minimums left the sidebar exactly
     // 10%. The two forms give way so that all the minimums still add up to 100 at most.
     const sidePaneMin =
@@ -225,7 +228,7 @@ export const TaskHomeLayout = ({
     const renderCreateTaskPanel = () => (
         <>
             <ResizeHandle />
-            <Panel id={"4"} maxSize={80} minSize={sidePaneMin} order={4}>
+            <Panel id={"4"} maxSize={listPane.hidden ? 100 : 80} minSize={sidePaneMin} order={4}>
                 <Box sx={ls.mainPanel}>{renderCreateTaskForm()}</Box>
             </Panel>
         </>
@@ -237,7 +240,13 @@ export const TaskHomeLayout = ({
     const renderTaskPreviewPanel = () => (
         <>
             <ResizeHandle />
-            <Panel defaultSize={50} id={"3"} maxSize={80} minSize={sidePaneMin} order={3}>
+            <Panel
+                defaultSize={50}
+                id={"3"}
+                maxSize={listPane.hidden ? 100 : 80}
+                minSize={sidePaneMin}
+                order={3}
+            >
                 <Box sx={ls.mainPanel}>
                     {soloCreate ? (
                         renderCreateTaskForm()
@@ -370,47 +379,53 @@ export const TaskHomeLayout = ({
     };
 
     return (
-        <PanelGroup
-            autoSaveId="conditional"
-            direction="horizontal"
-            id={PANEL_GROUP_ID}
-            style={{ flex: 1 }}
-        >
-            <Panel
-                ref={sidebarPanel}
-                defaultSize={sidebarMin}
-                id={"1"}
-                maxSize={30}
-                minSize={sidebarMin}
-                order={1}
+        <ListPaneFrame pane={listPane}>
+            <PanelGroup
+                autoSaveId="conditional"
+                direction="horizontal"
+                id={PANEL_GROUP_ID}
+                style={{ flex: 1 }}
             >
-                <Box sx={ls.sidebarPanel}>
-                    <TaskSidebar
-                        myself={myself}
-                        setOpenJoinProject={setOpenJoinProject}
-                        useCM={useCM}
-                        usePM={usePM}
-                        useSM={useSM}
-                        useTEM={useTEM}
-                        useTM={useTM}
-                    />
-                </Box>
-            </Panel>
+                <Panel
+                    {...listPane.panelProps}
+                    defaultSize={sidebarMin}
+                    id={"1"}
+                    maxSize={30}
+                    minSize={sidebarMin}
+                    order={1}
+                >
+                    <Box sx={ls.sidebarPanel}>
+                        <TaskSidebar
+                            myself={myself}
+                            setOpenJoinProject={setOpenJoinProject}
+                            useCM={useCM}
+                            usePM={usePM}
+                            useSM={useSM}
+                            useTEM={useTEM}
+                            useTM={useTM}
+                        />
+                    </Box>
+                </Panel>
 
-            {usePM.currentProject && usePM.currentProject.projectId ? (
-                <>
-                    {(useTM.isTaskTableVisible ||
-                        useTM.isSprintBoardVisible ||
-                        useTM.isTaskDashboardVisible) && (
-                        <>
-                            <ResizeHandle />
-                            <Panel id={"2"} maxSize={85} minSize={30} order={2}>
-                                {renderMainContent()}
-                            </Panel>
-                        </>
-                    )}
+                {usePM.currentProject && usePM.currentProject.projectId ? (
+                    <>
+                        {(useTM.isTaskTableVisible ||
+                            useTM.isSprintBoardVisible ||
+                            useTM.isTaskDashboardVisible) && (
+                            <>
+                                <ResizeHandle />
+                                <Panel
+                                    id={"2"}
+                                    maxSize={listPane.hidden ? 100 : 85}
+                                    minSize={30}
+                                    order={2}
+                                >
+                                    {renderMainContent()}
+                                </Panel>
+                            </>
+                        )}
 
-                    {/* The panel must stay mounted across the
+                        {/* The panel must stay mounted across the
                         milestone→task transition. `setCurrentPreviewMilestoneId`
                         intentionally clears `currentPreviewTask` to undefined
                         so a stale task can't bleed through the milestone
@@ -426,23 +441,24 @@ export const TaskHomeLayout = ({
                         Pending-status milestone is clicked, then a
                         regular task in another column is clicked
                         rapidly afterward. */}
-                    {(soloCreate || previewPanelShown) && renderTaskPreviewPanel()}
-                    {/* No new task in an archived project (MIP-1693): the panel would open and
+                        {(soloCreate || previewPanelShown) && renderTaskPreviewPanel()}
+                        {/* No new task in an archived project (MIP-1693): the panel would open and
                         could not be used, so it is not offered. */}
-                    {createPanelShown && !soloCreate && renderCreateTaskPanel()}
-                    {/* `isTaskNotePaneVisible`, NOT `isTaskNoteVisible`:
+                        {createPanelShown && !soloCreate && renderCreateTaskPanel()}
+                        {/* `isTaskNotePaneVisible`, NOT `isTaskNoteVisible`:
                         closing every note tab leaves the flag set but each
                         branch inside `renderTaskNotePanel` gated off, which
                         painted an empty half-page panel with no way to
                         close it (the close button lives in the note header
                         that didn't render). See `isNotePaneVisible`. */}
-                    {useNM.isTaskNotePaneVisible &&
-                        useNM.currentTaskNoteChain &&
-                        renderTaskNotePanel()}
-                </>
-            ) : (
-                renderNoProjectPanel()
-            )}
-        </PanelGroup>
+                        {useNM.isTaskNotePaneVisible &&
+                            useNM.currentTaskNoteChain &&
+                            renderTaskNotePanel()}
+                    </>
+                ) : (
+                    renderNoProjectPanel()
+                )}
+            </PanelGroup>
+        </ListPaneFrame>
     );
 };

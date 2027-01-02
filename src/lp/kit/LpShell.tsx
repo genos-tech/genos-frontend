@@ -174,9 +174,12 @@ type ShellApi = {
  */
 export function LpShell({
     active,
+    followsApp,
     children,
 }: {
     active: NavKey;
+    /** The page takes its words from the app's catalog, so it reads in the app's direction. */
+    followsApp?: boolean;
     children: (api: ShellApi) => ReactNode;
 }) {
     const { lang, setLang, appHref } = useLpLang();
@@ -290,7 +293,16 @@ export function LpShell({
     );
 
     return (
-        <div ref={rootRef} className="lp-root" data-mode={mode} lang={lang} style={style}>
+        // Written in English and Japanese only: left to right, also for somebody whose app is
+        // in Arabic, which turns the whole document around (MIP-4283).
+        <div
+            ref={rootRef}
+            className="lp-root"
+            data-mode={mode}
+            dir={followsApp ? undefined : "ltr"}
+            lang={lang}
+            style={style}
+        >
             <a
                 className="lp-btn lp-btn--secondary lp-skip"
                 href="#lp-main"

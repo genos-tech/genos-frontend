@@ -10,7 +10,7 @@ import { loadedManual, loadManual, type LoadedManual } from "./manual/loadManual
 import { ManualMarkdown } from "./manual/ManualMarkdown";
 import { parseBlocks, plainText } from "./manual/markdown";
 import { hitPath, search } from "./manual/search";
-import { topicSummary } from "./manual/summary";
+import { topicDescription, topicSummary } from "./manual/summary";
 import { groupTopics, topicOrder } from "./manual/topics";
 import { DOCS_META } from "./seo/pageMeta";
 import { useDocumentMeta } from "./useDocumentMeta";
@@ -368,7 +368,7 @@ function DocsBody({ lang }: { lang: Lang }) {
     const topic = ready && topicId ? ready.manual.topics.find((t) => t.id === topicId) : undefined;
     useDocumentMeta({
         title: topic ? `${topic.title} | Genos` : DOCS_META[lang].title,
-        description: topic ? topicSummary(topic) : DOCS_META[lang].description,
+        description: topic ? topicDescription(topic, lang) : DOCS_META[lang].description,
         lang,
         path: topicId ? `/docs/${topicId}` : "/docs",
     });

@@ -2203,6 +2203,11 @@ export const ja: DeepPartial<FullMessages> = {
     },
     common: {
         skipToContent: "本文へスキップ",
+        // The button that hides the list beside Chats, Tasks and Notes, and brings it back.
+        listPane: {
+            hide: "一覧を隠す",
+            show: "一覧を表示",
+        },
         searchField: {
             clear: "検索をクリア",
         },
@@ -5407,7 +5412,7 @@ export const ja: DeepPartial<FullMessages> = {
                 claudeCodeAutoUpdate:
                     "プラグインをインストールしたら、自動更新を一度オンにします: /plugin → Marketplaces → genos → auto-update。表示されない場合は、先に Claude Code を更新してください。",
                 claudeCodeCommandLabel: "Claude Code のチャットで実行するコマンド",
-                claudeCodeCommandAria: "プラグインの 2 つのコマンドをコピー",
+                claudeCodeThen: "Enter を押してから、2 つ目のコマンドを貼り付けます。",
                 claudeCodeAloneLabel:
                     "プラグインなしの場合: 代わりにこの 1 行をターミナルで実行し、/mcp を実行します。スキルなしで Genos を接続します。",
                 // MIP-2978: the key path, said where a person decides how to connect. Machine-written draft, Ken to confirm.
@@ -10846,7 +10851,6 @@ export const ja: DeepPartial<FullMessages> = {
         codeSignInTitle: "2. サインイン",
         codeSignInNote: "Genos を選び、ブラウザで「許可」を押します。削除はオフのままです。",
         codeSetupTitle: "3. ルールを覚えさせて、新しいセッションを始める",
-        copyPluginAria: "プラグインの 2 つのコマンドをコピー",
         copySignInAria: "サインインのコマンドをコピー",
         copySetupAria: "セットアップのコマンドをコピー",
         waitingConnect: "Claude を待っています。",

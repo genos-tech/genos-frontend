@@ -2,6 +2,7 @@ import { Box } from "@mui/joy";
 import { Panel } from "react-resizable-panels";
 import type { Socket } from "socket.io-client";
 
+import { usePaneMaxSize } from "../../../../components/layout/listPane/listPaneContext";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
@@ -44,8 +45,9 @@ export const ThreadPanel = ({
     useUISM,
     setTodoFromMessageBubble,
 }: ThreadPanelProps) => {
+    const maxSize = usePaneMaxSize(70);
     return (
-        <Panel id={"5"} maxSize={70} minSize={25} order={5}>
+        <Panel id={"5"} maxSize={maxSize} minSize={25} order={5}>
             <Box
                 sx={{
                     height: "100%",

@@ -71,7 +71,7 @@ describe("the Genos plugin in Claude's plugin directory (MIP-3265)", () => {
     });
 
     it("Claude Code still installs from our own marketplace", () => {
-        expect(PLUGIN_COMMANDS).toContain("genos-tech/genos-claude-plugin");
+        expect(PLUGIN_COMMANDS[0]).toContain("genos-tech/genos-claude-plugin");
         expect(connectApp.claudeCodeSteps.join(" ")).not.toMatch(/directory/i);
     });
 });

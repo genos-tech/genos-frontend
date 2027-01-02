@@ -2,6 +2,7 @@ import { Box } from "@mui/joy";
 import { Panel } from "react-resizable-panels";
 import { Socket } from "socket.io-client";
 
+import { usePaneMaxSize } from "../../../../components/layout/listPane/listPaneContext";
 import { ResizeHandle } from "../../../../components/ui/ResizeHandle";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
@@ -30,6 +31,7 @@ export const TaskPreviewPanel = (props: TaskPreviewPanelProps) => {
     const { myself, setMyself, useUISM, socket, useTEM, usePM, useNM, useCM, useTM, useSM } =
         props;
 
+    const maxSize = usePaneMaxSize(85);
     // A MILESTONE preview leaves `currentPreviewTask` undefined and routes
     // through `currentPreviewKind` instead — `TaskPreview` has its own
     // milestone branch for that. Requiring `currentPreviewTask` therefore
@@ -52,7 +54,7 @@ export const TaskPreviewPanel = (props: TaskPreviewPanelProps) => {
         <>
             <ResizeHandle />
 
-            <Panel id={"4"} maxSize={85} minSize={35} order={4}>
+            <Panel id={"4"} maxSize={maxSize} minSize={35} order={4}>
                 <Box
                     sx={{
                         px: { xs: 1, md: 2 },

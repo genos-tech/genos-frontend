@@ -149,7 +149,17 @@ export const ConnectStep = ({
             ) : (
                 <>
                     <Card title={s.codePasteTitle}>
-                        <CopyBlock ariaLabel={s.copyPluginAria} text={PLUGIN_COMMANDS} />
+                        <CopyBlock
+                            ariaLabel={`${s.copy}: ${PLUGIN_COMMANDS[0]}`}
+                            text={PLUGIN_COMMANDS[0]}
+                        />
+                        <Typography level="body-sm" sx={{ color: g.text.secondary, my: 1.25 }}>
+                            {ai.claudeCodeThen}
+                        </Typography>
+                        <CopyBlock
+                            ariaLabel={`${s.copy}: ${PLUGIN_COMMANDS[1]}`}
+                            text={PLUGIN_COMMANDS[1]}
+                        />
                     </Card>
                     <Card title={s.codeSignInTitle}>
                         <CopyBlock

@@ -26,6 +26,7 @@ import { Box, Button, Chip, IconButton, List, Sheet, Typography } from "@mui/joy
 import { useColorScheme, useTheme } from "@mui/joy/styles";
 import { Socket } from "socket.io-client";
 
+import { HideListButton } from "../../../../components/layout/listPane/ListPaneButtons";
 import { FAB_CLEARANCE_VAR } from "../../../../components/layout/spotlightFabPosition";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { AvatarWithStatus } from "../../../../components/ui/avatars/avatarWithStatus";
@@ -2045,22 +2046,25 @@ const NoteSidebarBody = memo(function NoteSidebarBody(props: NoteSidebarBodyProp
                 minHeight: 0,
             }}
         >
-            <Box sx={{ flexShrink: 0, px: 1.5, pt: 1.5 }}>
-                <NoteSearchBar
-                    barRef={noteFilter.barRef}
-                    value={filterQuery}
-                    filterAction={
-                        <NoteTagFilterMenu
-                            selected={filterTagIds}
-                            tags={noteTags.tags}
-                            onClear={noteFilter.clearTags}
-                            onToggle={noteFilter.toggleTag}
-                        />
-                    }
-                    onChange={noteFilter.setQuery}
-                    onNewNote={() => void useNM.handleCreateNewMyNote(null)}
-                    onReopen={noteFilter.reopen}
-                />
+            <Box sx={{ flexShrink: 0, px: 1.5, pt: 1.5, display: "flex", gap: 0.5 }}>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <NoteSearchBar
+                        barRef={noteFilter.barRef}
+                        value={filterQuery}
+                        filterAction={
+                            <NoteTagFilterMenu
+                                selected={filterTagIds}
+                                tags={noteTags.tags}
+                                onClear={noteFilter.clearTags}
+                                onToggle={noteFilter.toggleTag}
+                            />
+                        }
+                        onChange={noteFilter.setQuery}
+                        onNewNote={() => void useNM.handleCreateNewMyNote(null)}
+                        onReopen={noteFilter.reopen}
+                    />
+                </Box>
+                <HideListButton />
             </Box>
 
             {/* Content */}

@@ -2,6 +2,7 @@ import { Box } from "@mui/joy";
 import { Panel } from "react-resizable-panels";
 import type { Socket } from "socket.io-client";
 
+import { usePaneMaxSize } from "../../../../components/layout/listPane/listPaneContext";
 import { ChatManagementState } from "../../../../hooks/chats/useChatManagement";
 import { ProjectManagementState } from "../../../../hooks/common/useProjectManagement";
 import { TeamManagementState } from "../../../../hooks/common/useTeamManagement";
@@ -34,8 +35,9 @@ export const ChatNotePanel = ({
     setMyself,
     useUISM,
 }: ChatNotePanelProps) => {
+    const maxSize = usePaneMaxSize(90);
     return (
-        <Panel id={"8"} maxSize={90} minSize={30} order={8}>
+        <Panel id={"8"} maxSize={maxSize} minSize={30} order={8}>
             <Box
                 sx={{
                     px: { xs: 1, md: 2 },

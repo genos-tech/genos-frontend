@@ -277,7 +277,9 @@ function PlansBody({ lang }: { lang: Lang }) {
 export default function GenosPlansPage() {
     return (
         <I18nProvider>
-            <LpShell active="plans">{({ lang }) => <PlansBody lang={lang} />}</LpShell>
+            <LpShell active="plans" followsApp>
+                {({ lang }) => <PlansBody lang={lang} />}
+            </LpShell>
         </I18nProvider>
     );
 }

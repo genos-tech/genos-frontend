@@ -45,6 +45,35 @@ describe("reactions and raised hands (MIP-3964)", () => {
         expect(sent).toEqual([[{ t: "ask" }, undefined]]);
     });
 
+    it("says it again, for those who had not yet been told that I am back (MIP-4055)", () => {
+        signalsConnected(line());
+        raiseHand(true);
+        signalsLost();
+        signalsConnected(line());
+        sent = [];
+        vi.advanceTimersByTime(5000);
+        const ask = [{ t: "ask" }, undefined];
+        const up = [{ t: "hand", up: true }, undefined];
+        expect(sent).toEqual([ask, up, ask, up]);
+    });
+
+    it("says nothing again once the connection or the call is gone, or the hand is down", () => {
+        signalsConnected(line());
+        signalsLost();
+        signalsConnected(line());
+        resetSignals();
+        signalsConnected(line());
+        raiseHand(true);
+        raiseHand(false);
+        sent = [];
+        vi.advanceTimersByTime(60_000);
+        // One call's worth of timers is left, and no hand in them.
+        expect(sent).toEqual([
+            [{ t: "ask" }, undefined],
+            [{ t: "ask" }, undefined],
+        ]);
+    });
+
     it("a reaction shows for a few seconds, mine too", () => {
         signalsConnected(line());
         react("🎉");

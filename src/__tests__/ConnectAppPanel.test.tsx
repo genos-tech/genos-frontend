@@ -132,14 +132,13 @@ describe("Connect your AI panel", () => {
         expect(screen.queryByText(ai.statusNone)).toBeNull();
     });
 
-    it("Claude Code: both plugin commands in one copy box, and the one-command connection on its own", async () => {
+    it("Claude Code: each plugin command in its own box, and the one-command connection on its own", async () => {
         render(<ConnectedAppsSection />);
-        const plugin = await screen.findByTestId("mcp-plugin-command");
-        expect(plugin.textContent).toBe(PLUGIN_COMMANDS);
-        expect(PLUGIN_COMMANDS.split("\n")).toEqual([
-            "/plugin marketplace add genos-tech/genos-claude-plugin",
-            "/plugin install genos@genos",
-        ]);
+        const add = await screen.findByTestId("mcp-plugin-command");
+        expect(add.textContent).toBe("/plugin marketplace add genos-tech/genos-claude-plugin");
+        const install = screen.getByTestId("mcp-plugin-command-2");
+        expect(install.textContent).toBe("/plugin install genos@genos");
+        expect(screen.getByText(ai.claudeCodeThen)).toBeInTheDocument();
         const block = screen.getByTestId("mcp-command");
         expect(block.textContent).toBe(`claude mcp add --transport http genos ${ADDRESS}`);
         expect(block.textContent).not.toMatch(/--header|ApiKey|team_id/);
@@ -460,13 +459,16 @@ describe("copying", () => {
         expect(writeText).toHaveBeenCalledWith(`claude mcp add --transport http genos ${ADDRESS}`);
     });
 
-    it("copies both plugin commands from one button", async () => {
+    // MIP-4262: pasted together they are one refused command, so no button copies both.
+    it("copies one plugin command at a time", async () => {
         render(<ConnectedAppsSection />);
         await screen.findByTestId("mcp-plugin-command");
         const user = userEvent.setup();
         const writeText = vi.spyOn(navigator.clipboard, "writeText");
-        await user.click(screen.getByRole("button", { name: ai.claudeCodeCommandAria }));
-        expect(writeText).toHaveBeenCalledWith(PLUGIN_COMMANDS);
+        for (const command of PLUGIN_COMMANDS) {
+            await user.click(screen.getByRole("button", { name: `${c.copy}: ${command}` }));
+            expect(writeText).toHaveBeenLastCalledWith(command);
+        }
     });
 
     it("selects the text and says so when the clipboard refuses", async () => {

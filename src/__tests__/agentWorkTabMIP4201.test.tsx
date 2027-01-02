@@ -353,3 +353,14 @@ describe("the words", () => {
         }
     });
 });
+
+describe("the open questions, on opening the Inbox (MIP-4279)", () => {
+    it("are read on the way in, and again on opening Agent work", async () => {
+        const refresh = vi.fn(async () => {});
+        const questions = { cards: [], history: [], openCount: 0, answer: vi.fn(), refresh };
+        open("/workspace/inbox/activities", { questions } as never);
+        await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+        await userEvent.click(await screen.findByRole("tab", { name: /Agent work/ }));
+        await waitFor(() => expect(refresh).toHaveBeenCalledTimes(2));
+    });
+});

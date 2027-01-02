@@ -3,6 +3,7 @@ import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 import { Box, List, Sheet } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 
+import { HideListButton } from "../../../../components/layout/listPane/ListPaneButtons";
 import { NavItem } from "../../../../components/ui/nav/NavItem";
 import { SectionHeader } from "../../../../components/ui/nav/SectionHeader";
 import { useAuth } from "../../../../context/authState";
@@ -223,16 +224,21 @@ const TaskSidebarBody = memo(function TaskSidebarBody(props: TaskSidebarBodyProp
                     }}
                 >
                     {/* Home Item */}
-                    <NavItem
-                        icon={<HomeRoundedIcon />}
-                        label={t.tasks.sidebar.home}
-                        selected={useTM.isTaskDashboardVisible}
-                        onClick={() => {
-                            useTM.setIsTaskDashboardVisible(true);
-                            useTM.setIsTaskTableVisible(false);
-                            useTM.setIsSprintBoardVisible(false);
-                        }}
-                    />
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                            <NavItem
+                                icon={<HomeRoundedIcon />}
+                                label={t.tasks.sidebar.home}
+                                selected={useTM.isTaskDashboardVisible}
+                                onClick={() => {
+                                    useTM.setIsTaskDashboardVisible(true);
+                                    useTM.setIsTaskTableVisible(false);
+                                    useTM.setIsSprintBoardVisible(false);
+                                }}
+                            />
+                        </Box>
+                        <HideListButton />
+                    </Box>
 
                     {/* Section Header - Views — Table and Sprint Board
                         aren't reachable on mobile (MobileTaskHome only
