@@ -154,6 +154,7 @@ export const services = {
             aiAppTaskStatus: "Task status changed",
             aiAppTaskCommented: "Task commented",
             aiAppCommentDeleted: "Task comment deleted",
+            aiAppTaskDeleted: "Task deleted",
             aiAppMilestoneCreated: "Milestone created",
             aiAppMilestoneStatus: "Milestone status changed",
             aiAppMilestoneDeleted: "Milestone deleted",

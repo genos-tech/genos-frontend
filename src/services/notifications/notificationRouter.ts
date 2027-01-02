@@ -424,8 +424,12 @@ export const buildActivityIntent = (
             // same one (`_activity_targets`).
             source: {
                 surfaceType: AI_APP_SURFACE,
-                // A notice about several things is no one task's to silence (MIP-4170).
-                taskId: activity.aiApp.count > 1 ? undefined : (first?.taskId ?? undefined),
+                // A notice about several things is no one task's to silence (MIP-4170). A new
+                // milestone with many tasks counts 1 and is `bulk`.
+                taskId:
+                    activity.aiApp.count > 1 || activity.aiApp.bulk
+                        ? undefined
+                        : (first?.taskId ?? undefined),
             },
             // Where the change is (the created task, the edited note), as the Activity row opens
             // it. Without it a click had nothing to go on and fell through to the chat page.

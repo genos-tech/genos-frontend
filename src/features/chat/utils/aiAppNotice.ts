@@ -17,6 +17,7 @@ const ACTION_CATEGORY: Record<string, string> = {
     "commented:comment": "ai_app_task_commented",
     "commented:note": "ai_app_note_commented",
     "deleted:comment": "ai_app_comment_deleted",
+    "deleted:task": "ai_app_task_deleted",
     "created:milestone": "ai_app_milestone_created",
     "status:milestone": "ai_app_milestone_status",
     "deleted:milestone": "ai_app_milestone_deleted",
@@ -58,6 +59,7 @@ export interface AiAppStrings {
     commented: string;
     commentedNote: string;
     deletedComment: string;
+    deletedTask: string;
     deletedNote: string;
     deletedMilestone: string;
     deletedTodo: string;
@@ -145,9 +147,12 @@ export function aiAppModalTarget(notice: AiAppNotice): AiAppModalTarget | null {
             ? `/workspace/tasks/project/${projectId}/task/${taskId}`
             : null;
     // A deleted item has nothing left to open: the modal would say "unavailable" (MIP-1923). A
-    // deleted comment still has its task, and a deleted to-do its list.
+    // deleted comment still has its task, a deleted to-do its list, and a deleted task keeps its
+    // row.
     if (notice.verb === "deleted") {
-        if (notice.kind === "comment") return taskHref ? { href: taskHref } : null;
+        if (notice.kind === "task" || notice.kind === "comment") {
+            return taskHref ? { href: taskHref } : null;
+        }
         return notice.kind === "todo" ? { todoList: true } : null;
     }
     switch (notice.kind) {
@@ -228,6 +233,8 @@ export function aiAppSentence(notice: AiAppNotice, s: AiAppStrings): string {
             return fill(s.commented, { name: notice.items[0]?.displayId || name });
         case "deleted":
             switch (notice.kind) {
+                case "task":
+                    return fill(s.deletedTask, { name });
                 case "comment":
                     return fill(s.deletedComment, { name: notice.items[0]?.displayId || name });
                 case "note":
