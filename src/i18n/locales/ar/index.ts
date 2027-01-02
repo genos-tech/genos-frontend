@@ -2879,6 +2879,8 @@ export const ar: DeepPartial<FullMessages> = {
                 paused: "متوقف مؤقتًا",
                 pausedWhy:
                     "الشخص الذي أضافه لم يعد يدير هذا الفريق. أضفه من جديد إذا كنت ما زلت بحاجة إليه.",
+                pausedBySupport:
+                    "أوقفه دعم Genos. قبل إضافته من جديد، راسل genos.support@genosai.dev.",
                 projectScopeAll: "المشاريع: كل ما تشارك فيه (اختر بعضها للتضييق)",
                 projectScopeSome: "المشاريع: المختارة فقط",
                 channelScopeRequired:

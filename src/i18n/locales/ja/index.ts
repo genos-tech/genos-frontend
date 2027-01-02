@@ -5662,6 +5662,8 @@ export const ja: DeepPartial<FullMessages> = {
                 paused: "一時停止中",
                 pausedWhy:
                     "追加した人がこのチームの管理者ではなくなりました。まだ必要な場合は、もう一度追加してください。",
+                pausedBySupport:
+                    "Genos サポートが停止しました。もう一度追加する前に、genos.support@genosai.dev までご連絡ください。",
                 projectScopeAll:
                     "プロジェクト: 自分が参加しているすべて (一部を選んで絞り込めます)",
                 projectScopeSome: "プロジェクト: 選択したもののみ",
