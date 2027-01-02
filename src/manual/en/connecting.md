@@ -20,7 +20,10 @@ The address looks like `https://<your Genos API address>/api/public/v1/mcp/core`
 
 You connect once, in two steps.
 
-1. In the Claude Code chat, run the two commands shown in the panel. They add the Genos plugin. If you are asked where to install it, choose Install for you. Then run /mcp, sign in to Genos, and choose the team and what Claude may do.
+1. In Claude Code, in a terminal, run the two commands shown in the panel. They add the Genos plugin. If you are asked where to install it, choose Install for you. Then run /mcp, sign in to Genos, and choose the team and what Claude may do.
+
+    In VS Code the two commands do not work. Type /plugins instead. Under Marketplaces, add `genos-tech/genos-claude-plugin`. Then under Plugins, install genos (from genos) and choose Install for you. To update it later, use the refresh icons in the same window.
+
 2. Run /genos:setup, then start a new session. Setup checks the connection. If you say yes, it saves the Genos rules to your memory file. It also suggests a skill pack for your work, which is optional.
 
 If the computer has no browser (SSH, a server), /mcp shows a sign-in address. Open it on another computer, then paste back the full address your browser ends on, within a minute of pressing Allow.

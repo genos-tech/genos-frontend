@@ -5357,9 +5357,11 @@ export const ja: DeepPartial<FullMessages> = {
                 ],
                 claudeCodeTitle: "Claude Code",
                 claudeCodeSteps: [
-                    "下の 2 つのプラグインコマンドを Claude Code のチャットで実行します（インストール先を聞かれたら Install for you を選びます）。続けて /mcp を実行して Genos にサインインし、チームと Claude に許可する内容を選んで「許可」を押します。",
+                    "ターミナルの Claude Code で、下の 2 つのプラグインコマンドを実行します（インストール先を聞かれたら Install for you を選びます）。続けて /mcp を実行して Genos にサインインし、チームと Claude に許可する内容を選んで「許可」を押します。",
                     "/genos:setup を実行してから、新しいセッションを始めます。接続を確認し、了承したあとで Genos のルールをメモリファイルに保存します。",
                 ],
+                claudeCodeVsCode:
+                    "VS Code では代わりに、{command} と入力し、Marketplaces でこれを追加してから、Plugins で genos（from genos）をインストールして Install for you を選びます。",
                 claudeCodeNoPlugin:
                     "プラグインなしの場合: 代わりにこのコマンドをターミナルで実行し、Claude Code で /mcp を実行します。スキルなしで Genos を接続します。",
                 claudeCodeNoBrowser:
@@ -5405,13 +5407,13 @@ export const ja: DeepPartial<FullMessages> = {
                 tabClaudeDesktop: "claude.ai と Desktop",
                 tabChatgpt: "ChatGPT",
                 claudeCodeSteps: [
-                    "次の 2 行を Claude Code のチャットで実行します（インストール先を聞かれたら Install for you を選びます）。続けて /mcp を実行して Genos にサインインし、チームと Claude に許可する内容を選びます。パスワードをもう一度求められることがあります。",
+                    "ターミナルの Claude Code で、次の 2 行を実行します（インストール先を聞かれたら Install for you を選びます）。続けて /mcp を実行して Genos にサインインし、チームと Claude に許可する内容を選びます。パスワードをもう一度求められることがあります。",
                     "/genos:setup を実行してから、新しいセッションを始めます。接続を確認し、あなたが了承したあとで Genos のルールをメモリファイルに保存し、作業に合うスキルパック（任意）を提案します。",
                 ],
                 // TODO(copy): MIP-3128 draft wording for a native reader.
                 claudeCodeAutoUpdate:
-                    "プラグインをインストールしたら、自動更新を一度オンにします: /plugin → Marketplaces → genos → auto-update。表示されない場合は、先に Claude Code を更新してください。",
-                claudeCodeCommandLabel: "Claude Code のチャットで実行するコマンド",
+                    "ターミナルでは、プラグインをインストールしたあと、自動更新を一度オンにします: /plugin → Marketplaces → genos → auto-update。表示されない場合は、先に Claude Code を更新してください。",
+                claudeCodeCommandLabel: "ターミナルの Claude Code で実行するコマンド",
                 claudeCodeThen: "Enter を押してから、2 つ目のコマンドを貼り付けます。",
                 claudeCodeAloneLabel:
                     "プラグインなしの場合: 代わりにこの 1 行をターミナルで実行し、/mcp を実行します。スキルなしで Genos を接続します。",
@@ -10850,7 +10852,7 @@ export const ja: DeepPartial<FullMessages> = {
         appAllowTitle: "2.「許可」を押す",
         appAllowNote: "Claude はタスクとノートを読み書きできます。削除はオフのままです。",
         appPasteTitle: "3. Claude に 1 行を貼り付ける",
-        codePasteTitle: "1. Claude Code のチャットに貼り付ける",
+        codePasteTitle: "1. ターミナルの Claude Code に貼り付ける",
         codeSignInTitle: "2. サインイン",
         codeSignInNote: "Genos を選び、ブラウザで「許可」を押します。削除はオフのままです。",
         codeSetupTitle: "3. ルールを覚えさせて、新しいセッションを始める",

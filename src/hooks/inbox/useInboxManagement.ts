@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
     useOpenAgentQuestions,
@@ -6,6 +6,10 @@ import {
 } from "../../features/inbox/hooks/useOpenAgentQuestions";
 import { popInboxItems } from "../../features/inbox/services/popInboxItems";
 import { isActivityItemType, isUnreadItem } from "../../features/inbox/utils/inboxItemTypes";
+import {
+    useSupportReports,
+    type SupportReportsState,
+} from "../../features/safety/answer/useSupportReports";
 import { inWebPart } from "../../features/webPart/webPart";
 import { InboxItemProps } from "../../types/common";
 
@@ -16,7 +20,8 @@ export interface InboxManagementState {
      *  bottom bar and the app icon show (MIP-1627; they used to count requests only). */
     unReadInboxItemCount: number;
     setUnReadInboxItemCount: (count: number) => void;
-    /** Requests not answered yet: the Requests tab's count. */
+    /** Requests not answered yet: the Requests tab's count. Includes the reports waiting for Genos
+     *  support that are not Inbox rows (MIP-4300), as `unReadInboxItemCount` does. */
     unReadRequestCount: number;
     /** Unread activities: the Activities tab's count. */
     unReadActivityCount: number;
@@ -27,6 +32,8 @@ export interface InboxManagementState {
     /** Open questions waiting on the person: counted next to the unread items, never inside
      *  `unReadInboxItemCount` (that one counts rows). */
     openQuestionCount?: number;
+    /** The reports waiting for Genos support: nothing for everybody else. */
+    support?: SupportReportsState;
 }
 
 /** The inbox rows that arrived or changed since the app started: what makes the agent questions
@@ -49,6 +56,18 @@ export const useInboxManagement = (teamId: string = ""): InboxManagementState =>
     // and the cards all use it, so the app asks the server once.
     const [startedAt] = useState(() => Date.now());
     const questions = useOpenAgentQuestions(teamId, arrivedSince(inboxItems, startedAt));
+
+    // One shared read of the reports waiting for Genos support (MIP-4300), for the same reason.
+    const reportsInInbox = useMemo(
+        () =>
+            new Set(
+                inboxItems
+                    .filter((item) => !isActivityItemType(item.itemType))
+                    .map((item) => String(item.itemOptionals?.report_id ?? ""))
+            ),
+        [inboxItems]
+    );
+    const support = useSupportReports(reportsInInbox);
 
     const countUnReadInboxItem = (inboxItems: InboxItemProps[]): number =>
         inboxItems.filter(isUnreadItem).length;
@@ -79,10 +98,10 @@ export const useInboxManagement = (teamId: string = ""): InboxManagementState =>
         const activities = countUnReadInboxItem(
             inboxItems.filter((item) => isActivityItemType(item.itemType))
         );
-        setUnReadRequestCount(requests);
+        setUnReadRequestCount(requests + support.waiting);
         setUnReadActivityCount(activities);
-        setUnReadInboxItemCount(requests + activities);
-    }, [inboxItems]);
+        setUnReadInboxItemCount(requests + support.waiting + activities);
+    }, [inboxItems, support.waiting]);
 
     return {
         inboxItems,
@@ -94,5 +113,6 @@ export const useInboxManagement = (teamId: string = ""): InboxManagementState =>
         funcSetInboxItems,
         questions,
         openQuestionCount: questions.openCount,
+        support,
     };
 };

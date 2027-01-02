@@ -40,12 +40,12 @@ export const connectAi = {
     tabChatgpt: "ChatGPT",
     // Claude Code.
     claudeCodeSteps: [
-        "Run these two commands in the Claude Code chat (if asked where to install, choose Install for you). Then run /mcp, sign in to Genos, and choose the team and what Claude may do. Genos may ask for your password again.",
+        "In Claude Code, in a terminal, run these two commands (if asked where to install, choose Install for you). Then run /mcp, sign in to Genos, and choose the team and what Claude may do. Genos may ask for your password again.",
         "Run /genos:setup, then start a new session. Setup checks the connection, saves the Genos rules to your memory file after your yes, and suggests an optional skill pack for your work.",
     ],
     claudeCodeAutoUpdate:
-        "After installing the plugin, turn on auto-update once: /plugin → Marketplaces → genos → auto-update. If you do not see it, update Claude Code first.",
-    claudeCodeCommandLabel: "Commands for the Claude Code chat",
+        "In a terminal, after installing the plugin, turn on auto-update once: /plugin → Marketplaces → genos → auto-update. If you do not see it, update Claude Code first.",
+    claudeCodeCommandLabel: "Commands for Claude Code in a terminal",
     claudeCodeThen: "Press Enter, then paste the second command:",
     claudeCodeAloneLabel:
         "No plugin? Run this one command in your terminal instead, then run /mcp. It connects Genos without the skills.",

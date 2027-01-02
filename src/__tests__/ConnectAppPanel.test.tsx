@@ -139,6 +139,13 @@ describe("Connect your AI panel", () => {
         const install = screen.getByTestId("mcp-plugin-command-2");
         expect(install.textContent).toBe("/plugin install genos@genos");
         expect(screen.getByText(ai.claudeCodeThen)).toBeInTheDocument();
+        // VS Code's panel has no `/plugin`: it gets its window and the name to add (MIP-4297).
+        const marketplace = screen.getByTestId("mcp-plugin-marketplace");
+        expect(marketplace.textContent).toBe("genos-tech/genos-claude-plugin");
+        expect(marketplace.getAttribute("dir")).toBe("ltr");
+        expect(
+            screen.getByText(c.claudeCodeVsCode.replace("{command}", "/plugins"))
+        ).toBeInTheDocument();
         const block = screen.getByTestId("mcp-command");
         expect(block.textContent).toBe(`claude mcp add --transport http genos ${ADDRESS}`);
         expect(block.textContent).not.toMatch(/--header|ApiKey|team_id/);

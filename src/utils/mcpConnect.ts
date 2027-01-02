@@ -72,13 +72,21 @@ export const GLAMA_CONNECTOR_URL = "https://glama.ai/mcp/connectors/dev.genosai/
 export const CLAUDE_PLUGIN_DIRECTORY_URL =
     "https://claude.ai/customize/plugins/id/b148d850-07a6-453e-9d75-ac961d86c1fa%40anthropic-plugin-directory?via=directory";
 /**
- * The two Claude Code commands, typed in a chat. Each is shown and copied by itself: pasted
+ * The two commands, typed in Claude Code in a terminal. Each is shown and copied by itself: pasted
  * together, Claude Code reads them as one command and neither runs (MIP-4262).
  */
+export const PLUGIN_MARKETPLACE = "genos-tech/genos-claude-plugin";
 export const PLUGIN_COMMANDS = [
-    "/plugin marketplace add genos-tech/genos-claude-plugin",
+    `/plugin marketplace add ${PLUGIN_MARKETPLACE}`,
     "/plugin install genos@genos",
 ] as const;
+/**
+ * The same plugin in the VS Code panel, which has no `/plugin` command (it answers "/plugin isn't
+ * available in this environment."). `/plugins` opens a window: `PLUGIN_MARKETPLACE` is added under
+ * Marketplaces, then genos is installed under Plugins (MIP-4297). `/mcp` and `/genos:setup` are the
+ * same there.
+ */
+export const VS_CODE_PLUGINS_COMMAND = "/plugins";
 /** Typed in a Claude Code chat after the plugin: sign in to Genos. */
 export const CLAUDE_CODE_SIGN_IN_COMMAND = "/mcp";
 /** Typed in a Claude Code chat after signing in: saves the Genos rules (after a yes). */

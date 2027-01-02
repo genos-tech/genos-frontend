@@ -5,12 +5,12 @@ import { withSafety } from "../../../i18n/sections/safety";
 import { g } from "../../../theme/tokens";
 import { extractYYYYMMDDHHMM } from "../../../utils/dateUtils";
 import { ReportCard } from "./ReportCard";
-import type { useSupportReports } from "./useSupportReports";
+import type { SupportReportsState } from "./useSupportReports";
 
-type Props = NonNullable<ReturnType<typeof useSupportReports>>;
+type Props = NonNullable<SupportReportsState["list"]>;
 
 /** The reports for Genos support, above the reader's own requests. */
-export const SupportReports = ({ rows, more, loading, failed }: Props) => {
+export const SupportReports = ({ rows, more, loading, failed, onSettled }: Props) => {
     const { t } = useTranslation(withSafety);
     const a = t.safety.answer;
     return (
@@ -32,6 +32,8 @@ export const SupportReports = ({ rows, more, loading, failed }: Props) => {
                             {extractYYYYMMDDHHMM(row.createdAt)}
                         </Typography>
                     }
+                    onAnswered={() => onSettled(row.id)}
+                    onGone={() => onSettled(row.id)}
                 />
             ))}
             {failed && (

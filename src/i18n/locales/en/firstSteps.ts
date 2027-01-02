@@ -35,7 +35,7 @@ export const firstSteps = {
     appAllowTitle: "2. Press Allow",
     appAllowNote: "Claude may read and write tasks and notes. Deleting stays off.",
     appPasteTitle: "3. Paste one line into Claude",
-    codePasteTitle: "1. Paste in the Claude Code chat",
+    codePasteTitle: "1. Paste in Claude Code, in a terminal",
     codeSignInTitle: "2. Sign in",
     codeSignInNote: "Choose Genos, then press Allow in the browser. Deleting stays off.",
     codeSetupTitle: "3. Let it learn the rules, then start a new session",
