@@ -6,7 +6,7 @@ import { useTokenSession } from "../common/useTokenSession";
 /** Who is in one project, as the person signed in may see it (`GET /project/profile/`). */
 export type ProjectPeople = {
     name: string;
-    /** Members and the owner. */
+    /** Members, admitted guests and the owner. */
     memberIds: ReadonlySet<string>;
     /** Whether this person may add others: the server takes it from any member of the project's
      *  own team, and the app not in an archived or shared-from-another-team project. */
@@ -36,11 +36,18 @@ const read = (answer: Record<string, unknown>, viewer: Viewer): ProjectPeople | 
     const rows = answer.projectMembers as Row[];
     const memberIds = new Set<string>();
     for (const row of rows) if (row.userId != null) memberIds.add(String(row.userId));
+    // Guests are in the project but not in `projectMembers` (MIP-4315). Absent on an older server.
+    const guestIds = Array.isArray(answer.projectGuestIds)
+        ? answer.projectGuestIds.map(String)
+        : [];
+    for (const id of guestIds) memberIds.add(id);
     const owner = answer.ownerUserId == null ? null : String(answer.ownerUserId);
     if (owner) memberIds.add(owner);
     const me = String(viewer.userId ?? "");
     const guest =
-        owner !== me && rows.find((row) => String(row.userId) === me)?.memberRole === "guest";
+        owner !== me &&
+        (guestIds.includes(me) ||
+            rows.find((row) => String(row.userId) === me)?.memberRole === "guest");
     return {
         name: typeof answer.projectName === "string" ? answer.projectName : "",
         memberIds,

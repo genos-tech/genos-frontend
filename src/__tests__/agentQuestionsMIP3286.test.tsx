@@ -58,6 +58,19 @@ describe("service", () => {
         expect(recommendedOption({ options: ["A"], recommendation: "something else" })).toBeNull();
     });
 
+    // MIP-4314: the server reads which option a recommendation with a reason means.
+    it("takes the option the server names, and claims none it does not", () => {
+        const said = { ...wire, recommendation: "Later: nothing waits for it" };
+        expect(recommendedOption(mapQuestion({ ...said, recommended_option: "Later" })!)).toBe(
+            "Later"
+        );
+        expect(recommendedOption(mapQuestion({ ...said, recommended_option: null })!)).toBeNull();
+        // Not one of the buttons, so no button.
+        expect(
+            recommendedOption(mapQuestion({ ...said, recommended_option: "Soon" })!)
+        ).toBeNull();
+    });
+
     it("drops a row it could not answer", () => {
         expect(mapQuestion({ ...wire, comment_id: undefined })).toBeNull();
         expect(mapQuestion({ ...wire, question: "  " })).toBeNull();

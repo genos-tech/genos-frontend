@@ -1,5 +1,5 @@
 import { CssVarsProvider } from "@mui/joy/styles";
-import { render as rtlRender, screen, waitFor, within } from "@testing-library/react";
+import { act, render as rtlRender, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -180,7 +180,7 @@ describe("DeveloperSettingsSection", () => {
         render(<DeveloperSettingsSection teamId="t1" />);
 
         await user.type(
-            screen.getByPlaceholderText(/your-app.example.com/i),
+            await screen.findByPlaceholderText(/your-app\.example\.com/i),
             "https://x.example/h"
         );
         await user.click(screen.getByRole("button", { name: /Add webhook/i }));
@@ -204,7 +204,7 @@ describe("DeveloperSettingsSection", () => {
         render(<DeveloperSettingsSection teamId="t1" />);
 
         await user.type(
-            screen.getByPlaceholderText(/your-app.example.com/i),
+            await screen.findByPlaceholderText(/your-app\.example\.com/i),
             "https://localhost/h"
         );
         await user.click(screen.getByRole("button", { name: /Add webhook/i }));
@@ -219,7 +219,7 @@ describe("DeveloperSettingsSection", () => {
         createWebhook.mockResolvedValue({ status: "limit", limit: 3, used: 3 });
         render(<DeveloperSettingsSection teamId="t1" />);
         await user.type(
-            screen.getByPlaceholderText(/your-app\.example\.com/i),
+            await screen.findByPlaceholderText(/your-app\.example\.com/i),
             "https://x.example/h"
         );
         await user.click(screen.getByRole("button", { name: /Add webhook/i }));
@@ -233,7 +233,7 @@ describe("DeveloperSettingsSection", () => {
         createWebhook.mockResolvedValue({ status: "limit", limit: 0, used: 0 });
         render(<DeveloperSettingsSection teamId="t1" />);
         await user.type(
-            screen.getByPlaceholderText(/your-app\.example\.com/i),
+            await screen.findByPlaceholderText(/your-app\.example\.com/i),
             "https://x.example/h"
         );
         await user.click(screen.getByRole("button", { name: /Add webhook/i }));
@@ -293,6 +293,41 @@ describe("DeveloperSettingsSection", () => {
         const chip = await screen.findByText("Paused");
         expect(chip.closest("button")).toBeNull();
         expect(screen.queryByText(/no longer manages this team/)).not.toBeInTheDocument();
+    });
+
+    // MIP-4313: the server refuses a member's webhook list with a 403.
+    it("shows a member who can add a webhook, and no form they cannot use", async () => {
+        listWebhooks.mockResolvedValue("forbidden");
+        render(<DeveloperSettingsSection teamId="t1" />);
+        expect(
+            await screen.findByText("Only a team owner or editor can add a webhook.")
+        ).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Add webhook" })).toBeNull();
+        expect(screen.queryByText("No webhooks yet.")).toBeNull();
+    });
+
+    it("shows the form to somebody who may add one, once the list has answered", async () => {
+        let answer: (rows: unknown[]) => void = () => {};
+        listWebhooks.mockReturnValue(new Promise((done) => (answer = done)));
+        render(<DeveloperSettingsSection teamId="t1" />);
+        expect(screen.queryByRole("button", { name: "Add webhook" })).toBeNull();
+        answer([]);
+        expect(await screen.findByRole("button", { name: "Add webhook" })).toBeInTheDocument();
+        expect(screen.queryByText("Only a team owner or editor can add a webhook.")).toBeNull();
+    });
+
+    it("keeps the team shown now when the team before answers late", async () => {
+        let answerBefore: (rows: "forbidden") => void = () => {};
+        listWebhooks.mockReturnValueOnce(new Promise((done) => (answerBefore = done)));
+        const view = render(<DeveloperSettingsSection teamId="t1" />);
+        view.rerender(
+            <CssVarsProvider>
+                <DeveloperSettingsSection teamId="t2" />
+            </CssVarsProvider>
+        );
+        expect(await screen.findByRole("button", { name: "Add webhook" })).toBeInTheDocument();
+        await act(async () => answerBefore("forbidden"));
+        expect(screen.getByRole("button", { name: "Add webhook" })).toBeInTheDocument();
     });
 
     it("does not try to load webhooks without a team", async () => {

@@ -160,6 +160,10 @@ describe("the assignee field", () => {
             "a guest",
             { ownerUserId: "m1", projectMembers: [{ userId: "me", memberRole: "guest" }] },
         ],
+        [
+            "a guest named beside the roster",
+            { ownerUserId: "m1", projectMembers: [], projectGuestIds: ["me"] },
+        ],
     ])("tells the person to ask a member, and assigns nothing: %s", async (_, over) => {
         get.mockResolvedValue(project(over));
         const onSet = vi.fn();
@@ -170,6 +174,16 @@ describe("the assignee field", () => {
         await userEvent.click(screen.getByRole("button", { name: "OK" }));
         expect(add).not.toHaveBeenCalled();
         expect(onSet).not.toHaveBeenCalled();
+    });
+
+    // MIP-4315: an admitted guest is named beside the roster, not in it.
+    it("marks no admitted guest, in the list or under the field", async () => {
+        get.mockResolvedValue(project({ projectGuestIds: ["x1"] }));
+        render(<Field first={outsider} />);
+        await open();
+        await waitFor(() => expect(options()).toHaveLength(3));
+        expect(options().some((o) => o.includes(MARK))).toBe(false);
+        expect(screen.queryByText(MARK)).toBeNull();
     });
 
     it("marks somebody already assigned, with a way to add them", async () => {

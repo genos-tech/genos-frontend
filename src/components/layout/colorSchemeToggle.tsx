@@ -4,16 +4,29 @@ import LightModeIcon from "@mui/icons-material/LightMode";
 import IconButton, { IconButtonProps } from "@mui/joy/IconButton";
 import { useColorScheme } from "@mui/joy/styles";
 
-import { useThemePreference } from "../../hooks/common/themePreferenceContext";
+import {
+    THEME_PREFERENCE_STORAGE_KEY,
+    ThemePreferenceContext,
+} from "../../hooks/common/themePreferenceContext";
 import { useTranslation } from "../../i18n";
 import { AppTooltip } from "../ui/AppTooltip";
 
 export const ColorSchemeToggle = (props: IconButtonProps) => {
     const { onClick, sx, ...other } = props;
-    const { mode } = useColorScheme();
+    const { mode, setMode } = useColorScheme();
+    const stored = React.useContext(ThemePreferenceContext);
     // Through the stored preference (same as Settings > General > Theme), so the
-    // choice survives a reload and follows the account.
-    const { setPreference } = useThemePreference();
+    // choice survives a reload and follows the account. The signed-out pages have no
+    // provider (MIP-4304): there Joy keeps the choice for the reload, and it is stored
+    // where the app looks for it after sign-in.
+    const choose = (next: "light" | "dark") => {
+        if (stored) {
+            stored.setPreference(next);
+            return;
+        }
+        setMode(next);
+        window.localStorage.setItem(THEME_PREFERENCE_STORAGE_KEY, next);
+    };
     const { t } = useTranslation();
     const [mounted, setMounted] = React.useState(false);
     React.useEffect(() => {
@@ -43,9 +56,9 @@ export const ColorSchemeToggle = (props: IconButtonProps) => {
                 ]}
                 onClick={(event) => {
                     if (mode === "light") {
-                        setPreference("dark");
+                        choose("dark");
                     } else {
-                        setPreference("light");
+                        choose("light");
                     }
                     onClick?.(event);
                 }}

@@ -32,6 +32,9 @@ export type AgentQuestion = {
     options: string[];
     /** The asking agent's recommendation: the text of one option, or free words. */
     recommendation: string;
+    /** The option the server reads in the recommendation, by the same rule that records a tap on
+     *  it as "took the recommendation". Absent on an older server. */
+    recommendedOption?: string | null;
     dueDate: string | null;
     askedBy: { id: string; name: string } | null;
     askedAt: string;
@@ -51,6 +54,7 @@ type WireQuestion = {
     question?: string;
     options?: unknown;
     recommendation?: string | null;
+    recommended_option?: string | null;
     due_date?: string | null;
     asked_by?: { id?: string; name?: string } | null;
     asked_at?: string;
@@ -75,6 +79,7 @@ export const mapQuestion = (w: WireQuestion): AgentQuestion | null => {
         question,
         options,
         recommendation: (w.recommendation ?? "").trim(),
+        recommendedOption: w.recommended_option ?? null,
         dueDate: w.due_date ?? null,
         askedBy: w.asked_by?.id ? { id: w.asked_by.id, name: w.asked_by.name ?? "" } : null,
         askedAt: w.asked_at ?? "",
@@ -82,8 +87,12 @@ export const mapQuestion = (w: WireQuestion): AgentQuestion | null => {
     };
 };
 
-/** The option the asking agent recommends, when its recommendation names one (any letter case). */
-export const recommendedOption = (q: Pick<AgentQuestion, "options" | "recommendation">) => {
+/** The option the asking agent recommends: the one the server names (MIP-4314), else the one the
+ *  recommendation repeats exactly (any letter case). `null` when neither is certain. */
+export const recommendedOption = (
+    q: Pick<AgentQuestion, "options" | "recommendation" | "recommendedOption">
+) => {
+    if (q.recommendedOption && q.options.includes(q.recommendedOption)) return q.recommendedOption;
     const wanted = q.recommendation.toLowerCase();
     if (wanted === "") return null;
     return q.options.find((o) => o.toLowerCase() === wanted) ?? null;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
@@ -143,6 +143,10 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
     const [teamKeys, setTeamKeys] = useState<TeamApiKey[] | null>(null);
     const [hooks, setHooks] = useState<WebhookEndpoint[]>([]);
     const [loaded, setLoaded] = useState(false);
+    // The team whose webhook list has answered. The form waits for it, so that a member, who
+    // may not add one, never sees it (MIP-4313).
+    const [hookAccess, setHookAccess] = useState<{ teamId: string | null; allowed: boolean }>();
+    const hooksAllowed = hookAccess?.teamId === teamId ? hookAccess.allowed : null;
 
     // The plaintext, held in memory only until dismissed. Never written
     // to state that outlives the panel, and never re-fetchable.
@@ -186,29 +190,34 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
     const wantsChat = hookEvents.some((e) => CHANNEL_SCOPED_EVENTS.includes(e));
 
     const { getToken, sessionKey } = useTokenSession(accessToken);
+    // Only the newest read is shown: a slow one for the team before must not answer for this one.
+    const latestRead = useRef(0);
     const refresh = useCallback(async () => {
+        const read = ++latestRead.current;
         const [k, w, tk] = await Promise.all([
             listApiKeys(getToken()),
             teamId ? listWebhooks(getToken(), teamId) : Promise.resolve([]),
             teamId ? listTeamApiKeys(getToken(), teamId) : Promise.resolve(null),
         ]);
+        if (read !== latestRead.current) return;
         setKeys(k ?? []);
         setTeamKeys(tk);
-        // `null` means the request failed OR the caller isn't a team
-        // manager — the endpoint 403s/404s for non-managers. Either way
-        // an empty list is the honest render; the create form below
-        // surfaces the real reason if they try.
-        setHooks(w ?? []);
+        // After a failed read (`null`) an empty list is the honest render, and the create
+        // form below surfaces the real reason if they try.
+        const allowed = w !== "forbidden";
+        setHooks(w === "forbidden" ? [] : (w ?? []));
+        setHookAccess({ teamId, allowed });
         setLoaded(true);
         // Scope options are for the create form only, so a failure here
         // yields empty lists rather than an error — a webhook that needs
         // no scope must still be creatable.
-        if (teamId) {
+        if (teamId && allowed) {
             // `userId` is deliberately not on the auth context (it
             // outlives logout as a last-signed-in marker), so it comes
             // from localStorage the same way every other caller reads it.
             const userId = localStorage.getItem("userId") ?? "";
-            setScopeOptions(await listScopeOptions(getToken(), teamId, userId));
+            const options = await listScopeOptions(getToken(), teamId, userId);
+            if (read === latestRead.current) setScopeOptions(options);
         }
     }, [getToken, teamId]);
 
@@ -764,224 +773,242 @@ export const DeveloperSettingsSection = ({ teamId }: Props) => {
                     {d.webhooks.blurb}
                 </Typography>
 
-                {freshSecret && (
-                    <Alert
-                        color="warning"
-                        startDecorator={<WarningAmberRoundedIcon />}
-                        sx={{ alignItems: "flex-start" }}
-                        variant="soft"
-                    >
-                        <Stack spacing={1} sx={{ minWidth: 0, width: "100%" }}>
-                            <Typography level="title-sm">{d.oneShot.secretTitle}</Typography>
-                            <Typography level="body-xs">{d.oneShot.secretBody}</Typography>
-                            <Stack alignItems="center" direction="row" spacing={1}>
-                                <Input
-                                    size="sm"
-                                    sx={{ flex: 1, fontFamily: "monospace", minWidth: 0 }}
-                                    value={freshSecret}
-                                    readOnly
-                                />
-                                <CopyIconButton
-                                    thing={d.oneShot.thingSecret}
-                                    value={freshSecret}
-                                    variant="soft"
-                                />
-                            </Stack>
-                            <Button
-                                color="neutral"
-                                size="sm"
-                                sx={{ alignSelf: "flex-start" }}
-                                variant="soft"
-                                onClick={() => setFreshSecret(null)}
-                            >
-                                {d.oneShot.dismiss}
-                            </Button>
-                        </Stack>
-                    </Alert>
+                {hooksAllowed === false && (
+                    <Typography level="body-sm">{d.webhooks.managerOnly}</Typography>
                 )}
+                {hooksAllowed && (
+                    <>
+                        {freshSecret && (
+                            <Alert
+                                color="warning"
+                                startDecorator={<WarningAmberRoundedIcon />}
+                                sx={{ alignItems: "flex-start" }}
+                                variant="soft"
+                            >
+                                <Stack spacing={1} sx={{ minWidth: 0, width: "100%" }}>
+                                    <Typography level="title-sm">
+                                        {d.oneShot.secretTitle}
+                                    </Typography>
+                                    <Typography level="body-xs">{d.oneShot.secretBody}</Typography>
+                                    <Stack alignItems="center" direction="row" spacing={1}>
+                                        <Input
+                                            size="sm"
+                                            sx={{ flex: 1, fontFamily: "monospace", minWidth: 0 }}
+                                            value={freshSecret}
+                                            readOnly
+                                        />
+                                        <CopyIconButton
+                                            thing={d.oneShot.thingSecret}
+                                            value={freshSecret}
+                                            variant="soft"
+                                        />
+                                    </Stack>
+                                    <Button
+                                        color="neutral"
+                                        size="sm"
+                                        sx={{ alignSelf: "flex-start" }}
+                                        variant="soft"
+                                        onClick={() => setFreshSecret(null)}
+                                    >
+                                        {d.oneShot.dismiss}
+                                    </Button>
+                                </Stack>
+                            </Alert>
+                        )}
 
-                <Input
-                    error={!!hookError}
-                    placeholder={d.webhooks.urlPlaceholder}
-                    size="sm"
-                    sx={{ minWidth: 0 }}
-                    value={hookUrl}
-                    onChange={(e) => {
-                        setHookUrl(e.target.value);
-                        setHookError(null);
-                    }}
-                />
-                <Stack direction="row" flexWrap="wrap" spacing={1.5} useFlexGap>
-                    {WEBHOOK_EVENTS.map((ev) => (
-                        <Checkbox
-                            key={ev}
-                            checked={hookEvents.includes(ev)}
-                            label={ev}
+                        <Input
+                            error={!!hookError}
+                            placeholder={d.webhooks.urlPlaceholder}
                             size="sm"
-                            onChange={(e) =>
-                                setHookEvents((prev) =>
-                                    e.target.checked ? [...prev, ev] : prev.filter((x) => x !== ev)
-                                )
-                            }
+                            sx={{ minWidth: 0 }}
+                            value={hookUrl}
+                            onChange={(e) => {
+                                setHookUrl(e.target.value);
+                                setHookError(null);
+                            }}
                         />
-                    ))}
-                </Stack>
-                {/* Project filter — OPTIONAL. Nothing selected means every
-                    project, which is what this endpoint did before scope
-                    existed, so the copy has to say so or an empty picker
-                    reads as "you will receive nothing". */}
-                {scopeOptions.projects.length > 0 && (
-                    <Box sx={{ minWidth: 0 }}>
-                        <Typography level="body-xs" sx={{ opacity: 0.7, mb: 0.5 }}>
-                            {hookProjectIds.length === 0
-                                ? d.webhooks.projectScopeAll
-                                : d.webhooks.projectScopeSome}
-                        </Typography>
                         <Stack direction="row" flexWrap="wrap" spacing={1.5} useFlexGap>
-                            {scopeOptions.projects.map((p) => (
+                            {WEBHOOK_EVENTS.map((ev) => (
                                 <Checkbox
-                                    key={p.id}
-                                    checked={hookProjectIds.includes(p.id)}
-                                    label={p.name}
+                                    key={ev}
+                                    checked={hookEvents.includes(ev)}
+                                    label={ev}
                                     size="sm"
                                     onChange={(e) =>
-                                        setHookProjectIds((prev) =>
+                                        setHookEvents((prev) =>
                                             e.target.checked
-                                                ? [...prev, p.id]
-                                                : prev.filter((x) => x !== p.id)
+                                                ? [...prev, ev]
+                                                : prev.filter((x) => x !== ev)
                                         )
                                     }
                                 />
                             ))}
                         </Stack>
-                    </Box>
-                )}
+                        {/* Project filter — OPTIONAL. Nothing selected means every
+                    project, which is what this endpoint did before scope
+                    existed, so the copy has to say so or an empty picker
+                    reads as "you will receive nothing". */}
+                        {scopeOptions.projects.length > 0 && (
+                            <Box sx={{ minWidth: 0 }}>
+                                <Typography level="body-xs" sx={{ opacity: 0.7, mb: 0.5 }}>
+                                    {hookProjectIds.length === 0
+                                        ? d.webhooks.projectScopeAll
+                                        : d.webhooks.projectScopeSome}
+                                </Typography>
+                                <Stack direction="row" flexWrap="wrap" spacing={1.5} useFlexGap>
+                                    {scopeOptions.projects.map((p) => (
+                                        <Checkbox
+                                            key={p.id}
+                                            checked={hookProjectIds.includes(p.id)}
+                                            label={p.name}
+                                            size="sm"
+                                            onChange={(e) =>
+                                                setHookProjectIds((prev) =>
+                                                    e.target.checked
+                                                        ? [...prev, p.id]
+                                                        : prev.filter((x) => x !== p.id)
+                                                )
+                                            }
+                                        />
+                                    ))}
+                                </Stack>
+                            </Box>
+                        )}
 
-                {/* Channel allow-list — REQUIRED once a chat event is
+                        {/* Channel allow-list — REQUIRED once a chat event is
                     ticked, and only rendered then. DMs are absent from
                     `scopeOptions.channels` entirely: offering one and
                     then rejecting it would have implied that routing a
                     private conversation to an external URL is a
                     supported idea that merely failed validation. */}
-                {wantsChat && (
-                    <Box sx={{ minWidth: 0 }}>
-                        <Typography level="body-xs" sx={{ opacity: 0.7, mb: 0.5 }}>
-                            {d.webhooks.channelScopeRequired}
-                        </Typography>
-                        {scopeOptions.channels.length === 0 ? (
-                            <Typography color="warning" level="body-xs">
-                                {d.webhooks.noEligibleChannels}
-                            </Typography>
-                        ) : (
-                            <Stack direction="row" flexWrap="wrap" spacing={1.5} useFlexGap>
-                                {scopeOptions.channels.map((c) => (
-                                    <Checkbox
-                                        key={c.id}
-                                        checked={hookChannelIds.includes(c.id)}
-                                        label={c.title}
-                                        size="sm"
-                                        onChange={(e) =>
-                                            setHookChannelIds((prev) =>
-                                                e.target.checked
-                                                    ? [...prev, c.id]
-                                                    : prev.filter((x) => x !== c.id)
-                                            )
-                                        }
-                                    />
-                                ))}
-                            </Stack>
-                        )}
-                    </Box>
-                )}
-
-                {hookError && (
-                    <Typography color="danger" level="body-xs">
-                        {hookError}
-                    </Typography>
-                )}
-                <Button
-                    loading={hookBusy}
-                    size="sm"
-                    startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
-                    sx={{ alignSelf: "flex-start" }}
-                    disabled={
-                        !teamId ||
-                        !hookUrl.trim() ||
-                        hookEvents.length === 0 ||
-                        (wantsChat && hookChannelIds.length === 0)
-                    }
-                    onClick={onCreateHook}
-                >
-                    {d.webhooks.create}
-                </Button>
-
-                {loaded && hooks.length === 0 && (
-                    <EmptyState body={d.webhooks.empty} data-empty="webhooks" size="xs" />
-                )}
-                {hooks.map((h) => (
-                    <Sheet
-                        key={h.id}
-                        sx={{ borderRadius: 8, p: 1.25, minWidth: 0 }}
-                        variant="soft"
-                    >
-                        <Stack
-                            alignItems="center"
-                            direction="row"
-                            spacing={1}
-                            sx={{ minWidth: 0 }}
-                        >
-                            <Box sx={{ minWidth: 0, flex: 1 }}>
-                                <Typography level="title-sm" noWrap>
-                                    {h.url}
+                        {wantsChat && (
+                            <Box sx={{ minWidth: 0 }}>
+                                <Typography level="body-xs" sx={{ opacity: 0.7, mb: 0.5 }}>
+                                    {d.webhooks.channelScopeRequired}
                                 </Typography>
-                                <Typography level="body-xs" sx={{ opacity: 0.7 }} noWrap>
-                                    {h.events.join(", ")}
-                                </Typography>
+                                {scopeOptions.channels.length === 0 ? (
+                                    <Typography color="warning" level="body-xs">
+                                        {d.webhooks.noEligibleChannels}
+                                    </Typography>
+                                ) : (
+                                    <Stack
+                                        direction="row"
+                                        flexWrap="wrap"
+                                        spacing={1.5}
+                                        useFlexGap
+                                    >
+                                        {scopeOptions.channels.map((c) => (
+                                            <Checkbox
+                                                key={c.id}
+                                                checked={hookChannelIds.includes(c.id)}
+                                                label={c.title}
+                                                size="sm"
+                                                onChange={(e) =>
+                                                    setHookChannelIds((prev) =>
+                                                        e.target.checked
+                                                            ? [...prev, c.id]
+                                                            : prev.filter((x) => x !== c.id)
+                                                    )
+                                                }
+                                            />
+                                        ))}
+                                    </Stack>
+                                )}
                             </Box>
-                            {/* The server disables an endpoint after 10
+                        )}
+
+                        {hookError && (
+                            <Typography color="danger" level="body-xs">
+                                {hookError}
+                            </Typography>
+                        )}
+                        <Button
+                            loading={hookBusy}
+                            size="sm"
+                            startDecorator={<AddRoundedIcon sx={{ fontSize: 16 }} />}
+                            sx={{ alignSelf: "flex-start" }}
+                            disabled={
+                                !teamId ||
+                                !hookUrl.trim() ||
+                                hookEvents.length === 0 ||
+                                (wantsChat && hookChannelIds.length === 0)
+                            }
+                            onClick={onCreateHook}
+                        >
+                            {d.webhooks.create}
+                        </Button>
+
+                        {loaded && hooks.length === 0 && (
+                            <EmptyState body={d.webhooks.empty} data-empty="webhooks" size="xs" />
+                        )}
+                        {hooks.map((h) => (
+                            <Sheet
+                                key={h.id}
+                                sx={{ borderRadius: 8, p: 1.25, minWidth: 0 }}
+                                variant="soft"
+                            >
+                                <Stack
+                                    alignItems="center"
+                                    direction="row"
+                                    spacing={1}
+                                    sx={{ minWidth: 0 }}
+                                >
+                                    <Box sx={{ minWidth: 0, flex: 1 }}>
+                                        <Typography level="title-sm" noWrap>
+                                            {h.url}
+                                        </Typography>
+                                        <Typography level="body-xs" sx={{ opacity: 0.7 }} noWrap>
+                                            {h.events.join(", ")}
+                                        </Typography>
+                                    </Box>
+                                    {/* The server disables an endpoint after 10
                                 consecutive failures, and pauses one whose
                                 maker no longer manages the team; support can
                                 switch one off too. Saying so is the difference
                                 between "our webhooks stopped" and a support
                                 ticket. */}
-                            {!h.isActive &&
-                                (h.consecutiveFailures >= MAX_WEBHOOK_FAILURES ? (
-                                    <Chip color="danger" size="sm" variant="soft">
-                                        {d.webhooks.disabled}
-                                    </Chip>
-                                ) : (
-                                    <PausedChip
-                                        label={d.webhooks.paused}
-                                        why={
-                                            h.pausedBy === "support"
-                                                ? d.webhooks.pausedBySupport
-                                                : h.pausedBy === null
-                                                  ? null
-                                                  : d.webhooks.pausedWhy
-                                        }
-                                    />
-                                ))}
-                            <CopyIconButton thing={d.oneShot.thingUrl} value={h.url} />
-                            <AppTooltip title={d.webhooks.delete}>
-                                <IconButton
-                                    aria-label={fmt(d.webhooks.deleteNamed, { name: h.url })}
-                                    color="danger"
-                                    size="sm"
-                                    variant="plain"
-                                    onClick={() =>
-                                        setPendingRemoval({
-                                            kind: "webhook",
-                                            id: h.id,
-                                            name: h.url,
-                                        })
-                                    }
-                                >
-                                    <DeleteOutlineRoundedIcon sx={{ fontSize: 16 }} />
-                                </IconButton>
-                            </AppTooltip>
-                        </Stack>
-                    </Sheet>
-                ))}
+                                    {!h.isActive &&
+                                        (h.consecutiveFailures >= MAX_WEBHOOK_FAILURES ? (
+                                            <Chip color="danger" size="sm" variant="soft">
+                                                {d.webhooks.disabled}
+                                            </Chip>
+                                        ) : (
+                                            <PausedChip
+                                                label={d.webhooks.paused}
+                                                why={
+                                                    h.pausedBy === "support"
+                                                        ? d.webhooks.pausedBySupport
+                                                        : h.pausedBy === null
+                                                          ? null
+                                                          : d.webhooks.pausedWhy
+                                                }
+                                            />
+                                        ))}
+                                    <CopyIconButton thing={d.oneShot.thingUrl} value={h.url} />
+                                    <AppTooltip title={d.webhooks.delete}>
+                                        <IconButton
+                                            color="danger"
+                                            size="sm"
+                                            variant="plain"
+                                            aria-label={fmt(d.webhooks.deleteNamed, {
+                                                name: h.url,
+                                            })}
+                                            onClick={() =>
+                                                setPendingRemoval({
+                                                    kind: "webhook",
+                                                    id: h.id,
+                                                    name: h.url,
+                                                })
+                                            }
+                                        >
+                                            <DeleteOutlineRoundedIcon sx={{ fontSize: 16 }} />
+                                        </IconButton>
+                                    </AppTooltip>
+                                </Stack>
+                            </Sheet>
+                        ))}
+                    </>
+                )}
             </Stack>
 
             {/* Revoke and delete take effect at once and have no undo (the key's

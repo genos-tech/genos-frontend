@@ -16,7 +16,7 @@ import {
 } from "../services/agentQuestions";
 
 type Props = {
-    question: Pick<AgentQuestion, "options" | "recommendation">;
+    question: Pick<AgentQuestion, "options" | "recommendation" | "recommendedOption">;
     outcome?: QuestionOutcome;
     /** A tapped option (a string) or the text typed for a question that has no options. */
     onAnswer: (answer: string | { text: string }) => void;
@@ -36,6 +36,11 @@ type Props = {
 export const QuestionAnswerControls = ({ question, outcome, onAnswer, savedText }: Props) => {
     const { t } = useTranslation(withInbox);
     const recommended = recommendedOption(question);
+    // The words under the buttons say why, or recommend something else: shown unless the solid
+    // button already says all of it.
+    const showRecommendation =
+        question.recommendation !== "" &&
+        question.recommendation.toLowerCase() !== recommended?.toLowerCase();
     const settled = outcome?.kind === "saved" || outcome?.kind === "already" ? outcome : null;
     const saving = outcome?.kind === "saving";
     // A question with no options takes a few words instead (MIP-3310). Optional like the taps.
@@ -173,8 +178,7 @@ export const QuestionAnswerControls = ({ question, outcome, onAnswer, savedText 
                             </Button>
                         );
                     })}
-                    {/* The agent recommended something that is not one of the options. */}
-                    {question.recommendation !== "" && recommended === null && (
+                    {showRecommendation && (
                         <Typography
                             level="body-xs"
                             startDecorator={<StarRoundedIcon sx={{ fontSize: 14 }} />}
