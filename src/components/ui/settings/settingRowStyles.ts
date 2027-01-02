@@ -45,6 +45,23 @@ type SettingRowStyleOptions = {
     filled?: boolean;
 };
 
+/**
+ * A row with its control beside the words, when the phone app says that the iPhone's text is set
+ * large (`data-large-text` on the page): there a drop-down takes most of the row and leaves the
+ * words one to a line, over which it then lies. The control goes below its words. A switch or a
+ * radio is small and stays beside them.
+ */
+export const SETTING_ROW_LARGE_TEXT = {
+    "html[data-large-text] &:not(:has(input[type='checkbox'], input[type='radio']))": {
+        flexDirection: "column",
+        alignItems: "flex-start",
+        "& > *": { maxWidth: "100%" },
+        // The space that stood between the two is now above the control.
+        "& > :not(:first-of-type)": { marginInlineStart: 0, marginLeft: 0, marginTop: 1 },
+        "& > :first-of-type": { flex: "none", width: "100%" },
+    },
+} as const;
+
 export const settingRowSx = ({
     disabled = false,
     filled = false,

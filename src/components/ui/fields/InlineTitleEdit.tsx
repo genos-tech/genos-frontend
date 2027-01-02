@@ -10,6 +10,7 @@ import {
 import { Box } from "@mui/joy";
 import type { SxProps } from "@mui/joy/styles/types";
 
+import { TEXT_SIZE_EVENT } from "../../../features/webPart/phoneTextSize";
 import { g, type, type TypeLevel } from "../../../theme/tokens";
 import { isImeComposing } from "../../../utils/ime";
 import { plainButtonSx } from "../plainButtonStyles";
@@ -142,7 +143,10 @@ export const InlineTitleEdit = ({
             node.style.overflowY = node.scrollHeight > cap ? "auto" : "hidden";
         };
         fit();
-        if (typeof ResizeObserver === "undefined") return;
+        // The phone's text size changes the height of a line, not the width of the field.
+        window.addEventListener(TEXT_SIZE_EVENT, fit);
+        const unhear = () => window.removeEventListener(TEXT_SIZE_EVENT, fit);
+        if (typeof ResizeObserver === "undefined") return unhear;
         let width = node.clientWidth;
         const observer = new ResizeObserver(() => {
             if (node.clientWidth === width) return;
@@ -150,7 +154,10 @@ export const InlineTitleEdit = ({
             fit();
         });
         observer.observe(node);
-        return () => observer.disconnect();
+        return () => {
+            unhear();
+            observer.disconnect();
+        };
     }, [wrap, draft, maxLines]);
 
     // The text the edit started from: what Escape and a refused title go back to. It is

@@ -790,6 +790,41 @@ input[type="checkbox"] {
     }
 }
 
+/* A phone is narrow: the editor's own sizes (3em, 2em) gave a heading seven lines. The note's
+   name above stays one step larger than these (`NoteTitleField`). */
+@media (max-width: 599.95px) {
+    .bn-editor [data-content-type="heading"] {
+        --level: 1.5em;
+    }
+    .bn-editor [data-content-type="heading"][data-level="2"] {
+        --level: 1.3em;
+    }
+    .bn-editor [data-content-type="heading"][data-level="3"] {
+        --level: 1.15em;
+    }
+    .bn-editor [data-content-type="heading"][data-level="4"] {
+        --level: 1em;
+    }
+    .bn-editor [data-content-type="heading"][data-level="5"] {
+        --level: 0.9em;
+    }
+    .bn-editor [data-content-type="heading"][data-level="6"] {
+        --level: 0.8em;
+    }
+}
+
+/* At the iPhone's large text sizes the body is already big: headings grow less than it does, or a
+   short one fills the screen (MIP-4358). */
+html[data-large-text] .bn-editor [data-content-type="heading"] {
+    --level: 1.25em;
+}
+html[data-large-text] .bn-editor [data-content-type="heading"][data-level="2"] {
+    --level: 1.15em;
+}
+html[data-large-text] .bn-editor [data-content-type="heading"][data-level="3"] {
+    --level: 1.08em;
+}
+
 .bn-note-body-box-light .bn-editor-section,
 .bn-note-body-box-dark .bn-editor-section {
     background-color: var(--editor-bg);

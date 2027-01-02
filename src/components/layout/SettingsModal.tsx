@@ -960,14 +960,14 @@ export const LlmModelSection = () => {
                     {tierBadgeLabel(data.tier, t)}
                 </Typography>
             </Stack>
-            <Typography level="body-xs" sx={{ mb: 1.5 }}>
-                {/* The legacy copy promises "a separate daily quota per
-                    model" — untrue once credits rule, since the
-                    per-model caps stop being enforced. */}
-                {creditsMode
-                    ? t.settings.llmModel.creditsDescription
-                    : t.settings.llmModel.description}
-            </Typography>
+            {/* With credits there is nothing to add: the "AI credits" card already says how they
+                are spent. The legacy copy promises "a separate daily quota per model", which is
+                untrue once credits rule, since the per-model caps stop being enforced. */}
+            {!creditsMode && (
+                <Typography level="body-xs" sx={{ mb: 1.5 }}>
+                    {t.settings.llmModel.description}
+                </Typography>
+            )}
 
             <SettingRow
                 alignItems="center"
