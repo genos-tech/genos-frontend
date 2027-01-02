@@ -3,12 +3,7 @@ import { Link } from "react-router-dom";
 import { CONTACT_EMAIL } from "./kit/links";
 import { LpShell } from "./kit/LpShell";
 import { PROCESSORS } from "./privacyProcessors";
-import {
-    IN_FORCE_ON_EN,
-    IN_FORCE_ON_JA,
-    PUBLISHED_ON_EN,
-    PUBLISHED_ON_JA,
-} from "./reportTextsDates";
+import { IN_FORCE_ON_EN, IN_FORCE_ON_JA } from "./reportTextsDates";
 import { PRIVACY_META } from "./seo/pageMeta";
 import { useDocumentMeta } from "./useDocumentMeta";
 
@@ -73,10 +68,81 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * account-deletion lines, the AI-use count in the English "What we collect", and the app in the
  * GIPHY line. Reports, blocks and the check before sending (MIP-3634). The same day: the Genos
  * for Mac paragraph (MIP-3503).
+ *
+ * The section on connected AI apps (MIP-4307), drafted on 2027-01-02, not yet seen by counsel.
+ * Its facts are those of genos-api: the consent page and the tools of `origin/views/public/mcp`,
+ * `services/mcp_connections.py` (disconnecting), `services/credential_revocation.py` (password
+ * reset), `services/account_deletion.py`, `services/housekeeping_prune.py` (the 90 days),
+ * `views/common/mcp_connection_views.py` and `security_event_views.py` (what a team sees). Change it when one of them changes.
  */
 
-const LAST_UPDATED_JA = `最終更新日：${PUBLISHED_ON_JA}（通報、ブロック、送信前の確認についての記載は、${IN_FORCE_ON_JA}から適用します）`;
-const LAST_UPDATED_EN = `Last updated: ${PUBLISHED_ON_EN} (what it says about reports, blocks and the check before sending applies from ${IN_FORCE_ON_EN})`;
+const UPDATED_ON_JA = "2027年1月2日";
+const UPDATED_ON_EN = "January 2, 2027";
+const LAST_UPDATED_JA = `最終更新日：${UPDATED_ON_JA}（通報、ブロック、送信前の確認についての記載は、${IN_FORCE_ON_JA}から適用します）`;
+const LAST_UPDATED_EN = `Last updated: ${UPDATED_ON_EN} (what it says about reports, blocks and the check before sending applies from ${IN_FORCE_ON_EN})`;
+
+// Connected AI apps (MIP-4307). Each paragraph is a lead-in and its text, and each Japanese text is
+// one string, as above.
+const CONNECTED_APPS_JA: [lead: string, text: string][] = [
+    [
+        "",
+        "ChatGPT や Claude などの AI アプリを Genos に接続できます。接続したアプリは、あなたが選んだチームで、あなたとして Genos を使います。サインインして接続するときは、アプリが求める許可を Genos が表示します。「あなたが見られる内容を読む」（必ず含まれます）、「変更を行う」（外せます）、「削除と、アクセスできる人の変更を許可する」（チェックを入れない限りオフです）の 3 つです。",
+    ],
+    [
+        "アプリが受け取る内容",
+        "：アプリが Genos に求めた内容を、あなたが許可した範囲で受け取ります。読み取りの許可では、選んだチームであなたが見られるものすべてが対象になり得ます。たとえば、チャットのメッセージ（ダイレクトメッセージを含みます）、タスク、ノート、To-Do、ファイル名と画像、チームのメンバーの名前とメールアドレスです。Google カレンダーや GitHub を連携している場合は、選んだチームにかかわらず、あなたのカレンダーの予定と、あなたのアカウントで見られるプルリクエストも読み取れます。変更の許可があると、あなたとして作成や変更もできます。3 つ目の許可があると、削除や、アクセスできる人の変更もできます。",
+    ],
+    [
+        "受け取る事業者",
+        "：アプリを運営する事業者です（例：ChatGPT は OpenAI、Claude は Anthropic）。アプリに渡った内容は、当サービスではなく、その事業者の利用規約とプライバシーポリシーに従って扱われます。当サービスは、その扱いを管理できません。",
+    ],
+    [
+        "チームの中で見える内容",
+        "：選んだチームのオーナーと編集者は、あなたがアプリを接続したこと、許可した内容、最後に使われた日時を確認でき（オーナーはメールアドレスも確認できます）、役割に応じて、そのチームへのアプリのアクセスを終了できます。チームのオーナーは、接続に関するセキュリティの記録（IP アドレスとブラウザの情報を含みます）も確認できます。",
+    ],
+    [
+        "接続をやめる",
+        "：「設定 → Developer → 接続済みアプリ」で「取り消す」を押します。アプリのトークンは削除され、次のリクエストから拒否されます。アプリがすでに受け取った内容はその事業者に残ります。アプリが書き込んだ内容は Genos に残りますが、未送信のチャットの下書きは削除されます。パスワードを再設定した場合や、アカウントを削除した場合も、すべての接続が終了します。API キーで接続したアプリは、「設定 → Developer → APIキー」でそのキーを取り消すと使えなくなります。",
+    ],
+    [
+        "当サービスが保存する内容",
+        "：リクエストを確認し、接続の一覧を表示するために、アプリの名前と登録されたアドレス、許可した内容、チーム、最後に使われた日時を保存します。この記録は、接続を解除してから 90 日後、またはアカウントを削除したときに削除されます。AI アプリの呼び出しログとセキュリティの記録については、第 5 項をご覧ください。",
+    ],
+];
+const CONNECTED_APPS_EN: [lead: string, text: string][] = [
+    [
+        "",
+        "You can connect an AI app, such as ChatGPT or Claude, to Genos. It then uses Genos as you, in the teams you choose. When you connect with a sign-in, Genos shows what the app asks to do: “Read what you can see” (always part of it), “Make changes” (you can untick it) and “Allow deleting and changing who has access” (off unless you tick it).",
+    ],
+    [
+        "What the app receives:",
+        " what it asks Genos for, within what you allowed. With read access that can be anything you can see in those teams, such as chat messages (including direct messages), tasks, notes, to-dos, file names and pictures, and your teammates’ names and email addresses. If you connected Google Calendar or GitHub, it can also read your calendar events and the pull requests your account can see, whichever teams you chose. With change access it can also create and change things as you. With the third permission it can also delete things and change who has access.",
+    ],
+    [
+        "Who receives it:",
+        " the company that runs the app (for example OpenAI for ChatGPT, Anthropic for Claude). What the app has received is handled under that company’s terms and privacy policy, not ours, and we do not control it.",
+    ],
+    [
+        "Who in your team sees it:",
+        " the owner and editors of a team you chose can see that you connected the app, what you allowed and when it was last used (the owner also sees your email address), and can end the app’s access to that team, as their role allows. The team’s owner can also read security log entries about the connection, with the IP address and browser.",
+    ],
+    [
+        "Ending it:",
+        " Settings → Developer → Connected apps → Revoke. The app’s tokens are deleted and it is refused from its next request. What it already received stays with that company. What it wrote stays in Genos, except chat drafts you have not sent, which are deleted. Resetting your password or deleting your account also ends every connection. An app you connected with an API key is ended by revoking that key under Settings → Developer → API keys.",
+    ],
+    [
+        "What we keep:",
+        " to check each request and to show you your connections, we keep the app’s name and registered address, what you allowed, the teams and when it was last used. This record is deleted 90 days after you disconnect the app, or when you delete your account. The AI-app call log and the security records are described under Retention & deletion.",
+    ],
+];
+
+const leadParagraphs = (paragraphs: [lead: string, text: string][]) =>
+    paragraphs.map(([lead, text]) => (
+        <p key={text}>
+            {lead && <b>{lead}</b>}
+            {text}
+        </p>
+    ));
 
 // Approved by Ken on 2026-12-24 (MIP-3663). The two periods are those of
 // `prune_housekeeping` in genos-api (sets `skill_report_notes`, `skill_reports`). In one string so
@@ -233,7 +299,11 @@ const JA_SECTIONS: Section[] = [
         ),
     },
     {
-        heading: "4. データの保存と削除",
+        heading: "4. 接続した AI アプリ",
+        body: leadParagraphs(CONNECTED_APPS_JA),
+    },
+    {
+        heading: "5. データの保存と削除",
         body: (
             <>
                 <p>
@@ -306,11 +376,11 @@ const JA_SECTIONS: Section[] = [
         ),
     },
     {
-        heading: "5. 安全管理措置",
+        heading: "6. 安全管理措置",
         body: "通信の暗号化（TLS）、アクセス制御など、合理的な安全管理措置を講じています。",
     },
     {
-        heading: "6. 開示・訂正・利用停止等の請求",
+        heading: "7. 開示・訂正・利用停止等の請求",
         body: (
             <>
                 <p>
@@ -331,11 +401,11 @@ const JA_SECTIONS: Section[] = [
         ),
     },
     {
-        heading: "7. 改定",
+        heading: "8. 改定",
         body: "本ポリシーを改定する場合は、本ページで告知します。",
     },
     {
-        heading: "8. 事業者情報",
+        heading: "9. 事業者情報",
         body: (
             <>
                 事業者情報は
@@ -409,6 +479,10 @@ const EN_SECTIONS: Section[] = [
                 <p>{REPORTS_READERS_EN}</p>
             </>
         ),
+    },
+    {
+        heading: "Connected AI apps",
+        body: leadParagraphs(CONNECTED_APPS_EN),
     },
     {
         heading: "Retention & deletion",

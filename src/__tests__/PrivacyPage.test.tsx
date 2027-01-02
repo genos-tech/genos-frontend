@@ -15,12 +15,7 @@ import { describe, expect, it } from "vitest";
 
 import PrivacyPage from "../lp/PrivacyPage";
 import { PROCESSORS } from "../lp/privacyProcessors";
-import {
-    IN_FORCE_ON_EN,
-    IN_FORCE_ON_JA,
-    PUBLISHED_ON_EN,
-    PUBLISHED_ON_JA,
-} from "../lp/reportTextsDates";
+import { IN_FORCE_ON_EN, IN_FORCE_ON_JA } from "../lp/reportTextsDates";
 
 const EXPECTED_PROCESSORS = [
     "Railway",
@@ -73,11 +68,9 @@ describe("PrivacyPage", () => {
 
     it("says when it was last updated, in both languages, under the title", () => {
         renderPage();
-        const ja = screen.getByText(
-            new RegExp(`^最終更新日：${PUBLISHED_ON_JA}.*${IN_FORCE_ON_JA}`)
-        );
+        const ja = screen.getByText(new RegExp(`^最終更新日：2027年1月2日.*${IN_FORCE_ON_JA}`));
         const en = screen.getByText(
-            new RegExp(`^Last updated: ${PUBLISHED_ON_EN}.*${IN_FORCE_ON_EN}`)
+            new RegExp(`^Last updated: January 2, 2027.*${IN_FORCE_ON_EN}`)
         );
         const header = screen.getByRole("heading", { level: 1 }).closest("header");
         expect(header).toContainElement(ja);
@@ -125,6 +118,41 @@ describe("PrivacyPage", () => {
             "It does not say whether someone reported or blocked you.",
         ])
             expect(text).toContain(sentence);
+    });
+
+    // MIP-4307: what a connected AI app receives, who gets it and how to end it.
+    it("says what a connected AI app receives and how to disconnect it, in both languages", () => {
+        const { container } = renderPage();
+        const { ja, en } = splitText(container.textContent ?? "");
+        for (const [text, sentences] of [
+            [
+                ja,
+                [
+                    "4. 接続した AI アプリ",
+                    "ダイレクトメッセージを含みます",
+                    "メンバーの名前とメールアドレス",
+                    "その事業者の利用規約とプライバシーポリシーに従って扱われます",
+                    "「設定 → Developer → 接続済みアプリ」で「取り消す」",
+                    "未送信のチャットの下書きは削除されます",
+                    "接続を解除してから 90 日後",
+                    "チームのオーナーと編集者は",
+                ],
+            ],
+            [
+                en,
+                [
+                    "Connected AI apps",
+                    "including direct messages",
+                    "your teammates’ names and email addresses",
+                    "handled under that company’s terms and privacy policy",
+                    "Settings → Developer → Connected apps → Revoke",
+                    "except chat drafts you have not sent",
+                    "deleted 90 days after you disconnect the app",
+                    "the owner and editors of a team you chose",
+                ],
+            ],
+        ] as const)
+            for (const sentence of sentences) expect(text).toContain(sentence);
     });
 
     it("lists exactly the expected processors, in both languages", () => {
