@@ -6,6 +6,7 @@ export const settings = {
     tabs: {
         general: "General",
         planUsage: "Plan & Usage",
+        aiApps: "AI apps",
         aiCreditUsage: "AI credit usage",
         chat: "Chat",
         tasks: "Tasks",
@@ -417,8 +418,8 @@ export const settings = {
         keys: {
             title: "API keys",
             // One line above the key form: Claude and ChatGPT connect with a sign-in, not a key. Links to the Connected apps panel.
-            connectPointer: "No key needed to connect Claude or ChatGPT:",
-            connectPointerLink: "connect an app instead.",
+            connectPointer: "Claude, ChatGPT and other connected apps need no key:",
+            connectPointerLink: "open AI apps.",
             // MIP-2978: what a key gives and does not give, next to the key form.
             keyVsPlugin:
                 "A key connects scripts, CI and agents with no browser. It gives all Genos tools and the 3 commands the Genos server offers, but not the /genos: skills: to get those in Claude Code, sign in with the plugin instead. Never connect both.",

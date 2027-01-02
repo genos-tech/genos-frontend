@@ -18,6 +18,7 @@
 export type SettingsTabKey =
     | "general"
     | "planUsage"
+    | "aiApps"
     | "aiCreditUsage"
     | "spotlight"
     | "chat"
@@ -89,6 +90,12 @@ export const SETTINGS_MAP = {
         labelPath: "settings.tabs.planUsage",
         default:
             "Plan, usage, upgrade, billing, team plan, credit packs, file storage used, plan comparison (incl. HTML page limits)",
+        items: {},
+    },
+    aiApps: {
+        ...SELF,
+        labelPath: "settings.tabs.aiApps",
+        default: "Connected apps, Connect your AI. Connecting needs Core and up",
         items: {},
     },
     aiCreditUsage: {
@@ -344,7 +351,7 @@ export const SETTINGS_MAP = {
         ...SELF,
         labelPath: "settings.tabs.developer",
         default:
-            "Connect your AI, Connected apps, API keys, team keys, webhooks. Connected apps and webhooks need Core and up; contents are role-gated",
+            "API keys, team keys, connected AI apps of the team, webhooks, Security log. Webhooks need Core and up; contents are role-gated",
         items: {},
     },
 } as const satisfies Record<SettingsTabKey, GuideTab>;

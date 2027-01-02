@@ -122,13 +122,13 @@ describe("Connect an AI app has every string in every locale", () => {
     it.each(NAMES)("%s: the revoke path uses this locale's own Settings labels", (name) => {
         const cat = OTHERS[name].settings;
         const line = cat?.connectedApps?.connect?.revoke ?? "";
-        // Where the member really goes: the Developer tab, then the Connected apps title.
-        expect(line).toContain(cat?.tabs?.developer);
+        // Where the member really goes: the AI apps tab, then the Connected apps title.
+        expect(line).toContain(cat?.tabs?.aiApps);
         expect(line).toContain(cat?.connectedApps?.title);
     });
 
     it("English revoke path names the real tab and section", () => {
-        expect(EN.revoke).toContain(en.settings.tabs.developer);
+        expect(EN.revoke).toContain(en.settings.tabs.aiApps);
         expect(EN.revoke).toContain(en.settings.connectedApps.title);
     });
 

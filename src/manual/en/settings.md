@@ -1,12 +1,12 @@
 ---
 id: settings
 title: Settings: every option, and where to find it
-settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, huddles, huddles.joinMicrophone, huddles.joinCamera, huddles.preview, huddles.noiseRemoval, huddles.microphone, huddles.camera, huddles.background, huddles.videoQuality, huddles.speaker, huddles.ring, huddles.ringSound, huddles.groupNotice, mentionGroups, mentionGroups.membersPolicy, customEmoji, shortcuts, security, account, integrations, developer]
+settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiApps, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, huddles, huddles.joinMicrophone, huddles.joinCamera, huddles.preview, huddles.noiseRemoval, huddles.microphone, huddles.camera, huddles.background, huddles.videoQuality, huddles.speaker, huddles.ring, huddles.ringSound, huddles.groupNotice, mentionGroups, mentionGroups.membersPolicy, customEmoji, shortcuts, security, account, integrations, developer]
 ---
 
 ## Opening Settings
 
-Click Settings in the left sidebar. On a phone, tap More, then Settings. Settings opens on top of what you were doing, so you do not lose your place. It has 15 tabs, in this order: General, Plan & Usage, AI credit usage, Genos, Chat, Tasks, Notifications, Huddles (only when your Genos has huddles turned on), Mention groups, Custom emoji, Shortcuts, Security, Account, Integrations, Developer. The "Settings A-Z" page of this manual lists every setting with who can change it, the plan it needs and its default.
+Click Settings in the left sidebar. On a phone, tap More, then Settings. Settings opens on top of what you were doing, so you do not lose your place. It has 16 tabs, in this order: General, Plan & Usage, AI apps, AI credit usage, Genos, Chat, Tasks, Notifications, Huddles (only when your Genos has huddles turned on), Mention groups, Custom emoji, Shortcuts, Security, Account, Integrations, Developer. The "Settings A-Z" page of this manual lists every setting with who can change it, the plan it needs and its default.
 
 ## General
 
@@ -18,6 +18,10 @@ Click Settings in the left sidebar. On a phone, tap More, then Settings. Setting
 ## Plan & Usage
 
 Your plan, how much of each limit you have left, and buttons to upgrade, switch or cancel your plan or open Manage billing. Only the team owner sees the Team plan section (per-seat billing for the whole team). Where offered, you can buy one-off credit packs here. Bought credits never expire.
+
+## AI apps
+
+Connect Claude, ChatGPT or another AI app (Connect your AI, from Core up), and see the apps connected to your account (Connected apps): change what each may do, or revoke it. See the Connecting page of this manual.
 
 ## AI credit usage
 
@@ -92,7 +96,7 @@ Connect Google (for Google Calendar) and GitHub, and choose which repositories G
 
 ## Developer
 
-Connect your AI (Claude or ChatGPT, from Core up), Connected apps, and personal API keys. Creating a key asks for your password again. Team owners and editors also see team keys, connected AI apps and webhooks. Owners also see AI app use and the Security log. Webhooks are not included on Free. See the Connecting page of this manual.
+Personal API keys. Creating a key asks for your password again. To connect Claude or ChatGPT you need no key: use the AI apps tab. Team owners and editors also see team keys, connected AI apps and webhooks. Owners also see AI app use and the Security log. Webhooks are not included on Free. See the Connecting page of this manual.
 
 ## Your profile (not part of Settings)
 

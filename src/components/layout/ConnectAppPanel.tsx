@@ -44,12 +44,7 @@ import {
 } from "../../utils/mcpConnect";
 import { smoothScrollBehavior } from "../../utils/motion";
 import { AgentQuietNotice } from "./AgentQuietNotice";
-import {
-    CONNECT_APP_PANEL_ID,
-    OPEN_EVENT,
-    openPlanUsage,
-    takePendingSetup,
-} from "./connectAppPanelHelpers";
+import { CONNECT_APP_PANEL_ID, openPlanUsage, takePendingSetup } from "./connectAppPanelHelpers";
 
 const visuallyHidden = {
     position: "absolute",
@@ -201,7 +196,7 @@ const TAB_SX = {
 } as const;
 
 /**
- * Settings → Developer → "Connect your AI" (MIP-2020): how to connect an AI app the
+ * Settings → AI apps → "Connect your AI" (MIP-2020): how to connect an AI app the
  * OAuth way (no API key), in one or two steps per app, with a connection check.
  *
  * - Status: "Connected" once the member has a live connection, and when an app last
@@ -260,12 +255,10 @@ export const ConnectAppPanel = ({
         });
     }, []);
 
+    // "Check the setup" on the Genos page, or Developer's "open AI apps", asked for this panel
+    // before it was mounted.
     useEffect(() => {
-        const onOpen = () => setChosen(true);
-        window.addEventListener(OPEN_EVENT, onOpen);
-        // "Check the setup" on the Genos page asked for this panel before it was mounted.
         if (takePendingSetup()) openSetup();
-        return () => window.removeEventListener(OPEN_EVENT, onOpen);
     }, [openSetup]);
 
     // The plan decides one notice only, so a failed read just leaves the notice out.

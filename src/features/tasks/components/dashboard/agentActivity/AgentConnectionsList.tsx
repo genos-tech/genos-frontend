@@ -57,7 +57,7 @@ export const AgentConnectionsList = ({ connections }: { connections: AgentWorkCo
                     size="sm"
                     sx={{ mt: 1.5 }}
                     variant="soft"
-                    onClick={() => requestOpenSettings("developer")}
+                    onClick={() => requestOpenSettings("aiApps")}
                 >
                     {a.states.connect}
                 </Button>

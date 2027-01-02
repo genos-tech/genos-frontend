@@ -10,7 +10,7 @@ import { settings } from "../i18n/locales/en/settings";
 vi.mock("../features/genos/skills/SkillsEntryCard", () => ({ SkillsEntryCard: () => null }));
 
 describe("Genos settings: the way to connected AI apps", () => {
-    it("asks for the Developer tab, where the apps are changed and disconnected", () => {
+    it("asks for the AI apps tab, where the apps are changed and disconnected", () => {
         const asked = vi.fn();
         window.addEventListener(OPEN_SETTINGS_EVENT, (e) => asked((e as CustomEvent).detail));
         render(
@@ -20,6 +20,6 @@ describe("Genos settings: the way to connected AI apps", () => {
         );
         const m = settings.genosMemory;
         fireEvent.click(screen.getByRole("button", { name: `${m.appsOpen}: ${m.appsHeading}` }));
-        expect(asked).toHaveBeenCalledWith({ tab: "developer" });
+        expect(asked).toHaveBeenCalledWith({ tab: "aiApps" });
     });
 });

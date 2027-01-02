@@ -108,17 +108,6 @@ const UI = {
 
 /** Desktop rail items sit at fixed places at 1440x900 (see lp-screenshots.mjs). */
 const RAIL = { genos: 125, inbox: 197, chat: 268, tasks: 340, notes: 411, todo: 573 };
-/** Order of the Settings dialog's tabs. */
-const TAB = {
-    general: 0,
-    genos: 3,
-    notifications: 6,
-    mentionGroups: 7,
-    shortcuts: 9,
-    security: 10,
-    developer: 13,
-};
-
 const HIDE = `[role="tooltip"], #genos-toast-region, #genos-banner-region, [data-testid="permission-banner"] { display: none !important; }
 :root { --app-banner-h: 0px !important; }`;
 
@@ -386,11 +375,10 @@ const openThread = async (page, lang) => {
 };
 
 const openSettings = async (page, lang, tab) => {
-    await go(page, "/workspace/genos", 3000);
-    await page.mouse.click(33, 713);
+    // The app's own link to a tab (MIP-2323): no place in the menu or the rail to keep up with.
+    await go(page, `/workspace/genos?settings=${tab}`, 3000);
     const dialog = page.getByRole("dialog");
     await dialog.waitFor({ timeout: 15000 });
-    await dialog.getByRole("tab").nth(TAB[tab]).click();
     await wait(page, 3000);
     return dialog;
 };
@@ -400,7 +388,7 @@ const settingsShot = (tab, height) => async (page, lang) => {
     const dialog = await openSettings(page, lang, tab);
     const b = await dialog.boundingBox();
     const clip = rect(b.x, b.y, b.width, Math.min(height ?? b.height, b.height));
-    const nav = await at(dialog.getByRole("tab").nth(TAB[tab]), `${tab} tab`, 0.9);
+    const nav = await at(dialog.getByRole("tab", { selected: true }), `${tab} tab`, 0.9);
     return { clip, pins: [nav] };
 };
 
@@ -895,7 +883,7 @@ const SCENES = {
         return { clip: rect(b.x, b.y, b.width, Math.min(b.height, 600)), pins: [] };
     },
     schedules: async (page, lang) => {
-        const dialog = await openSettings(page, lang, "genos");
+        const dialog = await openSettings(page, lang, "spotlight");
         await seen(page, UI[lang].morning, true).scrollIntoViewIfNeeded();
         await dialog.hover();
         await page.mouse.wheel(0, 120);
@@ -908,7 +896,7 @@ const SCENES = {
         };
     },
     connect: async (page, lang) => {
-        const dialog = await openSettings(page, lang, "developer");
+        const dialog = await openSettings(page, lang, "aiApps");
         const b = await dialog.boundingBox();
         const tabs = dialog.getByRole("tab", { name: "Claude Code" });
         const command = dialog.getByText("/plugin marketplace add", { exact: false }).first();

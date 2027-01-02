@@ -1,31 +1,26 @@
 import { parseServerTime } from "../../features/tasks/utils/relativeAge";
-import { smoothScrollBehavior } from "../../utils/motion";
 import { requestOpenSettings } from "./settingsEvents";
 
 /**
- * Open the "Connect your AI" panel (if it is on screen) and bring it into view. A
- * no-op when it is not mounted, so any surface can point at it. The API-keys block
- * sits in a sibling component, hence an event rather than shared state.
+ * From another Settings tab (Developer's API keys), to the AI apps tab with the "Connect your
+ * AI" panel open (MIP-4352). The panel is not mounted on that other tab, so the request is
+ * remembered (`takePendingSetup`) and the modal, which owns the tab, is asked to switch.
  */
 export const openConnectAppPanel = () => {
-    window.dispatchEvent(new Event(OPEN_EVENT));
-    window.requestAnimationFrame(() => {
-        document
-            .getElementById(CONNECT_APP_PANEL_ID)
-            ?.scrollIntoView?.({ block: "start", behavior: smoothScrollBehavior() });
-    });
+    pendingSetup = true;
+    window.dispatchEvent(new Event(OPEN_AI_APPS_EVENT));
 };
 
 /**
  * "Check the setup" from outside Settings (the Genos page, MIP-2022): the panel is not mounted
- * until Settings → Developer is, so the request is remembered and the panel takes it on mount.
+ * until Settings → AI apps is, so the request is remembered and the panel takes it on mount.
  * `takePendingSetup` reads it once.
  */
 let pendingSetup = false;
 
 export const requestConnectSetup = () => {
     pendingSetup = true;
-    requestOpenSettings("developer");
+    requestOpenSettings("aiApps");
 };
 
 export const takePendingSetup = (): boolean => {
@@ -34,14 +29,15 @@ export const takePendingSetup = (): boolean => {
     return was;
 };
 
-/** The panel's anchor, and the window event that opens it (see `openConnectAppPanel`). */
+/** The panel's anchor. */
 export const CONNECT_APP_PANEL_ID = "connect-ai-app";
 
-export const OPEN_EVENT = "genos:open-connect-app";
+/** A link inside Settings to the AI apps tab (see `openConnectAppPanel`). */
+export const OPEN_AI_APPS_EVENT = "genos:open-settings-ai-apps";
 
 /**
  * The panel's "Plan & Usage" link asks the Settings modal (which owns the tab) to switch
- * to that tab. A window event, like `OPEN_EVENT`: the panel does not know its host.
+ * to that tab. A window event: the panel does not know its host.
  */
 export const OPEN_PLAN_EVENT = "genos:open-settings-plan-usage";
 

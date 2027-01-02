@@ -211,6 +211,7 @@ describe("Settings as a screen of the phone app (MIP-3500)", () => {
         enterWebPart("screen");
         renderModal();
         expect(tabs()).toEqual([
+            "AI apps",
             "AI credit usage",
             "Genos",
             "Tasks",

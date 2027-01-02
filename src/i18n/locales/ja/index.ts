@@ -5246,6 +5246,7 @@ export const ja: DeepPartial<FullMessages> = {
         tabs: {
             general: "一般",
             planUsage: "プランと使用状況",
+            aiApps: "AIアプリ",
             aiCreditUsage: "AIクレジット利用",
             chat: "チャット",
             tasks: "タスク",
@@ -5373,7 +5374,7 @@ export const ja: DeepPartial<FullMessages> = {
                 chatgptTitle: "ChatGPT",
                 chatgptBody: "対応予定: Genos は ChatGPT のディレクトリへの掲載を準備中です。",
                 plan: "接続には Core プラン以上が必要です。Free では、承認ページに「現在のプランでは利用できません」と表示されます。",
-                revoke: "接続を解除するには、「設定 → Developer → 接続済みアプリ」で取り消します。",
+                revoke: "接続を解除するには、「設定 → AIアプリ → 接続済みアプリ」で取り消します。",
                 trap: "アドレスは末尾のパスまで含めて、そのまま貼り付けてください。パスがないと、Claude はサインインできたと表示したあと、Genos にリクエストを拒否されたと報告します。",
                 // TODO(copy): plugin wording (MIP-1870) draft.
                 pluginTitle: "claude.ai と Claude Desktop では任意: Genos プラグイン",
@@ -5458,8 +5459,8 @@ export const ja: DeepPartial<FullMessages> = {
         developer: {
             keys: {
                 title: "APIキー",
-                connectPointer: "Claude や ChatGPT の接続にキーは不要です。",
-                connectPointerLink: "代わりにアプリを接続する",
+                connectPointer: "Claude、ChatGPT などの接続済みアプリに、キーは不要です。",
+                connectPointerLink: "AIアプリを開く",
                 keyVsPlugin:
                     "キーは、スクリプト、CI、ブラウザのないエージェントをつなぐためのものです。Genos のすべてのツールと、Genos サーバーが用意する 3 つのコマンドが使えますが、/genos: スキルは付きません。Claude Code でスキルを使うには、代わりにプラグインでサインインしてください。両方を接続しないでください。",
                 keyVsPluginLink: "キーかサインインか: どちらを使うか",
@@ -10705,7 +10706,7 @@ export const ja: DeepPartial<FullMessages> = {
         mixQ: "2 社の仕事が混ざることはありますか？",
         mixA: "アプリは 1 つのプロジェクトだけでなく、許可したチームであなたが見られるものすべてを読めます。2 社を一緒に見せたくない場合は、顧客ごとにチームを分け、1 つだけを許可してください。",
         undoQ: "直す・消す・止めるには？",
-        undoA: "タスクやノートは普通に編集できます。以前の版はしばらく残るので、消し去るには「完全に削除」を使ってください。書き込みを止めるには、設定 → Developer → 接続済みアプリで「変更」を押し、「変更を行う」のチェックを外します。「取り消す」で接続を解除できます。書き込まれた内容は残ります。",
+        undoA: "タスクやノートは普通に編集できます。以前の版はしばらく残るので、消し去るには「完全に削除」を使ってください。書き込みを止めるには、設定 → AIアプリ → 接続済みアプリで「変更」を押し、「変更を行う」のチェックを外します。「取り消す」で接続を解除できます。書き込まれた内容は残ります。",
     },
     safety: {
         menu: {

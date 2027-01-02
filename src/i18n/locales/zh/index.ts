@@ -5035,6 +5035,7 @@ export const zh: DeepPartial<FullMessages> = {
         tabs: {
             general: "通用",
             planUsage: "套餐与用量",
+            aiApps: "AI 应用",
             aiCreditUsage: "AI 额度使用",
             chat: "聊天",
             tasks: "任务",
@@ -5160,7 +5161,7 @@ export const zh: DeepPartial<FullMessages> = {
                 chatgptTitle: "ChatGPT",
                 chatgptBody: "即将推出：Genos 正在上架 ChatGPT 的目录。",
                 plan: "连接需要 Core 及以上套餐。在 Free 套餐下，批准页面会提示当前套餐不支持。",
-                revoke: "要断开某个应用，请在“设置 → 开发者 → 已连接的应用”中撤销。",
+                revoke: "要断开某个应用，请在“设置 → AI 应用 → 已连接的应用”中撤销。",
                 trap: "请粘贴完整的地址，包括末尾的路径。缺少路径时，Claude 会显示已登录成功，随后报告 Genos 拒绝了它的请求。",
                 // TODO(copy): plugin wording (MIP-1870), English draft until it is translated.
                 pluginTitle: "claude.ai 和 Claude Desktop 可选：Genos 插件",
@@ -5243,8 +5244,8 @@ export const zh: DeepPartial<FullMessages> = {
         developer: {
             keys: {
                 title: "API 密钥",
-                connectPointer: "连接 Claude 或 ChatGPT 不需要密钥：",
-                connectPointerLink: "改为连接应用。",
+                connectPointer: "Claude、ChatGPT 等已连接的应用不需要密钥：",
+                connectPointerLink: "打开 AI 应用。",
                 keyVsPlugin:
                     "密钥用于连接脚本、CI 和没有浏览器的智能体。它提供 Genos 的全部工具和 Genos 服务器提供的 3 个命令，但没有 /genos: 技能：要在 Claude Code 中使用这些技能，请改用插件登录。请勿同时连接两种方式。",
                 keyVsPluginLink: "密钥还是登录：如何选择",
@@ -10264,7 +10265,7 @@ export const zh: DeepPartial<FullMessages> = {
         mixQ: "两个客户的工作会混在一起吗？",
         mixA: "应用能读取你在所允许团队中能看到的一切，而不只是某一个项目。如果绝不能让它同时看到两个客户，请为每个客户单独建团队，并只允许其中一个。",
         undoQ: "如何更正、删除或停止？",
-        undoA: "任务和笔记可以照常编辑。旧版本会保留一段时间，要彻底清除请使用「永久删除」。要停止写入，请到设置 → 开发者 → 已连接的应用，点「更改」并取消勾选「进行更改」。「撤销」会断开应用，已写入的内容仍会保留。",
+        undoA: "任务和笔记可以照常编辑。旧版本会保留一段时间，要彻底清除请使用「永久删除」。要停止写入，请到设置 → AI 应用 → 已连接的应用，点「更改」并取消勾选「进行更改」。「撤销」会断开应用，已写入的内容仍会保留。",
     },
     safety: {
         menu: {

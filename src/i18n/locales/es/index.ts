@@ -934,6 +934,7 @@ export const es: DeepPartial<FullMessages> = {
         tabs: {
             general: "General",
             planUsage: "Plan y uso",
+            aiApps: "Apps de IA",
             aiCreditUsage: "Uso de créditos de IA",
             chat: "Chat",
             tasks: "Tareas",
@@ -2651,7 +2652,7 @@ export const es: DeepPartial<FullMessages> = {
                 chatgptTitle: "ChatGPT",
                 chatgptBody: "Próximamente: Genos se está incorporando al directorio de ChatGPT.",
                 plan: "Conectar requiere el plan Core o superior. En Free, la página de aprobación indica que no está incluido en tu plan.",
-                revoke: "Para desconectar una app, revócala en Ajustes → Desarrolladores → Apps conectadas.",
+                revoke: "Para desconectar una app, revócala en Ajustes → Apps de IA → Apps conectadas.",
                 trap: "Pega la dirección completa, con la ruta del final. Sin ella, Claude dice que inició sesión y luego informa de que Genos rechazó su solicitud.",
                 // TODO(copy): plugin wording (MIP-1870), English draft until it is translated.
                 pluginTitle: "Opcional en claude.ai y Claude Desktop: el plugin de Genos",
@@ -2738,8 +2739,8 @@ export const es: DeepPartial<FullMessages> = {
         developer: {
             keys: {
                 title: "Claves de API",
-                connectPointer: "No hace falta una clave para conectar Claude o ChatGPT:",
-                connectPointerLink: "conecta una app en su lugar.",
+                connectPointer: "Claude, ChatGPT y otras apps conectadas no necesitan clave:",
+                connectPointerLink: "abre Apps de IA.",
                 keyVsPlugin:
                     "Una clave conecta scripts, CI y agentes sin navegador. Da todas las herramientas de Genos y los 3 comandos que ofrece el servidor de Genos, pero no las habilidades /genos:: para tenerlas en Claude Code, inicia sesión con el plugin. No conectes las dos formas.",
                 keyVsPluginLink: "Clave o inicio de sesión: cuál usar",
@@ -10811,7 +10812,7 @@ export const es: DeepPartial<FullMessages> = {
         mixQ: "¿Se puede mezclar el trabajo de dos clientes?",
         mixA: "La app puede leer todo lo que tú ves en los equipos que permites, no solo un proyecto. Si nunca debe ver dos clientes a la vez, crea un equipo por cliente y permite solo uno.",
         undoQ: "¿Cómo corrijo, borro o detengo esto?",
-        undoA: "Edita una tarea o nota como cualquier otra. Las versiones anteriores se guardan un tiempo, así que para borrar algo usa Eliminar definitivamente. Para que deje de escribir, ve a Ajustes → Desarrolladores → Apps conectadas, elige Cambiar y desmarca Hacer cambios. Revocar desconecta la app; lo que escribió se queda.",
+        undoA: "Edita una tarea o nota como cualquier otra. Las versiones anteriores se guardan un tiempo, así que para borrar algo usa Eliminar definitivamente. Para que deje de escribir, ve a Ajustes → Apps de IA → Apps conectadas, elige Cambiar y desmarca Hacer cambios. Revocar desconecta la app; lo que escribió se queda.",
     },
     safety: {
         menu: {

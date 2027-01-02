@@ -49,7 +49,7 @@ export const connectApp = {
     chatgptTitle: "ChatGPT",
     chatgptBody: "Planned: Genos is being listed in ChatGPT's directory.",
     plan: "Connecting needs the Core plan or above. On Free, the approval page says it isn't on your plan.",
-    revoke: "To disconnect an app, revoke it under Settings → Developer → Connected apps.",
+    revoke: "To disconnect an app, revoke it under Settings → AI apps → Connected apps.",
     trap: "Paste the whole address, including the path at the end. Without it Claude says it signed in, then reports that Genos refused its request.",
     // The optional Genos plugin (MIP-1870). Its address and commands live in utils/mcpConnect.ts, never here.
     pluginTitle: "Optional in claude.ai and Claude Desktop: the Genos plugin",

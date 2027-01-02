@@ -8,5 +8,5 @@ export const aiFacts = {
     mixQ: "Can two clients' work mix?",
     mixA: "The app can read everything you can see in the teams you allow, not just one project. If it must never see two clients together, give each client its own team and allow only one.",
     undoQ: "How do I correct, delete or stop it?",
-    undoA: "Edit a task or note like any other. Earlier versions are kept for a while, so to erase something use Delete permanently. To stop new writing, go to Settings → Developer → Connected apps, choose Change and untick Make changes. Revoke disconnects the app; what it wrote stays.",
+    undoA: "Edit a task or note like any other. Earlier versions are kept for a while, so to erase something use Delete permanently. To stop new writing, go to Settings → AI apps → Connected apps, choose Change and untick Make changes. Revoke disconnects the app; what it wrote stays.",
 };

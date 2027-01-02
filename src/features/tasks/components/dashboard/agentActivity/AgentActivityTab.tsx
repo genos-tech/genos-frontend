@@ -173,7 +173,7 @@ export const AgentActivityTab = ({ projects, projectRecords, projectAvatars, tea
                     title={fmt(a.states.noneTitle, { days: filters.days })}
                     action={{
                         label: a.states.connect,
-                        onClick: () => requestOpenSettings("developer"),
+                        onClick: () => requestOpenSettings("aiApps"),
                     }}
                 />
             );

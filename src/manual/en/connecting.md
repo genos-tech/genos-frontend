@@ -1,14 +1,14 @@
 ---
 id: connecting
 title: Connecting Genos to other tools: API, MCP, and realtime
-settings: [developer, integrations]
+settings: [aiApps, developer, integrations]
 ---
 
 ## Connect an AI app (no API key)
 
 You can let an AI app such as Claude or ChatGPT work in Genos as you. The app signs in with your Genos account, so you do not need an API key. When you approve the connection, you choose which teams the app may use and what it may do. Deleting stays off unless you tick it.
 
-The quickest way is Settings → Developer → Connected apps → "Connect your AI". It has one tab per app (Claude Code, claude.ai & Desktop, ChatGPT), each with its steps and the exact address to paste. It also shows whether an app is connected and when one last did something in Genos.
+The quickest way is Settings → AI apps → "Connect your AI". It has one tab per app (Claude Code, claude.ai & Desktop, ChatGPT), each with its steps and the exact address to paste. It also shows whether an app is connected and when one last did something in Genos.
 
 New here? The panel's **Connect Claude** link, or **Give Claude a real job** once an app is connected, opens the same steps one page at a time, until Claude has written its first record. They also open by themselves when Genos makes your first workspace.
 
@@ -47,7 +47,7 @@ Genos is being listed in ChatGPT's directory. Until it is listed, on a ChatGPT p
 
 - Connecting an AI app needs the Core plan or above. On Free, the approval page says it is not on your plan. An app you connected earlier shows as Paused, and it works again once you are on Core or above. Genos can also pause a key or app after unusual activity; that one has a **Re-enable** button (see "API keys and webhooks, step by step").
 - Before you approve an app, Genos asks for your password again ("Confirm it's you"). It does not ask again for 10 minutes. Accounts that sign in with Google or GitHub have no password, so they are not asked. Genos also emails you when a new app is connected to your account.
-- Manage your apps under Settings → Developer → Connected apps. For each app you can change what it may do, add or remove teams, pick the default team, or press Revoke. A revoked app stops working on its next request.
+- Manage your apps under Settings → AI apps → Connected apps. For each app you can change what it may do, add or remove teams, pick the default team, or press Revoke. A revoked app stops working on its next request.
 - The app only sees what you can see in the teams you chose.
 - When your Genos uses AI credits, a search by an AI app spends your credits, like a question asked in Genos. If you have no credits left, the search still answers, as a plain search.
 
@@ -58,7 +58,7 @@ Genos is being listed in ChatGPT's directory. Until it is listed, on a ChatGPT p
 - **Two clients:** the app can read everything you can see in the teams you allow, not just one project. If it must never see two clients together, give each client its own team and allow only one.
 - **Correct it:** edit a task or note like any other. Earlier versions are kept for a while, so editing alone does not erase anything.
 - **Delete it:** open the item's menu and choose **Delete permanently**.
-- **Stop it:** in Settings → Developer → Connected apps, press **Change** and untick **Make changes**. The app can then only read.
+- **Stop it:** in Settings → AI apps → Connected apps, press **Change** and untick **Make changes**. The app can then only read.
 - **Disconnect it:** press **Revoke**. The app stops on its next request. What it already wrote stays.
 
 ## Who this page is for

@@ -502,18 +502,14 @@ describe("copying", () => {
     });
 });
 
-describe("pointing at the panel from elsewhere", () => {
-    it("opens it when it is collapsed", async () => {
+describe("pointing at the panel from another Settings tab", () => {
+    it("opens it on arrival, even when apps are connected and it would start folded", async () => {
         listMcpConnections.mockResolvedValue({ connections: [CONN], availableTeams: [] });
+        // Pressed on the Developer tab: the panel is not mounted yet (MIP-4352).
+        openConnectAppPanel();
         render(<ConnectedAppsSection />);
         await screen.findByTestId("connected-app");
-        expect(toggle().getAttribute("aria-expanded")).toBe("false");
-        act(() => openConnectAppPanel());
         expect(toggle().getAttribute("aria-expanded")).toBe("true");
-    });
-
-    it("does nothing, and does not throw, when the panel is not on screen", () => {
-        expect(() => openConnectAppPanel()).not.toThrow();
     });
 });
 

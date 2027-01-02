@@ -32,6 +32,7 @@ export const JA_SETTINGS_TEXT: Record<SettingGuideId, JaSettingText> = {
         default:
             "プラン、使用状況、アップグレード、請求、チームプラン、クレジットパック、ファイルの保存容量、プラン比較(HTML ページの上限を含む)",
     },
+    aiApps: { default: "接続済みアプリ、AI を接続。接続には Core 以上が必要です" },
     aiCreditUsage: { default: "クレジットのメーター、ジョブ別、最近の請求(閲覧のみ)" },
     spotlight: {
         default:
@@ -151,7 +152,7 @@ export const JA_SETTINGS_TEXT: Record<SettingGuideId, JaSettingText> = {
     },
     developer: {
         default:
-            "AI を接続、接続済みアプリ、API キー、チームキー、Webhook。接続済みアプリと Webhook は Core 以上で、内容は役割によって制限されます",
+            "API キー、チームキー、チームの接続済み AI アプリ、Webhook、セキュリティログ。Webhook は Core 以上で、内容は役割によって制限されます",
     },
 };
 

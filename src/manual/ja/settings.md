@@ -1,12 +1,12 @@
 ---
 id: settings
 title: 設定: すべてのオプションと、その場所
-settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, huddles, huddles.joinMicrophone, huddles.joinCamera, huddles.preview, huddles.noiseRemoval, huddles.microphone, huddles.camera, huddles.background, huddles.videoQuality, huddles.speaker, huddles.ring, huddles.ringSound, huddles.groupNotice, mentionGroups, mentionGroups.membersPolicy, customEmoji, shortcuts, security, account, integrations, developer]
+settings: [general, general.theme, general.colorTheme, general.density, general.language, general.sidebar, general.shareUsage, planUsage, aiApps, aiCreditUsage, chat, chat.messageLayout, chat.quickReactions, chat.doubleClickTodo, tasks, tasks.quickAddRequiredFields, tasks.autoCloseOnPrMerge, tasks.autoSyncCalendar, huddles, huddles.joinMicrophone, huddles.joinCamera, huddles.preview, huddles.noiseRemoval, huddles.microphone, huddles.camera, huddles.background, huddles.videoQuality, huddles.speaker, huddles.ring, huddles.ringSound, huddles.groupNotice, mentionGroups, mentionGroups.membersPolicy, customEmoji, shortcuts, security, account, integrations, developer]
 ---
 
 ## 設定を開く
 
-左のサイドバーの設定をクリックします。スマートフォンでは、その他をタップしてから設定をタップします。設定は今の画面の上に重ねて開くので、作業の流れを失いません。タブは 15 個あり、順に、一般、プランと使用状況、AIクレジット利用、Genos、チャット、タスク、通知、ハドル(お使いの Genos でハドルが有効な場合のみ)、メンショングループ、カスタム絵文字、ショートカット、セキュリティ、アカウント、連携、Developer です。このマニュアルの「設定 A-Z」のページには、すべての設定が、誰が変更できるか、必要なプラン、初期値とともに一覧になっています。
+左のサイドバーの設定をクリックします。スマートフォンでは、その他をタップしてから設定をタップします。設定は今の画面の上に重ねて開くので、作業の流れを失いません。タブは 16 個あり、順に、一般、プランと使用状況、AIアプリ、AIクレジット利用、Genos、チャット、タスク、通知、ハドル(お使いの Genos でハドルが有効な場合のみ)、メンショングループ、カスタム絵文字、ショートカット、セキュリティ、アカウント、連携、Developer です。このマニュアルの「設定 A-Z」のページには、すべての設定が、誰が変更できるか、必要なプラン、初期値とともに一覧になっています。
 
 ## 一般
 
@@ -18,6 +18,10 @@ settings: [general, general.theme, general.colorTheme, general.density, general.
 ## プランと使用状況
 
 現在のプラン、各上限の残り、そしてプランのアップグレード、切り替え、解約や請求を管理を開くためのボタンです。チームプランのセクション(チーム全体の席数ごとの課金)が見えるのは、チームオーナーだけです。提供されている場合は、ここで 1 回限りのクレジットパックを購入できます。購入したクレジットは期限切れになりません。
+
+## AIアプリ
+
+Claude や ChatGPT などの AI アプリを接続し(AI を接続する、Core 以上)、自分のアカウントに接続したアプリ(接続済みアプリ)を確認します。アプリごとに、できることの変更や取り消しができます。このマニュアルの接続のページを参照してください。
 
 ## AIクレジット利用
 
@@ -92,7 +96,7 @@ Google(Google カレンダー用)と GitHub を接続し、Genos が見られる
 
 ## Developer
 
-AI を接続する(Claude または ChatGPT、Core 以上)、接続済みアプリ、個人の API キーです。キーを作成するときは、パスワードをもう一度求められます。チームのオーナーとエディターには、チームのキー、接続済みの AI アプリ、Webhook も表示されます。オーナーには、AIアプリの利用とセキュリティログも表示されます。Webhook は無料プランには含まれません。このマニュアルの接続のページを参照してください。
+個人の API キーです。キーを作成するときは、パスワードをもう一度求められます。Claude や ChatGPT の接続にキーは要りません。「AIアプリ」のタブを使ってください。チームのオーナーとエディターには、チームのキー、接続済みの AI アプリ、Webhook も表示されます。オーナーには、AIアプリの利用とセキュリティログも表示されます。Webhook は無料プランには含まれません。このマニュアルの接続のページを参照してください。
 
 ## あなたのプロフィール(設定の一部ではありません)
 

@@ -8,7 +8,7 @@ import type { Lang } from "../lpLang";
  *
  * Truth rules for this file:
  *  - Every step is what the published plugin and the app do (genos-docs `skills/genos/setup/SKILL.md`,
- *    Settings > Developer > Connect your AI). No version number: the plugin changes more often.
+ *    Settings > AI apps > Connect your AI). No version number: the plugin changes more often.
  *  - The run shown under "What happens next" is a real one. The words in the pictures are the run's
  *    own; nothing is written for the page.
  *  - ChatGPT has not been tested end to end and the page says so.
@@ -93,7 +93,7 @@ export interface QuickStartCopy {
     next: { heading: string; links: Array<{ to: string; label: string }> };
 }
 
-/** The same sentence as Settings > Developer > Connect your AI (`connectAi.prefText`). */
+/** The same sentence as Settings > AI apps > Connect your AI (`connectAi.prefText`). */
 const PREFERENCE: Record<Lang, string> = {
     en: "When I work, keep Genos up to date: tasks, decisions and progress.",
     ja: "作業するときは、Genos を最新に保ってください。タスク、決定事項、進捗を反映します。",
@@ -205,13 +205,13 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                         },
                         {
                             title: "Directory limited? Add the address",
-                            body: "Skip this if the directory worked. Some organizations limit it. Copy the address, the same one Genos shows under **Settings → Developer → Connect your AI**. In Claude, open **Plugins**, press **Add**, then **Add custom connector**, and paste the address, the whole of it, with nothing after it.",
+                            body: "Skip this if the directory worked. Some organizations limit it. Copy the address, the same one Genos shows under **Settings → AI apps → Connect your AI**. In Claude, open **Plugins**, press **Add**, then **Add custom connector**, and paste the address, the whole of it, with nothing after it.",
                             show: [
                                 { kind: "address" },
                                 { kind: "clip", name: "claude-add-connector" },
                                 {
                                     kind: "panel",
-                                    alt: "Settings, Developer in Genos: the Connect your AI panel with one tab per app and its steps.",
+                                    alt: "Settings, AI apps in Genos: the Connect your AI panel with one tab per app and its steps.",
                                 },
                                 {
                                     kind: "flow",
@@ -515,7 +515,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                 },
                 {
                     q: "I want to disconnect",
-                    a: "In Genos, open **Settings → Developer → Connected apps** and press **Revoke**. The app stops working on its next request. To remove the plugin: `/plugin uninstall genos@genos` in a terminal, or `/plugins` in VS Code.",
+                    a: "In Genos, open **Settings → AI apps → Connected apps** and press **Revoke**. The app stops working on its next request. To remove the plugin: `/plugin uninstall genos@genos` in a terminal, or `/plugins` in VS Code.",
                 },
             ],
         },
@@ -619,13 +619,13 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                         },
                         {
                             title: "ディレクトリが使えないときは、アドレスで追加",
-                            body: "ディレクトリで追加できた場合は、この手順は不要です。組織によっては、ディレクトリが制限されています。Genos の **設定 → Developer → AI を接続する** に表示されるアドレスをコピーします。Claude で **Plugins** を開き、**Add**、**Add custom connector** の順に押し、アドレスを全部、後ろに何も付けずに貼り付けます。",
+                            body: "ディレクトリで追加できた場合は、この手順は不要です。組織によっては、ディレクトリが制限されています。Genos の **設定 → AIアプリ → AI を接続する** に表示されるアドレスをコピーします。Claude で **Plugins** を開き、**Add**、**Add custom connector** の順に押し、アドレスを全部、後ろに何も付けずに貼り付けます。",
                             show: [
                                 { kind: "address" },
                                 { kind: "clip", name: "claude-add-connector" },
                                 {
                                     kind: "panel",
-                                    alt: "Genos の設定の Developer。アプリごとのタブと手順がある「AI を接続する」パネル。",
+                                    alt: "Genos の設定の AIアプリ。アプリごとのタブと手順がある「AI を接続する」パネル。",
                                 },
                                 {
                                     kind: "flow",
@@ -923,7 +923,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                 },
                 {
                     q: "接続をやめたい",
-                    a: "Genos の **設定 → Developer → 接続済みアプリ** で **取り消す** を押します。アプリは次のリクエストから動かなくなります。プラグインを外すには、ターミナルでは `/plugin uninstall genos@genos` を実行し、VS Code では `/plugins` を使います。",
+                    a: "Genos の **設定 → AIアプリ → 接続済みアプリ** で **取り消す** を押します。アプリは次のリクエストから動かなくなります。プラグインを外すには、ターミナルでは `/plugin uninstall genos@genos` を実行し、VS Code では `/plugins` を使います。",
                 },
             ],
         },

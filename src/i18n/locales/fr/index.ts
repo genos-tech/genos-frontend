@@ -5351,6 +5351,7 @@ export const fr: DeepPartial<FullMessages> = {
         tabs: {
             general: "Général",
             planUsage: "Forfait et utilisation",
+            aiApps: "Apps IA",
             aiCreditUsage: "Utilisation des crédits IA",
             chat: "Chat",
             tasks: "Tâches",
@@ -5479,7 +5480,7 @@ export const fr: DeepPartial<FullMessages> = {
                 chatgptBody:
                     "Bientôt : Genos est en cours de référencement dans l'annuaire de ChatGPT.",
                 plan: "La connexion nécessite le forfait Core ou supérieur. Avec Free, la page d'approbation indique que ce n'est pas inclus dans votre forfait.",
-                revoke: "Pour déconnecter une app, révoquez-la dans Réglages → Développeur → Apps connectées.",
+                revoke: "Pour déconnecter une app, révoquez-la dans Réglages → Apps IA → Apps connectées.",
                 trap: "Collez l'adresse complète, avec le chemin à la fin. Sans lui, Claude indique qu'il s'est connecté, puis signale que Genos a refusé sa requête.",
                 // TODO(copy): plugin wording (MIP-1870), English draft until it is translated.
                 pluginTitle: "Facultatif dans claude.ai et Claude Desktop : le plugin Genos",
@@ -5568,8 +5569,9 @@ export const fr: DeepPartial<FullMessages> = {
         developer: {
             keys: {
                 title: "Clés API",
-                connectPointer: "Aucune clé n'est nécessaire pour connecter Claude ou ChatGPT :",
-                connectPointerLink: "connectez plutôt une app.",
+                connectPointer:
+                    "Claude, ChatGPT et les autres apps connectées n'ont pas besoin de clé :",
+                connectPointerLink: "ouvrez Apps IA.",
                 keyVsPlugin:
                     "Une clé connecte des scripts, la CI et des agents sans navigateur. Elle donne tous les outils Genos et les 3 commandes proposées par le serveur Genos, mais pas les compétences /genos: : pour les avoir dans Claude Code, connectez-vous plutôt avec le plugin. Ne connectez pas les deux.",
                 keyVsPluginLink: "Clé ou connexion : laquelle choisir",
@@ -10902,7 +10904,7 @@ export const fr: DeepPartial<FullMessages> = {
         mixQ: "Le travail de deux clients peut-il se mélanger ?",
         mixA: "L’app peut lire tout ce que vous voyez dans les équipes autorisées, pas seulement un projet. Si elle ne doit jamais voir deux clients ensemble, créez une équipe par client et n’en autorisez qu’une.",
         undoQ: "Comment corriger, supprimer ou arrêter ?",
-        undoA: "Modifiez une tâche ou une note comme les autres. Les versions précédentes sont gardées un temps : pour effacer, utilisez Supprimer définitivement. Pour arrêter l’écriture, ouvrez Paramètres → Développeur → Apps connectées, choisissez Modifier et décochez Effectuer des modifications. Révoquer déconnecte l’app ; ce qu’elle a écrit reste.",
+        undoA: "Modifiez une tâche ou une note comme les autres. Les versions précédentes sont gardées un temps : pour effacer, utilisez Supprimer définitivement. Pour arrêter l’écriture, ouvrez Paramètres → Apps IA → Apps connectées, choisissez Modifier et décochez Effectuer des modifications. Révoquer déconnecte l’app ; ce qu’elle a écrit reste.",
     },
     safety: {
         menu: {

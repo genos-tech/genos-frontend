@@ -65,7 +65,7 @@ export const INTEGRATIONS_COPY: Record<Lang, IntegrationsCopy> = {
                 facts: [
                     "Can't find Genos, or does your organization limit the directory? Add it as a custom connector instead: open **Plugins** (or **Customize**, then **Connectors**), press **Add**, then **Add custom connector**. Paste this address: `{mcp}`. Press **Continue**, then **Add**. Paste the whole address, including the path at the end.",
                     "Connecting an AI app needs the Core plan or above.",
-                    "To disconnect, revoke the app under **Settings**, **Developer**, **Connected apps**.",
+                    "To disconnect, revoke the app under **Settings**, **AI apps**, **Connected apps**.",
                 ],
                 links: [
                     {
@@ -198,7 +198,7 @@ export const INTEGRATIONS_COPY: Record<Lang, IntegrationsCopy> = {
                 facts: [
                     "Genos が見つからない、または組織がディレクトリを制限している場合は、カスタムコネクタとして追加します。**Plugins**（または **Customize** の **Connectors**）を開き、**Add**、**Add custom connector** の順に押し、次のアドレスを貼り付けます: `{mcp}`。**Continue**、**Add** の順に押します。末尾のパスまで含めて、アドレス全体を貼り付けてください。",
                     "AIアプリの接続には Core プラン以上が必要です。",
-                    "接続を解除するには、**設定**、**Developer**、**接続済みアプリ** でアプリを取り消します。",
+                    "接続を解除するには、**設定**、**AIアプリ**、**接続済みアプリ** でアプリを取り消します。",
                 ],
                 links: [
                     {

@@ -4,8 +4,8 @@ import { inWebPart, openInApp } from "../../features/webPart/webPart";
 
 /**
  * A window event that asks the app to open Settings on a tab (MIP-1613: the Agent
- * Activity "Connect Claude" button lands on Settings → Developer, where the existing
- * "Connect an AI app" panel lives). The desktop sidebar and the phone account sheet
+ * Activity "Connect Claude" button lands on Settings → AI apps, where the "Connect your AI"
+ * panel lives). The desktop sidebar and the phone account sheet
  * each own a SettingsModal, so each listens; whichever is mounted answers.
  */
 export const OPEN_SETTINGS_EVENT = "genos:open-settings";

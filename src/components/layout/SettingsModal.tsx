@@ -10,6 +10,7 @@ import DarkModeRoundedIcon from "@mui/icons-material/DarkModeRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import EmojiEmotionsRoundedIcon from "@mui/icons-material/EmojiEmotionsRounded";
+import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
 import FlagRoundedIcon from "@mui/icons-material/FlagRounded";
 import GroupRoundedIcon from "@mui/icons-material/GroupRounded";
 import HeadsetMicRoundedIcon from "@mui/icons-material/HeadsetMicRounded";
@@ -129,7 +130,7 @@ import {
 import { SettingRow } from "../ui/settings/SettingRow";
 import { TOUCH_TARGET } from "../ui/touchTargets";
 import { AccountSettingsSection } from "./AccountSettingsSection";
-import { OPEN_PLAN_EVENT } from "./connectAppPanelHelpers";
+import { OPEN_AI_APPS_EVENT, OPEN_PLAN_EVENT } from "./connectAppPanelHelpers";
 import { ConnectedAppsSection } from "./ConnectedAppsSection";
 import { DensitySetting } from "./DensitySetting";
 import { DeveloperSettingsSection } from "./DeveloperSettingsSection";
@@ -147,7 +148,7 @@ const SETTINGS_HISTORY_OWNER = "settings-modal";
 type Props = {
     open: boolean;
     onClose: () => void;
-    // The tab to show when the modal opens (MIP-1613: Connect Claude opens Developer).
+    // The tab to show when the modal opens (MIP-1613: Connect Claude opens AI apps).
     initialTab?: SettingsTabKey;
     // The following are consumed by the Mention groups tab — the panel
     // reads team members from `useTEM` for the add-member picker, and
@@ -1783,6 +1784,13 @@ export const SETTINGS_TABS: readonly SettingsTabDef[] = [
         label: (t) => t.settings.tabs.planUsage,
         enabled: true,
     },
+    // Connecting Claude or another AI app, and the apps connected (MIP-4352).
+    {
+        key: "aiApps",
+        Icon: ExtensionRoundedIcon,
+        label: (t) => t.settings.tabs.aiApps,
+        enabled: true,
+    },
     {
         key: "aiCreditUsage",
         Icon: BoltRoundedIcon,
@@ -2019,19 +2027,26 @@ export const SettingsModal = ({
         });
         return () => window.cancelAnimationFrame(frame);
     }, [open, tab]);
-    // "Connect your AI" points a Free member at Plan & Usage (MIP-2020).
+    // A link inside a panel that leads to another tab: "Connect your AI" points a Free member
+    // at Plan & Usage (MIP-2020), and Developer points at AI apps (MIP-4352).
     useEffect(() => {
         if (!open) return;
-        const toPlan = () => {
-            setTab("planUsage");
+        const show = (next: SettingsTabKey) => {
+            setTab(next);
             // The button that was pressed unmounts with its panel: put focus on the tab
             // now showing, so a keyboard or screen-reader user is not dropped on <body>.
             window.requestAnimationFrame(() => {
                 document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
             });
         };
+        const toPlan = () => show("planUsage");
+        const toAiApps = () => show("aiApps");
         window.addEventListener(OPEN_PLAN_EVENT, toPlan);
-        return () => window.removeEventListener(OPEN_PLAN_EVENT, toPlan);
+        window.addEventListener(OPEN_AI_APPS_EVENT, toAiApps);
+        return () => {
+            window.removeEventListener(OPEN_PLAN_EVENT, toPlan);
+            window.removeEventListener(OPEN_AI_APPS_EVENT, toAiApps);
+        };
     }, [open]);
     // What the editors inside Settings (Skills, a scheduled message) read from the app.
     const editorHost =
@@ -2163,6 +2178,9 @@ export const SettingsModal = ({
                             </Stack>
                         </TabPanel>
                     )}
+                    <TabPanel data-guide-id="aiApps" sx={PANEL_SX} value="aiApps">
+                        <ConnectedAppsSection />
+                    </TabPanel>
                     <TabPanel data-guide-id="aiCreditUsage" sx={PANEL_SX} value="aiCreditUsage">
                         <AiCreditUsageSection onNavigateAway={onClose} />
                     </TabPanel>
@@ -2301,10 +2319,7 @@ export const SettingsModal = ({
                         </TabPanel>
                     )}
                     <TabPanel data-guide-id="developer" sx={PANEL_SX} value="developer">
-                        <Stack spacing={2}>
-                            <ConnectedAppsSection />
-                            <DeveloperSettingsSection teamId={localStorage.getItem("teamId")} />
-                        </Stack>
+                        <DeveloperSettingsSection teamId={localStorage.getItem("teamId")} />
                     </TabPanel>
                 </Tabs>
             </Box>

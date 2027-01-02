@@ -52,7 +52,7 @@ export const AgentAppStrip = ({ rows }: { rows: AppStripRow[] }) => {
                     color="neutral"
                     size="sm"
                     variant="plain"
-                    onClick={() => requestOpenSettings("developer")}
+                    onClick={() => requestOpenSettings("aiApps")}
                 >
                     {a.strip.manage}
                 </Button>

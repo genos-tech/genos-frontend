@@ -501,7 +501,7 @@ describe("AgentActivityTab (rendered)", () => {
         expect(await screen.findByText("Pricing page copy")).toBeTruthy();
     });
 
-    it("says no AI app has written, and Connect Claude asks Settings for Developer", async () => {
+    it("says no AI app has written, and Connect Claude asks Settings for AI apps", async () => {
         get.mockResolvedValueOnce(okWith(emptyPage()));
         const requested: string[] = [];
         const listener = (event: Event) =>
@@ -516,7 +516,7 @@ describe("AgentActivityTab (rendered)", () => {
                 await screen.findByText("No AI app has written to Genos in the last 7 days.")
             ).toBeTruthy();
             fireEvent.click(screen.getByRole("button", { name: "Connect Claude" }));
-            expect(requested).toEqual(["developer"]);
+            expect(requested).toEqual(["aiApps"]);
         } finally {
             window.removeEventListener(OPEN_SETTINGS_EVENT, listener);
         }

@@ -188,7 +188,7 @@ export const GenosSettingsPanel = ({
                 </Box>
             </Sheet>
             {/* Where "disconnect Claude" is looked for first (MIP-4209): the list itself stays on
-                Settings → Developer. Only the main Settings dialog has that tab. */}
+                Settings → AI apps. Only the main Settings dialog has that tab. */}
             {skillsHost && (
                 <Sheet sx={{ p: 2, borderRadius: "lg", minWidth: 0 }} variant="outlined">
                     <Stack alignItems="center" direction="row" spacing={1} sx={{ mb: 0.5 }}>
@@ -208,7 +208,7 @@ export const GenosSettingsPanel = ({
                             aria-label={`${m.appsOpen}: ${m.appsHeading}`}
                             size="sm"
                             variant="outlined"
-                            onClick={() => requestOpenSettings("developer")}
+                            onClick={() => requestOpenSettings("aiApps")}
                         >
                             {m.appsOpen}
                         </Button>

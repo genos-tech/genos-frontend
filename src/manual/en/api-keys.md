@@ -1,16 +1,16 @@
 ---
 id: api-keys
 title: API keys and webhooks, step by step
-settings: [developer]
+settings: [aiApps, developer]
 ---
 
 ## Connect an AI app (no API key)
 
-To connect Claude, ChatGPT or another AI app, you do not need a key. Open Settings → Developer → Connected apps → "Connect your AI", pick your app, and follow the steps. The app signs in to Genos as you. On the approval page you choose the teams it may use and what it may do: read, make changes, and deleting, which starts unticked. Then press Allow. Connecting needs the Core plan or above.
+To connect Claude, ChatGPT or another AI app, you do not need a key. Open Settings → AI apps → "Connect your AI", pick your app, and follow the steps. The app signs in to Genos as you. On the approval page you choose the teams it may use and what it may do: read, make changes, and deleting, which starts unticked. Then press Allow. Connecting needs the Core plan or above.
 
 The address to paste is shown in that panel. It looks like `https://<your Genos API address>/api/public/v1/mcp/core`. Paste it whole, including the path, with nothing after it.
 
-To end an app's access, open Settings → Developer → Connected apps and press Revoke. It stops working on its next request. "Connecting Genos to other tools: API, MCP, and realtime" has the steps for each app.
+To end an app's access, open Settings → AI apps → Connected apps and press Revoke. It stops working on its next request. "Connecting Genos to other tools: API, MCP, and realtime" has the steps for each app.
 
 ## Key or sign-in?
 
@@ -37,7 +37,7 @@ A key connects an AI agent that cannot sign in. It gives all Genos tools, the 3 
 
 Genos can pause an API key or a connected app by itself, after many refused requests or an unusually large amount of reading in a short time. While it is paused, Genos refuses its requests. Nothing is deleted.
 
-- It shows **Paused** in Settings → Developer, under API keys or Connected apps. Genos also emails you, and the email says why.
+- It shows **Paused** in Settings: an API key under Developer → API keys, a connected app under AI apps → Connected apps. Genos also emails you, and the email says why.
 - If you know why it happened, press **Re-enable** next to it. Genos asks you to confirm it's you, as it does before adding a key ("Security and sign-in" says how).
 - If you don't recognize the activity, press Revoke instead. If your account has a password, reset it too.
 - Only the person who made a key or connected an app can re-enable it.
