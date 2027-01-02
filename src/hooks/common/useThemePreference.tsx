@@ -2,7 +2,11 @@ import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { useColorScheme } from "@mui/joy/styles";
 
 import { inWebPart } from "../../features/webPart/webPart";
-import { ThemePreference, ThemePreferenceContext } from "./themePreferenceContext";
+import {
+    THEME_PREFERENCE_STORAGE_KEY as STORAGE_KEY,
+    ThemePreference,
+    ThemePreferenceContext,
+} from "./themePreferenceContext";
 import { useUiSettings } from "./uiSettingsState";
 import { DensityPreferenceProvider } from "./useDensityPreference";
 
@@ -27,7 +31,6 @@ import { DensityPreferenceProvider } from "./useDensityPreference";
  * `mode` will now reliably be `"light"` or `"dark"`.
  */
 
-const STORAGE_KEY = "genos-theme-preference";
 // Key inside the cross-device `ui_settings` store. localStorage stays the
 // synchronous source for first paint (theme is read pre-auth, before any
 // token exists — see AuthShell); the server value is adopted once loaded.

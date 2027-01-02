@@ -5446,6 +5446,8 @@ export const zh: DeepPartial<FullMessages> = {
                 planLimitFree: "你团队的套餐不包含 webhook。升级团队套餐后即可添加。",
                 paused: "已暂停",
                 pausedWhy: "添加它的人已不再管理此团队。如仍需要，请重新添加。",
+                pausedBySupport:
+                    "Genos 支持团队已将其停用。重新添加前，请发邮件至 genos.support@genosai.dev。",
                 projectScopeAll: "项目：你参与的全部项目（选择一些以缩小范围）",
                 projectScopeSome: "项目：仅选定的项目",
                 channelScopeRequired:
