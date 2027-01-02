@@ -116,19 +116,19 @@ const CONNECTED_APPS_JA: [lead: string, text: string][] = [
     ],
     [
         "開いた・変更した項目の記録",
-        "：接続した AI アプリが開いた、または変更した項目（タスク、ノート、マイルストーン、プロジェクト、チャットやスレッド）を Genos が記録し、ブリーフィングなどのまとめや、あなたにとって重要なタスクの推定に使います。記録するのは、項目の種類と ID、開いたか変更したか、日時、チーム、アプリの名前（API キーの場合は、API キーであることのみ）です。タイトルや本文、アプリが送った内容や受け取った内容は記録しません。",
+        "：接続した AI アプリが開いた、または変更した項目（タスク、ノート、マイルストーン、プロジェクト、チャットやスレッド）を Genos が記録し、ブリーフィングなどのまとめや、あなたにとって重要なタスクの推定に使います。記録するのは、項目の種類と ID、開いたか変更したか、日時と回数、チーム、アプリの名前（API キーの場合は、API キーであることのみ）です。タイトルや本文、アプリが送った内容や受け取った内容は記録しません。",
     ],
     [
         "",
-        "この記録には、AI アプリを使っていない場合も含め、あなた自身が行った次の変更も残ります：タスクの共同作業者や依存関係の追加・削除、To-Do の編集・削除、ノートの共有とその解除。残るのは、変更の種類と経路、日時、項目と相手の方（依存関係の場合は相手のタスク）の ID で、タイトルや本文は含みません。",
+        "この記録には、AI アプリを使っていない場合も含め、あなたが行った次の変更（AI アプリや Genos のアシスタントがあなたに代わって行ったものを含みます）も残ります：タスクの共同作業者や依存関係の追加・削除、To-Do の編集・削除、ノートの共有とその解除。残るのは、変更の種類と経路、日時と回数、チーム、項目と相手の方（依存関係の場合は相手のタスク）の ID で、タイトルや本文は含みません。",
     ],
     [
         "",
-        "この記録と、ワークスペースに保存されている履歴から、タスクごとの 1 日あたりの活動件数（数のみ）も作成します。記録は 180 日後、件数は 365 日後に削除されます。どちらもほかのメンバーやチームのオーナーには表示されませんが、あなたが接続した AI アプリはあなたとして読み取れます。アカウントを削除したときにも削除され、データのエクスポートに含まれます。記録は初期設定でオンです。「設定 → Genos → Genosが記憶していること」で削除できます。同じ画面の「自分の作業を記録する」をオフにすると、記録と件数は直ちにすべて削除され、以後は記録されません。",
+        "この記録と、ワークスペースに保存されている履歴から、タスクごとの 1 日あたりの活動件数（数のみ）も作成します。記録は 180 日後、件数は 365 日後に削除されます。どちらもほかのメンバーやチームのオーナーには表示されませんが、あなたが接続した AI アプリはあなたとして読み取れます。アカウントを削除したときにも削除され、データのエクスポートに含まれます（件数は、現在あなたが開けるタスクの分のみです）。記録は初期設定でオンです。記録と件数は、「設定 → Genos → Genosが記憶していること」で削除できます。同じ画面の「自分の作業を記録する」をオフにすると、記録と件数に加えて、あなたが設定した重要度（タスクに付けた印と、調整した内容）も直ちにすべて削除され、以後は記録されません。",
     ],
     [
         "アプリの操作のお知らせ",
-        "：接続した AI アプリがあなたに代わって行った操作の一部（作成、ステータスの変更、削除など）は、Genos がご本人だけにお知らせします。プッシュ通知をオンにしている場合は、プッシュ通知も送ります。お知らせには、アプリの名前、操作の内容、対象の項目（最大 5 件。タイトルを含むことがあります）が表示されます。初期設定でお知らせするのは、影響の大きいものだけです。たとえば、コメント・ノート・マイルストーン・To-Do の削除、ノートを開ける人やプロジェクトのメンバーの変更、10 件以上のタスクの一括ステータス変更、拒否されたリクエストの急増、新しいアプリや API キーの接続です。「設定 → 通知」の「AI アプリの操作」で、種類ごとに、またはまとめてオン・オフできます。お知らせは 90 日後に削除されます。アカウントを削除したときにも削除され、データのエクスポートに含まれます。",
+        "：接続した AI アプリがあなたに代わって行った操作の一部（作成、ステータスの変更、削除など）は、Genos がご本人だけにお知らせします。プッシュ通知をオンにしている場合は、プッシュ通知も送ります。お知らせには、アプリの名前、操作の内容、対象の項目（最大 5 件。タイトルを含むことがあります）が表示されます。初期設定でお知らせするのは、影響の大きいものだけです。たとえば、コメント・ノート・マイルストーン・To-Do の削除、ノートを開ける人やプロジェクトのメンバーの変更、10 件以上のタスクの一括ステータス変更、拒否されたリクエストの急増、新しいアプリの接続や API キーの作成です。「設定 → 通知」の「AI アプリの操作」で、種類ごとに、またはまとめてオン・オフできます。ただし、公開された場所で見つかった API キーを無効にしたときのお知らせは、この設定にかかわらず届きます。お知らせは 90 日後に削除されます。アカウントを削除したときにも削除され、データのエクスポートに含まれます。",
     ],
 ];
 const CONNECTED_APPS_EN: [lead: string, text: string][] = [
@@ -157,20 +157,20 @@ const CONNECTED_APPS_EN: [lead: string, text: string][] = [
         " to check each request and to show you your connections, we keep the app’s name and registered address, what you allowed, the teams and when it was last used. This record is deleted 90 days after you disconnect the app, or when you delete your account. The AI-app call log and the security records are described under Retention & deletion.",
     ],
     [
-        "What your AI apps opened:",
-        " Genos notes which items your connected AI apps open or change (tasks, notes, milestones, projects, chats and threads), so that summaries such as your briefing can include them and Genos can estimate which tasks matter to you. An entry holds the kind of item and its ID, whether it was opened or changed, when, the team and the app’s name (for an API key, only that it was a key). It holds no title or text, and nothing the app sent or received.",
+        "What your AI apps opened or changed:",
+        " Genos notes which items your connected AI apps open or change (tasks, notes, milestones, projects, chats and threads), so that summaries such as your briefing can include them and Genos can estimate which tasks matter to you. An entry holds the kind of item and its ID, whether it was opened or changed, when and how many times, the team and the app’s name (for an API key, only that it was a key). It holds no title or text, and nothing the app sent or received.",
     ],
     [
         "",
-        "Whether or not you use an AI app, the same record also keeps these changes you make yourself: task collaborators and dependencies added or removed, to-dos edited or deleted, and notes shared or unshared. For these it keeps the kind of change, how it was made, when, and the IDs of the item and of the other person (for a dependency, the other task), never a title or text.",
+        "Whether or not you use an AI app, the same record also keeps these changes made by you, or for you by an AI app or the Genos assistant: task collaborators and dependencies added or removed, to-dos edited or deleted, and notes shared or unshared. For these it keeps the kind of change, how it was made, when and how many times, the team, and the IDs of the item and of the other person (for a dependency, the other task), never a title or text.",
     ],
     [
         "",
-        "From this record and the history saved in your workspace, Genos also keeps a daily count of activity on each task (numbers only). The record is deleted after 180 days and the counts after 365. Neither is shown to your teammates or team owners; an AI app you connected can read them as you. Both are deleted when you delete your account and are included if you export your data. Recording is on by default. You can delete both under Settings → Genos → What Genos remembers. Turning off “Note my activity” there deletes both at once and records nothing more.",
+        "From this record and the history saved in your workspace, Genos also keeps a daily count of activity on each task (numbers only). The record is deleted after 180 days and the counts after 365. Neither is shown to your teammates or team owners; an AI app you connected can read them as you. Both are deleted when you delete your account and are included if you export your data (the counts only for tasks you can still open). Recording is on by default. You can delete both under Settings → Genos → What Genos remembers. Turning off “Note my activity” there deletes both at once, together with the importance settings you made (marks on tasks and adjustments), and records nothing more.",
     ],
     [
         "Notices of what your apps did:",
-        " Genos tells you, and only you, about some of what a connected AI app does for you (such as creating something, changing a status or deleting), and sends a push notification too if you have them on. A notice names the app, what it did and up to five of the items, sometimes with their titles. By default you are told only about higher-risk actions, for example deleting a comment, note, milestone or to-do, changing who can open a note or who is in a project, changing the status of ten or more tasks at once, a burst of refused requests, and a new app or API key. Under Settings → Notifications → What my AI apps do you can turn each kind on or off, or all of them together. Notices are deleted after 90 days, or when you delete your account, and are included if you export your data.",
+        " Genos tells you, and only you, about some of what a connected AI app does for you (such as creating something, changing a status or deleting), and sends a push notification too if you have them on. A notice names the app, what it did and up to five of the items, sometimes with their titles. By default you are told only about higher-risk actions, for example deleting a comment, note, milestone or to-do, changing who can open a note or who is in a project, changing the status of ten or more tasks at once, a burst of refused requests, and a new app or API key. Under Settings → Notifications → What my AI apps do you can turn each kind on or off, or all of them together. The one exception is the notice that an API key of yours was found in public and revoked: it is always sent. Notices are deleted after 90 days, or when you delete your account, and are included if you export your data.",
     ],
 ];
 
