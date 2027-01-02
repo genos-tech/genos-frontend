@@ -122,9 +122,10 @@ const reportPath = (id: string) => `reports/${encodeURIComponent(id)}/`;
 export const getReport = (accessToken: string | null, id: string) =>
     call<{ report: ReportDetail }>(accessToken, "GET", reportPath(id));
 
-/** The open reports for Genos support. Empty for everybody else: the server decides who that is. */
+/** The open reports for Genos support. Empty for everybody else: the server decides who that is,
+ *  and says so in `isSupport` (an older server does not). */
 export const listSupportReports = (accessToken: string | null, before: string | null) =>
-    call<{ reports: ReportRow[]; nextBefore: string | null }>(
+    call<{ reports: ReportRow[]; nextBefore: string | null; isSupport?: boolean }>(
         accessToken,
         "GET",
         `reports/?queue=support&status=open${before ? `&before=${encodeURIComponent(before)}` : ""}`

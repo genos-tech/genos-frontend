@@ -6,6 +6,7 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { requestInboxResync } from "../features/inbox/inboxResyncEvent";
 import { SUPPORT_REREAD_AFTER_MS } from "../features/safety/answer/useSupportReports";
 import { useInboxManagement } from "../hooks/inbox/useInboxManagement";
 import type { InboxItemProps } from "../types/common";
@@ -33,6 +34,8 @@ const inboxRow = (reportId: string, requestStatus = "pending") =>
 
 let waiting: string[] = [];
 let reads = 0;
+/** What the server says about the account; an older server says nothing. */
+let isSupport: boolean | undefined;
 
 const start = async (rows: InboxItemProps[] = []) => {
     popInboxItems.mockResolvedValue(rows);
@@ -52,6 +55,7 @@ beforeEach(() => {
     popInboxItems.mockReset();
     waiting = ["a", "b"];
     reads = 0;
+    isSupport = undefined;
     setSafetySwitch(true);
     server.use(
         http.get("*/api/v3/reports/", () => {
@@ -59,6 +63,7 @@ beforeEach(() => {
             return HttpResponse.json({
                 reports: waiting.map((id) => ({ id })),
                 nextBefore: null,
+                isSupport,
             });
         })
     );
@@ -117,6 +122,30 @@ describe("reports waiting for Genos support", () => {
         expect(reads).toBe(1);
         expect(counts(hook)).toEqual({ icon: 0, requests: 0 });
         expect(hook.result.current.support!.list).toBeNull();
+    });
+
+    it("include a new one as soon as the server says the Inbox changed, for support", async () => {
+        isSupport = true;
+        waiting = [];
+        const hook = await start();
+        await waitFor(() => expect(reads).toBe(1));
+        // The list is on its way: let it arrive before the signal.
+        await act(() => new Promise((done) => setTimeout(done, 20)));
+        waiting = ["new"];
+        act(() => void requestInboxResync("server"));
+        await waitFor(() => expect(counts(hook)).toEqual({ icon: 1, requests: 1 }));
+        expect(reads).toBe(2);
+    });
+
+    it("are not read again by that signal for anybody else", async () => {
+        isSupport = false;
+        waiting = [];
+        await start();
+        await waitFor(() => expect(reads).toBe(1));
+        await act(() => new Promise((done) => setTimeout(done, 20)));
+        act(() => void requestInboxResync("server"));
+        await act(() => new Promise((done) => setTimeout(done, 20)));
+        expect(reads).toBe(1);
     });
 
     it("are not asked about while report and block is off", async () => {

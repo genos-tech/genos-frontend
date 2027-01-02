@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useOptionalAccessToken } from "../../../context/authState";
 import { useTokenSession } from "../../../hooks/common/useTokenSession";
+import { INBOX_RESYNC_EVENT, type InboxResyncDetail } from "../../inbox/inboxResyncEvent";
 import { inWebPart } from "../../webPart/webPart";
 import { listSupportReports, type ReportRow } from "../safetyApi";
 import { useSafetyOn } from "../safetySwitch";
@@ -15,9 +16,10 @@ type Loaded = {
     before: string | null;
     /** "Show more" was used: a new first page would take those rows away again. */
     paged: boolean;
+    support: boolean;
 };
 
-const NONE: Loaded = { session: "", rows: [], before: null, paged: false };
+const NONE: Loaded = { session: "", rows: [], before: null, paged: false, support: false };
 
 /**
  * The reports that wait for Genos support. The server gives them to a support account and an empty
@@ -26,7 +28,9 @@ const NONE: Loaded = { session: "", rows: [], before: null, paged: false };
  *
  * Read ONCE for the whole app (`useInboxManagement`), so the Inbox icon, the Requests tab and the
  * list share it (MIP-4300). It is read when the app starts and when the Requests tab opens
- * (`refresh`); only somebody who has a report waiting is also read again on coming back to the app.
+ * (`refresh`). Somebody in support (MIP-4301) is also read again when the server says their Inbox
+ * changed, which is how a new report reaches an open app, and on coming back to the app, as is
+ * somebody who has a report waiting. Nobody else is read again.
  */
 export const useSupportReports = (inInbox: ReadonlySet<string>) => {
     const on = useSafetyOn();
@@ -49,27 +53,33 @@ export const useSupportReports = (inInbox: ReadonlySet<string>) => {
         [getToken]
     );
 
-    const refresh = useCallback(async () => {
-        // A screen of the phone app has no Inbox (MIP-3743).
-        if (!on || !sessionKey || inWebPart()) return;
-        const last = lastRead.current;
-        if (last?.session === sessionKey && Date.now() - last.at < SUPPORT_REREAD_AFTER_MS) return;
-        const read = { session: sessionKey, at: Date.now() };
-        lastRead.current = read;
-        const page = await load(null);
-        // Another account, or a newer read, since.
-        if (lastRead.current !== read) return;
-        if (!page) {
-            lastRead.current = null;
-            return;
-        }
-        setLoaded({
-            session: sessionKey,
-            rows: page.reports,
-            before: page.nextBefore,
-            paged: false,
-        });
-    }, [on, sessionKey, load]);
+    const refresh = useCallback(
+        async (now = false) => {
+            // A screen of the phone app has no Inbox (MIP-3743).
+            if (!on || !sessionKey || inWebPart()) return;
+            const last = lastRead.current;
+            const fresh =
+                last?.session === sessionKey && Date.now() - last.at < SUPPORT_REREAD_AFTER_MS;
+            if (fresh && !now) return;
+            const read = { session: sessionKey, at: Date.now() };
+            lastRead.current = read;
+            const page = await load(null);
+            // Another account, or a newer read, since.
+            if (lastRead.current !== read) return;
+            if (!page) {
+                lastRead.current = null;
+                return;
+            }
+            setLoaded({
+                session: sessionKey,
+                rows: page.reports,
+                before: page.nextBefore,
+                paged: false,
+                support: page.isSupport === true,
+            });
+        },
+        [on, sessionKey, load]
+    );
 
     useEffect(() => {
         void refresh();
@@ -97,8 +107,8 @@ export const useSupportReports = (inInbox: ReadonlySet<string>) => {
     );
     const waiting = shown.filter((row) => !settled.has(`${sessionKey}:${row.id}`)).length;
 
-    // Somebody else may have answered it meanwhile. Only a support account ever has one waiting.
-    const watch = waiting > 0 && !current.paged;
+    // Somebody else may have answered one meanwhile, or a new one may have come.
+    const watch = (waiting > 0 || current.support) && !current.paged;
     useEffect(() => {
         if (!watch) return;
         const look = () => {
@@ -107,6 +117,18 @@ export const useSupportReports = (inInbox: ReadonlySet<string>) => {
         document.addEventListener("visibilitychange", look);
         return () => document.removeEventListener("visibilitychange", look);
     }, [watch, refresh]);
+
+    // A new report for support: the server says "your Inbox changed" (or the socket was away).
+    const listen = current.support && !current.paged;
+    useEffect(() => {
+        if (!listen) return;
+        const onChanged = (e: Event) => {
+            const { reason } = (e as CustomEvent<InboxResyncDetail>).detail;
+            if (reason === "server" || reason === "reconnect") void refresh(true);
+        };
+        window.addEventListener(INBOX_RESYNC_EVENT, onChanged);
+        return () => window.removeEventListener(INBOX_RESYNC_EVENT, onChanged);
+    }, [listen, refresh]);
 
     // Per account: what one may not read says nothing about the next one's list.
     const settle = useCallback(
