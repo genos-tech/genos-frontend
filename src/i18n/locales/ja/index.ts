@@ -788,7 +788,7 @@ export const ja: DeepPartial<FullMessages> = {
         },
         fieldLabels: {
             priority: "優先度",
-            effort_level: "Effortレベル",
+            effort_level: "作業量レベル",
             status: "ステータス",
             due_date: "締切",
             milestone_id: "マイルストーン",
@@ -1008,7 +1008,7 @@ export const ja: DeepPartial<FullMessages> = {
                 content: "内容",
                 notes: "メモ",
                 priority: "優先度",
-                effort: "Effortレベル",
+                effort: "作業量レベル",
                 status: "ステータス",
                 due: "締切",
                 start: "開始日",
@@ -7747,7 +7747,7 @@ export const ja: DeepPartial<FullMessages> = {
         autocomplete: {
             statusPlaceholder: "ステータス",
             priorityPlaceholder: "優先度",
-            effortLevelPlaceholder: "Effortレベル",
+            effortLevelPlaceholder: "作業量レベル",
             tagsPlaceholder: "タグ",
             youSuffix: "（自分）",
         },
@@ -8430,7 +8430,7 @@ export const ja: DeepPartial<FullMessages> = {
             parentTask: "親タスク",
             branches: "ブランチ",
             tags: "タグ",
-            effortLevel: "Effortレベル",
+            effortLevel: "作業量レベル",
             sprint: "スプリント",
             noSprint: "スプリントなし",
             milestone: "マイルストーン",
@@ -8872,7 +8872,7 @@ export const ja: DeepPartial<FullMessages> = {
         filterHelp: {
             title: "フィルターの仕組み",
             combine:
-                "フィルターを結合します。行は、フィルターをかけたすべてのカテゴリ (ステータス、タグ、優先度、Effortレベル、スプリント、マイルストーン、メンバー) と一致する必要があります。",
+                "フィルターを結合します。行は、フィルターをかけたすべてのカテゴリ (ステータス、タグ、優先度、作業量レベル、スプリント、マイルストーン、メンバー) と一致する必要があります。",
             rootRows:
                 "リストには、最上位の行、つまりルート タスクとマイルストーンが表示されます。行を展開すると、その下にある内容が表示されます。",
             milestoneRescue:
@@ -8909,7 +8909,7 @@ export const ja: DeepPartial<FullMessages> = {
             status: "ステータス: {value}",
             tags: "タグ: {value}",
             priority: "優先度: {value}",
-            effort: "Effortレベル: {value}",
+            effort: "作業量レベル: {value}",
         },
         activity: {
             loadFailed: "アクティビティを読み込めませんでした",
@@ -9014,7 +9014,7 @@ export const ja: DeepPartial<FullMessages> = {
                 titleChanged: "これをから名前変更しました",
                 statusChanged: "～からステータスを変更しました",
                 priorityChanged: "～から優先度を変更しました",
-                effortChanged: "～からのEffortレベルを変更",
+                effortChanged: "～からの作業量レベルを変更",
                 assigneeChanged: "から再割り当てされました",
                 reporterChanged: "から報告者を変更しました",
                 dueDateChanged: "から締切を変更しました",
@@ -9273,7 +9273,7 @@ export const ja: DeepPartial<FullMessages> = {
                 title: "タイトル",
                 assignee: "担当者",
                 priority: "優先度",
-                effortLevel: "Effortレベル",
+                effortLevel: "作業量レベル",
                 daysLeft: "残り日数",
                 dueDate: "締切",
                 sprint: "スプリント",
@@ -9298,7 +9298,7 @@ export const ja: DeepPartial<FullMessages> = {
             addTagsPlaceholder: "タグを追加…",
             addTagsMenuItem: "+ タグを追加",
             setPriority: "優先度を設定",
-            setEffort: "Effortレベルを設定",
+            setEffort: "作業量レベルを設定",
         },
         dueLabel: {
             noDueDate: "締切なし",
@@ -9318,7 +9318,7 @@ export const ja: DeepPartial<FullMessages> = {
                 byUrgency: "緊急度順",
                 help: {
                     title: "タスクの並び順",
-                    body: "「重み順」では、着手の必要性が高いタスクを先に表示します。重み（1〜25）は、優先度と締切までの余裕、Effortレベルから算出されます。Effortレベルの大きいタスクは早めに順位が上がるため、手遅れになる前に着手できます。「緊急度順」では、締切超過、優先度、締切の順で並べます。",
+                    body: "「重み順」では、着手の必要性が高いタスクを先に表示します。重み（1〜25）は、優先度と締切までの余裕、作業量レベルから算出されます。作業量レベルの大きいタスクは早めに順位が上がるため、手遅れになる前に着手できます。「緊急度順」では、締切超過、優先度、締切の順で並べます。",
                 },
                 title: "次にやること",
                 allClosed:
@@ -9353,10 +9353,10 @@ export const ja: DeepPartial<FullMessages> = {
                 nearTerm: "直近の負荷（締切超過＋今週）",
                 empty: "アクティブなタスクはまだ割り当てられていません。",
                 tasksCount: "{count} タスク",
-                effortTooltip: "{label}：Effortレベル {points} ポイント",
+                effortTooltip: "{label}：作業量レベル {points} ポイント",
                 help: {
                     title: "チームの稼働状況とは？",
-                    body: "各メンバーの進行中の作業量をEffortレベルポイントで表し、締切別に分けて表示します。バーが長く赤いほど直近の負荷が高い状態です。新しい作業を割り当てる際は、バーの短いメンバーを目安にできます。負荷はこのプロジェクトだけでなく、全プロジェクトのタスクを集計しています。",
+                    body: "各メンバーの進行中の作業量を作業量レベルポイントで表し、締切別に分けて表示します。バーが長く赤いほど直近の負荷が高い状態です。新しい作業を割り当てる際は、バーの短いメンバーを目安にできます。負荷はこのプロジェクトだけでなく、全プロジェクトのタスクを集計しています。",
                 },
             },
             topWeight: {
@@ -9364,7 +9364,7 @@ export const ja: DeepPartial<FullMessages> = {
                 subtitle: "着手を優先すべきタスク",
                 help: {
                     title: "タスクの重みとは？",
-                    body: "今すぐ着手すべき度合いを 1〜25 で表したスコアです。優先度、締切までの余裕、Effortレベルから算出されます。Effortレベルの大きいタスクほど早い段階からスコアが上がり、対応時間を確保しやすくなります。数値が大きいほど、早めの着手が必要です。",
+                    body: "今すぐ着手すべき度合いを 1〜25 で表したスコアです。優先度、締切までの余裕、作業量レベルから算出されます。作業量レベルの大きいタスクほど早い段階からスコアが上がり、対応時間を確保しやすくなります。数値が大きいほど、早めの着手が必要です。",
                 },
             },
             velocity: {
@@ -9419,7 +9419,7 @@ export const ja: DeepPartial<FullMessages> = {
             recentlyUpdated: "最近更新された",
             statusDistribution: "ステータス分布",
             priorityDistribution: "優先度の分布",
-            effortDistribution: "Effortレベルの分布",
+            effortDistribution: "作業量レベルの分布",
             tasksSuffix: " 件のタスク",
             taskStats: "ダッシュボード",
             noProjectSelected: "プロジェクトが選択されていません",
@@ -9592,7 +9592,7 @@ export const ja: DeepPartial<FullMessages> = {
                         title: "タイトル",
                         status: "ステータス",
                         priority: "優先度",
-                        effort: "Effort",
+                        effort: "作業量レベル",
                         assignee: "担当者",
                         reporter: "報告者",
                         due_date: "締切",
@@ -9926,7 +9926,7 @@ export const ja: DeepPartial<FullMessages> = {
         messageTemplate: {
             statusLabel: "ステータス：",
             priorityLabel: "優先度：",
-            effortLabel: "Effortレベル：",
+            effortLabel: "作業量レベル：",
             assigneeLabel: "担当者：",
             reporterLabel: "報告者：",
             dueLabel: "締切：",
@@ -10328,17 +10328,17 @@ export const ja: DeepPartial<FullMessages> = {
                 summary: {
                     dueAfterParent:
                         "{count, plural, other {#件のタスクは締切が親タスクより後です。}}",
-                    hint: "タスク間の依存関係から計算しています。タスクは締切の日に終わり、ブロック元が遅れればその後になります。締切がなければEffortレベルから推定します。日数はプロジェクトの稼働日で数えます。",
+                    hint: "タスク間の依存関係から計算しています。タスクは締切の日に終わり、ブロック元が遅れればその後になります。締切がなければ作業量レベルから推定します。日数はプロジェクトの稼働日で数えます。",
                     decides: "「{task}」で終わる太いラインが、この日付を決めています。",
                 },
                 sure: {
                     title: "どのくらい確かですか？",
-                    hint: "日付のもとになるのは、タスクに設定された締切、Effortレベル、依存関係です。",
+                    hint: "日付のもとになるのは、タスクに設定された締切、作業量レベル、依存関係です。",
                     allDue: "すべての未完了タスクに締切があります。",
                     estimated:
-                        "{total} 件中 {count} 件の終了日は、締切がないためEffortレベルから推定しています。",
+                        "{total} 件中 {count} 件の終了日は、締切がないため作業量レベルから推定しています。",
                     noEffort:
-                        "{total} 件中 {count} 件はEffortレベルがないため、1 日と数えています。",
+                        "{total} 件中 {count} 件は作業量レベルがないため、1 日と数えています。",
                     noLinks:
                         "{count, plural, other {# 件のタスクには依存関係がありません。ほかのタスクにブロックされていても、この表示ではわかりません。}}",
                     outsideMilestone:
@@ -10347,7 +10347,7 @@ export const ja: DeepPartial<FullMessages> = {
                         "{count, plural, other {# 件のタスクがこのグラフの外の作業にブロックされています。その作業の日数は数えていないため、終了は遅くなることがあります。}}",
                     loop: "{tasks} は互いにブロックし合って循環しているため、正しい順番がありません。依存関係を 1 つ外してください。",
                     estimatedShort: "{total} 件中 {count} 件が推定",
-                    noEffortShort: "Effortなし {count} 件",
+                    noEffortShort: "作業量レベルなし {count} 件",
                     noLinksShort: "リンクなし {count} 件",
                     outsideShort: "外部によるブロック {count} 件",
                     dueAfterParentShort: "親より締切が遅い {count} 件",
@@ -10377,7 +10377,7 @@ export const ja: DeepPartial<FullMessages> = {
                         "{count, plural, other {余裕日数が多い # 本のラインを非表示にしています。押すと表示します。}}",
                     showFewer: "余裕日数が少ない {count} 本の表示に戻します。",
                     estimatedDate:
-                        "締切がないため Genos が推定した日付です。今日、開始日、ブロック元の完了後のうち最も遅い時点で始まり、Effortレベルに応じて 1〜5 稼働日かかるとします（未設定は 1 日）。日付を設定するまで保存されません。",
+                        "締切がないため Genos が推定した日付です。今日、開始日、ブロック元の完了後のうち最も遅い時点で始まり、作業量レベルに応じて 1〜5 稼働日かかるとします（未設定は 1 日）。日付を設定するまで保存されません。",
                     dueDate: "完了予定日です。このタスクに設定された締切です。",
                     pushedDate:
                         "完了予定日です。ブロック元のタスクの影響で、締切（{due}）より後になっています。",
@@ -10410,7 +10410,7 @@ export const ja: DeepPartial<FullMessages> = {
             tips: {
                 overCount:
                     "一覧で「超過」と表示されているタスクです。間に合う最終日より後に完了する見込みです。自身の締切を過ぎたタスクも含みます。",
-                lands: "「完了の見込み」は、このグラフの未完了タスクがすべて終わると Genos が考える日です。締切、開始日、Effortレベル、タスクのブロック関係から計算します。",
+                lands: "「完了の見込み」は、このグラフの未完了タスクがすべて終わると Genos が考える日です。締切、開始日、作業量レベル、タスクのブロック関係から計算します。",
                 landsDue:
                     "Genos が、このグラフの未完了タスクがすべて終わると見込む日です。このグラフのマイルストーンまたはタスクの締切と、プロジェクトの稼働日で比べています。",
                 landsSprint:
@@ -10428,7 +10428,7 @@ export const ja: DeepPartial<FullMessages> = {
                     "終わったタスクです。クローズ済みのタスクを表示している間だけ並びます。",
                 shouldStart: "開始日を過ぎても、タスクは未着手（Open）のままです。",
                 estimatedDate:
-                    "締切がないため Genos が推定した日付です。今日、開始日、ブロック元の完了後のうち最も遅い時点で始まり、Effortレベルに応じて 1〜5 稼働日かかるとします（未設定は 1 日）。日付を設定するまで保存されません。",
+                    "締切がないため Genos が推定した日付です。今日、開始日、ブロック元の完了後のうち最も遅い時点で始まり、作業量レベルに応じて 1〜5 稼働日かかるとします（未設定は 1 日）。日付を設定するまで保存されません。",
                 dueDate: "完了予定日です。このタスクに設定された締切です。",
                 pushedDate:
                     "完了予定日です。ブロック元のタスクの影響で、締切（{due}）より後になっています。",
