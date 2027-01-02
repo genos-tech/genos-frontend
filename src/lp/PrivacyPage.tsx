@@ -3,12 +3,7 @@ import { Link } from "react-router-dom";
 import { CONTACT_EMAIL } from "./kit/links";
 import { LpShell } from "./kit/LpShell";
 import { PROCESSORS } from "./privacyProcessors";
-import {
-    IN_FORCE_ON_EN,
-    IN_FORCE_ON_JA,
-    PUBLISHED_ON_EN,
-    PUBLISHED_ON_JA,
-} from "./reportTextsDates";
+import { IN_FORCE_ON_EN, IN_FORCE_ON_JA } from "./reportTextsDates";
 import { PRIVACY_META } from "./seo/pageMeta";
 import { useDocumentMeta } from "./useDocumentMeta";
 
@@ -73,10 +68,119 @@ import { useDocumentMeta } from "./useDocumentMeta";
  * account-deletion lines, the AI-use count in the English "What we collect", and the app in the
  * GIPHY line. Reports, blocks and the check before sending (MIP-3634). The same day: the Genos
  * for Mac paragraph (MIP-3503).
+ *
+ * The section on connected AI apps (MIP-4307), drafted on 2027-01-02, not yet seen by counsel.
+ * Its facts are those of genos-api: the consent page and the tools of `origin/views/public/mcp`,
+ * `services/mcp_connections.py` (disconnecting), `services/credential_revocation.py` (password
+ * reset), `services/account_deletion.py`, `services/housekeeping_prune.py` (the 90 days),
+ * `views/common/mcp_connection_views.py` and `security_event_views.py` (what a team sees). Change it when one of them changes.
+ * Its last four paragraphs (MIP-4318, 2027-01-02, drafted for Ken's approval): what an AI app opened
+ * or changed, and what else that record holds (`services/member_events.py`, 180 days;
+ * `services/item_activity.py`, the daily counts, 365 days; the switch in `views/common/user_views.py`),
+ * and the notices of what an app did (`services/mcp_notice.py`, `services/ai_app_switches.py` for
+ * which are on by default, `services/ai_app_notice_retention.py`, 90 days). The two periods are
+ * applied daily by `prune_member_memory` and `prune_ai_app_notices`.
  */
 
-const LAST_UPDATED_JA = `最終更新日：${PUBLISHED_ON_JA}（通報、ブロック、送信前の確認についての記載は、${IN_FORCE_ON_JA}から適用します）`;
-const LAST_UPDATED_EN = `Last updated: ${PUBLISHED_ON_EN} (what it says about reports, blocks and the check before sending applies from ${IN_FORCE_ON_EN})`;
+const UPDATED_ON_JA = "2027年1月2日";
+const UPDATED_ON_EN = "January 2, 2027";
+const LAST_UPDATED_JA = `最終更新日：${UPDATED_ON_JA}（通報、ブロック、送信前の確認についての記載は、${IN_FORCE_ON_JA}から適用します）`;
+const LAST_UPDATED_EN = `Last updated: ${UPDATED_ON_EN} (what it says about reports, blocks and the check before sending applies from ${IN_FORCE_ON_EN})`;
+
+// Connected AI apps (MIP-4307). Each paragraph is a lead-in and its text, and each Japanese text is
+// one string, as above.
+const CONNECTED_APPS_JA: [lead: string, text: string][] = [
+    [
+        "",
+        "ChatGPT や Claude などの AI アプリを Genos に接続できます。接続したアプリは、あなたが選んだチームで、あなたとして Genos を使います。サインインして接続するときは、アプリが求める許可を Genos が表示します。「あなたが見られる内容を読む」（必ず含まれます）、「変更を行う」（外せます）、「削除と、アクセスできる人の変更を許可する」（チェックを入れない限りオフです）の 3 つです。",
+    ],
+    [
+        "アプリが受け取る内容",
+        "：アプリが Genos に求めた内容を、あなたが許可した範囲で受け取ります。読み取りの許可では、選んだチームであなたが見られるものすべてが対象になり得ます。たとえば、チャットのメッセージ（ダイレクトメッセージを含みます）、タスク、ノート、To-Do、ファイル名と画像、チームのメンバーの名前とメールアドレスです。Google カレンダーや GitHub を連携している場合は、選んだチームにかかわらず、あなたのカレンダーの予定と、あなたのアカウントで見られるプルリクエストも読み取れます。変更の許可があると、あなたとして作成や変更もできます。3 つ目の許可があると、削除や、アクセスできる人の変更もできます。",
+    ],
+    [
+        "受け取る事業者",
+        "：アプリを運営する事業者です（例：ChatGPT は OpenAI、Claude は Anthropic）。アプリに渡った内容は、当サービスではなく、その事業者の利用規約とプライバシーポリシーに従って扱われます。当サービスは、その扱いを管理できません。",
+    ],
+    [
+        "チームの中で見える内容",
+        "：選んだチームのオーナーと編集者は、あなたがアプリを接続したこと、許可した内容、最後に使われた日時を確認でき（オーナーはメールアドレスも確認できます）、役割に応じて、そのチームへのアプリのアクセスを終了できます。チームのオーナーは、接続に関するセキュリティの記録（IP アドレスとブラウザの情報を含みます）も確認できます。",
+    ],
+    [
+        "接続をやめる",
+        "：「設定 → Developer → 接続済みアプリ」で「取り消す」を押します。アプリのトークンは削除され、次のリクエストから拒否されます。アプリがすでに受け取った内容はその事業者に残ります。アプリが書き込んだ内容は Genos に残りますが、未送信のチャットの下書きは削除されます。パスワードを再設定した場合や、アカウントを削除した場合も、すべての接続が終了します。API キーで接続したアプリは、「設定 → Developer → APIキー」でそのキーを取り消すと使えなくなります。",
+    ],
+    [
+        "当サービスが保存する内容",
+        "：リクエストを確認し、接続の一覧を表示するために、アプリの名前と登録されたアドレス、許可した内容、チーム、最後に使われた日時を保存します。この記録は、接続を解除してから 90 日後、またはアカウントを削除したときに削除されます。AI アプリの呼び出しログとセキュリティの記録については、第 5 項をご覧ください。",
+    ],
+    [
+        "開いた・変更した項目の記録",
+        "：接続した AI アプリが開いた、または変更した項目（タスク、ノート、マイルストーン、プロジェクト、チャットやスレッド）を Genos が記録し、ブリーフィングなどのまとめや、あなたにとって重要なタスクの推定に使います。記録するのは、項目の種類と ID、開いたか変更したか、日時と回数、チーム、アプリの名前（API キーの場合は、API キーであることのみ）です。タイトルや本文、アプリが送った内容や受け取った内容は記録しません。",
+    ],
+    [
+        "",
+        "この記録には、AI アプリを使っていない場合も含め、あなたが行った次の変更（AI アプリや Genos のアシスタントがあなたに代わって行ったものを含みます）も残ります：タスクの共同作業者や依存関係の追加・削除、To-Do の編集・削除、ノートの共有とその解除。残るのは、変更の種類と経路、日時と回数、チーム、項目と相手の方（依存関係の場合は相手のタスク）の ID で、タイトルや本文は含みません。",
+    ],
+    [
+        "",
+        "この記録と、ワークスペースに保存されている履歴から、タスクごとの 1 日あたりの活動件数（数のみ）も作成します。記録は 180 日後、件数は 365 日後に削除されます。どちらもほかのメンバーやチームのオーナーには表示されませんが、あなたが接続した AI アプリはあなたとして読み取れます。アカウントを削除したときにも削除され、データのエクスポートに含まれます（件数は、現在あなたが開けるタスクの分のみです）。記録は初期設定でオンです。記録と件数は、「設定 → Genos → Genosが記憶していること」で削除できます。同じ画面の「自分の作業を記録する」をオフにすると、記録と件数に加えて、あなたが設定した重要度（タスクに付けた印と、調整した内容）も直ちにすべて削除され、以後は記録されません。",
+    ],
+    [
+        "アプリの操作のお知らせ",
+        "：接続した AI アプリがあなたに代わって行った操作の一部（作成、ステータスの変更、削除など）は、Genos がご本人だけにお知らせします。プッシュ通知をオンにしている場合は、プッシュ通知も送ります。お知らせには、アプリの名前、操作の内容、対象の項目（最大 5 件。タイトルを含むことがあります）が表示されます。初期設定でお知らせするのは、影響の大きいものだけです。たとえば、コメント・ノート・マイルストーン・To-Do の削除、ノートを開ける人やプロジェクトのメンバーの変更、10 件以上のタスクの一括ステータス変更、拒否されたリクエストの急増、新しいアプリの接続や API キーの作成です。「設定 → 通知」の「AI アプリの操作」で、種類ごとに、またはまとめてオン・オフできます。ただし、公開された場所で見つかった API キーを無効にしたときのお知らせは、この設定にかかわらず届きます。お知らせは 90 日後に削除されます。アカウントを削除したときにも削除され、データのエクスポートに含まれます。",
+    ],
+];
+const CONNECTED_APPS_EN: [lead: string, text: string][] = [
+    [
+        "",
+        "You can connect an AI app, such as ChatGPT or Claude, to Genos. It then uses Genos as you, in the teams you choose. When you connect with a sign-in, Genos shows what the app asks to do: “Read what you can see” (always part of it), “Make changes” (you can untick it) and “Allow deleting and changing who has access” (off unless you tick it).",
+    ],
+    [
+        "What the app receives:",
+        " what it asks Genos for, within what you allowed. With read access that can be anything you can see in those teams, such as chat messages (including direct messages), tasks, notes, to-dos, file names and pictures, and your teammates’ names and email addresses. If you connected Google Calendar or GitHub, it can also read your calendar events and the pull requests your account can see, whichever teams you chose. With change access it can also create and change things as you. With the third permission it can also delete things and change who has access.",
+    ],
+    [
+        "Who receives it:",
+        " the company that runs the app (for example OpenAI for ChatGPT, Anthropic for Claude). What the app has received is handled under that company’s terms and privacy policy, not ours, and we do not control it.",
+    ],
+    [
+        "Who in your team sees it:",
+        " the owner and editors of a team you chose can see that you connected the app, what you allowed and when it was last used (the owner also sees your email address), and can end the app’s access to that team, as their role allows. The team’s owner can also read security log entries about the connection, with the IP address and browser.",
+    ],
+    [
+        "Ending it:",
+        " Settings → Developer → Connected apps → Revoke. The app’s tokens are deleted and it is refused from its next request. What it already received stays with that company. What it wrote stays in Genos, except chat drafts you have not sent, which are deleted. Resetting your password or deleting your account also ends every connection. An app you connected with an API key is ended by revoking that key under Settings → Developer → API keys.",
+    ],
+    [
+        "What we keep:",
+        " to check each request and to show you your connections, we keep the app’s name and registered address, what you allowed, the teams and when it was last used. This record is deleted 90 days after you disconnect the app, or when you delete your account. The AI-app call log and the security records are described under Retention & deletion.",
+    ],
+    [
+        "What your AI apps opened or changed:",
+        " Genos notes which items your connected AI apps open or change (tasks, notes, milestones, projects, chats and threads), so that summaries such as your briefing can include them and Genos can estimate which tasks matter to you. An entry holds the kind of item and its ID, whether it was opened or changed, when and how many times, the team and the app’s name (for an API key, only that it was a key). It holds no title or text, and nothing the app sent or received.",
+    ],
+    [
+        "",
+        "Whether or not you use an AI app, the same record also keeps these changes made by you, or for you by an AI app or the Genos assistant: task collaborators and dependencies added or removed, to-dos edited or deleted, and notes shared or unshared. For these it keeps the kind of change, how it was made, when and how many times, the team, and the IDs of the item and of the other person (for a dependency, the other task), never a title or text.",
+    ],
+    [
+        "",
+        "From this record and the history saved in your workspace, Genos also keeps a daily count of activity on each task (numbers only). The record is deleted after 180 days and the counts after 365. Neither is shown to your teammates or team owners; an AI app you connected can read them as you. Both are deleted when you delete your account and are included if you export your data (the counts only for tasks you can still open). Recording is on by default. You can delete both under Settings → Genos → What Genos remembers. Turning off “Note my activity” there deletes both at once, together with the importance settings you made (marks on tasks and adjustments), and records nothing more.",
+    ],
+    [
+        "Notices of what your apps did:",
+        " Genos tells you, and only you, about some of what a connected AI app does for you (such as creating something, changing a status or deleting), and sends a push notification too if you have them on. A notice names the app, what it did and up to five of the items, sometimes with their titles. By default you are told only about higher-risk actions, for example deleting a comment, note, milestone or to-do, changing who can open a note or who is in a project, changing the status of ten or more tasks at once, a burst of refused requests, and a new app or API key. Under Settings → Notifications → What my AI apps do you can turn each kind on or off, or all of them together. The one exception is the notice that an API key of yours was found in public and revoked: it is always sent. Notices are deleted after 90 days, or when you delete your account, and are included if you export your data.",
+    ],
+];
+
+const leadParagraphs = (paragraphs: [lead: string, text: string][]) =>
+    paragraphs.map(([lead, text]) => (
+        <p key={text}>
+            {lead && <b>{lead}</b>}
+            {text}
+        </p>
+    ));
 
 // Approved by Ken on 2026-12-24 (MIP-3663). The two periods are those of
 // `prune_housekeeping` in genos-api (sets `skill_report_notes`, `skill_reports`). In one string so
@@ -233,7 +337,11 @@ const JA_SECTIONS: Section[] = [
         ),
     },
     {
-        heading: "4. データの保存と削除",
+        heading: "4. 接続した AI アプリ",
+        body: leadParagraphs(CONNECTED_APPS_JA),
+    },
+    {
+        heading: "5. データの保存と削除",
         body: (
             <>
                 <p>
@@ -306,11 +414,11 @@ const JA_SECTIONS: Section[] = [
         ),
     },
     {
-        heading: "5. 安全管理措置",
+        heading: "6. 安全管理措置",
         body: "通信の暗号化（TLS）、アクセス制御など、合理的な安全管理措置を講じています。",
     },
     {
-        heading: "6. 開示・訂正・利用停止等の請求",
+        heading: "7. 開示・訂正・利用停止等の請求",
         body: (
             <>
                 <p>
@@ -331,11 +439,11 @@ const JA_SECTIONS: Section[] = [
         ),
     },
     {
-        heading: "7. 改定",
+        heading: "8. 改定",
         body: "本ポリシーを改定する場合は、本ページで告知します。",
     },
     {
-        heading: "8. 事業者情報",
+        heading: "9. 事業者情報",
         body: (
             <>
                 事業者情報は
@@ -409,6 +517,10 @@ const EN_SECTIONS: Section[] = [
                 <p>{REPORTS_READERS_EN}</p>
             </>
         ),
+    },
+    {
+        heading: "Connected AI apps",
+        body: leadParagraphs(CONNECTED_APPS_EN),
     },
     {
         heading: "Retention & deletion",
