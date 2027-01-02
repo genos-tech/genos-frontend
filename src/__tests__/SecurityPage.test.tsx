@@ -234,3 +234,18 @@ describe("/security token lifetimes are the API's (MIP-3546)", () => {
         expect(all).not.toMatch(/24 hours|24 時間/);
     });
 });
+
+/** MIP-3546: the phone app's sign-in, as `services/app_sessions.py` of genos-api sets it. */
+describe("SecurityPage phone app sign-in (MIP-3546)", () => {
+    const passwords = (lang: "en" | "ja") =>
+        SECURITY_COPY[lang].sections.find((s) => s.id === "passwords")?.body ?? [];
+
+    it("says how long a phone stays signed in and where to sign it out, in en and ja", () => {
+        expect(passwords("en")).toContain(
+            "The phone app stays signed in for up to 30 days without use, 180 days at most. You can sign a phone out in Settings > Security."
+        );
+        expect(passwords("ja").join("\n")).toMatch(
+            /スマートフォンアプリ.*30 日.*180 日.*「設定 > セキュリティ」でサインアウト/
+        );
+    });
+});
