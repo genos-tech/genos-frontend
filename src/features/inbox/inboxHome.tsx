@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Box, Sheet } from "@mui/joy";
 import { useColorScheme } from "@mui/joy/styles";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
@@ -19,7 +19,6 @@ import { withInbox } from "../../i18n/sections/inbox";
 import { InboxItemProps } from "../../types/common";
 import { screenWhenLoaded } from "../../utils/preloadableLazy";
 import { SupportReports } from "../safety/answer/SupportReports";
-import { useSupportReports } from "../safety/answer/useSupportReports";
 import { useBoardSummary, type BoardSummaryState } from "./agentWork/useBoardSummary";
 import { useUnreadOnly } from "./unreadFilter";
 
@@ -103,11 +102,13 @@ const RequestsSection = (props: SectionProps) => {
     // and the Requests tab can count them) and again whenever the inbox refreshed, so an answer
     // given in a terminal or a chat clears the card with the rest.
     const { cards, history, answer } = props.useIM.questions ?? NO_QUESTIONS;
-    const reportsInInbox = useMemo(
-        () => new Set(items.map((item) => String(item.itemOptionals?.report_id ?? ""))),
-        [items]
-    );
-    const support = useSupportReports(reportsInInbox);
+    // Reports for Genos support (MIP-4300): read once for the whole app, and again on opening
+    // this tab.
+    const support = props.useIM.support?.list;
+    const readReports = props.useIM.support?.refresh;
+    useEffect(() => {
+        void readReports?.();
+    }, [readReports]);
     const questions = cards.length > 0 || (history.length > 0 && !props.unreadOnly);
 
     return (
