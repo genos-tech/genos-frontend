@@ -112,6 +112,17 @@ describe("quick start copy", () => {
         }
     });
 
+    it.each(LANGS)("%s: gives VS Code its own way to the plugin (MIP-4297)", (lang) => {
+        // The two typed commands work in a terminal only; VS Code adds the same repository in a
+        // window that `/plugins` opens.
+        const install = QUICK_START_COPY[lang].connect.tabs.claudeCode.steps[0];
+        expect(install.show).toContainEqual({
+            kind: "command",
+            label: expect.stringMatching(/VS Code.*\/plugins.*genos（?\s?\(?from genos/),
+            text: "genos-tech/genos-claude-plugin",
+        });
+    });
+
     it("pastes the same sentence as Settings, Connect your AI", () => {
         expect(QUICK_START_PREFERENCE.en).toBe(connectAi.prefText);
         expect(QUICK_START_PREFERENCE.ja).toBe(jaApp.settings?.connectedApps?.connectAi?.prefText);

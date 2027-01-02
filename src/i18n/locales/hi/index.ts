@@ -1030,9 +1030,11 @@ export const hi: DeepPartial<FullMessages> = {
                 ],
                 claudeCodeTitle: "Claude Code",
                 claudeCodeSteps: [
-                    "नीचे दी गई प्लगइन की दोनों कमांड Claude Code की चैट में चलाएँ (अगर पूछे कि कहाँ इंस्टॉल करना है, तो Install for you चुनें)। फिर /mcp चलाएँ, Genos में साइन इन करें, टीम चुनें और यह कि Claude क्या कर सकता है, और “अनुमति दें” दबाएँ।",
+                    "टर्मिनल में Claude Code में, नीचे दी गई प्लगइन की दोनों कमांड चलाएँ (अगर पूछे कि कहाँ इंस्टॉल करना है, तो Install for you चुनें)। फिर /mcp चलाएँ, Genos में साइन इन करें, टीम चुनें और यह कि Claude क्या कर सकता है, और “अनुमति दें” दबाएँ।",
                     "/genos:setup चलाएँ, फिर नया सेशन शुरू करें। यह कनेक्शन जाँचता है और आपकी हाँ के बाद Genos के नियम आपकी मेमोरी फ़ाइल में सहेज देता है।",
                 ],
+                claudeCodeVsCode:
+                    "VS Code में इसकी जगह: {command} टाइप करें, Marketplaces में इसे जोड़ें, फिर Plugins में genos (from genos) इंस्टॉल करें और Install for you चुनें।",
                 claudeCodeNoPlugin:
                     "प्लगइन नहीं चाहिए? इसके बजाय यह कमांड टर्मिनल में चलाएँ, फिर Claude Code में /mcp चलाएँ। यह स्किल के बिना Genos को कनेक्ट करती है।",
                 claudeCodeNoBrowser:
@@ -1080,13 +1082,13 @@ export const hi: DeepPartial<FullMessages> = {
                 tabClaudeDesktop: "claude.ai और Desktop",
                 tabChatgpt: "ChatGPT",
                 claudeCodeSteps: [
-                    "ये दोनों कमांड Claude Code की चैट में चलाएँ (अगर पूछे कि कहाँ इंस्टॉल करना है, तो Install for you चुनें)। फिर /mcp चलाएँ, Genos में साइन इन करें, और टीम चुनें और यह कि Claude क्या कर सकता है। Genos आपका पासवर्ड दोबारा माँग सकता है।",
+                    "टर्मिनल में Claude Code में ये दोनों कमांड चलाएँ (अगर पूछे कि कहाँ इंस्टॉल करना है, तो Install for you चुनें)। फिर /mcp चलाएँ, Genos में साइन इन करें, और टीम चुनें और यह कि Claude क्या कर सकता है। Genos आपका पासवर्ड दोबारा माँग सकता है।",
                     "/genos:setup चलाएँ, फिर नया सेशन शुरू करें। यह कनेक्शन जाँचता है, आपकी हाँ के बाद Genos के नियम आपकी मेमोरी फ़ाइल में सहेजता है, और आपके काम के लिए एक वैकल्पिक स्किल पैक सुझाता है।",
                 ],
                 // TODO(copy): MIP-3128 draft wording for a native reader.
                 claudeCodeAutoUpdate:
-                    "प्लगइन इंस्टॉल करने के बाद ऑटो-अपडेट एक बार चालू करें: /plugin → Marketplaces → genos → auto-update। अगर यह न दिखे, तो पहले Claude Code को अपडेट करें।",
-                claudeCodeCommandLabel: "Claude Code की चैट के लिए कमांड",
+                    "टर्मिनल में, प्लगइन इंस्टॉल करने के बाद ऑटो-अपडेट एक बार चालू करें: /plugin → Marketplaces → genos → auto-update। अगर यह न दिखे, तो पहले Claude Code को अपडेट करें।",
+                claudeCodeCommandLabel: "टर्मिनल में Claude Code के लिए कमांड",
                 claudeCodeThen: "Enter दबाएँ, फिर दूसरी कमांड पेस्ट करें:",
                 claudeCodeAloneLabel:
                     "प्लगइन नहीं चाहिए? इसके बजाय यह एक कमांड टर्मिनल में चलाएँ, फिर /mcp चलाएँ। यह स्किल के बिना Genos को कनेक्ट करती है।",
@@ -10822,7 +10824,7 @@ export const hi: DeepPartial<FullMessages> = {
         appAllowTitle: "2. अनुमति दें दबाएँ",
         appAllowNote: "Claude टास्क और नोट पढ़ और लिख सकता है। हटाना बंद रहता है।",
         appPasteTitle: "3. Claude में एक पंक्ति पेस्ट करें",
-        codePasteTitle: "1. Claude Code की चैट में पेस्ट करें",
+        codePasteTitle: "1. टर्मिनल में Claude Code में पेस्ट करें",
         codeSignInTitle: "2. साइन इन करें",
         codeSignInNote: "Genos चुनें, फिर ब्राउज़र में अनुमति दें दबाएँ। हटाना बंद रहता है।",
         codeSetupTitle: "3. उसे नियम सीखने दें, फिर नया सेशन शुरू करें",

@@ -12,8 +12,10 @@ import {
     mcpCoreUrl,
     mcpServerUrl,
     PLUGIN_COMMANDS,
+    PLUGIN_MARKETPLACE,
     PLUGIN_REPO_URL,
     PLUGIN_ZIP_URL,
+    VS_CODE_PLUGINS_COMMAND,
 } from "../utils/mcpConnect";
 import { Code } from "./Code";
 import { LpShell } from "./kit/LpShell";
@@ -449,8 +451,19 @@ export default function DevelopersPage() {
                                         <li key={step}>{step}</li>
                                     ))}
                                 </ol>
-                                <Pre label="the plugin, Claude Code">{PLUGIN_COMMANDS[0]}</Pre>
+                                <Pre label="the plugin, Claude Code in a terminal">
+                                    {PLUGIN_COMMANDS[0]}
+                                </Pre>
                                 <Pre label={connectAi.claudeCodeThen}>{PLUGIN_COMMANDS[1]}</Pre>
+                                <p>
+                                    {connectApp.claudeCodeVsCode.replace(
+                                        "{command}",
+                                        VS_CODE_PLUGINS_COMMAND
+                                    )}
+                                </p>
+                                <Pre label="the plugin, Claude Code in VS Code">
+                                    {PLUGIN_MARKETPLACE}
+                                </Pre>
                                 <p className="lp-small">{connectApp.claudeCodeNoBrowser}</p>
                                 <p>{connectApp.claudeCodeNoPlugin}</p>
                                 <Pre label="the whole setup, no key">

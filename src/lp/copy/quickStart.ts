@@ -1,3 +1,4 @@
+import { PLUGIN_MARKETPLACE } from "../../utils/mcpConnect";
 import type { ClipName } from "../kit/clips";
 import type { Lang } from "../lpLang";
 
@@ -22,7 +23,7 @@ export interface QuickStartStep {
     /** What hangs under the step: a command to copy, the address, the preference line, a picture. */
     show?: Array<
         | { kind: "commands" | "address" | "preference" }
-        | { kind: "command"; text: string }
+        | { kind: "command"; text: string; label?: string }
         | { kind: "term"; name: string; alt: string }
         | { kind: "shot"; name: string; alt: string }
         | { kind: "panel"; alt: string }
@@ -151,13 +152,18 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                     steps: [
                         {
                             title: "Install the plugin",
-                            body: "Run these two commands in the Claude Code chat. If it asks where to install, choose **Install for you**.",
+                            body: "In a terminal, run these two commands in Claude Code. If it asks where to install, choose **Install for you**.",
                             show: [
                                 { kind: "commands" },
                                 {
                                     kind: "term",
                                     name: "scope",
                                     alt: "Claude Code's plugin screen for genos, with “Install for you (user scope)” selected.",
+                                },
+                                {
+                                    kind: "command",
+                                    label: "In VS Code instead: type /plugins, add this under Marketplaces, then under Plugins install genos (from genos) and choose Install for you.",
+                                    text: PLUGIN_MARKETPLACE,
                                 },
                             ],
                         },
@@ -185,7 +191,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                         },
                         {
                             title: "Run setup, then start a new session",
-                            body: "Run `/genos:setup` and answer its questions. [What setup does](#setup) is below. When it is done, quit with `/exit` and run `claude` again.",
+                            body: "Run `/genos:setup` and answer its questions. [What setup does](#setup) is below. When it is done, start a new session. In a terminal: quit with `/exit` and run `claude` again.",
                             show: [{ kind: "command", text: "/genos:setup" }],
                         },
                     ],
@@ -408,7 +414,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
             ],
             packsHeading: "Role packs, optional",
             packsLead:
-                "Setup suggests the one that fits your work. Install it in Claude Code with `/plugin install <pack>@genos`.",
+                "Setup suggests the one that fits your work. In a terminal, install it with `/plugin install <pack>@genos`. In VS Code, install it from `/plugins`.",
             packs: [
                 {
                     who: "Software",
@@ -509,7 +515,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                 },
                 {
                     q: "I want to disconnect",
-                    a: "In Genos, open **Settings → Developer → Connected apps** and press **Revoke**. The app stops working on its next request. To remove the plugin: `/plugin uninstall genos@genos`.",
+                    a: "In Genos, open **Settings → Developer → Connected apps** and press **Revoke**. The app stops working on its next request. To remove the plugin: `/plugin uninstall genos@genos` in a terminal, or `/plugins` in VS Code.",
                 },
             ],
         },
@@ -560,13 +566,18 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                     steps: [
                         {
                             title: "プラグインを入れる",
-                            body: "Claude Code のチャットで、次の2つのコマンドを実行します。インストール先を聞かれたら **Install for you** を選びます。",
+                            body: "ターミナルの Claude Code で、次の2つのコマンドを実行します。インストール先を聞かれたら **Install for you** を選びます。",
                             show: [
                                 { kind: "commands" },
                                 {
                                     kind: "term",
                                     name: "scope",
                                     alt: "Claude Code のプラグイン画面。genos の「Install for you (user scope)」が選ばれている。",
+                                },
+                                {
+                                    kind: "command",
+                                    label: "VS Code では代わりに、/plugins と入力し、Marketplaces でこれを追加してから、Plugins で genos（from genos）をインストールして Install for you を選びます。",
+                                    text: PLUGIN_MARKETPLACE,
                                 },
                             ],
                         },
@@ -594,7 +605,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                         },
                         {
                             title: "セットアップを実行し、新しいセッションを始める",
-                            body: "`/genos:setup` を実行して質問に答えます。内容は下の [/genos:setup がすること](#setup) をご覧ください。終わったら `/exit` で終了し、もう一度 `claude` を実行します。",
+                            body: "`/genos:setup` を実行して質問に答えます。内容は下の [/genos:setup がすること](#setup) をご覧ください。終わったら新しいセッションを始めます。ターミナルでは `/exit` で終了し、もう一度 `claude` を実行します。",
                             show: [{ kind: "command", text: "/genos:setup" }],
                         },
                     ],
@@ -811,7 +822,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
             ],
             packsHeading: "職種別のパック（任意）",
             packsLead:
-                "仕事に合うものをセットアップがすすめます。Claude Code で `/plugin install <pack>@genos` を実行して入れます。",
+                "仕事に合うものをセットアップがすすめます。ターミナルでは `/plugin install <pack>@genos` を実行して入れます。VS Code では `/plugins` から入れます。",
             packs: [
                 {
                     who: "ソフトウェア",
@@ -912,7 +923,7 @@ export const QUICK_START_COPY: Record<Lang, QuickStartCopy> = {
                 },
                 {
                     q: "接続をやめたい",
-                    a: "Genos の **設定 → Developer → 接続済みアプリ** で **取り消す** を押します。アプリは次のリクエストから動かなくなります。プラグインを外すには `/plugin uninstall genos@genos` を実行します。",
+                    a: "Genos の **設定 → Developer → 接続済みアプリ** で **取り消す** を押します。アプリは次のリクエストから動かなくなります。プラグインを外すには、ターミナルでは `/plugin uninstall genos@genos` を実行し、VS Code では `/plugins` を使います。",
                 },
             ],
         },

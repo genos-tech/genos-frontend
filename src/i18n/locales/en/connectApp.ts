@@ -34,9 +34,14 @@ export const connectApp = {
     ],
     claudeCodeTitle: "Claude Code",
     claudeCodeSteps: [
-        "Run the two plugin commands below in the Claude Code chat (if asked where to install, choose Install for you). Then run /mcp, sign in to Genos, choose the team and what Claude may do, and press Allow.",
+        "In Claude Code, in a terminal, run the two plugin commands below (if asked where to install, choose Install for you). Then run /mcp, sign in to Genos, choose the team and what Claude may do, and press Allow.",
         "Run /genos:setup, then start a new session. Setup checks the connection and, after your yes, saves the Genos rules to your memory file.",
     ],
+    // Under the two commands: the same plugin in the VS Code panel (MIP-4297). {command} is
+    // `/plugins`; the name to add is shown under this sentence, built in code. "Marketplaces",
+    // "Plugins", "genos (from genos)" and "Install for you" are the window's own words.
+    claudeCodeVsCode:
+        "In VS Code instead: type {command}, add this under Marketplaces, then under Plugins install genos (from genos) and choose Install for you.",
     claudeCodeNoPlugin:
         "No plugin? Run this command in your terminal instead, then run /mcp in Claude Code. It connects Genos without the skills.",
     claudeCodeNoBrowser:
