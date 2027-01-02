@@ -89,8 +89,8 @@ export const TaskAiAskStrip = ({ ask, failed, onAct, onSeeReply }: Props) => {
 
     return (
         <Box
-            data-testid="task-ai-ask"
             data-state={ask.state}
+            data-testid="task-ai-ask"
             sx={{
                 mt: 1,
                 display: "flex",
@@ -106,20 +106,20 @@ export const TaskAiAskStrip = ({ ask, failed, onAct, onSeeReply }: Props) => {
             <Typography
                 aria-live="polite"
                 level="body-sm"
+                sx={{ color: "inherit", overflowWrap: "anywhere" }}
                 startDecorator={
                     ask.mine ? (
                         <Icon
-                            aria-hidden
                             sx={{
                                 fontSize: 16,
                                 color: ask.state === "done" ? g.success.text : undefined,
                             }}
+                            aria-hidden
                         />
                     ) : (
-                        <AutoAwesomeRoundedIcon aria-hidden sx={{ fontSize: 16 }} />
+                        <AutoAwesomeRoundedIcon sx={{ fontSize: 16 }} aria-hidden />
                     )
                 }
-                sx={{ color: "inherit", overflowWrap: "anywhere" }}
             >
                 {ask.mine ? line : fmt(words.teammate, { name: ask.askerName, state: stateWord })}
             </Typography>

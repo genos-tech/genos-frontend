@@ -7,7 +7,8 @@ import { CssVarsProvider } from "@mui/joy/styles";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AI_APP_MENTION_ID, aiAppMentionItem } from "../components/editors/aiAppMention";
+import { AI_APP_MENTION_ID } from "../components/editors/aiAppId";
+import { aiAppMentionItem } from "../components/editors/aiAppMention";
 import { TaskAiAskStrip } from "../features/tasks/components/contents/base/sub/TaskAiAskStrip";
 import { loadTaskAiAsks, mapAiAsk, type AiAsk } from "../features/tasks/services/taskAiAsks";
 

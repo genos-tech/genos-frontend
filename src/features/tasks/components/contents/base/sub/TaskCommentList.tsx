@@ -387,23 +387,13 @@ export const TaskCommentList = ({
                     {open && (
                         <TaskCommentBubble
                             key={`task-comment-${comment.commentId}-${comment.tsUpdated}`}
+                            aiAsk={asks.byComment.get(Number(comment.commentId))}
                             comment={comment}
                             commentLink={commentLinkBuilder?.(comment.commentId)}
                             currentProjectId={currentProjectId ?? undefined}
                             currentProjectName={currentProjectName ?? undefined}
                             currentTaskDisplayId={currentTaskDisplayId ?? undefined}
                             hostZIndex={hostZIndex}
-                            aiAsk={asks.byComment.get(Number(comment.commentId))}
-                            aiAskFailed={
-                                asks.failedId !== null &&
-                                asks.byComment.get(Number(comment.commentId))?.askId ===
-                                    asks.failedId
-                            }
-                            isFocused={
-                                replyShown !== null
-                                    ? Number(comment.commentId) === replyShown
-                                    : comment.commentId === focusedCommentId
-                            }
                             myself={myself}
                             question={questions.byComment.get(Number(comment.commentId))}
                             questionOutcome={questions.outcomes[Number(comment.commentId)]}
@@ -418,10 +408,20 @@ export const TaskCommentList = ({
                             viaApp={via?.app}
                             viaKind={via?.kind}
                             viaName={via?.name}
+                            aiAskFailed={
+                                asks.failedId !== null &&
+                                asks.byComment.get(Number(comment.commentId))?.askId ===
+                                    asks.failedId
+                            }
+                            isFocused={
+                                replyShown !== null
+                                    ? Number(comment.commentId) === replyShown
+                                    : comment.commentId === focusedCommentId
+                            }
                             onAiAsk={asks.act}
                             onAnswerQuestion={questions.answer}
-                            onSeeReply={seeReply}
                             onCommentClick={onCommentClick}
+                            onSeeReply={seeReply}
                         />
                     )}
                 </div>

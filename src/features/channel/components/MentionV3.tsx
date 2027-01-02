@@ -22,7 +22,8 @@
 
 import { createReactInlineContentSpec } from "@blocknote/react";
 
-import { AI_APP_MENTION_ID, AiAppChip } from "../../../components/editors/aiAppMention";
+import { AiAppChip } from "../../../components/editors/AiAppChip";
+import { AI_APP_MENTION_ID } from "../../../components/editors/aiAppId";
 import { MentionChipV3 } from "./MentionChipV3";
 
 const SELF_BG = "rgba(0, 100, 200, 0.15)";

@@ -18,7 +18,8 @@ import { MentionGroup } from "../../services/mentionGroupsApi";
 import { UserProps } from "../../types/admin";
 import { useResolvedUserName } from "../ui/avatars/AvatarContext";
 import { UserAvatar } from "../ui/avatars/UserAvatar";
-import { AI_APP_MENTION_ID, AiAppChip } from "./aiAppMention";
+import { AiAppChip } from "./AiAppChip";
+import { AI_APP_MENTION_ID } from "./aiAppId";
 import { mentionChipSx, sortMembersMyselfFirst } from "./mentionHelpers";
 import { MENTION_ICONS } from "./mentionIcons";
 import {
