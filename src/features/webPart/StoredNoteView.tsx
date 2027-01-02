@@ -154,7 +154,7 @@ export const StoredNote = ({ copy, onDone }: { copy: NoteCopy; onDone: () => voi
                         }}
                     >
                         {/* The page's own field, so that it looks the same; `inert`: not to type in. */}
-                        <Box inert sx={{ display: "flex", flex: 1, minWidth: 0 }}>
+                        <Box sx={{ display: "flex", flex: 1, minWidth: 0 }} inert>
                             <NoteTitleField
                                 inputRef={titleRef}
                                 value={copy.title}
