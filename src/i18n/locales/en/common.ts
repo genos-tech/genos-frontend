@@ -618,6 +618,8 @@ export const common = {
         alertError: "Error",
         alertInfo: "Info",
         alertSuccess: "Success",
+        aiAppName: "AI app",
+        aiAppHint: "Whichever of yours opens this task",
         mentionYou: "You",
         mentionMemberCount: "{count, plural, one {# member} other {# members}}",
         mentionGroupFallback: "group",

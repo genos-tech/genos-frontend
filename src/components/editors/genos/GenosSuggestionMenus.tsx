@@ -3,6 +3,7 @@ import { SuggestionMenuController } from "@blocknote/react";
 
 import { UserProps } from "../../../types/admin";
 import { filterAndRankSuggestionItems } from "../../../utils/suggestionRanking";
+import { aiAppMentionItem } from "../aiAppMention";
 import { getEmojiSuggestionItems } from "../EmojiSuggestion";
 import { HashSuggestionMenuController } from "../HashMention";
 import { MentionMenuItems, MentionSuggestionMenu } from "../Mention";
@@ -20,6 +21,8 @@ export type MentionSources = {
     teamMembers: UserProps[];
     myselfUserId: string;
     mentionGroups: Parameters<typeof MentionMenuItems>[4];
+    /** Put "AI app" first: a task comment's box, on a server that takes asks (MIP-4336). */
+    offerAiApp?: boolean;
 };
 
 type GenosSuggestionMenusProps = {
@@ -60,7 +63,7 @@ export const GenosSuggestionMenus = ({
                 triggerCharacter={"@"}
                 getItems={async (query) => {
                     const s = getMentionSources();
-                    return filterAndRankSuggestionItems(
+                    const people = filterAndRankSuggestionItems(
                         MentionMenuItems(
                             s.teamMemberProfiles,
                             editor,
@@ -70,6 +73,10 @@ export const GenosSuggestionMenus = ({
                         ),
                         query
                     );
+                    const ai = s.offerAiApp
+                        ? filterAndRankSuggestionItems([aiAppMentionItem(editor)], query)
+                        : [];
+                    return [...ai, ...people];
                 }}
             />
             {slash && (

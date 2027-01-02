@@ -22,6 +22,8 @@
 
 import { createReactInlineContentSpec } from "@blocknote/react";
 
+import { AiAppChip } from "../../../components/editors/AiAppChip";
+import { AI_APP_MENTION_ID } from "../../../components/editors/aiAppId";
 import { MentionChipV3 } from "./MentionChipV3";
 
 const SELF_BG = "rgba(0, 100, 200, 0.15)";
@@ -44,6 +46,7 @@ export const createMentionSpecV3 = (currentUserId: string | null) =>
         {
             render: (props) => {
                 const { userId, userName } = props.inlineContent.props;
+                if (userId === AI_APP_MENTION_ID) return <AiAppChip />;
                 const isMe = !!currentUserId && userId === currentUserId;
                 return (
                     <MentionChipV3

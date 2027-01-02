@@ -1,5 +1,6 @@
 // BundleRule: like `mentionMenuRow`, this must never import `@blocknote/*`.
 import type { ElementType } from "react";
+import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import AutoStoriesRoundedIcon from "@mui/icons-material/AutoStoriesRounded";
 import EventRoundedIcon from "@mui/icons-material/EventRounded";
 import FlagRoundedIcon from "@mui/icons-material/FlagRounded";
@@ -22,6 +23,8 @@ import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
  */
 export const MENTION_ICONS = {
     task: TaskAltRoundedIcon,
+    // The "AI app" row of a task comment's `@` menu (MIP-4336).
+    ai: AutoAwesomeRoundedIcon,
     milestone: FlagRoundedIcon,
     note: StickyNote2RoundedIcon,
     chat: ForumRoundedIcon,

@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { Virtuoso, VirtuosoHandle } from "react-virtuoso";
 import { Socket } from "socket.io-client";
 
+import { AI_APP_MENTION_ID } from "../../../../../../components/editors/aiAppId";
 import { ChatManagementState } from "../../../../../../hooks/chats/useChatManagement";
 import { useBubbleStylePreference } from "../../../../../../hooks/common/bubbleStylePreferenceState";
 import { TeamManagementState } from "../../../../../../hooks/common/useTeamManagement";
@@ -18,6 +19,7 @@ import { withTasks } from "../../../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../../../types/admin";
 import { MessageProps, ThreadMessageProps } from "../../../../../../types/chat";
 import { TaskCommentProps } from "../../../../../../types/tasks";
+import { smoothScrollBehavior } from "../../../../../../utils/motion";
 import { useFollowOwnOutput } from "../../../../../chat/hooks/useFollowOwnOutput";
 import { FoldedLine } from "../../../../../safety/fold/FoldedLine";
 import { useFoldedPeople, useOpenedFolds } from "../../../../../safety/fold/useFoldedPeople";
@@ -25,6 +27,7 @@ import {
     useRevealFocusedComment,
     useScrollToTaskCommentByCommentId,
 } from "../../../../hooks/taskCommentHooks";
+import { useTaskAiAsks } from "../../../../hooks/useTaskAiAsks";
 import { useTaskQuestions } from "../../../../hooks/useTaskQuestions";
 import { taskCommentKey } from "../../../../services/deleteTaskComment";
 import { latestComments } from "../../../../utils/latestComments";
@@ -152,6 +155,18 @@ export const TaskCommentList = ({
         myself.teamId,
         firstTaskId == null ? undefined : Number(firstTaskId),
         allTaskComments.length
+    );
+    // The asks of an AI app among them (MIP-4336). The list itself is the signal to read again:
+    // the server announces "edited" on a comment whose ask was seen or done.
+    // A task where nothing asks reads nothing.
+    const asking = useMemo(
+        () =>
+            JSON.stringify(allTaskComments.map((c) => c.commentBody)).includes(AI_APP_MENTION_ID),
+        [allTaskComments]
+    );
+    const asks = useTaskAiAsks(
+        firstTaskId == null || !asking ? undefined : Number(firstTaskId),
+        allTaskComments
     );
 
     // A comment being deleted leaves the list at once while its Undo window is
@@ -332,6 +347,27 @@ export const TaskCommentList = ({
     // shared by both layout branches — Virtuoso re-renders every visible
     // row whenever `itemContent` changes identity, so an inline arrow
     // re-rendered the whole window on every list render.
+    // "See reply": the comment that finished an ask, brought into view and marked for a moment.
+    const [replyShown, setReplyShown] = useState<number | null>(null);
+    const seeReply = useCallback(
+        (commentId: number) => {
+            const index = taskComments.findIndex((c) => Number(c.commentId) === commentId);
+            if (index < 0) return;
+            setReplyShown(commentId);
+            virtuosoRef.current?.scrollToIndex({
+                index,
+                align: "center",
+                behavior: smoothScrollBehavior(),
+            });
+        },
+        [taskComments]
+    );
+    useEffect(() => {
+        if (replyShown === null) return;
+        const timer = setTimeout(() => setReplyShown(null), 2500);
+        return () => clearTimeout(timer);
+    }, [replyShown]);
+
     const itemContent = useCallback(
         (index: number) => {
             const comment = taskComments[index];
@@ -363,13 +399,13 @@ export const TaskCommentList = ({
                     {open && (
                         <TaskCommentBubble
                             key={`task-comment-${comment.commentId}-${comment.tsUpdated}`}
+                            aiAsk={asks.byComment.get(Number(comment.commentId))}
                             comment={comment}
                             commentLink={commentLinkBuilder?.(comment.commentId)}
                             currentProjectId={currentProjectId ?? undefined}
                             currentProjectName={currentProjectName ?? undefined}
                             currentTaskDisplayId={currentTaskDisplayId ?? undefined}
                             hostZIndex={hostZIndex}
-                            isFocused={comment.commentId === focusedCommentId}
                             myself={myself}
                             question={questions.byComment.get(Number(comment.commentId))}
                             questionOutcome={questions.outcomes[Number(comment.commentId)]}
@@ -384,8 +420,20 @@ export const TaskCommentList = ({
                             viaApp={via?.app}
                             viaKind={via?.kind}
                             viaName={via?.name}
+                            aiAskFailed={
+                                asks.failedId !== null &&
+                                asks.byComment.get(Number(comment.commentId))?.askId ===
+                                    asks.failedId
+                            }
+                            isFocused={
+                                replyShown !== null
+                                    ? Number(comment.commentId) === replyShown
+                                    : comment.commentId === focusedCommentId
+                            }
+                            onAiAsk={asks.act}
                             onAnswerQuestion={questions.answer}
                             onCommentClick={onCommentClick}
+                            onSeeReply={seeReply}
                         />
                     )}
                 </div>
@@ -415,6 +463,11 @@ export const TaskCommentList = ({
             questions.byComment,
             questions.outcomes,
             questions.answer,
+            asks.byComment,
+            asks.failedId,
+            asks.act,
+            replyShown,
+            seeReply,
         ]
     );
 

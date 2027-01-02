@@ -73,9 +73,11 @@ import {
     deleteTaskCommentOnExit,
     taskCommentKey,
 } from "../../../../services/deleteTaskComment";
+import type { AiAsk, AiAskAction } from "../../../../services/taskAiAsks";
 import { emitTaskTouched } from "../../../../services/taskEvents";
 import type { TaskQuestion } from "../../../../services/taskQuestions";
 import type { ViaApp, ViaKind } from "../../../../utils/viaSource";
+import { TaskAiAskStrip } from "./TaskAiAskStrip";
 import { TaskQuestionStrip } from "./TaskQuestionStrip";
 
 type BodyBlock = {
@@ -132,6 +134,11 @@ type TaskCommentBubbleProps = {
      *  memo compare below stays exact. `viaName` is the owner's alone. */
     viaKind?: ViaKind;
     viaName?: string | null;
+    /** The ask of an AI app this comment holds (MIP-4336). */
+    aiAsk?: AiAsk;
+    aiAskFailed?: boolean;
+    onAiAsk?: (ask: AiAsk, action: AiAskAction) => Promise<void>;
+    onSeeReply?: (commentId: number) => void;
     /** The official app behind a connected-app comment (MIP-1568); its mark replaces the chip. */
     viaApp?: ViaApp | null;
     /** The agent's question this comment is (MIP-3352): the decider answers under the text, the
@@ -167,6 +174,10 @@ const TaskCommentBubbleImpl = (props: TaskCommentBubbleProps) => {
         hostZIndex,
         viaKind,
         viaName,
+        aiAsk,
+        aiAskFailed,
+        onAiAsk,
+        onSeeReply,
         viaApp,
         question,
         questionOutcome,
@@ -778,6 +789,14 @@ const TaskCommentBubbleImpl = (props: TaskCommentBubbleProps) => {
             onMouseLeave={() => setShowUnderBarOption(false)}
         >
             {commentBody}
+            {aiAsk && onAiAsk && (
+                <TaskAiAskStrip
+                    ask={aiAsk}
+                    failed={aiAskFailed === true}
+                    onAct={onAiAsk}
+                    onSeeReply={onSeeReply}
+                />
+            )}
             {question && onAnswerQuestion && (
                 <TaskQuestionStrip
                     outcome={questionOutcome}
@@ -804,6 +823,10 @@ const areEqual = (prev: TaskCommentBubbleProps, next: TaskCommentBubbleProps): b
     prev.hostZIndex === next.hostZIndex &&
     prev.viaKind === next.viaKind &&
     prev.viaName === next.viaName &&
+    prev.aiAsk === next.aiAsk &&
+    prev.aiAskFailed === next.aiAskFailed &&
+    prev.onAiAsk === next.onAiAsk &&
+    prev.onSeeReply === next.onSeeReply &&
     prev.viaApp === next.viaApp &&
     prev.question === next.question &&
     prev.questionOutcome === next.questionOutcome &&

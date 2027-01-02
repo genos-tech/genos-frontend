@@ -1,4 +1,23 @@
 export const tasks = {
+    /** The state line under an "@AI app" comment (MIP-4336). */
+    aiAsk: {
+        waiting: "Waiting for your AI app",
+        seenBy: "Seen by {app} {time}",
+        doneBy: "Done by {app} {time}",
+        done: "Done {time}",
+        closed: "Closed with the task",
+        teammate: "Asked {name}’s AI app · {state}",
+        stateWaiting: "Waiting",
+        stateSeen: "Seen",
+        stateDone: "Done",
+        stateClosed: "Closed",
+        anApp: "your AI app",
+        cancel: "Cancel",
+        markDone: "Mark done",
+        askAgain: "Ask again",
+        seeReply: "See reply",
+        failed: "That did not save. Try again.",
+    },
     quickStatus: {
         changeAria: "Change status of {task}",
         changedToast: "{task}: status set to {status}",
