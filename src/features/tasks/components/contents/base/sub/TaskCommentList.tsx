@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { Virtuoso, VirtuosoHandle } from "react-virtuoso";
 import { Socket } from "socket.io-client";
 
+import { AI_APP_MENTION_ID } from "../../../../../../components/editors/aiAppId";
 import { ChatManagementState } from "../../../../../../hooks/chats/useChatManagement";
 import { useBubbleStylePreference } from "../../../../../../hooks/common/bubbleStylePreferenceState";
 import { TeamManagementState } from "../../../../../../hooks/common/useTeamManagement";
@@ -18,6 +19,7 @@ import { withTasks } from "../../../../../../i18n/sections/tasks";
 import { UserProps } from "../../../../../../types/admin";
 import { MessageProps, ThreadMessageProps } from "../../../../../../types/chat";
 import { TaskCommentProps } from "../../../../../../types/tasks";
+import { smoothScrollBehavior } from "../../../../../../utils/motion";
 import { useFollowOwnOutput } from "../../../../../chat/hooks/useFollowOwnOutput";
 import { FoldedLine } from "../../../../../safety/fold/FoldedLine";
 import { useFoldedPeople, useOpenedFolds } from "../../../../../safety/fold/useFoldedPeople";
@@ -156,8 +158,14 @@ export const TaskCommentList = ({
     );
     // The asks of an AI app among them (MIP-4336). The list itself is the signal to read again:
     // the server announces "edited" on a comment whose ask was seen or done.
+    // A task where nothing asks reads nothing.
+    const asking = useMemo(
+        () =>
+            JSON.stringify(allTaskComments.map((c) => c.commentBody)).includes(AI_APP_MENTION_ID),
+        [allTaskComments]
+    );
     const asks = useTaskAiAsks(
-        firstTaskId == null ? undefined : Number(firstTaskId),
+        firstTaskId == null || !asking ? undefined : Number(firstTaskId),
         allTaskComments
     );
 
@@ -346,7 +354,11 @@ export const TaskCommentList = ({
             const index = taskComments.findIndex((c) => Number(c.commentId) === commentId);
             if (index < 0) return;
             setReplyShown(commentId);
-            virtuosoRef.current?.scrollToIndex({ index, align: "center", behavior: "smooth" });
+            virtuosoRef.current?.scrollToIndex({
+                index,
+                align: "center",
+                behavior: smoothScrollBehavior(),
+            });
         },
         [taskComments]
     );

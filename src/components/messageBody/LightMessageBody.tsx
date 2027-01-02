@@ -59,6 +59,8 @@ import {
     rememberDrawnImage,
     sizePlaceholder,
 } from "../../utils/imageSize";
+import { AiAppChip } from "../editors/AiAppChip";
+import { AI_APP_MENTION_ID } from "../editors/aiAppId";
 import { CustomEmojiImg } from "../editors/CustomEmojiImg";
 import { hashMentionTextSx } from "../editors/hashMentionHelpers";
 import { mentionChipSx } from "../editors/mentionHelpers";
@@ -302,6 +304,8 @@ const InlineContent = ({
                 );
             }
             if (type === "mention") {
+                // "AI app" is no person (MIP-4336).
+                if (item.props?.userId === AI_APP_MENTION_ID) return <AiAppChip key={i} />;
                 return (
                     <MentionChip
                         key={i}

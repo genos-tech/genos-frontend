@@ -79,7 +79,7 @@ export const TaskAiAskStrip = ({ ask, failed, onAct, onSeeReply }: Props) => {
             disabled={busy !== null && busy !== action}
             loading={action !== null && busy === action}
             size="sm"
-            sx={{ minHeight: 28, "@media (pointer: coarse)": { minHeight: 44 } }}
+            sx={{ minHeight: 28, px: 1, "@media (pointer: coarse)": { minHeight: 44 } }}
             variant="plain"
             onClick={onClick}
         >
@@ -123,24 +123,28 @@ export const TaskAiAskStrip = ({ ask, failed, onAct, onSeeReply }: Props) => {
             >
                 {ask.mine ? line : fmt(words.teammate, { name: ask.askerName, state: stateWord })}
             </Typography>
-            {ask.mine &&
-                ask.state === "waiting" &&
-                button(words.cancel, "cancel", () => press("cancel"))}
-            {ask.mine && ask.state === "seen" && (
-                <>
-                    {button(words.markDone, "done", () => press("done"))}
-                    {button(words.cancel, "cancel", () => press("cancel"))}
-                </>
-            )}
-            {ask.mine && ask.state === "done" && (
-                <>
-                    {ask.doneCommentId !== null &&
-                        onSeeReply &&
-                        button(words.seeReply, null, () =>
-                            onSeeReply(ask.doneCommentId as number)
-                        )}
-                    {button(words.askAgain, "again", () => press("again"))}
-                </>
+            {/* One group, so that on a narrow screen the buttons move down together. */}
+            {ask.mine && ask.state !== "closed" && (
+                <Box sx={{ display: "flex", columnGap: 0.5 }}>
+                    {ask.state === "waiting" &&
+                        button(words.cancel, "cancel", () => press("cancel"))}
+                    {ask.state === "seen" && (
+                        <>
+                            {button(words.markDone, "done", () => press("done"))}
+                            {button(words.cancel, "cancel", () => press("cancel"))}
+                        </>
+                    )}
+                    {ask.state === "done" && (
+                        <>
+                            {ask.doneCommentId !== null &&
+                                onSeeReply &&
+                                button(words.seeReply, null, () =>
+                                    onSeeReply(ask.doneCommentId as number)
+                                )}
+                            {button(words.askAgain, "again", () => press("again"))}
+                        </>
+                    )}
+                </Box>
             )}
             {failed && (
                 <Typography level="body-xs" role="alert" sx={{ color: g.danger.text }}>
