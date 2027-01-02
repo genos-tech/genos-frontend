@@ -22,12 +22,15 @@ import { FilterLineView } from "../../../features/safety/filterLine/FilterLine";
 import { FoldedLine } from "../../../features/safety/fold/FoldedLine";
 import { useFoldedPeople } from "../../../features/safety/fold/useFoldedPeople";
 import { useReportMenuItems } from "../../../features/safety/useReportMenuItem";
+import { useCommentAiAskSupported } from "../../../features/tasks/hooks/useCommentAiAsks";
 import { UserProps } from "../../../types/admin";
 import { filterAndRankSuggestionItems } from "../../../utils/suggestionRanking";
+import { aiAppMentionItem } from "../aiAppMention";
 import { genosToolbarItems } from "../genos/genosToolbarItems";
 import { HashSuggestionMenuController } from "../HashMention";
 import { MentionMenuItems, MentionSuggestionMenu } from "../Mention";
 import { opensOutsideAWord } from "../opensOutsideAWord";
+import { CommentAiAskLine, CommentAiAsksProvider } from "./commentAiAsks";
 import { COMMENT_CARD_UI_OPTIONS } from "./commentCardPlacement";
 import { ThreadsSidebarErrorBoundary } from "./ThreadsSidebarErrorBoundary";
 import { useCommentAuthor } from "./useCommentAuthor";
@@ -95,6 +98,8 @@ const CommentEditorWithMentions = (props: CommentEditorProps) => {
     const mentionData = useContext(CommentMentionDataContext);
     const { mentionGroups } = useMentionGroupsContext();
     const filter = useCommentFilterLine(editor, editable);
+    const host = mentionData?.host ?? null;
+    const offerAiApp = useCommentAiAskSupported(host, editable);
 
     return (
         // The same shape with and without the line, so the editor is never remounted.
@@ -125,8 +130,14 @@ const CommentEditorWithMentions = (props: CommentEditorProps) => {
                         shouldOpen={opensOutsideAWord}
                         suggestionMenuComponent={MentionSuggestionMenu}
                         triggerCharacter={"@"}
-                        getItems={async (query) =>
-                            filterAndRankSuggestionItems(
+                        getItems={async (query) => [
+                            ...(offerAiApp
+                                ? filterAndRankSuggestionItems(
+                                      [aiAppMentionItem(editor, host?.kind)],
+                                      query
+                                  )
+                                : []),
+                            ...filterAndRankSuggestionItems(
                                 MentionMenuItems(
                                     mentionData.teamMemberProfiles,
                                     editor,
@@ -135,8 +146,8 @@ const CommentEditorWithMentions = (props: CommentEditorProps) => {
                                     mentionGroups
                                 ),
                                 query
-                            )
-                        }
+                            ),
+                        ]}
                     />
                 )}
                 {/* `#` hash mentions — self-sufficient (reads its own context). */}
@@ -187,9 +198,21 @@ const useGenosMenuItem = (comment: CommentData) => {
     return item;
 };
 
+/** BlockNote's comment, with our line under one that asks an AI app. `genosComment` comes from our
+ *  patch of it; the line that says who resolved a thread has none. */
+const Comment = (props: ComponentProps["Comments"]["Comment"]) => {
+    const { genosComment, ...rest } = props as typeof props & { genosComment?: CommentData };
+    const Plain = mantineComponents.Comments.Comment;
+    return (
+        <>
+            <Plain {...rest} />
+            {genosComment && <CommentAiAskLine commentId={genosComment.id} />}
+        </>
+    );
+};
+
 /** A comment in a document: that of a person the reader blocks is one line until they open it. */
 const FoldableComment = (props: ComponentProps["Comments"]["Comment"]) => {
-    const Comment = mantineComponents.Comments.Comment;
     const isFolded = useFoldedPeople();
     const [open, setOpen] = useState(false);
     const author = props.authorInfo === "loading" ? null : props.authorInfo;
@@ -282,11 +305,13 @@ export const CommentsWithMentions = (props: CommentsWithMentionsProps) => {
     return (
         <CommentMentionDataContext.Provider value={mentionData}>
             <ComponentsContext.Provider value={COMMENTS_COMPONENTS_WITH_MENTIONS}>
-                <CommentsUserPreloader />
-                <FloatingComposerController floatingUIOptions={COMMENT_CARD_UI_OPTIONS} />
-                <ThreadsSidebarErrorBoundary>
-                    <FloatingThreadController floatingUIOptions={COMMENT_CARD_UI_OPTIONS} />
-                </ThreadsSidebarErrorBoundary>
+                <CommentAiAsksProvider target={host}>
+                    <CommentsUserPreloader />
+                    <FloatingComposerController floatingUIOptions={COMMENT_CARD_UI_OPTIONS} />
+                    <ThreadsSidebarErrorBoundary>
+                        <FloatingThreadController floatingUIOptions={COMMENT_CARD_UI_OPTIONS} />
+                    </ThreadsSidebarErrorBoundary>
+                </CommentAiAsksProvider>
             </ComponentsContext.Provider>
         </CommentMentionDataContext.Provider>
     );

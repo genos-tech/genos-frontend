@@ -2,6 +2,12 @@ import { useEffect, useRef } from "react";
 import { Socket } from "socket.io-client";
 
 import {
+    forgetAskingComments,
+    holdsAiMention,
+    sendAskingComment,
+    type CommentAskTarget,
+} from "../../../features/tasks/services/commentAiAsks";
+import {
     commentFirstLine,
     CommentHostContext,
     emitCommentActivity,
@@ -81,6 +87,15 @@ type EmitterArgs = CommentApiAuth & {
      *  without the store being torn down. Returns null to suppress emits
      *  (e.g. host ids not ready yet). */
     getHost: () => CommentHostContext | null;
+};
+
+/** The document as the asks' route names it. */
+const askTarget = (host: CommentHostContext | null): CommentAskTarget | null => {
+    if (!host) return null;
+    if (host.surfaceType === 5) return host.taskId ? { kind: "task", taskId: host.taskId } : null;
+    return host.noteId
+        ? { kind: "note", noteType: host.surfaceType - 5, noteId: host.noteId }
+        : null;
 };
 
 // Type guard: only wrap once the store is present and exposes the write API.
@@ -172,6 +187,27 @@ export const useCommentMentionEmitter = ({
             }
         };
 
+        // A comment that mentions "AI app" (or did before this edit) is sent to the API, which
+        // files the ask. Only here: these run for what THIS person just saved, on this screen.
+        const ask = (comment: {
+            threadId: string;
+            commentId: string;
+            body: unknown;
+            before?: unknown;
+        }) => {
+            const target = askTarget(getHost());
+            if (!target) return;
+            if (!holdsAiMention(comment.body) && !holdsAiMention(comment.before)) return;
+            void sendAskingComment(authRef.current.accessToken, target, comment);
+        };
+        const bodyOf = (threadId: string, commentId: string) =>
+            store.getThread(threadId)?.comments?.find((c) => c.id === commentId)?.body;
+        const forget = (commentIds: string[]) => {
+            const target = askTarget(getHost());
+            if (target && commentIds.length > 0)
+                void forgetAskingComments(authRef.current.accessToken, target, commentIds);
+        };
+
         const origCreateThread = store.createThread;
         const origAddComment = store.addComment;
         const origUpdateComment = store.updateComment;
@@ -188,6 +224,7 @@ export const useCommentMentionEmitter = ({
             });
             // CREATE — also fan out to the surface's owner + stakeholders.
             emitParticipants({ commentId, body: options.initialComment?.body });
+            ask({ threadId: thread.id, commentId, body: options.initialComment?.body });
             return thread;
         };
 
@@ -200,6 +237,11 @@ export const useCommentMentionEmitter = ({
             });
             // CREATE — also fan out to the surface's owner + stakeholders.
             emitParticipants({ commentId: comment.id, body: options.comment?.body });
+            ask({
+                threadId: options.threadId,
+                commentId: comment.id,
+                body: options.comment?.body,
+            });
             return comment;
         };
 
@@ -216,6 +258,12 @@ export const useCommentMentionEmitter = ({
                 body: options.comment?.body,
                 prevBody,
             });
+            ask({
+                threadId: options.threadId,
+                commentId: options.commentId,
+                body: options.comment?.body,
+                before: prevBody ?? [],
+            });
             const firstLine = commentFirstLine(options.comment?.body);
             if (firstLine !== commentFirstLine(prevBody)) {
                 updateCommentActivityLine(
@@ -231,14 +279,19 @@ export const useCommentMentionEmitter = ({
         const origDeleteThread = store.deleteThread;
 
         store.deleteComment = async (options) => {
+            const asked = holdsAiMention(bodyOf(options.threadId, options.commentId));
             await origDeleteComment(options);
+            if (asked) forget([options.commentId]);
             deleteCommentActivities(getHost(), [options.commentId], () => authRef.current);
         };
 
         store.deleteThread = async (options) => {
             // Read the ids first: they are gone with the thread.
-            const commentIds = store.getThread(options.threadId)?.comments?.map((c) => c.id) ?? [];
+            const comments = store.getThread(options.threadId)?.comments ?? [];
+            const commentIds = comments.map((c) => c.id);
+            const asked = comments.filter((c) => holdsAiMention(c.body)).map((c) => c.id);
             await origDeleteThread(options);
+            forget(asked);
             deleteCommentActivities(getHost(), commentIds, () => authRef.current);
         };
 

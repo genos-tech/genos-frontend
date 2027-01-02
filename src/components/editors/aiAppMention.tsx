@@ -10,9 +10,11 @@ import { MentionIconDisc, MentionMenuRow } from "./mentionMenuRow";
 
 const AI_PALETTE = { bg: g.accent.subtle, bgHover: g.accent.subtle, text: g.accent.text };
 
-export const aiAppMentionItem = (editor: {
-    insertInlineContent: (content: never) => void;
-}): DefaultReactSuggestionItem => {
+export const aiAppMentionItem = (
+    editor: { insertInlineContent: (content: never) => void },
+    /** Where the comment is, when it is not on a task. */
+    on: "task" | "note" = "task"
+): DefaultReactSuggestionItem => {
     const copy = getMessages().common.editor;
     return {
         title: copy.aiAppName,
@@ -29,7 +31,7 @@ export const aiAppMentionItem = (editor: {
         icon: (
             <MentionMenuRow
                 label={copy.aiAppName}
-                subtitle={copy.aiAppHint}
+                subtitle={on === "note" ? copy.aiAppHintNote : copy.aiAppHint}
                 trigger="@"
                 identity={
                     <MentionIconDisc icon={MENTION_ICONS.ai} palette={AI_PALETTE} shape="circle" />
