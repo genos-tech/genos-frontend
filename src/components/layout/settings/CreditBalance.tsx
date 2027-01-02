@@ -23,6 +23,14 @@ import { withSettings } from "../../../i18n/sections/settings";
 import { CreditsBlock } from "../../../services/agentApi";
 import { formatCredits } from "../../../utils/formatCredits";
 
+/** Whole calendar days from today to the reset; `null` for a date that cannot be read. */
+const daysUntil = (periodEndIso: string): number | null => {
+    const end = new Date(periodEndIso);
+    if (Number.isNaN(end.getTime())) return null;
+    const startOfDay = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    return Math.round((startOfDay(end) - startOfDay(new Date())) / 86_400_000);
+};
+
 /**
  * "Resets today / tomorrow / in N days" from the server's ISO instant.
  *
@@ -35,15 +43,22 @@ import { formatCredits } from "../../../utils/formatCredits";
 const useResetLabel = (periodEndIso: string): string => {
     const { t } = useTranslation(withSettings);
     return useMemo(() => {
-        const end = new Date(periodEndIso);
-        if (Number.isNaN(end.getTime())) return "";
-        const startOfDay = (d: Date) =>
-            Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
-        const days = Math.round((startOfDay(end) - startOfDay(new Date())) / 86_400_000);
+        const days = daysUntil(periodEndIso);
+        if (days === null) return "";
         if (days <= 0) return t.settings.llmModel.creditsResetsToday;
         if (days === 1) return t.settings.llmModel.creditsResetsTomorrow;
         return fmt(t.settings.llmModel.creditsResetsInDays, { days });
     }, [periodEndIso, t]);
+};
+
+/** The same day, in words that fit inside a sentence: "Your AI credits reset {when}". */
+const useResetWhen = (periodEndIso: string): string => {
+    const { t } = useTranslation(withSettings);
+    const days = daysUntil(periodEndIso);
+    if (days === null) return "";
+    if (days <= 0) return t.settings.llmModel.creditsWhenToday;
+    if (days === 1) return t.settings.llmModel.creditsWhenTomorrow;
+    return fmt(t.settings.llmModel.creditsWhenInDays, { days });
 };
 
 type Props = {
@@ -56,6 +71,7 @@ type Props = {
 export const CreditBalance = ({ credits, hideUpgradeNote, tier }: Props) => {
     const { t } = useTranslation(withSettings);
     const resetLabel = useResetLabel(credits.period_end_iso);
+    const resetWhen = useResetWhen(credits.period_end_iso);
 
     if (credits.unlimited || credits.limit === null || credits.balance === null) {
         return (
@@ -101,7 +117,9 @@ export const CreditBalance = ({ credits, hideUpgradeNote, tier }: Props) => {
     // one may be stopped partway. Warning at a PERCENTAGE would be
     // silent through every stop on a 10-credit plan.
     const empty = balance <= 0;
-    const low = !empty && balance < credits.per_request_max;
+    // Nothing used yet is never "running low": a small allowance can be under one request's
+    // maximum while it is still whole.
+    const low = !empty && used > 0 && balance < credits.per_request_max;
 
     return (
         <Stack spacing={1}>
@@ -158,7 +176,7 @@ export const CreditBalance = ({ credits, hideUpgradeNote, tier }: Props) => {
                               empty
                                   ? t.settings.llmModel.creditsEmptyWarning
                                   : t.settings.llmModel.creditsLowWarning,
-                              { when: resetLabel.toLowerCase() }
+                              { when: resetWhen }
                           )}
                 </Typography>
             )}

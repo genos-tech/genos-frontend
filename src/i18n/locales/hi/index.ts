@@ -726,7 +726,7 @@ export const hi: DeepPartial<FullMessages> = {
             settings: "सेटिंग्स",
             signOut: "साइन आउट",
             openProfile: "मेरी प्रोफाइल खोलें",
-            switchService: "{hold} दबाए रखें + {tap} टैप करें",
+            switchService: "{name} · {hold} दबाए रखें + {tap} टैप करें",
             spotlightShortcut: "Genos त्वरित प्रश्न · {shortcut}",
             tasksShortcut: "कार्य · {shortcut}",
             notesShortcut: "नोट्स · {shortcut}",
@@ -1747,10 +1747,10 @@ export const hi: DeepPartial<FullMessages> = {
         spotlight: {
             heading: "Genos के जवाब",
             description:
-                "Spotlight खोज हमेशा आपकी चैट, टास्क और नोट में खोजती है। नीचे दिए गए स्विच तय करते हैं कि Genos AI जवाब लिख सकता है और वेब ब्राउज़ कर सकता है या नहीं।",
+                "Genos खोज हमेशा आपकी चैट, टास्क और नोट में खोजती है। नीचे दिए गए स्विच तय करते हैं कि Genos AI जवाब लिख सकता है और वेब ब्राउज़ कर सकता है या नहीं।",
             aiAnswersLabel: "AI जवाब",
             aiAnswersHelper:
-                '"पूछें" बटन को Genos को आपका सवाल भेजने देता है। बंद होने पर Spotlight केवल खोज परिणाम दिखाता है।',
+                '"पूछें" बटन को Genos को आपका सवाल भेजने देता है। बंद होने पर Genos केवल खोज परिणाम दिखाता है।',
             webSearchLabel: "वेब सर्च",
             webSearchHelper:
                 "एजेंट को जवाब देते समय वेब ब्राउज़ करने दें। इसके लिए AI जवाब चालू होना ज़रूरी है।",
@@ -1902,7 +1902,7 @@ export const hi: DeepPartial<FullMessages> = {
                 run_skill: {
                     title: "स्किल चलाएँ",
                     description:
-                        "इस शेड्यूल पर आपकी एक स्किल चलाता है और जो मिलता है उसे आपके इनबॉक्स में रखता है, या ऐसी चैट में पोस्ट करता है जिसमें केवल आप हैं। यह केवल पढ़ता है (कुछ बदलता नहीं), Spotlight में सवाल की तरह आपके AI क्रेडिट इस्तेमाल करता है, और आपके चुने प्रकाशित संस्करण को चलाता है।",
+                        "इस शेड्यूल पर आपकी एक स्किल चलाता है और जो मिलता है उसे आपके इनबॉक्स में रखता है, या ऐसी चैट में पोस्ट करता है जिसमें केवल आप हैं। यह केवल पढ़ता है (कुछ बदलता नहीं), Genos से सवाल की तरह आपके AI क्रेडिट इस्तेमाल करता है, और आपके चुने प्रकाशित संस्करण को चलाता है।",
                 },
             },
             options: "विकल्प",
@@ -2063,7 +2063,7 @@ export const hi: DeepPartial<FullMessages> = {
                 "{name} (पहले इसे अपनी टीम के साथ साझा करके एक संस्करण प्रकाशित करें)",
             errorSkill: "एक स्किल चुनें।",
             effortHintNoEstimate:
-                "इस रन में AI कितनी मेहनत करता है। यह Spotlight में सवाल पूछने की तरह आपके AI क्रेडिट खर्च करता है; असली लागत सिर्फ़ आपको आपके इनबॉक्स में दिखती है।",
+                "इस रन में AI कितनी मेहनत करता है। यह Genos से सवाल पूछने की तरह आपके AI क्रेडिट खर्च करता है; असली लागत सिर्फ़ आपको आपके इनबॉक्स में दिखती है।",
             scheduleModeLabel: "मोड",
             scheduleModePlain: "निर्धारित कार्य",
             scheduleModeAi: "Genos AI द्वारा निर्धारित कार्य",
@@ -2839,16 +2839,19 @@ export const hi: DeepPartial<FullMessages> = {
             creditsRemaining: "{limit} AI क्रेडिट में से {balance} शेष है",
             creditsUnlimited: "आपकी योजना पर असीमित AI क्रेडिट।",
             creditsResets: "{when} रीसेट करता है",
-            creditsResetsToday: "आज रीसेट हो गया",
+            creditsResetsToday: "आज रीसेट होगा",
             creditsResetsTomorrow: "कल रीसेट होगा",
             creditsResetsInDays: "{days} दिनों में रीसेट होता है",
+            creditsWhenToday: "आज",
+            creditsWhenTomorrow: "कल",
+            creditsWhenInDays: "{days} दिनों में",
             creditsPurchased: "+{n} ने क्रेडिट खरीदे - ये समाप्त नहीं होते",
             // TODO(copy): MIP-1965 draft wording for a native reader.
             creditsMcpSearch: "इनमें से {n} कनेक्टेड ऐप्स की AI खोज के लिए",
             creditsLowWarning:
-                "कम चल रहा है - एक लंबा अनुरोध आंशिक रूप से रुक सकता है। आपका AI क्रेडिट {when} रीसेट हो गया।",
+                "कम चल रहा है - एक लंबा अनुरोध आंशिक रूप से रुक सकता है। आपका AI क्रेडिट {when} रीसेट होंगे।",
             creditsEmptyWarning:
-                "आप AI क्रेडिट से बाहर हैं। वे {when} को रीसेट कर देते हैं, या चलते रहने के लिए आपकी योजना को अपग्रेड करते हैं।",
+                "आप AI क्रेडिट से बाहर हैं। वे {when} रीसेट होंगे, या जारी रखने के लिए अपना प्लान अपग्रेड करें।",
             creditsUpgradeNote: "हर महीने अधिक AI क्रेडिट के लिए अपग्रेड करें।",
             noModelsConfigured: "आपके खाते के लिए कोई मॉडल कॉन्फ़िगर नहीं किया गया है.",
             effortLabel: "कोशिश",
@@ -2977,7 +2980,7 @@ export const hi: DeepPartial<FullMessages> = {
                 editorNote:
                     "Windows और Linux पर, एडिटर या टेक्स्ट फ़ील्ड में टाइप करते समय Ctrl+Alt अक्षर वाले शॉर्टकट कुछ नहीं करते, इसलिए एडिटर अपनी Ctrl+Alt कुंजियाँ रखता है (Ctrl+Alt+C कोड ब्लॉक है)।",
                 rows: {
-                    spotlight: "Spotlight सर्च खोलें",
+                    spotlight: "Genos त्वरित प्रश्न खोलें",
                     tasksNew: "टास्क खोलें और एक नया टास्क शुरू करें",
                     notesNew: "नोट खोलें और एक नया My Note बनाएँ",
                     filterNotes: "नोट सूची फ़िल्टर करें (नोट्स में)",
@@ -3176,7 +3179,7 @@ export const hi: DeepPartial<FullMessages> = {
             complete: "पूरा करें",
             filter: "फ़िल्टर",
             empty: "कोई टू-डू आइटम नहीं",
-            myTodos: "मेरे टू-डू",
+            myTodos: "टू-डू",
             completedOfTotal: "{total} में से {completed} पूरे हुए",
             newTodo: "नया टू-डू",
             startToday: "आज शुरू करें",
@@ -8873,7 +8876,7 @@ export const hi: DeepPartial<FullMessages> = {
                     mentionNoteTask: "जब कोई कार्य नोट में आपका @-उल्लेख करता है।",
                     mentionNoteChat: "जब कोई चैट नोट में आपका @-उल्लेख करता है.",
                     agentRunDone:
-                        "जब आपके द्वारा स्पॉटलाइट, थ्रेड, या नोट विंडो बंद करने के बाद AI उत्तर समाप्त हो जाता है।",
+                        "जब आपके द्वारा त्वरित प्रश्न, थ्रेड, या नोट विंडो बंद करने के बाद AI उत्तर समाप्त हो जाता है।",
                     messageReminder:
                         "जब आपके द्वारा किसी संदेश पर सेट किया गया अनुस्मारक नियत समय पर आता है। इसे बंद करने से रिमाइंडर बिना किसी सूचना के आपके इनबॉक्स में रहता है।",
                     todoReminder:
@@ -8891,7 +8894,7 @@ export const hi: DeepPartial<FullMessages> = {
                 failedTitle: "आपका AI उत्तर समाप्त नहीं हुआ",
                 body: "{query}",
                 bodyNoQuery: "पूरा उत्तर पढ़ने के लिए पुनः खोलें।",
-                surfaceSpotlight: "सुर्खियों",
+                surfaceSpotlight: "Genos",
                 surfaceThread: "इस धागे के बारे में पूछें",
                 surfaceNote: "इस नोट के बारे में पूछें",
                 surfaceTask: "इस टास्क के बारे में पूछें",

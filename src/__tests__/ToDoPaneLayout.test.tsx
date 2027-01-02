@@ -94,7 +94,7 @@ describe("ToDoPane layout", () => {
         expect(screen.queryByText("Pro Tip")).toBeNull();
         expect(screen.queryByText(/Spotlight can read, add, and toggle/)).toBeNull();
         // The pane itself is there, list and all.
-        expect(screen.getByText("My Todos")).toBeInTheDocument();
+        expect(screen.getByText("To-Do")).toBeInTheDocument();
         expect(list()).toBeInTheDocument();
     });
 

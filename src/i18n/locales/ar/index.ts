@@ -710,7 +710,7 @@ export const ar: DeepPartial<FullMessages> = {
             settings: "الإعدادات",
             signOut: "تسجيل الخروج",
             openProfile: "فتح ملفي الشخصي",
-            switchService: "استمر بالضغط على {hold} + اضغط على {tap}",
+            switchService: "{name} · استمر بالضغط على {hold} + اضغط على {tap}",
             spotlightShortcut: "Genos سؤال سريع · {shortcut}",
             tasksShortcut: "المهام · {shortcut}",
             notesShortcut: "ملاحظات · {shortcut}",
@@ -1265,10 +1265,10 @@ export const ar: DeepPartial<FullMessages> = {
         spotlight: {
             heading: "إجابات Genos",
             description:
-                "يبحث Spotlight دائمًا في محادثاتك ومهامك وملاحظاتك. تتحكم المفاتيح أدناه في ما إذا كان بإمكان Genos كتابة إجابات بالذكاء الاصطناعي وتصفّح الويب.",
+                "يبحث Genos دائمًا في محادثاتك ومهامك وملاحظاتك. تتحكم المفاتيح أدناه في ما إذا كان بإمكان Genos كتابة إجابات بالذكاء الاصطناعي وتصفّح الويب.",
             aiAnswersLabel: "إجابات الذكاء الاصطناعي",
             aiAnswersHelper:
-                "يتيح لزر «اسأل» إرسال سؤالك إلى Genos. عند الإيقاف، يعرض Spotlight نتائج البحث فقط.",
+                "يتيح لزر «اسأل» إرسال سؤالك إلى Genos. عند الإيقاف، يعرض Genos نتائج البحث فقط.",
             webSearchLabel: "البحث على الويب",
             webSearchHelper:
                 "السماح للوكيل بتصفّح الويب عند الإجابة. يتطلب تفعيل إجابات الذكاء الاصطناعي.",
@@ -1417,7 +1417,7 @@ export const ar: DeepPartial<FullMessages> = {
                 run_skill: {
                     title: "تشغيل مهارة",
                     description:
-                        "يشغّل إحدى مهاراتك وفق هذا الجدول ويضع ما يجده في صندوق الوارد، أو ينشره في محادثة لا يوجد فيها غيرك. يقرأ فقط (لا يغيّر شيئًا)، ويستهلك رصيد الذكاء الاصطناعي لديك مثل سؤال في Spotlight، ويشغّل الإصدار المنشور الذي اخترته.",
+                        "يشغّل إحدى مهاراتك وفق هذا الجدول ويضع ما يجده في صندوق الوارد، أو ينشره في محادثة لا يوجد فيها غيرك. يقرأ فقط (لا يغيّر شيئًا)، ويستهلك رصيد الذكاء الاصطناعي لديك مثل سؤال في Genos، ويشغّل الإصدار المنشور الذي اخترته.",
                 },
             },
             options: "خيارات",
@@ -1569,7 +1569,7 @@ export const ar: DeepPartial<FullMessages> = {
             skillNotPublished: "{name} (شاركها مع فريقك أولاً لنشر نسخة)",
             errorSkill: "اختر مهارة.",
             effortHintNoEstimate:
-                "مقدار جهد الذكاء الاصطناعي في هذا التشغيل. يستهلك رصيدك من الذكاء الاصطناعي مثل سؤال في Spotlight؛ وتظهر التكلفة الفعلية لك وحدك في صندوق الوارد.",
+                "مقدار جهد الذكاء الاصطناعي في هذا التشغيل. يستهلك رصيدك من الذكاء الاصطناعي مثل سؤال في Genos؛ وتظهر التكلفة الفعلية لك وحدك في صندوق الوارد.",
             scheduleModeLabel: "الوضع",
             scheduleModePlain: "مهمة مجدولة",
             scheduleModeAi: "مهمة مجدولة بواسطة Genos AI",
@@ -2403,7 +2403,7 @@ export const ar: DeepPartial<FullMessages> = {
                 editorNote:
                     "على نظامي Windows وLinux لا تعمل اختصارات الحروف Ctrl+Alt أثناء الكتابة في محرّر أو حقل نصي، فيحتفظ المحرّر بمفاتيح Ctrl+Alt الخاصة به (Ctrl+Alt+C كتلة شيفرة).",
                 rows: {
-                    spotlight: "فتح بحث Spotlight",
+                    spotlight: "فتح سؤال Genos السريع",
                     tasksNew: "فتح المهام وبدء مهمة جديدة",
                     notesNew: "فتح الملاحظات وإنشاء ملاحظة شخصية جديدة",
                     filterNotes: "تصفية قائمة الملاحظات (في الملاحظات)",
@@ -2973,6 +2973,9 @@ export const ar: DeepPartial<FullMessages> = {
             creditsResetsToday: "يُعاد التعيين اليوم",
             creditsResetsTomorrow: "يُعاد التعيين غدًا",
             creditsResetsInDays: "تُعاد التهيئة خلال {days} يومًا",
+            creditsWhenToday: "اليوم",
+            creditsWhenTomorrow: "غدًا",
+            creditsWhenInDays: "خلال {days} يومًا",
             creditsPurchased: "+{n} أرصدة مشتراة — لا تنتهي صلاحيتها",
             // TODO(copy): MIP-1965 draft wording for a native reader.
             creditsMcpSearch: "منها {n} لعمليات بحث الذكاء الاصطناعي من التطبيقات المتصلة",
@@ -3137,7 +3140,7 @@ export const ar: DeepPartial<FullMessages> = {
             complete: "إكمال",
             filter: "تصفية",
             empty: "لا توجد عناصر في قائمة المهام",
-            myTodos: "مهامي",
+            myTodos: "قائمة المهام",
             completedOfTotal: "{completed} من {total} مكتمل",
             newTodo: "مهمة جديدة",
             existingTodayTooltip: "لديك بالفعل مهمة لهذا اليوم.",
@@ -8367,7 +8370,7 @@ export const ar: DeepPartial<FullMessages> = {
                     mentionNoteTask: "عندما يقوم شخص ما بالإشارة إليك @ في ملاحظة مهمة.",
                     mentionNoteChat: "عندما يقوم شخص ما بالإشارة إليك @ في ملاحظة محادثة.",
                     agentRunDone:
-                        "عند انتهاء الإجابة AI بعد إغلاق نافذة Spotlight أو سلسلة الرسائل أو الملاحظة.",
+                        "عند انتهاء الإجابة AI بعد إغلاق نافذة السؤال السريع أو سلسلة الرسائل أو الملاحظة.",
                     messageReminder:
                         "عندما يحين موعد التذكير الذي قمت بتعيينه على الرسالة. يؤدي إيقاف تشغيل هذا إلى إبقاء التذكير في بريدك الوارد دون إشعار.",
                     todoReminder:
@@ -8453,7 +8456,7 @@ export const ar: DeepPartial<FullMessages> = {
                 failedTitle: "إجابتك AI لم تنتهي",
                 body: "{query}",
                 bodyNoQuery: "أعد فتحه لقراءة الإجابة كاملة.",
-                surfaceSpotlight: "Spotlight",
+                surfaceSpotlight: "Genos",
                 surfaceThread: "اسأل عن هذا الموضوع",
                 surfaceNote: "اسأل عن هذه المذكرة",
                 surfaceTask: "اسأل عن هذه المهمة",

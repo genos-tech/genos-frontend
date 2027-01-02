@@ -361,7 +361,7 @@ export const es: DeepPartial<FullMessages> = {
             mentionGroupFallback: "grupo",
             mentionPerson: "Persona",
             mentionGroupLabel: "Grupo",
-            mentionTodo: "Pendiente",
+            mentionTodo: "Por hacer",
             mentionDirectMessage: "Mensaje directo",
             mentionMultiDm: "DM múltiple",
             hashTask: "Tarea · {id}",
@@ -730,7 +730,7 @@ export const es: DeepPartial<FullMessages> = {
             settings: "Ajustes",
             signOut: "Cerrar sesión",
             openProfile: "Abrir mi perfil",
-            switchService: "Mantén {hold} + pulsa {tap}",
+            switchService: "{name} · Mantén {hold} + pulsa {tap}",
             spotlightShortcut: "Pregunta rápida Genos · {shortcut}",
             tasksShortcut: "Tareas · {shortcut}",
             notesShortcut: "Notas · {shortcut}",
@@ -1297,10 +1297,10 @@ export const es: DeepPartial<FullMessages> = {
         spotlight: {
             heading: "Respuestas de Genos",
             description:
-                "La búsqueda de Spotlight siempre revisa tus chats, tareas y notas. Los interruptores de abajo controlan si Genos puede escribir respuestas con IA y navegar por la web.",
+                "La búsqueda de Genos siempre revisa tus chats, tareas y notas. Los interruptores de abajo controlan si Genos puede escribir respuestas con IA y navegar por la web.",
             aiAnswersLabel: "Respuestas de IA",
             aiAnswersHelper:
-                "Permite que el botón «Preguntar» envíe tu pregunta a Genos. Si está desactivado, Spotlight solo muestra resultados de búsqueda.",
+                "Permite que el botón «Preguntar» envíe tu pregunta a Genos. Si está desactivado, Genos solo muestra resultados de búsqueda.",
             webSearchLabel: "Búsqueda en la web",
             webSearchHelper:
                 "Permite que el agente consulte la web al responder. Requiere que las respuestas de IA estén activadas.",
@@ -1453,7 +1453,7 @@ export const es: DeepPartial<FullMessages> = {
                 run_skill: {
                     title: "Ejecutar una habilidad",
                     description:
-                        "Ejecuta una de tus habilidades con esta programación y guarda lo que encuentra en tu bandeja de entrada, o lo publica en un chat en el que solo estás tú. Solo lee (no cambia nada), usa tus créditos de IA como una pregunta en Spotlight y ejecuta la versión publicada que elegiste.",
+                        "Ejecuta una de tus habilidades con esta programación y guarda lo que encuentra en tu bandeja de entrada, o lo publica en un chat en el que solo estás tú. Solo lee (no cambia nada), usa tus créditos de IA como una pregunta en Genos y ejecuta la versión publicada que elegiste.",
                 },
             },
             options: "Opciones",
@@ -1612,7 +1612,7 @@ export const es: DeepPartial<FullMessages> = {
                 "{name} (compártela con tu equipo para publicar una versión primero)",
             errorSkill: "Elige una habilidad.",
             effortHintNoEstimate:
-                "Cuánto trabaja la IA en esta ejecución. Gasta tus créditos de IA como una pregunta en Spotlight; el coste real solo se muestra a ti, en tu bandeja de entrada.",
+                "Cuánto trabaja la IA en esta ejecución. Gasta tus créditos de IA como una pregunta en Genos; el coste real solo se muestra a ti, en tu bandeja de entrada.",
             scheduleModeLabel: "Modo",
             scheduleModePlain: "Tarea programada",
             scheduleModeAi: "Tarea programada por Genos AI",
@@ -2468,7 +2468,7 @@ export const es: DeepPartial<FullMessages> = {
                 editorNote:
                     "En Windows y Linux, los atajos de letra con Ctrl+Alt no hacen nada mientras escribes en un editor o un campo de texto, así que el editor conserva sus propias teclas Ctrl+Alt (Ctrl+Alt+C es un bloque de código).",
                 rows: {
-                    spotlight: "Abrir búsqueda Spotlight",
+                    spotlight: "Abrir pregunta rápida Genos",
                     tasksNew: "Abrir Tareas y empezar una nueva tarea",
                     notesNew: "Abrir Notas y crear una nueva nota personal",
                     filterNotes: "Filtrar la lista de notas (en Notas)",
@@ -3044,7 +3044,10 @@ export const es: DeepPartial<FullMessages> = {
             creditsResets: "Restablece {when}",
             creditsResetsToday: "Se reinicia hoy",
             creditsResetsTomorrow: "Se reinicia mañana",
-            creditsResetsInDays: "Se reinicia en días {days}",
+            creditsResetsInDays: "Se reinicia en {days} días",
+            creditsWhenToday: "hoy",
+            creditsWhenTomorrow: "mañana",
+            creditsWhenInDays: "en {days} días",
             creditsPurchased: "+{n} créditos comprados: no caducan",
             // TODO(copy): MIP-1965 draft wording for a native reader.
             creditsMcpSearch: "De eso, {n} en búsquedas de IA desde apps conectadas",
@@ -3210,7 +3213,7 @@ export const es: DeepPartial<FullMessages> = {
             complete: "Completar",
             filter: "Filtrar",
             empty: "No hay pendientes",
-            myTodos: "Mis pendientes",
+            myTodos: "Por hacer",
             completedOfTotal: "{completed} de {total} completados",
             newTodo: "Nuevo pendiente",
             existingTodayTooltip: "Ya tienes un pendiente para hoy.",
@@ -3566,7 +3569,7 @@ export const es: DeepPartial<FullMessages> = {
             createNewTaskTooltip: "Crear una nueva tarea",
             backToChat: "Volver al chat",
             backToDM: "Volver al DM",
-            todoTooltip: "Pendientes",
+            todoTooltip: "Por hacer",
             swapChats: "Intercambiar chats",
             addMembers: "Añadir miembros",
             close: "Cerrar",
@@ -8243,8 +8246,8 @@ export const es: DeepPartial<FullMessages> = {
             milestone: "Hito",
             previousAnswer: "Respuesta anterior",
             calendarEvent: "Evento",
-            todo: "Pendiente",
-            todoWithDate: "Pendiente · {date}",
+            todo: "Por hacer",
+            todoWithDate: "Por hacer · {date}",
         },
         badges: {
             thread: "Hilo",
@@ -8271,7 +8274,7 @@ export const es: DeepPartial<FullMessages> = {
             chat: "Chats",
             task: "Tareas",
             note: "Notas",
-            todo: "Pendientes",
+            todo: "Por hacer",
             answer: "Genos respuestas",
             projectAriaLabel: "Filtrar resultados por proyecto",
             projectPlaceholder: "Todos los proyectos",
@@ -8551,7 +8554,7 @@ export const es: DeepPartial<FullMessages> = {
                     mentionNoteTask: "Cuando alguien @ te menciona en una nota de tarea.",
                     mentionNoteChat: "Cuando alguien te @-menciona en una nota de chat.",
                     agentRunDone:
-                        "Cuando finaliza una respuesta de IA después de haber cerrado la ventana Spotlight, el hilo o la nota.",
+                        "Cuando finaliza una respuesta de IA después de haber cerrado la ventana de pregunta rápida, el hilo o la nota.",
                     messageReminder:
                         "Cuando vence un recordatorio que estableciste en un mensaje. Desactivar esta opción mantiene el recordatorio en su bandeja de entrada sin notificación.",
                     todoReminder:
@@ -8637,7 +8640,7 @@ export const es: DeepPartial<FullMessages> = {
                 failedTitle: "Tu respuesta de IA no terminó",
                 body: "{query}",
                 bodyNoQuery: "Vuelva a abrir para leer la respuesta completa.",
-                surfaceSpotlight: "Spotlight",
+                surfaceSpotlight: "Genos",
                 surfaceThread: "Pregunta sobre este hilo",
                 surfaceNote: "Pregunta por esta nota",
                 surfaceTask: "Pregunta por esta tarea",

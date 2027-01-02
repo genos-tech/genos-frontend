@@ -6,7 +6,7 @@ settings: []
 
 ## One box, two jobs
 
-Press Cmd-K (Ctrl-K) to open Spotlight. As you type, Genos searches your messages, tasks, notes and to-dos and shows the results below the box. No AI answer is written while you type. When you press Enter or click Ask, Genos reads the matching material and answers your question. Use a few words to search, and a full sentence to ask.
+Press Cmd-K (Ctrl-K) to open quick ask. As you type, Genos searches your messages, tasks, notes and to-dos and shows the results below the box. No AI answer is written while you type. When you press Enter or click Ask, Genos reads the matching material and answers your question. Use a few words to search, and a full sentence to ask.
 
 If AI answers are turned off in Settings > Genos, the box only searches.
 

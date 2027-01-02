@@ -385,7 +385,7 @@ describe("SpotlightOverlay filter chips", () => {
         // accessible name from the label.
         expect(screen.getByRole("button", { name: "Chats" })).toBeTruthy();
         expect(screen.getByRole("button", { name: "Notes" })).toBeTruthy();
-        expect(screen.getByRole("button", { name: "Todos" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "To-Do" })).toBeTruthy();
         expect(screen.getByRole("button", { name: "Genos answers" })).toBeTruthy();
 
         await user.click(screen.getByRole("button", { name: "Chats" }));
@@ -405,7 +405,7 @@ describe("SpotlightOverlay filter chips", () => {
         expect(screen.queryByText("Chats")).toBeNull();
         expect(screen.queryByText("Tasks")).toBeNull();
         expect(screen.queryByText("Notes")).toBeNull();
-        expect(screen.queryByText("Todos")).toBeNull();
+        expect(screen.queryByText("To-Do")).toBeNull();
         expect(screen.queryByText("Genos answers")).toBeNull();
     });
 
@@ -474,7 +474,7 @@ describe("SpotlightOverlay project filter", () => {
         expect(
             screen.getByRole("button", { name: "Genos answers", pressed: false })
         ).toHaveAttribute("aria-disabled", "true");
-        expect(screen.getByRole("button", { name: "Todos" })).toHaveAttribute(
+        expect(screen.getByRole("button", { name: "To-Do" })).toHaveAttribute(
             "aria-disabled",
             "true"
         );
@@ -492,7 +492,7 @@ describe("SpotlightOverlay project filter", () => {
         const props = { ...overlayProps(), projects: PROJECTS, onChangeFilterProjects: vi.fn() };
         renderOverlay(props);
 
-        for (const name of ["Chats", "Tasks", "Notes", "Todos", "Genos answers"]) {
+        for (const name of ["Chats", "Tasks", "Notes", "To-Do", "Genos answers"]) {
             expect(screen.getByRole("button", { name })).toHaveAttribute("aria-disabled", "false");
         }
     });

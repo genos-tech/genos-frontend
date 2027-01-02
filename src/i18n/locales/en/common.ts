@@ -533,7 +533,7 @@ export const common = {
         milestoneLoadFailed: "Failed to load this milestone.",
         loadingMilestone: "Loading…",
         todoUnavailable:
-            "This todo couldn't be found — it may have been deleted or belong to another user.",
+            "This to-do couldn't be found — it may have been deleted or belong to another user.",
         loadingTodos: "Loading…",
     },
     sessionSuperseded: {
@@ -630,7 +630,7 @@ export const common = {
         // read word-for-word alike.
         mentionPerson: "Person",
         mentionGroupLabel: "Group",
-        mentionTodo: "Todo",
+        mentionTodo: "To-Do",
         mentionDirectMessage: "Direct message",
         mentionMultiDm: "Group DM",
         hashTask: "Task · {id}",

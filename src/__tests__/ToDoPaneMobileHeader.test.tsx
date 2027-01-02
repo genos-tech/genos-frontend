@@ -2,7 +2,7 @@
  * The To-do pane's header on a phone (MIP-979).
  *
  * The header was the tallest thing in the mobile pane, so the "N of M items
- * completed" line under "My Todos" goes on a phone; desktop keeps it.
+ * completed" line under "To-Do" goes on a phone; desktop keeps it.
  *
  * "Start tomorrow" is a small add-icon button at EVERY width (MIP-1051; it was
  * phone-only, MIP-979). It keeps its name (aria-label) and its click behaviour.
@@ -104,7 +104,7 @@ describe("To-do pane header on mobile", () => {
     it("keeps the title and the progress line on desktop", () => {
         renderPane([groupOn(OLD_DAY)]);
 
-        expect(screen.getByText("My Todos")).toBeInTheDocument();
+        expect(screen.getByText("To-Do")).toBeInTheDocument();
         expect(screen.getByText("1 of 2 items completed")).toBeInTheDocument();
     });
 
@@ -112,7 +112,7 @@ describe("To-do pane header on mobile", () => {
         isMobileViewport = true;
         renderPane([groupOn(OLD_DAY)]);
 
-        expect(screen.getByText("My Todos")).toBeInTheDocument();
+        expect(screen.getByText("To-Do")).toBeInTheDocument();
         expect(screen.queryByText(/items completed/)).toBeNull();
     });
 

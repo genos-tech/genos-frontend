@@ -83,7 +83,7 @@ describe("rebinding a shortcut", () => {
         await open();
         const handler = vi.fn();
         renderHook(() => useShortcut("global.spotlight", handler));
-        press(record("Open Spotlight"), "j");
+        press(record("Open Genos quick ask"), "j");
         await waitFor(() => expect(getOverrides("mac")["global.spotlight"]).toBeDefined());
         fireEvent.keyDown(document.body, { key: "k", metaKey: true });
         expect(handler).not.toHaveBeenCalled();

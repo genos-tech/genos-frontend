@@ -138,7 +138,7 @@ export const spotlight = {
         chat: "Chats",
         task: "Tasks",
         note: "Notes",
-        todo: "Todos",
+        todo: "To-Do",
         // Filters to the collected past-Genos-answer lane (entity type
         // spotlight_answer); "Genos answers" is the user-facing branding.
         answer: "Genos answers",
@@ -221,8 +221,8 @@ export const spotlight = {
         project: "Project",
         previousAnswer: "Previous answer",
         calendarEvent: "Event",
-        todo: "Todo",
-        todoWithDate: "Todo · {date}",
+        todo: "To-Do",
+        todoWithDate: "To-Do · {date}",
         notePersonal: "My note",
         // Same backend type as notePersonal — the space comes from the
         // sidebar, not the note. See `personalNoteScopes`.

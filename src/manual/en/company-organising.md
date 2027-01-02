@@ -27,7 +27,7 @@ Use the private version. What each one does today:
 - **A private project**: only its members open it. Anyone else can ask to join.
 - **A private team folder**: it opens only for the people you add, and it does not appear in anyone else's folder list.
 
-The name of a private project still shows to everyone in the team (in Join Project, and in Spotlight when someone types #). The name of a private group chat shows in the chat search box, with a lock. To hide the name as well, tick "Hidden: only members can see it exists" when you create the project or group chat. Only a private project or chat can be hidden. Then non-members cannot find it or ask to join; members must add people themselves.
+The name of a private project still shows to everyone in the team (in Join Project, and in quick ask when someone types #). The name of a private group chat shows in the chat search box, with a lock. To hide the name as well, tick "Hidden: only members can see it exists" when you create the project or group chat. Only a private project or chat can be hidden. Then non-members cannot find it or ask to join; members must add people themselves.
 
 ## Where does it go?
 
@@ -43,7 +43,7 @@ Name chats "department · topic". Then searching for the department's name lists
 ## Join little, find everything
 
 - Join your own sub-team's projects and chats, plus two or three others. You do not need to join something to find it.
-- Press Cmd-K (Ctrl-K on Windows) for Spotlight. Type # to pick a project, task, note or group chat, and @ for people and mention groups. Public projects you have not joined show up there too.
+- Press Cmd-K (Ctrl-K on Windows) for quick ask. Type # to pick a project, task, note or group chat, and @ for people and mention groups. Public projects you have not joined show up there too.
 - In the Tasks sidebar, Join Project lists the team's projects you have not joined.
 - In the chat sidebar menu, "Browse group chats" lists the team's public group chats, with a search box and a Join button. Typing a group's name in the chat search box also finds it.
 

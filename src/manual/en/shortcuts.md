@@ -10,18 +10,18 @@ Where a shortcut uses a modifier key, the Mac key and the Windows/Linux key ofte
 
 ## Changing a shortcut
 
-You can change nine shortcuts: Spotlight (Cmd-K / Ctrl-K), the seven letter shortcuts for actions, and closing a note tab. In Settings > Shortcuts, select the keys of the shortcut, then press the new ones. The new keys must be Ctrl and Cmd (Ctrl and Alt on Windows/Linux) with one letter or number. Escape or Cancel stops without changing anything.
+You can change nine shortcuts: quick ask (Cmd-K / Ctrl-K), the seven letter shortcuts for actions, and closing a note tab. In Settings > Shortcuts, select the keys of the shortcut, then press the new ones. The new keys must be Ctrl and Cmd (Ctrl and Alt on Windows/Linux) with one letter or number. Escape or Cancel stops without changing anything.
 
 - Genos refuses keys that another shortcut already uses, and a few that the system takes (Ctrl-Cmd-Q, F and D on a Mac; Ctrl-Alt-D and L elsewhere). A browser or another app can still take some combinations before Genos sees them.
 - A changed shortcut is marked Custom. Use its reset button, or Reset all, to get the built-in keys back.
 - Changes are saved to your account. Mac keys and Windows/Linux keys are kept separately.
-- On Windows and Linux, a changed shortcut does nothing while you type in an editor or text field, Spotlight included.
+- On Windows and Linux, a changed shortcut does nothing while you type in an editor or text field, quick ask included.
 
 The other shortcuts (switching parts of Genos, undo, send, create task, chat arrows, note tab arrows, the notes filter, and the table, board and calendar keys) cannot be changed.
 
 ## Anywhere in Genos
 
-- Cmd-K (Ctrl-K): open Spotlight. On the Genos page it puts the cursor in that page's own box instead.
+- Cmd-K (Ctrl-K): open quick ask. On the Genos page it puts the cursor in that page's own box instead.
 - Escape: closes whatever is on top: a menu, a window, or an @ list before the window it is in.
 - Switch between parts of Genos: hold Cmd (Alt on Windows/Linux) and tap Ctrl. Each tap moves through Inbox, Chats, Tasks, Notes, Genos and To-Do in the order you last used them, so one tap takes you back to where you were. Add Shift to go backwards. Let go of the held key to switch, or press Escape to stay where you are.
 - Cmd-Z (Ctrl-Z): undo a deletion while its Undo message is still showing.
@@ -49,7 +49,7 @@ Where huddles are on, and while you are in one:
 - Alt+Shift+M (Option and Shift on a Mac): mute or unmute your microphone.
 - Alt+Shift+V: turn your camera on or off.
 
-## In the Spotlight / Genos box
+## In the quick ask and Genos boxes
 
 - Up and Down: move through the results.
 - Enter: open the highlighted result as a preview. If no result is highlighted, Enter sends your question to Genos.

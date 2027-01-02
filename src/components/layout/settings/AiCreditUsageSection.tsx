@@ -120,7 +120,11 @@ export const AiCreditUsageSection = ({ onNavigateAway }: { onNavigateAway?: () =
     const unlimited = !!credits && (credits.unlimited || credits.balance === null);
     const balance = credits && credits.balance !== null ? Math.max(credits.balance, 0) : 0;
     const depleted = !!credits && !unlimited && balance <= 0;
-    const low = !!credits && !unlimited && !depleted && balance < credits.per_request_max;
+    // Nothing used yet is never "running low" (bought credits are not part of the allowance).
+    const untouched =
+        !!credits && balance - (credits.purchased_balance ?? 0) >= (credits.limit ?? Infinity);
+    const low =
+        !!credits && !unlimited && !depleted && !untouched && balance < credits.per_request_max;
     const goPlans = (hash = "") => {
         onNavigateAway?.();
         navigate(`/workspace/plans${hash}`);

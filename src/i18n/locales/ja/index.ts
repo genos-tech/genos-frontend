@@ -1497,7 +1497,7 @@ export const ja: DeepPartial<FullMessages> = {
             complete: "完了",
             filter: "フィルター",
             empty: "To-Do はありません",
-            myTodos: "マイ To-Do",
+            myTodos: "To-Do",
             completedOfTotal: "{total} 件中 {completed} 件完了",
             newTodo: "新しい To-Do",
             startToday: "今日の To-Do を作成",
@@ -5002,7 +5002,7 @@ export const ja: DeepPartial<FullMessages> = {
                     mentionNoteTask: "誰かがタスクノートであなたを @-メンションしたとき。",
                     mentionNoteChat: "誰かがチャットノートであなたを@メンションしたとき。",
                     agentRunDone:
-                        "Spotlight、スレッド、またはノート ウィンドウを閉じた後に AI 回答が終了したとき。",
+                        "クイック質問、スレッド、またはノートのウィンドウを閉じた後に AI 回答が終了したとき。",
                     messageReminder:
                         "メッセージに設定したリマインダーの期限が来たとき。これをオフにすると、通知なしでリマインダーが受信箱に残ります。",
                     todoReminder:
@@ -5020,7 +5020,7 @@ export const ja: DeepPartial<FullMessages> = {
                 failedTitle: "AI の回答が完了しませんでした",
                 body: "{query}",
                 bodyNoQuery: "もう一度開いて完全な回答を読んでください。",
-                surfaceSpotlight: "スポットライト",
+                surfaceSpotlight: "Genos",
                 surfaceThread: "このスレッドについて質問する",
                 surfaceNote: "このノートについて質問する",
                 surfaceTask: "このタスクについて質問する",
@@ -6073,10 +6073,10 @@ export const ja: DeepPartial<FullMessages> = {
         spotlight: {
             heading: "Genosの回答",
             description:
-                "Spotlight検索では、チャット、タスク、ノートを常に検索します。以下のスイッチは、GenosがAIによる回答を作成したり、ウェブを参照したりできるかどうかを切り替えます。",
+                "Genos の検索では、チャット、タスク、ノートを常に検索します。以下のスイッチは、GenosがAIによる回答を作成したり、ウェブを参照したりできるかどうかを切り替えます。",
             aiAnswersLabel: "AIによる回答",
             aiAnswersHelper:
-                "「質問する」ボタンからGenosに質問を送れるようになります。オフの場合、Spotlightは検索結果のみを表示します。",
+                "「質問する」ボタンからGenosに質問を送れるようになります。オフの場合、Genosは検索結果のみを表示します。",
             webSearchLabel: "ウェブ検索",
             webSearchHelper:
                 "回答時にエージェントがウェブを参照できるようにします。AIによる回答が有効である必要があります。",
@@ -6229,7 +6229,7 @@ export const ja: DeepPartial<FullMessages> = {
                 run_skill: {
                     title: "スキルを実行",
                     description:
-                        "このスケジュールであなたのスキルを 1 つ実行し、結果を受信箱に入れるか、あなた 1 人だけのチャットに投稿します。読み取りのみで何も変更せず、Spotlight での質問と同じようにあなたの AI クレジットを使い、選んだ公開済みバージョンを実行します。",
+                        "このスケジュールであなたのスキルを 1 つ実行し、結果を受信箱に入れるか、あなた 1 人だけのチャットに投稿します。読み取りのみで何も変更せず、Genos への質問と同じようにあなたの AI クレジットを使い、選んだ公開済みバージョンを実行します。",
                 },
             },
             options: "オプション",
@@ -6387,7 +6387,7 @@ export const ja: DeepPartial<FullMessages> = {
             skillNotPublished: "{name}（先にチームと共有してバージョンを公開してください）",
             errorSkill: "スキルを選択してください。",
             effortHintNoEstimate:
-                "この実行で AI がどれだけ深く考えるか。Spotlight での質問と同じように AI クレジットを使います。実際の費用はあなたの受信箱にだけ表示されます。",
+                "この実行で AI がどれだけ深く考えるか。Genos への質問と同じように AI クレジットを使います。実際の費用はあなたの受信箱にだけ表示されます。",
             scheduleModeLabel: "モード",
             scheduleModePlain: "スケジュールジョブ",
             scheduleModeAi: "Genos AI によるスケジュールジョブ",
@@ -7167,12 +7167,15 @@ export const ja: DeepPartial<FullMessages> = {
             creditsResetsToday: "今日はリセット",
             creditsResetsTomorrow: "明日リセット",
             creditsResetsInDays: "{days} 日後にリセットされます",
+            creditsWhenToday: "今日",
+            creditsWhenTomorrow: "明日",
+            creditsWhenInDays: "{days} 日後",
             creditsPurchased: "+{n} で購入したクレジット — これらには有効期限がありません",
             creditsMcpSearch: "今月 {n} を連携アプリからの AI 検索に使用",
             creditsLowWarning:
-                "不足しています — 長いリクエストは途中で停止する可能性があります。 AI クレジットが {when} にリセットされます。",
+                "不足しています — 長いリクエストは途中で停止する可能性があります。 AI クレジットは{when}にリセットされます。",
             creditsEmptyWarning:
-                "AI クレジットがなくなりました。 {when} をリセットするか、プランをアップグレードして続行します。",
+                "AI クレジットがなくなりました。 {when}にリセットされます。プランをアップグレードすると続けて使えます。",
             creditsUpgradeNote: "毎月アップグレードすると、より多くの AI クレジットが得られます。",
             noModelsConfigured: "お使いのアカウントにはモデルが構成されていません。",
             effortLabel: "Effort",
@@ -7302,7 +7305,7 @@ export const ja: DeepPartial<FullMessages> = {
                 editorNote:
                     "Windows と Linux では、エディターやテキスト欄に入力している間は Ctrl+Alt の文字ショートカットは動作せず、エディター自身の Ctrl+Alt キーが使われます（Ctrl+Alt+C はコードブロック）。",
                 rows: {
-                    spotlight: "Spotlight 検索を開く",
+                    spotlight: "Genos クイック質問を開く",
                     tasksNew: "タスクを開いて新規タスクを作成",
                     notesNew: "ノートを開いて新規マイノートを作成",
                     filterNotes: "ノート一覧をフィルター（ノート画面）",
@@ -7422,7 +7425,7 @@ export const ja: DeepPartial<FullMessages> = {
             settings: "設定",
             signOut: "サインアウト",
             openProfile: "マイプロフィールを開く",
-            switchService: "{hold} を長押し ＋ {tap} をタップ",
+            switchService: "{name} · {hold} を長押し ＋ {tap} をタップ",
             spotlightShortcut: "Genos クイック質問 · {shortcut}",
             tasksShortcut: "タスク · {shortcut}",
             notesShortcut: "ノート · {shortcut}",
@@ -8880,7 +8883,7 @@ export const ja: DeepPartial<FullMessages> = {
                 "特定のマイルストーンでフィルターすると、マイルストーンが自動的に開き、そのタスクを確認できます。他のフィルターでは、行は折りたたまれたままになります。",
         },
         filters: {
-            all: "All",
+            all: "すべて",
             open: "Open",
             wip: "WIP",
             blocked: "Blocked",
@@ -9206,7 +9209,7 @@ export const ja: DeepPartial<FullMessages> = {
             hidePastMilestones: "過去のマイルストーンを非表示にする",
         },
         memberFilter: {
-            all: "全て",
+            all: "すべて",
             allMembers: "メンバー全員",
             noAssignee: "担当者なし",
         },

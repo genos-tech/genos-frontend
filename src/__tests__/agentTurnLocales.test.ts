@@ -69,7 +69,12 @@ describe("the keys added for the single answer turn", () => {
         expect({ locale: name, missing }).toEqual({ locale: name, missing: [] });
         // Translated, not pasted from English (these are all short labels, but
         // none of them is a word that is the same in all six languages).
-        const untranslated = NEW_KEYS.filter((p) => lookup(OTHERS[name], p) === lookup(en, p));
+        // "To-Do" is the feature's name, the same word in Japanese (GLOSSARY.md, MIP-4347).
+        const untranslated = NEW_KEYS.filter(
+            (p) =>
+                lookup(OTHERS[name], p) === lookup(en, p) &&
+                !(name === "ja" && p === "common.editor.mentionTodo")
+        );
         expect({ locale: name, untranslated }).toEqual({ locale: name, untranslated: [] });
     });
 
