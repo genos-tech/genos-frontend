@@ -12,6 +12,7 @@ export const tasks = {
         stateDone: "Done",
         stateClosed: "Closed",
         anApp: "your AI app",
+        closedThread: "Closed with the thread",
         cancel: "Cancel",
         markDone: "Mark done",
         askAgain: "Ask again",

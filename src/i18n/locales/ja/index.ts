@@ -2786,6 +2786,10 @@ export const ja: DeepPartial<FullMessages> = {
             alertSuccess: "成功",
             aiAppName: "AIアプリ",
             aiAppHint: "このタスクを開いたあなたのAIアプリ",
+            aiAppHintNote: "このノートを開いたあなたのAIアプリ",
+            aiAppHintChat: "このチャットを読んだあなたのAIアプリ",
+            aiAppNotAsked:
+                "AIアプリに依頼できませんでした。もう一度「@AIアプリ」を付けて返信してください。",
             mentionYou: "あなた",
             mentionMemberCount: "{count, plural, one {# 人のメンバー} other {# 人のメンバー}}",
             mentionGroupFallback: "グループ",
@@ -7661,6 +7665,7 @@ export const ja: DeepPartial<FullMessages> = {
             stateDone: "完了",
             stateClosed: "終了",
             anApp: "あなたのAIアプリ",
+            closedThread: "スレッドと一緒に終了",
             cancel: "依頼を取り消す",
             markDone: "完了にする",
             askAgain: "もう一度依頼",

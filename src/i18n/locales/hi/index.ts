@@ -587,6 +587,10 @@ export const hi: DeepPartial<FullMessages> = {
             alertSuccess: "सफल",
             aiAppName: "AI ऐप",
             aiAppHint: "आपका जो भी AI ऐप यह टास्क खोले",
+            aiAppHintNote: "आपका जो भी AI ऐप यह नोट खोले",
+            aiAppHintChat: "आपका जो भी AI ऐप यह चैट पढ़े",
+            aiAppNotAsked:
+                "आपके AI ऐप से अनुरोध नहीं हो सका। दोबारा कोशिश के लिए @AI app लिखकर जवाब दें।",
             mentionYou: "आप",
             mentionMemberCount: "{count, plural, one {# सदस्य} other {# सदस्य}}",
             mentionGroupFallback: "ग्रुप",
@@ -3895,6 +3899,7 @@ export const hi: DeepPartial<FullMessages> = {
             stateDone: "पूरा",
             stateClosed: "बंद",
             anApp: "आपका AI ऐप",
+            closedThread: "थ्रेड के साथ बंद",
             cancel: "अनुरोध रद्द करें",
             markDone: "पूरा चिह्नित करें",
             askAgain: "फिर से कहें",

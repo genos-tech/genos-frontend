@@ -1,6 +1,8 @@
 import { filterSuggestionItems } from "@blocknote/core";
 import { SuggestionMenuController } from "@blocknote/react";
 
+import { useOptionalAccessToken } from "../../../context/authState";
+import { chatAiAsksSupported } from "../../../features/chat/services/chatAiAsks";
 import { UserProps } from "../../../types/admin";
 import { filterAndRankSuggestionItems } from "../../../utils/suggestionRanking";
 import { aiAppMentionItem } from "../aiAppMention";
@@ -23,6 +25,8 @@ export type MentionSources = {
     mentionGroups: Parameters<typeof MentionMenuItems>[4];
     /** Put "AI app" first: a task comment's box, on a server that takes asks (MIP-4336). */
     offerAiApp?: boolean;
+    /** A chat's message box: put "AI app" first when that chat's server takes asks (MIP-4344). */
+    aiAppChatId?: string;
 };
 
 type GenosSuggestionMenusProps = {
@@ -51,6 +55,7 @@ export const GenosSuggestionMenus = ({
     getMentionSources,
     slash,
 }: GenosSuggestionMenusProps) => {
+    const accessToken = useOptionalAccessToken();
     const shouldOpen =
         slash?.preset === "chat" || slash?.preset === "message" ? opensOutsideAWord : undefined;
     return (
@@ -73,8 +78,14 @@ export const GenosSuggestionMenus = ({
                         ),
                         query
                     );
-                    const ai = s.offerAiApp
-                        ? filterAndRankSuggestionItems([aiAppMentionItem(editor)], query)
+                    const offer = s.aiAppChatId
+                        ? await chatAiAsksSupported(accessToken, s.aiAppChatId)
+                        : s.offerAiApp;
+                    const ai = offer
+                        ? filterAndRankSuggestionItems(
+                              [aiAppMentionItem(editor, s.aiAppChatId ? "chat" : "task")],
+                              query
+                          )
                         : [];
                     return [...ai, ...people];
                 }}

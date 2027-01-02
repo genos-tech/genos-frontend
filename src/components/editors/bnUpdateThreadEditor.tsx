@@ -291,6 +291,7 @@ export const BnUpdateThreadEditor = (props: BnUpdateThreadEditorProps) => {
                             teamMembers: useTEM.teamMembers,
                             myselfUserId: myself.userId,
                             mentionGroups,
+                            aiAppChatId: String(message.chatId),
                         })}
                     />
                 </BlockNoteView>

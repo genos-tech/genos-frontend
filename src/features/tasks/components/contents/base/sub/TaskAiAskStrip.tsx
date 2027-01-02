@@ -12,11 +12,15 @@ import type { AiAsk, AiAskAction } from "../../../../services/taskAiAsks";
 import { parseServerTime } from "../../../../utils/relativeAge";
 import { VIA_APP_NAMES } from "../../../../utils/viaSource";
 
-type Props = {
-    ask: AiAsk;
+type Shown = Omit<AiAsk, "commentId">;
+
+type Props<A extends Shown> = {
+    ask: A;
     /** The last button press did not save. */
     failed: boolean;
-    onAct: (ask: AiAsk, action: AiAskAction) => Promise<void>;
+    onAct: (ask: A, action: AiAskAction) => Promise<void>;
+    /** What "closed" is called where it is not the task that closed. */
+    closedWords?: string;
     /** Shows the reply that finished it. Left out where that comment is not in the list. */
     onSeeReply?: (commentId: number) => void;
 };
@@ -25,7 +29,13 @@ type Props = {
  * What an "@AI app" comment adds under its own text (MIP-4336): where the ask stands, and the
  * asker's own buttons. Everyone else gets one quiet line.
  */
-export const TaskAiAskStrip = ({ ask, failed, onAct, onSeeReply }: Props) => {
+export const TaskAiAskStrip = <A extends Shown>({
+    ask,
+    failed,
+    onAct,
+    closedWords,
+    onSeeReply,
+}: Props<A>) => {
     const { t, locale } = useTranslation(withTasks);
     const words = t.tasks.aiAsk;
     const [busy, setBusy] = useState<AiAskAction | null>(null);
@@ -40,7 +50,7 @@ export const TaskAiAskStrip = ({ ask, failed, onAct, onSeeReply }: Props) => {
                       ? { hour: "numeric", minute: "2-digit" }
                       : { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }
               );
-    const appName = (app: AiAsk["seenApp"]) =>
+    const appName = (app: Shown["seenApp"]) =>
         (VIA_APP_NAMES as Record<string, string | undefined>)[app ?? ""] ?? words.anApp;
 
     const line = {
@@ -49,7 +59,7 @@ export const TaskAiAskStrip = ({ ask, failed, onAct, onSeeReply }: Props) => {
         done: ask.doneApp
             ? fmt(words.doneBy, { app: appName(ask.doneApp), time })
             : fmt(words.done, { time }),
-        closed: words.closed,
+        closed: closedWords ?? words.closed,
     }[ask.state];
     const stateWord = {
         waiting: words.stateWaiting,

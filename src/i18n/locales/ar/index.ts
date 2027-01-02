@@ -351,6 +351,10 @@ export const ar: DeepPartial<FullMessages> = {
             alertBlock: "تنبيه",
             aiAppName: "تطبيق الذكاء الاصطناعي",
             aiAppHint: "أيّ تطبيق من تطبيقاتك يفتح هذه المهمة",
+            aiAppHintNote: "أيّ تطبيق من تطبيقاتك يفتح هذه الملاحظة",
+            aiAppHintChat: "أيّ تطبيق من تطبيقاتك يقرأ هذه المحادثة",
+            aiAppNotAsked:
+                "لم يصل الطلب إلى تطبيق الذكاء الاصطناعي. أعد الرد مع @AI app للمحاولة مجددًا.",
             mentionYou: "أنت",
             mentionMemberCount: "{count, plural, one {عضو واحد} other {# أعضاء}}",
             mentionGroupFallback: "مجموعة",
@@ -3853,6 +3857,7 @@ export const ar: DeepPartial<FullMessages> = {
             stateDone: "منجز",
             stateClosed: "مغلق",
             anApp: "تطبيق الذكاء الاصطناعي",
+            closedThread: "أُغلق مع سلسلة التعليقات",
             cancel: "إلغاء الطلب",
             markDone: "وضع علامة منجز",
             askAgain: "اطلب مجددًا",

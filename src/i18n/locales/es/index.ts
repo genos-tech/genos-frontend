@@ -356,6 +356,10 @@ export const es: DeepPartial<FullMessages> = {
             alertBlock: "Alerta",
             aiAppName: "App de IA",
             aiAppHint: "La tuya que abra esta tarea",
+            aiAppHintNote: "La tuya que abra esta nota",
+            aiAppHintChat: "La tuya que lea este chat",
+            aiAppNotAsked:
+                "No se pidió a tu app de IA. Responde con @AI app para volver a intentarlo.",
             mentionYou: "Tú",
             mentionMemberCount: "{count, plural, one {# miembro} other {# miembros}}",
             mentionGroupFallback: "grupo",
@@ -3934,6 +3938,7 @@ export const es: DeepPartial<FullMessages> = {
             stateDone: "Hecha",
             stateClosed: "Cerrada",
             anApp: "tu app de IA",
+            closedThread: "Cerrada con el hilo",
             cancel: "Cancelar",
             markDone: "Marcar como hecha",
             askAgain: "Pedir de nuevo",

@@ -313,6 +313,7 @@ export const BnChatEditor = (props: BnChatEditorProps) => {
                             teamMembers: teamMembersRef.current,
                             myselfUserId: myself.userId,
                             mentionGroups: mentionGroupsRef.current,
+                            aiAppChatId: String(chat.chatId),
                         })}
                         slash={{
                             preset: "chat",

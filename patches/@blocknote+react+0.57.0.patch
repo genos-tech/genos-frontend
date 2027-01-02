@@ -1,5 +1,5 @@
 diff --git a/node_modules/@blocknote/react/dist/blocknote-react.js b/node_modules/@blocknote/react/dist/blocknote-react.js
-index d6f8712..94baa62 100644
+index d6f8712..a3d729e 100644
 --- a/node_modules/@blocknote/react/dist/blocknote-react.js
 +++ b/node_modules/@blocknote/react/dist/blocknote-react.js
 @@ -916,7 +916,13 @@ function Cr() {
@@ -68,3 +68,12 @@ index d6f8712..94baa62 100644
  				})]
  			})
  		]
+@@ -3893,6 +3909,8 @@ var po = (e) => {
+ 	});
+ 	if (!e.body) throw Error("soft deletes are not yet supported");
+ 	return /* @__PURE__ */ G(l.Comments.Comment, {
++		// genos patch (MIP-4343): which comment this is, for the line under one that asks an AI app.
++		genosComment: e,
+ 		authorInfo: ne ?? "loading",
+ 		timeString: S,
+ 		edited: e.updatedAt.getTime() !== e.createdAt.getTime(),

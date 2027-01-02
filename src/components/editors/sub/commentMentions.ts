@@ -1,6 +1,7 @@
 import { Socket } from "socket.io-client";
 
 import { storedMentionName } from "../../../utils/mentionName";
+import { AI_APP_MENTION_ID } from "../aiAppId";
 
 // ─────────────────────────────────────────────────────────────────────────
 // Mention → activity plumbing for BlockNote *inline comments* (the
@@ -70,6 +71,8 @@ export const extractCommentMentions = (body: unknown): CommentMentionSets => {
     const groupIds = new Set<string>();
     collect(body, "mention", "userId", userIds);
     collect(body, "mentionGroup", "groupId", groupIds);
+    // "AI app" is no person: nobody is told (MIP-4343).
+    userIds.delete(AI_APP_MENTION_ID);
     return { userIds: [...userIds], groupIds: [...groupIds] };
 };
 
