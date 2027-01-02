@@ -18,6 +18,7 @@ import { Socket } from "socket.io-client";
 import { AppTooltip } from "../../../../components/ui/AppTooltip";
 import { useOptionalAvatarContext } from "../../../../components/ui/avatars/AvatarContext";
 import { BaseAvatar } from "../../../../components/ui/avatars/BaseAvatar";
+import { rememberedPerson } from "../../../../components/ui/avatars/userDirectory";
 import { CopyIconButton } from "../../../../components/ui/CopyIconButton";
 import { EmojiPicker } from "../../../../components/ui/emoji/EmojiPicker";
 import { FileSizeRejectionSnackbar } from "../../../../components/ui/feedback/FileSizeRejectionSnackbar";
@@ -130,7 +131,11 @@ export const UserProfile = (props: UserProfileProps) => {
     useEffect(() => {
         if (!openUserProfile || isYou === true) return;
         const targetUserId = user?.userId;
+        // A guest (invited, or from a connected team) has no member record in this team to
+        // re-read: asking would only show an error.
         if (!targetUserId) return;
+        if (userRef.current?.isExternal || userRef.current === rememberedPerson(targetUserId))
+            return;
 
         let cancelled = false;
         (async () => {
@@ -630,45 +635,47 @@ export const UserProfile = (props: UserProfileProps) => {
                                 )}
 
                                 {/* Team Name */}
-                                <FormControl>
-                                    <FormLabel sx={labelSx}>
-                                        {t.admin.userProfile.teamName}
-                                    </FormLabel>
-                                    <Stack
-                                        direction="row"
-                                        spacing={1}
-                                        sx={{ alignItems: "center" }}
-                                    >
-                                        <Box
-                                            sx={{
-                                                px: 1.5,
-                                                py: 0.75,
-                                                borderRadius: g.radius.md,
-                                                background: g.accent.subtle,
-                                                border: `1px solid ${g.border.default}`,
-                                                display: "inline-flex",
-                                                width: "fit-content",
-                                            }}
+                                {shownTeamName && (
+                                    <FormControl>
+                                        <FormLabel sx={labelSx}>
+                                            {t.admin.userProfile.teamName}
+                                        </FormLabel>
+                                        <Stack
+                                            direction="row"
+                                            spacing={1}
+                                            sx={{ alignItems: "center" }}
                                         >
-                                            <Typography
-                                                fontWeight={600}
+                                            <Box
                                                 sx={{
-                                                    userSelect: "text",
-                                                    color: g.text.primary,
-                                                    fontSize: rem(14),
+                                                    px: 1.5,
+                                                    py: 0.75,
+                                                    borderRadius: g.radius.md,
+                                                    background: g.accent.subtle,
+                                                    border: `1px solid ${g.border.default}`,
+                                                    display: "inline-flex",
+                                                    width: "fit-content",
                                                 }}
                                             >
-                                                {shownTeamName}
-                                            </Typography>
-                                        </Box>
-                                        {isExternal && (
-                                            <ExternalChip
-                                                hint={t.admin.userProfile.externalHint}
-                                                label={t.admin.userProfile.externalBadge}
-                                            />
-                                        )}
-                                    </Stack>
-                                </FormControl>
+                                                <Typography
+                                                    fontWeight={600}
+                                                    sx={{
+                                                        userSelect: "text",
+                                                        color: g.text.primary,
+                                                        fontSize: rem(14),
+                                                    }}
+                                                >
+                                                    {shownTeamName}
+                                                </Typography>
+                                            </Box>
+                                            {isExternal && (
+                                                <ExternalChip
+                                                    hint={t.admin.userProfile.externalHint}
+                                                    label={t.admin.userProfile.externalBadge}
+                                                />
+                                            )}
+                                        </Stack>
+                                    </FormControl>
+                                )}
 
                                 {/* IDs Row */}
                                 <Stack
@@ -676,55 +683,61 @@ export const UserProfile = (props: UserProfileProps) => {
                                     spacing={2}
                                     sx={{ width: "100%", minWidth: 0 }}
                                 >
-                                    <FormControl
-                                        sx={{
-                                            flex: 1,
-                                            minWidth: 0,
-                                            width: "100%",
-                                        }}
-                                    >
-                                        <FormLabel sx={labelSx}>
-                                            {t.admin.userProfile.teamId}
-                                        </FormLabel>
-                                        <Box
+                                    {shownTeamId && (
+                                        <FormControl
                                             sx={{
-                                                display: "flex",
-                                                alignItems: "center",
-                                                gap: 0.5,
-                                                px: 1.5,
-                                                py: 0.5,
-                                                borderRadius: g.radius.sm,
-                                                background: g.hover,
-                                                border: `1px solid ${g.border.default}`,
-                                                overflow: "hidden",
-                                                width: "100%",
-                                                maxWidth: "100%",
+                                                flex: 1,
                                                 minWidth: 0,
+                                                width: "100%",
                                             }}
                                         >
-                                            <Typography
-                                                fontWeight={600}
+                                            <FormLabel sx={labelSx}>
+                                                {t.admin.userProfile.teamId}
+                                            </FormLabel>
+                                            <Box
                                                 sx={{
-                                                    flex: 1,
-                                                    minWidth: 0,
-                                                    userSelect: "text",
-                                                    color: g.text.secondary,
-                                                    fontSize: rem(11),
-                                                    fontFamily: g.font.mono,
-                                                    whiteSpace: "nowrap",
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    gap: 0.5,
+                                                    px: 1.5,
+                                                    py: 0.5,
+                                                    borderRadius: g.radius.sm,
+                                                    background: g.hover,
+                                                    border: `1px solid ${g.border.default}`,
                                                     overflow: "hidden",
-                                                    textOverflow: "ellipsis",
+                                                    width: "100%",
+                                                    maxWidth: "100%",
+                                                    minWidth: 0,
                                                 }}
                                             >
-                                                {shownTeamId}
-                                            </Typography>
-                                            <CopyIconButton
-                                                sx={{ flexShrink: 0, minHeight: 22, minWidth: 22 }}
-                                                thing={t.admin.userProfile.teamId}
-                                                value={shownTeamId ?? ""}
-                                            />
-                                        </Box>
-                                    </FormControl>
+                                                <Typography
+                                                    fontWeight={600}
+                                                    sx={{
+                                                        flex: 1,
+                                                        minWidth: 0,
+                                                        userSelect: "text",
+                                                        color: g.text.secondary,
+                                                        fontSize: rem(11),
+                                                        fontFamily: g.font.mono,
+                                                        whiteSpace: "nowrap",
+                                                        overflow: "hidden",
+                                                        textOverflow: "ellipsis",
+                                                    }}
+                                                >
+                                                    {shownTeamId}
+                                                </Typography>
+                                                <CopyIconButton
+                                                    thing={t.admin.userProfile.teamId}
+                                                    value={shownTeamId ?? ""}
+                                                    sx={{
+                                                        flexShrink: 0,
+                                                        minHeight: 22,
+                                                        minWidth: 22,
+                                                    }}
+                                                />
+                                            </Box>
+                                        </FormControl>
+                                    )}
                                     <FormControl
                                         sx={{
                                             flex: 1,
