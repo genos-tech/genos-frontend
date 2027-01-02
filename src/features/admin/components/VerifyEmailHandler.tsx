@@ -18,10 +18,12 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { Spinner } from "../../../components/ui/feedback/Skeleton";
 import { SignUpFormStyles } from "../../../components/ui/styles/commonStyle";
+import { useAuth } from "../../../context/authState";
 import { useTranslation } from "../../../i18n";
 import { purplePalette } from "../../../theme/purplePalette";
 import { rem } from "../../../theme/tokens";
 import { resendVerificationEmail, verifyEmail } from "../services/emailVerification";
+import { startSession } from "../utils/startSession";
 
 type Phase = "verifying" | "success" | "invalid" | "missing";
 
@@ -30,6 +32,7 @@ export const VerifyEmailHandler = () => {
     const { t } = useTranslation();
     const [searchParams] = useSearchParams();
     const token = searchParams.get("token") ?? "";
+    const { setAccessToken } = useAuth();
 
     const [phase, setPhase] = useState<Phase>(token ? "verifying" : "missing");
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -47,14 +50,22 @@ export const VerifyEmailHandler = () => {
         (async () => {
             // Swallow the verbose detail string from the API — we always
             // render the same friendly copy on the invalid branch.
-            const ok = await verifyEmail(token, () => {});
+            const result = await verifyEmail(token, () => {});
             if (cancelled) return;
-            setPhase(ok ? "success" : "invalid");
+            if (result.kind === "signedIn") {
+                // The browser that signed up goes straight in, as after a password.
+                const next = await startSession(result.session, setAccessToken);
+                if (next) {
+                    navigate(next, { replace: true });
+                    return;
+                }
+            }
+            setPhase(result.kind === "failed" ? "invalid" : "success");
         })();
         return () => {
             cancelled = true;
         };
-    }, [token]);
+    }, [token, navigate, setAccessToken]);
 
     const _resend = async () => {
         if (!resendEmail) return;

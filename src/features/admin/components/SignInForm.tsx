@@ -24,11 +24,7 @@ import { useNavigate } from "react-router-dom";
 import { ModalFrame } from "../../../components/ui/modal/ModalFrame";
 import { SignInFormStyles } from "../../../components/ui/styles/commonStyle";
 import { tallHitAreaSx, TOUCH_TARGET } from "../../../components/ui/touchTargets";
-import {
-    AUTH_LOCAL_STORAGE_KEYS,
-    clearUserScopedLocalStorage,
-    useAuth,
-} from "../../../context/authState";
+import { AUTH_LOCAL_STORAGE_KEYS, useAuth } from "../../../context/authState";
 import { DatabaseUtils } from "../../../db/utils";
 import { DEMO_WORKSPACE_PENDING_KEY } from "../../../hooks/common/useDemoWorkspaceSetup";
 import { useDocumentTitle } from "../../../hooks/useDocumentTitle";
@@ -44,7 +40,6 @@ import { purplePalette } from "../../../theme/purplePalette";
 import { g, rem } from "../../../theme/tokens";
 import type { SignInResponse } from "../../../types/admin";
 import { hasDemoIntent, takeDemoIntent } from "../../../utils/demoIntent";
-import { takeReturn } from "../../../utils/pendingReturn";
 import { screenWhenLoaded } from "../../../utils/preloadableLazy";
 import { OAUTH_INTEGRATIONS_ENABLED } from "../../integrations/featureFlags";
 import {
@@ -59,7 +54,7 @@ import { resendVerificationEmail } from "../services/emailVerification";
 import { requestPasswordReset } from "../services/passwordReset";
 import { signIn } from "../services/signin";
 import { appleSignInRemembered } from "../utils/appleSignInHint";
-import { markJustSignedIn } from "../utils/firstWorkspace";
+import { startSession } from "../utils/startSession";
 import { turnstileSiteKey } from "../utils/turnstile";
 import type { AppleSignInButtonProps } from "./AppleSignInButton";
 import { DemoStarting } from "./DemoStarting";
@@ -181,53 +176,10 @@ export const SignInForm = () => {
 
     // Everything after a session exists, from the password or from the code step.
     const _finishSignIn = async (signInRes: SignInResponse): Promise<boolean> => {
-        // Capture the previously signed-in user before we touch
-        // localStorage below, so we can decide whether to wipe the
-        // previous user's caches. `userId` is intentionally preserved
-        // across logout to support this comparison.
-        const previousUserId = localStorage.getItem("userId");
-        const isDifferentUser = previousUserId !== signInRes.user_id;
-
-        if (isDifferentUser) {
-            // Different user on this device — wipe the previous user's
-            // localStorage (device-level UI prefs are preserved) so
-            // their drafts / last-opened state / Spotlight history
-            // don't leak into the new session.
-            clearUserScopedLocalStorage();
-            // Before the session shows: GuestGuard redirects as soon as it does, which
-            // would open the next screen over the previous user's caches (MIP-2795).
-            if (signInRes.user_id) await DatabaseUtils.clearTeamScopedStores();
-        }
-
-        setAccessToken(signInRes.access);
-        localStorage.setItem("isSigningIn", "yes");
-        localStorage.setItem("userName", signInRes.username || "");
-        localStorage.setItem("userId", signInRes.user_id || "");
-        localStorage.setItem("tsJoined", signInRes.ts_joined_at || "");
-        localStorage.setItem("isOfflineForced", signInRes.is_offline_forced || "");
-        localStorage.setItem("role", signInRes.role || "");
-        // Store the string "false" only on an explicit opt-out; a missing
-        // field (older server) leaves it shared, matching useAuth's read.
-        localStorage.setItem(
-            "locationShared",
-            signInRes.location_shared === false ? "false" : "true"
-        );
-        localStorage.setItem("customStatus", signInRes.custom_status || "");
-        localStorage.setItem("avatarImgPath", signInRes.profile_image_file_name || "");
-        // Email, phone, country, location and bio: memory only (MIP-619).
-        setPrivateProfile(privateProfileFromWire(signInRes));
-        noteAccountMark(signInRes);
-
-        if (signInRes.user_id) {
-            // Someone sent here to approve an AI app goes back to that request.
-            const back = takeReturn();
-            // One workspace only: the team page opens it without asking (MIP-4255).
-            if (!back) markJustSignedIn();
-            navigate(back ?? "/jointeam");
-            return true;
-        }
-        console.error("Failed to get userId from sign-in response:", signInRes);
-        return false;
+        const next = await startSession(signInRes, setAccessToken);
+        if (!next) return false;
+        navigate(next);
+        return true;
     };
 
     const _passkeyError = (code: PasskeySignInRefusal | null) => {
