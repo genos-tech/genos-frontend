@@ -68,6 +68,8 @@ export type HomeCopy = {
         plan: string;
         link: string;
     };
+    /** The film of one job (`ONE_JOB_FILM`). */
+    oneJob: { title: string };
     pillars: Array<{ key: PillarKey; title: string; body: string }>;
     record: {
         title: string;
@@ -123,6 +125,7 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
             plan: "エージェントの接続にはCoreプラン以上が必要です。",
             link: "接続方法を見る",
         },
+        oneJob: { title: "ひとつの仕事を、最初から最後まで見る" },
         pillars: [
             {
                 key: "less",
@@ -272,6 +275,7 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
             plan: "Connecting an AI agent requires the Core plan or above.",
             link: "See how to connect",
         },
+        oneJob: { title: "Watch one job from start to finish" },
         pillars: [
             {
                 key: "less",

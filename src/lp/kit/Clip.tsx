@@ -205,6 +205,7 @@ export function Clip({
     priority = false,
     sizes = "(max-width: 980px) 100vw, 700px",
     film,
+    toolsBelow = false,
 }: {
     name: ClipName;
     lang: Lang;
@@ -215,6 +216,8 @@ export function Clip({
     sizes?: string;
     /** The clip is the start of this film: a button under it (or a click on it) plays the film. */
     film?: Film;
+    /** The clip has a label of its own at the top right: the button stands beside its caption. */
+    toolsBelow?: boolean;
 }) {
     const frame = useRef<HTMLDivElement>(null);
     const video = useRef<HTMLVideoElement>(null);
@@ -300,7 +303,7 @@ export function Clip({
                         onClick={() => setLarge(true)}
                     />
                 )}
-                <div className="lp-clip__tools">
+                <div className="lp-clip__tools" data-below={toolsBelow ? "" : undefined}>
                     <button
                         aria-label={`${playing ? t.pause : t.play}: ${CLIPS[name][lang]}`}
                         title={playing ? t.pause : t.play}
@@ -323,7 +326,9 @@ export function Clip({
             </div>
             {caption && <figcaption className="lp-caption">{caption}</figcaption>}
             {film && (
+                // Two films on one page: the name says which.
                 <button
+                    aria-label={`${t.film} ${film.length}: ${film.title[lang]}`}
                     className="lp-film-btn"
                     title={t.sound}
                     type="button"

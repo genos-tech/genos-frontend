@@ -12,10 +12,15 @@ import type { Lang } from "../lpLang";
  * view, so it must be true of the film: check it when a clip is filmed again.
  */
 export const CLIPS = {
-    // The top of the home page: the first 16 seconds of the film below (MIP-3218).
+    // The top of the home page (MIP-4202): its own short loop, beside the film below.
     "hero-loop": {
-        en: "Claude Code plans a launch, the tasks appear in Genos, and a plan page opens on a laptop and a phone",
-        ja: "Claude Codeがローンチを計画すると、タスクがGenosに現れ、計画のページがパソコンとスマホで開く",
+        en: "Claude's question waits in the Genos Inbox, and one click answers it",
+        ja: "Claudeからの質問がGenosのインボックスに届き、ワンクリックで答える",
+    },
+    // "Watch one job from start to finish", further down the home page: the start of its film.
+    "one-job": {
+        en: "Claude Code gets an ordinary development job, and its task appears in Genos",
+        ja: "Claude Codeにいつもの開発の仕事を頼むと、そのタスクがGenosに現れる",
     },
     // Claude and Genos
     "claude-records": {
@@ -205,23 +210,37 @@ export type Film = {
     };
 };
 
-/** The home hero's film (MIP-3218). The files come from `scripts/lp-clips.mjs --hero`. */
+const INSPIRED: Film["music"] = {
+    work: "Inspired",
+    by: "Kevin MacLeod",
+    site: "incompetech.com",
+    siteUrl: "https://incompetech.com",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+};
+
+/** The home page's main film (MIP-4202). The files come from `scripts/lp-clips.mjs --film hero`. */
 export const HERO_FILM: Film = {
     src: "/lp/film/hero.mp4",
     poster: "/lp/film/hero.webp",
-    length: "1:10",
+    length: "1:02",
     title: {
-        en: "Claude, Genos and Genos AI at work",
-        ja: "Claude、Genos、Genos AIの仕事ぶり",
+        en: "What Genos does, in one minute",
+        ja: "Genosにできることを、1分で",
     },
-    music: {
-        work: "Inspired",
-        by: "Kevin MacLeod",
-        site: "incompetech.com",
-        siteUrl: "https://incompetech.com",
-        licence: "CC BY 4.0",
-        licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+    music: INSPIRED,
+};
+
+/** One job followed from start to finish, in its own section (`scripts/lp-clips.mjs --film one-job`). */
+export const ONE_JOB_FILM: Film = {
+    src: "/lp/film/one-job.mp4",
+    poster: "/lp/film/one-job.webp",
+    length: "0:53",
+    title: {
+        en: "One job, from start to finish",
+        ja: "ひとつの仕事を、最初から最後まで",
     },
+    music: INSPIRED,
 };
 
 export const clipBase = (name: ClipName) => `/lp/clips/${name}`;

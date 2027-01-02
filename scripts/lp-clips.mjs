@@ -8,12 +8,13 @@
 // The catalogue prefix of a name (C1-, H3-) is dropped. A clip with much movement is encoded again
 // at a lower quality until it fits. A new clip also needs a line in src/lp/kit/clips.ts.
 //
-// The home hero (MIP-3218) is two more files, made with `--hero` from the approved film's folder:
-// `clips/hero-loop.*` (the muted loop, from hero-loop.mp4 and its poster) and `film/hero.mp4` with
-// `film/hero.webp` (the whole film with music, from hero-web.mp4 and hero-poster.png).
+// A film of the home page is made with `--film <name>` from the approved film's folder:
+// `film/<name>.mp4` with `film/<name>.webp` (the whole film with music, from hero-web.mp4 and
+// hero-poster.png) and a muted loop (from hero-loop.mp4 and its poster) as the clip `hero-loop` for
+// the film `hero`, or as the clip `<name>` for any other film.
 //
 // Usage: FFMPEG=/path/to/ffmpeg node scripts/lp-clips.mjs <clip-1080p60.mp4> [...]
-//        FFMPEG=/path/to/ffmpeg node scripts/lp-clips.mjs --hero <film folder>
+//        FFMPEG=/path/to/ffmpeg node scripts/lp-clips.mjs --film <name> <film folder>
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, statSync } from "node:fs";
@@ -55,15 +56,24 @@ const clip = (name, source, poster) => {
 
 mkdirSync(out, { recursive: true });
 const args = process.argv.slice(2);
-if (args[0] === "--hero") {
-    const from = args[1];
-    clip("hero-loop", join(from, "hero-loop.mp4"), join(from, "hero-loop-poster.png"));
+if (args[0] === "--film") {
+    const [, name, from] = args;
+    clip(
+        name === "hero" ? "hero-loop" : name,
+        join(from, "hero-loop.mp4"),
+        join(from, "hero-loop-poster.png")
+    );
     const film = join(out, "..", "film");
     mkdirSync(film, { recursive: true });
-    still(join(from, "hero-poster.png"), join(film, "hero.webp"), 1600);
+    still(join(from, "hero-poster.png"), join(film, `${name}.webp`), 1600);
     const sound = ["-c:a", "aac", "-b:a", "128k"];
-    const made = encode(join(from, "hero-web.mp4"), join(film, "hero.mp4"), MAX_FILM_BYTES, sound);
-    console.log(`film/hero: ${made}`);
+    const made = encode(
+        join(from, "hero-web.mp4"),
+        join(film, `${name}.mp4`),
+        MAX_FILM_BYTES,
+        sound
+    );
+    console.log(`film/${name}: ${made}`);
 } else {
     for (const source of args) {
         if (!source.endsWith(SUFFIX)) throw new Error(`not a full clip (*${SUFFIX}): ${source}`);

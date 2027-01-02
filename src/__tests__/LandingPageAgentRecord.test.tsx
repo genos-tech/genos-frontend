@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FEATURES_MORE_COPY } from "../lp/copy/featuresMore";
 import { HOME_COPY } from "../lp/copy/home";
 import FeaturesPage from "../lp/FeaturesPage";
-import { CLIPS } from "../lp/kit/clips";
+import { CLIPS, HERO_FILM, ONE_JOB_FILM } from "../lp/kit/clips";
 import { SIGNUP_URL } from "../lp/kit/links";
 import LandingPage from "../lp/LandingPage";
 import { fetchPublicBillingPlans, type BillingPlans } from "../services/billingApi";
@@ -198,7 +198,30 @@ describe("/home says what Ken approved on 2027-01-01, and nothing ruled out", ()
     it("the blocks in their order, and no others", () => {
         const { container } = renderHome("en");
         const ids = [...container.querySelectorAll("main section[id]")].map((el) => el.id);
-        expect(ids).toEqual(["how", "idea", "record", "team", "also", "questions", "for"]);
+        expect(ids).toEqual([
+            "how",
+            "one-job",
+            "idea",
+            "record",
+            "team",
+            "also",
+            "questions",
+            "for",
+        ]);
+    });
+
+    it.each(LANGS)("%s: two films, each with a button that says which (MIP-4202)", (lang) => {
+        const { container } = renderHome(lang);
+        const names = [...container.querySelectorAll(".lp-film-btn")].map((el) =>
+            el.getAttribute("aria-label")
+        );
+        expect(names).toHaveLength(2);
+        expect(names[0]).toContain(HERO_FILM.title[lang]);
+        expect(names[1]).toContain(ONE_JOB_FILM.title[lang]);
+        const section = container.querySelector("#one-job") as HTMLElement;
+        expect(section.querySelector("h2")?.textContent).toBe(HOME_COPY[lang].oneJob.title);
+        // Below the first screen: its still waits until it is near.
+        expect(section.querySelector("img")?.getAttribute("fetchpriority")).not.toBe("high");
     });
 
     it("three steps and three pillars, each pillar with a picture of the real app", () => {
